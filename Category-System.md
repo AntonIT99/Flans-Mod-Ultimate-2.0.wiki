@@ -6,7 +6,7 @@ large content packs where many guns, bullets, grenades, or other items should sh
 the same values.
 
 For the full list of content-pack parameters that can be used in category
-properties, see [Config Reference](ConfigReference.md).
+properties, see [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference).
 
 ## What Categories Do
 
