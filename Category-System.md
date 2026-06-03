@@ -6,7 +6,7 @@ large content packs where many guns, bullets, grenades, or other items should sh
 the same values.
 
 For the full list of content-pack parameters that can be used in category
-properties, see [Config Reference](ConfigReference.md).
+properties, see [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference).
 
 ## What Categories Do
 
@@ -127,7 +127,7 @@ Property names are the same settings used in content-pack `.txt` files. For exam
 - grenade properties such as `Fuse`, `ExplosiveMass`, `FragType`;
 - armor properties such as `Defence`, `DamageReduction`, `Durability`.
 
-Use [Config Reference](ConfigReference.md) to find the exact property name, expected
+Use [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference) to find the exact property name, expected
 format, default value, and which type supports it.
 
 ## Property Values
@@ -357,7 +357,7 @@ about 4 seconds.
 1. Start the game or server once so the category files are generated.
 2. Open the matching file in `config/flansmodultimate/`.
 3. Find the item's `ShortName` in its content-pack `.txt` file.
-4. Find the property you want in [Config Reference](ConfigReference.md).
+4. Find the property you want in [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference).
 5. Add or edit your category JSON.
 6. Restart the game or server.
 7. Test the affected items in-game.
@@ -372,7 +372,7 @@ or generated assets.
 | --- | --- |
 | The game fails to start after editing a category file | Validate the JSON. Check commas, quotes, brackets, and that the file is not empty. Use `{}` for an empty file. |
 | A category does not affect an item | Check that the item is in the correct type file and that `items` uses the item's `ShortName`. |
-| A property is ignored | Make sure the property is valid for that item type. Use [Config Reference](ConfigReference.md). |
+| A property is ignored | Make sure the property is valid for that item type. Use [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference). |
 | A boolean property causes problems | Use `"true"` or `"false"` as a string, not raw JSON `true` or `false`. |
 | A multi-value property only partially works | Put the whole right-hand side in one string, such as `"AP 1 162 0 800 45"`. |
 | Default category behavior still applies | Override the same property in your user category, or set `useDefaultCategories=false`. |

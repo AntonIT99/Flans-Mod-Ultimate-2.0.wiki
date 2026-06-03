@@ -5,8 +5,8 @@ It is written for players, server owners, and modpack makers who want to tune th
 mod without editing Java code.
 
 For content-pack `.txt` parameters such as gun, bullet, armor, and grenade fields,
-see [Config Reference](ConfigReference.md). For bulk edits applied through JSON
-groups, see [Category System](Category-System.md).
+see [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference). For bulk edits applied through JSON
+groups, see [Category System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Category-System).
 
 ## Where the Files Are
 
