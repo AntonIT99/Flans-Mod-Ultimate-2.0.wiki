@@ -54,6 +54,17 @@ server.
 | `bonusRegenTickDelay` | Integer ticks, `0` to `1000` | `80` | Delay between bonus regeneration heals. Minecraft runs 20 ticks per second; vanilla natural regen uses `80`. |
 | `bonusRegenFoodLimit` | Integer, `0` to `20` | `18` | Food level required before bonus regeneration can happen. |
 
+### Entity Tracking Settings
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `deployedGunTrackingRange` | Integer blocks, `1` to `4096` | `64` | Server-side tracking range for deployed guns. |
+| `aaGunTrackingRange` | Integer blocks, `1` to `4096` | `128` | Server-side tracking range for AA guns. |
+
+These values control when the server sends the entity to clients. They are read
+while entity types are registered, so restart the game or server after changing
+them.
+
 ### Damage Settings
 
 | Setting | Expected value | Default | Purpose |
@@ -112,10 +123,19 @@ These settings affect bullets, grenades, shells, rockets, and other shootable it
 | `newDamageSystemBlastToExplosionRadiusRatio` | Decimal number, `0.0` to `10.0` | `2.5` | Ratio between blast damage radius and the visual/block-breaking explosion radius. |
 | `shootableProximityTriggerFriendlyFire` | `true` or `false` | `false` | Allows proximity-triggered shootables to trigger from allies and cause friendly fire. |
 | `shootableDefaultRespawnTime` | Integer ticks, `0` or higher | `0` | Default maximum despawn time for shootables. `0` means no default despawn time. |
+| `lockOnRange` | Decimal number, blocks | `128.0` | Range used by lock-on missiles when searching for targets. |
+| `flakParticlesRange` | Integer blocks | `256` | Range for sending flak particle packets to clients. |
+| `entityHitParticleRange` | Decimal number, blocks | `64.0` | Range for sending entity-hit particle packets to clients. |
+| `blockHitParticleRange` | Decimal number, blocks | `64.0` | Range for sending block-hit particle packets to clients. |
+| `smokeParticlesCount` | Integer, `0` or higher | `50` | Number of smoke particles spawned per smoke particle packet. |
+| `smokeParticlesRange` | Decimal number, blocks | `32.0` | Range for sending smoke particle packets to clients. |
 
 The new damage-system reference settings are advanced balance controls. Change them
 when you want to rebalance a whole pack around `Mass` or `ExplosiveMass`, not when
 you only want to adjust one bullet or grenade.
+
+Particle range settings affect how far the server sends visual-effect packets. Larger
+values can increase network and client particle load on busy servers.
 
 ### Sound Settings
 
@@ -201,6 +221,16 @@ These settings only affect the local client. They do not change server rules.
 
 `loadAllModelsInCache` can use a lot of RAM and make resource reloads much slower
 when many content packs are installed.
+
+### Entity Rendering Settings
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `deployedGunRenderDistance` | Integer blocks, `1` to `4096` | `64` | Client-side visual render distance for deployed guns. |
+| `aaGunRenderDistance` | Integer blocks, `1` to `4096` | `128` | Client-side visual render distance for AA guns. |
+
+These settings only affect client-side rendering. On multiplayer, the server still
+controls whether the entity is tracked and synced through the common tracking range.
 
 ### Input Settings
 
