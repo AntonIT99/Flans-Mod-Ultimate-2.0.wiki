@@ -169,25 +169,26 @@ Damage fallback after reading:
 
 ### Detonation
 
-| Key | Format | Default | Purpose |
-| --- | --- | --- | --- |
-| `Fuse` | int | `0` | Detonation delay. `0` means no fuse condition. |
-| `DespawnTime` | int | `0` | Quiet despawn time. `0` means no despawn timeout. |
-| `ExplodeOnImpact` / `DetonateOnImpact` | bool | `false` | Detonate on hit. |
-| `LivingProximityTrigger` | float | `-1.0` | Mine/proximity trigger radius for living entities. |
-| `VehicleProximityTrigger` | float | `-1.0` | Mine/proximity trigger radius for driveables. |
-| `DamageToTriggerer` | float | `0.0` | Damage dealt to the triggering entity. |
-| `PrimeDelay` / `TriggerDelay` | int | `0` | Minimum delay before detonation can occur. |
-| `FireRadius` / `Fire` | float | `0.0` | Radius for spreading fire. |
-| `ExplosionBreaksBlocks` / `ExplosionsBreaksBlocks` / `ExplosionBreakBlocks` / `ExplosionsBreakBlocks` | bool | `true` | Whether the explosion can break blocks. |
-| `ExplosiveMass` | float kg TNT equivalent | `0.0` | Enables the new explosion system when greater than `0`. |
-| `ExplosionRadius` / `Explosion` | float | `0.0` | Explosion radius. |
-| `ExplosionPower` | float | `1.0` | Explosion power multiplier. |
-| `BlastRadius` | float | `0.0` | Blast radius. Also currently copied into `FragRadius`. |
-| `FragIntensity` | float | `0.0` | Fragment intensity. |
-| `FragType` | enum | `DEFAULT` | Fragment preset: `DEFAULT`, `LOW_FRAG`, `STD_FRAG`, `HIGH_FRAG`, `IED_SHRAPNEL`, `HE_SHELL`, `GP_BOMB`, `THICK_CASE`, `AIRBURST_AP`. |
-| `DropItemOnDetonate` | resource | `~` | Item to drop when detonating. |
-| `DetonateSound` | string | `""` | Detonation sound name. |
+| Key | Format | Default | Purpose                                                                                                                                           |
+| --- | --- | --- |---------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Fuse` | int | `0` | Detonation delay. `0` means no fuse condition.                                                                                                    |
+| `DespawnTime` | int | `0` | Quiet despawn time. `0` means no despawn timeout.                                                                                                 |
+| `ExplodeOnImpact` / `DetonateOnImpact` | bool | `false` | Detonate on hit.                                                                                                                                  |
+| `LivingProximityTrigger` | float | `-1.0` | Mine/proximity trigger radius for living entities.                                                                                                |
+| `VehicleProximityTrigger` | float | `-1.0` | Mine/proximity trigger radius for driveables.                                                                                                     |
+| `DamageToTriggerer` | float | `0.0` | Damage dealt to the triggering entity.                                                                                                            |
+| `PrimeDelay` / `TriggerDelay` | int | `0` | Minimum delay before detonation can occur.                                                                                                        |
+| `FireRadius` / `Fire` | float | `0.0` | Radius for spreading fire.                                                                                                                        |
+| `ExplosionBreaksBlocks` / `ExplosionsBreaksBlocks` / `ExplosionBreakBlocks` / `ExplosionsBreakBlocks` | bool | `true` | Whether the explosion can break blocks.                                                                                                           |
+| `ExplosiveMass` | float kg TNT equivalent | `0.0` | Enables the new explosion system when greater than `0`.                                                                                           |
+| `ExplosionRadius` / `Explosion` | float | `0.0` | Explosion radius.                                                                                                                                 |
+| `ExplosionPower` | float | `1.0` | Explosion power multiplier.                                                                                                                       |
+| `BlastRadius` | float | `0.0` | Blast radius.                                                                                                                                     |
+| `FragRadius` | float | `0.0` | Frag radius.                                                                                                                                      |
+| `FragIntensity` | float | `0.0` | Fragment intensity.                                                                                                                               |
+| `FragType` | enum | `DEFAULT` | Fragment preset: `DEFAULT`, `LOW_FRAG`, `STD_FRAG`, `SLEEVE_FRAG`, `HIGH_FRAG`, `IED_SHRAPNEL`, `HE_SHELL`, `GP_BOMB`, `THICK_CASE`, `AIRBURST_AP`. |
+| `DropItemOnDetonate` | resource | `~` | Item to drop when detonating.                                                                                                                     |
+| `DetonateSound` | string | `""` | Detonation sound name.                                                                                                                            |
 
 ### Explosion Damage
 
