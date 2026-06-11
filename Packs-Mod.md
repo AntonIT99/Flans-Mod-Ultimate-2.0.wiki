@@ -12,8 +12,9 @@ Packs" or `flansmodultimate_packs` and want to understand what it does.
 On startup, the Packs mod:
 
 - finds the content-pack folder used by Flan's Mod Ultimate;
-- extracts the bundled packs into that folder when they are not already installed;
-- writes a small hidden marker file so it knows which Packs mod version was used;
+- resolves the bundled packs version stored inside the Packs mod jar;
+- extracts the bundled packs into that folder when the resolved packs version is newer than the last extracted version;
+- writes a small hidden JSON state file in the game directory so the main mod knows when extraction is complete;
 - protects existing non-empty folders by moving them to a backup folder when needed.
 
 The Packs mod does not replace the main Flan's Mod Ultimate mod. It only provides
@@ -57,9 +58,11 @@ If the content-pack folder does not exist, the Packs mod creates it.
 
 If the folder exists but is empty, the Packs mod extracts the bundled packs into it.
 
-If the folder already contains packs and no Packs mod marker is present, the Packs
-mod assumes the folder may contain user-managed content. It moves the existing folder
-to a backup first, then creates a fresh folder for the bundled packs.
+If the folder already contains packs and the extraction state does not prove that
+the current bundled packs version was already extracted to this exact folder, the
+Packs mod assumes the folder may contain user-managed or outdated content. It moves
+the existing folder to a backup first, then creates a fresh folder for the bundled
+packs.
 
 The backup is named like:
 
@@ -67,29 +70,62 @@ The backup is named like:
 flan_backup_2026-06-11_18-30-00
 ```
 
-## Updating the Packs Mod
+## Extraction State
 
-When you install a different version of the Packs mod, it checks the marker file in
-the content-pack folder.
+The Packs mod stores extraction status in:
 
-If the folder contains packs from another Packs mod version, the old folder is moved
-to a versioned backup before the new bundled packs are extracted.
+```text
+.minecraft/.flansmod_packs_extraction_state.json
+```
+
+The file is in the game directory, not inside the `flan/` folder. It is internal
+metadata used for startup coordination between the Packs mod and the main mod.
+
+The state records:
+
+- the extraction protocol version;
+- whether extraction is `resolving`, `complete`, or `failed`;
+- the currently resolved bundled packs version;
+- the last successfully extracted bundled packs version;
+- the exact content-pack folder path used for extraction;
+- an update timestamp;
+- an error message when extraction failed.
+
+The main mod waits for this state file to report `complete` before loading content
+packs. If extraction reports `failed`, or if the state protocol is unsupported, the
+main mod stops waiting and logs the problem.
+
+## Updating Bundled Packs
+
+The extracted pack refresh is controlled by the bundled packs version, not by the
+Packs mod jar version. That version is stored inside the Packs mod jar at:
+
+```text
+flansmodultimate_packs/bundled_packs_version.txt
+```
+
+If the resolved bundled packs version is higher than the last extracted version,
+the Packs mod extracts the bundled packs again. If the content-pack folder already
+contains files, the old folder is moved to a backup before the new bundled packs are
+extracted.
 
 The backup is named like:
 
 ```text
-flan_backup_1.0-beta-3_2026-06-11_18-30-00
+flan_backup_2026-06-11_18-30-00
 ```
 
 This prevents older extracted packs from being mixed with newer ones.
 
 ## If Packs Are Already Installed
 
-If the folder already has the marker for the current Packs mod version, extraction is
-skipped. This avoids rewriting the same packs every time the game starts.
+If the extraction state says the current content-pack folder already has the current
+or newer bundled packs version, extraction is skipped. This avoids rewriting the
+same packs every time the game starts.
 
 If you want the Packs mod to install a clean copy again, remove or rename the current
-content-pack folder before starting the game. Keep a backup if you made manual edits.
+content-pack folder and remove `.minecraft/.flansmod_packs_extraction_state.json`
+before starting the game. Keep a backup if you made manual edits.
 
 ## Backups
 
@@ -125,7 +161,8 @@ that custom folder instead of `.minecraft/flan/`.
 ### My old packs disappeared
 
 Look for a folder named `flan_backup_...` next to the active content-pack folder. The
-Packs mod moves old or unmarked non-empty folders there instead of deleting them.
+Packs mod moves non-empty folders there when the extraction state does not match the
+current bundled packs version and content-pack folder path.
 
 ### A server says content is missing
 

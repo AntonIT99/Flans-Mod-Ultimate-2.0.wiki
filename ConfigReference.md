@@ -508,6 +508,8 @@ Inherits `ShootableType` and `InfoType`.
 | `FlashEffectsLevel` | int | `0` | Flash effect amplifier. |
 | `SmokeTime` | int | `0` | Smoke duration after detonation. |
 | `SmokeParticles` | string | `explode` | Smoke particle type. |
+| `SmokeParticleType` | string | `explode` | Smoke particle type. |
+| `SmokeParticlesCount` | int | common config `smokeParticlesCount` | Smoke particle count. |
 | `SmokeRadius` | float | `5.0` | Radius for smoke effects. |
 | `SmokeEffect` | effect line | none | Potion effects applied in smoke. Ambient/visible default to `false`. |
 
