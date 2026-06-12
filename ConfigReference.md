@@ -88,6 +88,7 @@ Inherited by every concrete type.
 | `ModelScale` | float | `1.0` | Scale applied to the model. |
 | `TranslucentRendering` | bool | `false` | Enables translucent rendering mode. |
 | `AdditiveBlending` | bool | `false` | Enables additive blending for rendering. |
+| `DisableCulling` | bool | `false` | Forces face culling off for this type, overriding client culling defaults. |
 | `Colour` / `Color` | `int int int` | `255 255 255` | RGB color packed into the internal color field. |
 
 ### Loot, Recipes, And Drops

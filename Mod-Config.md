@@ -278,6 +278,21 @@ translucent regardless of these defaults.
 Disable a translucent default if a large pack has rendering issues or if you want a
 more opaque-looking item type by default.
 
+### Culling Defaults
+
+These options choose whether certain item types use face culling by default.
+Disable one only for content that needs double-sided model faces. Content files
+with `DisableCulling true` force culling off regardless of these defaults.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `alwaysEnableArmorsCullingByDefault` | `true` or `false` | `false` | Uses face culling by default for armors. |
+| `alwaysEnableGunsCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for guns. |
+| `alwaysEnableGrenadesCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for grenades. |
+| `alwaysEnableBulletsCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for bullets. |
+| `alwaysEnableAttachmentsCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for attachments. |
+| `alwaysEnableAAGunsCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for AA guns. |
+
 ## Content Loading Config
 
 File: `config/flansmodultimate-content-loading.properties`
