@@ -1,5 +1,7 @@
 # Packs Mod
 
+https://drive.google.com/file/d/1DtfY9VI1buBF2DEbcp3vFmibzVp04SQe/view?usp=sharing
+
 The Flan's Mod Ultimate Packs mod is an optional companion mod for Flan's Mod
 Ultimate 2.0. It installs the bundled content packs for you by copying them into
 the content-pack folder used by the main mod.
