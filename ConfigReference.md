@@ -503,16 +503,31 @@ Inherits `ShootableType` and `InfoType`.
 | `FlashSound` | sound | `~` | Flash sound. |
 | `FlashDamageEnable` | bool | `false` | Enables flash damage. |
 | `FlashDamage` | float | `0.0` | Flash damage. |
-| `FlashEffects` | bool | `false` | Enables flash potion effect behavior. |
-| `FlashEffectsID` | int | `0` | Flash effect id. |
-| `FlashEffectsDuration` | int | `0` | Flash effect duration. |
-| `FlashEffectsLevel` | int | `0` | Flash effect amplifier. |
+| `FlashEffects` | bool | `false` | Enables the configured flash potion effects. Effects are applied by the flash-damage path, so `FlashDamageEnable` must also be enabled. |
+| `FlashEffectsID` / `AddFlashEffect` | effect line, repeatable | none | Adds a flash potion effect. The keys are exact aliases and may be repeated or mixed. Omitted duration and amplifier use `FlashEffectsDuration` and `FlashEffectsLevel`; ambient/visible default to `false`. |
+| `FlashEffectsDuration` | int | `0` | Default duration for flash effect lines that omit duration. |
+| `FlashEffectsLevel` | int | `0` | Default amplifier for flash effect lines that omit amplifier. |
 | `SmokeTime` | int | `0` | Smoke duration after detonation. |
 | `SmokeParticles` | string | `explode` | Smoke particle type. |
 | `SmokeParticleType` | string | `explode` | Smoke particle type. |
 | `SmokeParticlesCount` | int | common config `smokeParticlesCount` | Smoke particle count. |
 | `SmokeRadius` | float | `5.0` | Radius for smoke effects. |
 | `SmokeEffect` | effect line | none | Potion effects applied in smoke. Ambient/visible default to `false`. |
+
+Flash effects use the standard effect-line format and support multiple entries:
+
+```text
+FlashEffects true
+FlashDamageEnable true
+FlashEffectsDuration 100
+FlashEffectsLevel 0
+
+FlashEffectsID 15
+FlashEffectsID 2 200 1
+AddFlashEffect 18 80 0
+```
+
+In this example, the first effect inherits duration `100` and amplifier `0`. Values supplied on an individual line override those defaults. `FlashEffectsID` and `AddFlashEffect` behave identically.
 
 ### Deployable Bag
 
@@ -847,6 +862,11 @@ Inherits `InfoType`.
 
 ## `DriveableType`
 
-Extends `PaintableType`, but it is not currently registered in `EnumType` and has no `read(...)` override.
+Extends `PaintableType` and inherits its parameters along with the shared `InfoType` parameters. It also reads driveable-specific parameters for seats, parts, weapons, movement, sounds, collision meshes, and particle emitters.
 
-If it is wired into loading later, it will inherit `PaintableType` and `InfoType` parameters. The fields currently present in the class, such as locked-on sounds, bullet detection radius, and flares, are not read from `.txt` files yet.
+### Particle Emitters
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `EmittersRequireOccupant` | bool | `true` | When enabled, configured emitters only produce particles while at least one entity is mounted in the driver seat, a passenger seat, or directly on the driveable. Set to `false` to allow unoccupied driveables to emit particles. |
+| `AddParticle` / `AddEmitter` | `particle rate origin extents velocity minThrottle maxThrottle minHealth maxHealth part` | none | Adds a particle emitter. The occupant requirement does not require movement; an occupied driveable may emit while stationary when its throttle and health ranges allow it. |
