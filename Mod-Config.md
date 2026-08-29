@@ -50,9 +50,32 @@ server.
 | `disableCrosshairForGuns` | `true` or `false` | `true` | Hides the normal crosshair while holding guns, except melee weapons. |
 | `explosionBreakBlocks` | `true` or `false` | `true` | Allows Flan's Mod explosions to break blocks. |
 | `flanExplosionsDropBlocks` | `true` or `false` | `true` | Makes blocks broken by Flan's Mod explosions drop items. This only matters if explosions can break blocks. |
+| `defaultVehicleEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created vehicles. An invalid or incompatible value falls back to automatic selection. |
+| `defaultPlaneEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created planes. An invalid or incompatible value falls back to automatic selection. |
+| `defaultMechaEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created mechas. An invalid or incompatible value falls back to automatic selection. |
 | `bonusRegenAmount` | Integer, `0` to `1000` | `0` | Adds extra player health regeneration. Use with increased max health setups. |
 | `bonusRegenTickDelay` | Integer ticks, `0` to `1000` | `80` | Delay between bonus regeneration heals. Minecraft runs 20 ticks per second; vanilla natural regen uses `80`. |
 | `bonusRegenFoodLimit` | Integer, `0` to `20` | `18` | Food level required before bonus regeneration can happen. |
+
+### Default Engine Selection
+
+The three `default*Engine` settings accept an engine's item shortname or item ID,
+with or without its namespace, for example `advCPU`, `flansmod:advCPU`, or
+`otherpack:advCPU`. They only affect automatic engine assignment; an engine already
+saved on a driveable is kept when it is valid.
+
+For a vehicle, plane, or mecha with no valid saved engine, the mod selects an engine
+in this order:
+
+1. The driveable content file's `Engine` parameter.
+2. The matching global `defaultVehicleEngine`, `defaultPlaneEngine`, or `defaultMechaEngine` setting.
+3. The fastest eligible engine from the driveable's own content pack.
+4. The eligible official-pack engine closest to `EngineSpeed 1`, when official packs are loaded.
+5. The eligible engine from any loaded content pack closest to `EngineSpeed 1`.
+
+Empty, missing, invalid, or incompatible values fall through to the next rule. An
+eligible default engine must be an `ENGINE` part, set `CanBeDefaultEngine true`, not
+use RF power, and include the relevant driveable kind in `WorksWith`.
 
 ### Entity Tracking Settings
 

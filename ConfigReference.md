@@ -824,9 +824,12 @@ Inherits `InfoType`.
 | `UseRF` / `UseRFPower` | bool | `false` | Uses RF power instead of Flan's Mod fuel. |
 | `RFDrawRate` | int | `1` | RF draw per tick. |
 | `Fuel` | int | `0` | Fuel amount for fuel parts. |
+| `WorksWith` | one or more of `plane`, `vehicle`, `mecha` | all three | Restricts the driveable kinds the part can power and for which it can be selected as a default engine. |
+| `CanBeDefaultEngine` | bool | `true` | Allows an engine to be selected automatically or through a configured default-engine override. |
 | `PartBoxRecipe` | current parser starts amount/item pairs at the third token | none | Part box recipe ingredients. The first two tokens after the key are currently skipped by code. |
 
-`WorksWith` exists in commented-out code and is not currently read.
+RF engines are not eligible for automatic/default-engine selection, even when
+`CanBeDefaultEngine` is enabled.
 
 ## `ToolType`
 
@@ -863,6 +866,18 @@ Inherits `InfoType`.
 ## `DriveableType`
 
 Extends `PaintableType` and inherits its parameters along with the shared `InfoType` parameters. It also reads driveable-specific parameters for seats, parts, weapons, movement, sounds, collision meshes, and particle emitters.
+
+### Engine Selection
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `Engine` | Engine item shortname or ID | empty | Manually selects this driveable's default engine. A valid value has highest priority over common-config defaults and automatic selection. |
+
+`Engine` accepts a shortname or item ID with or without a namespace, such as
+`advCPU`, `flansmod:advCPU`, or `otherpack:advCPU`. Empty, missing, invalid, or
+incompatible values use the normal default-engine rules. The selected engine must
+still be eligible: an `ENGINE` part with `CanBeDefaultEngine true`, no RF power, and
+a matching `WorksWith` entry.
 
 ### Particle Emitters
 
