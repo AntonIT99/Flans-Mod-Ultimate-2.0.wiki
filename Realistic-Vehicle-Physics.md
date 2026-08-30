@@ -19,7 +19,7 @@ changed its meaning, its unit, or its default.
 - [Parameter reference](#parameter-reference)
 - [Activation rules](#activation-rules)
 - [Precedence and fallbacks](#precedence-and-fallbacks)
-- [Global speed scale](#global-speed-scale)
+- [Speed scales](#speed-scales)
 - [Engine parts](#engine-parts)
 - [Derived values](#derived-values)
 - [Item tooltips](#item-tooltips)
@@ -42,7 +42,8 @@ Every real-world speed therefore converts to Minecraft units as:
 blocksPerTick = kmh / 3.6 / 20 = kmh / 72
 ```
 
-and is then multiplied by the global `realisticVehicleSpeedScale`.
+and is then multiplied by the speed scale for that class of driveable,
+`realisticPlaneSpeedScale` or `realisticGroundVehicleSpeedScale`.
 
 All `Real*` values are stored exactly as authored, in the units their key name
 declares. Scaling happens only at the moment a speed is converted for use; the
@@ -90,7 +91,7 @@ this mod: `RealEnginePowerKw` < `RealEnginePowerHp` < `RealEnginePowerPS`.
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `RealWingSpanM` | metres | yes | no | aircraft profile | greater than `0`, finite | Legacy roll response from `RollLeftSpeed` / `RollRightSpeed`. |
+| `RealWingSpanM` | metres | yes | no | aircraft profile, induced drag | greater than `0`, finite | Legacy roll response from `RollLeftSpeed` / `RollRightSpeed`, and drag without an induced term. |
 | `RealWingAreaM2` | square metres | yes | no | aircraft profile | greater than `0`, finite | Legacy lift. The legacy `WingArea` key is **not** used as a substitute. |
 | `RealClimbRateMs` | metres per second | yes | no | aircraft profile (calibration only) | greater than `0`, finite | A permissive default excess-lift allowance. |
 
@@ -262,27 +263,42 @@ reverse speed rather than scaling it, so `MaxNegativeThrottle` is never applied
 twice. A vehicle with `MaxNegativeThrottle 0` has deliberately disabled reverse,
 and no real-world value can re-enable it.
 
-## Global Speed Scale
+## Speed Scales
 
 File: `config/flansmodultimate-common.toml`
 
 ```toml
 ["Vehicle Physics Settings"]
-    realisticVehicleSpeedScale = 1.0
-    realisticAircraftReferenceSpeedScale = 0.5
-    realisticAircraftThrottleResponse = 1.0
+    forceLegacyPlanePhysics = false
+    forceLegacyVehiclePhysics = false
+    realisticPlaneSpeedScale = 1.0
+    realisticGroundVehicleSpeedScale = 1.0
+    realisticAircraftReferenceSpeedScale = 0.25
+    realisticAircraftThrottleResponse = 3.0
+    maxPlaneSpeedKmh = 10000.0
+    maxVehicleSpeedKmh = 10000.0
 ```
 
 | Setting | Expected value | Default | Range |
 | --- | --- | --- | --- |
-| `realisticVehicleSpeedScale` | decimal | `1.0` | `0.05` to `10.0` |
-| `realisticAircraftReferenceSpeedScale` | decimal | `0.5` | `0.1` to `2.0` |
-| `realisticAircraftThrottleResponse` | decimal | `1.0` | `0.25` to `5.0` |
+| `forceLegacyPlanePhysics` | boolean | `false` | `true` / `false` |
+| `forceLegacyVehiclePhysics` | boolean | `false` | `true` / `false` |
+| `realisticPlaneSpeedScale` | decimal | `1.0` | `0.1` to `1.0` |
+| `realisticGroundVehicleSpeedScale` | decimal | `1.0` | `0.1` to `1.0` |
+| `realisticAircraftReferenceSpeedScale` | decimal | `0.25` | `0.05` to `1.0` |
+| `realisticAircraftThrottleResponse` | decimal | `3.0` | `1.0` to `5.0` |
+| `maxPlaneSpeedKmh` | decimal | `10000.0` | `1.0` to `100000.0` |
+| `maxVehicleSpeedKmh` | decimal | `10000.0` | `1.0` to `100000.0` |
+
+Aircraft and ground vehicles carry their own independent scale, so the two
+classes can be tuned against each other. Marine craft are ground vehicles here,
+so they follow `realisticGroundVehicleSpeedScale`. Mechas have no real-world
+profile of their own and are never scaled.
 
 Effective conversion:
 
 ```text
-effectiveBlocksPerTick = (realMaxSpeedKmh / 72) * realisticVehicleSpeedScale
+effectiveBlocksPerTick = (realMaxSpeedKmh / 72) * classSpeedScale
 ```
 
 | Value | Meaning |
@@ -296,9 +312,43 @@ Only speeds are scaled. Mass, engine power, thrust, wing span, wing area, slope
 and draft are never scaled. Vehicles that declare no real-world parameters are
 unaffected at any setting.
 
-The setting is server-authoritative and is synchronized to clients along with the
-rest of the common config, so item tooltips on a multiplayer server show the
+Every speed a class owns follows its scale together — top speed, reverse speed,
+climb rate, the derived reference airspeed and the wheel look-ahead — so a
+slowed aircraft still takes off and stalls at sensible fractions of its own
+reduced top speed instead of becoming unflyable.
+
+The settings are server-authoritative and are synchronized to clients along with
+the rest of the common config, so item tooltips on a multiplayer server show the
 server's effective values rather than the client's local file.
+
+### Global Legacy Overrides
+
+`forceLegacyPlanePhysics` and `forceLegacyVehiclePhysics` take precedence over
+all other movement settings for their respective classes. When enabled, the
+runtime ignores the selected class's `Real*` movement profile, independent speed
+scale and hard speed cap, and restores the legacy movement clamp, wheel
+look-ahead and flotation behaviour. The vehicle switch also bypasses real-world
+drive type, reverse speed, slope, draft and cornering loss; the plane switch
+bypasses derived fixed-wing propulsion, lift, control authority, manoeuvre drag
+and stall behaviour. Damage and health features are outside movement physics and
+are not disabled.
+
+### Enforced Speed Ceilings
+
+`maxPlaneSpeedKmh` and `maxVehicleSpeedKmh` are a different mechanism from the
+scales. A scale changes what a driveable's top speed *is*; a ceiling refuses to
+let anything travel faster than a fixed figure, whichever path produced its
+velocity. They therefore apply to every plane and vehicle — legacy driveables,
+helicopters, VTOL and six-DOF craft included — not only to types running a
+real-world profile.
+
+The ceiling scales the whole velocity vector, so the direction of travel is
+preserved rather than being clipped per axis, and it is completely inert while a
+driveable is slower than the ceiling. The defaults are high enough that they
+never engage; lower one to rein in a pack that authors absurd speeds.
+
+They are unrelated to the internal movement clamp, which is an integration
+safety bound against runaway velocity and is not configurable.
 
 The aircraft reference-speed scale is applied to the physical wing-loading result
 before the existing 45%-of-top-speed playability cap:
@@ -310,9 +360,9 @@ effectiveReferenceSpeed = min(
     effectiveTopSpeed * 0.45)
 ```
 
-At the default `0.5`, an aircraft with a physical reference speed of `138 km/h`
-supports its weight at `69 km/h`. This one effective reference speed drives lift,
-stall-like behaviour, and wheel release during takeoff. Derived aircraft therefore
+At the default `0.25`, an aircraft with a physical reference speed of `138 km/h`
+supports its weight at `35 km/h`. This one effective reference speed drives lift,
+stall-like behaviour, stall recovery, and wheel release during takeoff. Derived aircraft therefore
 do not also apply the legacy `TakeoffSpeed` threshold. Set the value to `1.0` for
 the unscaled physical result. Legacy aircraft, helicopters, VTOL, and six-DOF craft
 are unaffected. A derived plane's item tooltip shows the resulting value as
@@ -330,7 +380,7 @@ thrust = (propellerEfficiency * power / airspeed) * throttle^n
 It exists because a throttle lever and a speed readout do not have a linear
 relationship in reality, and some servers would rather they did.
 
-At the default `1.0` the lever meters **engine power**, exactly as a real
+At `1.0` the lever meters **engine power**, exactly as a real
 throttle does: half throttle is half of the rated output. Since level-flight drag
 power rises with the *cube* of airspeed, thrust balances drag at
 
@@ -349,7 +399,7 @@ physical.
 
 For a Bf 109 G-10 (3280 kg, 1800 PS, 685 km/h):
 
-| Throttle | `n = 1.0` (default, power-linear) | `n = 2.0` | `n = 3.0` (speed-linear) |
+| Throttle | `n = 1.0` (power-linear) | `n = 2.0` | `n = 3.0` (default, speed-linear) |
 | --- | --- | --- | --- |
 | 10% | 318 km/h (46%) | 149 km/h (22%) | 69 km/h (10%) |
 | 25% | 432 km/h (63%) | 272 km/h (40%) | 171 km/h (25%) |
@@ -361,10 +411,34 @@ Top speed at full throttle is identical in every case; only the shape of the
 lever in between changes. Values below `1.0` reach high speed sooner still.
 Legacy aircraft, helicopters, VTOL, and six-DOF craft are unaffected.
 
-One modelling caveat at low settings: the derived drag model is parasitic only
-(`k * v^2`) and has no induced-drag term, so it has no minimum-power speed. Below
-roughly 10% throttle it is therefore optimistic — a real aircraft at that power
-would be descending rather than holding level flight.
+The figures above assume level flight against the full drag model. The drag
+curve has a genuine minimum-power speed, so a low throttle setting is held
+honestly rather than optimistically; see
+[How aircraft drag works](#how-aircraft-drag-works).
+
+### The Throttle Lever
+
+Holding the throttle key moves the lever progressively faster the longer it is
+held: the authored per-tick step is multiplied from half at the moment of the
+press up to a maximum reached after 30 ticks. A tap is therefore a fine nudge,
+while a long hold sweeps the whole range in a few seconds instead of tens of
+them. Every tick applies its own fractional step, so the lever never moves in
+visible jumps.
+
+| Driveable | Keys | Base step | Full sweep |
+| --- | --- | --- | --- |
+| Aircraft | **Space** / **Left Ctrl** | 0.2% per tick | ~3.9 s |
+| Ground vehicles | **Q** / **E** | 1% per tick | ~2.0 s |
+
+Aircraft ramp further, to eight times the base step, because their authored step
+is very fine; ground vehicles reach four times theirs. The ramp restarts whenever
+the lever is released or reversed, and, on a ground vehicle, whenever the lever
+passes through zero, so the change from drive to reverse is never made at sweep
+speed. Holding both keys at once holds the lever still.
+
+The ground-vehicle lever travels on its own fine step rather than the momentary
+**W** / **S** pedal rate, so every setting in the range is reachable. This
+applies to all driveables, including those on legacy physics.
 
 ## Engine Parts
 
@@ -404,9 +478,10 @@ Computed per tick from those, using the current speed scale:
 | Effective top speed | blocks per tick |
 | Effective reverse speed | blocks per tick |
 | Available acceleration | Falls with speed, reaching zero exactly at top speed |
-| Reference airspeed | Stall-like speed from wing loading, globally scaled, then clamped for playability |
+| Reference airspeed | Stall-like speed from wing loading, scaled, then clamped for playability |
 | Lift fraction | Rises with the square of airspeed |
-| Control authority | Normalized against the aircraft's own top speed |
+| Control authority | Normalized against the aircraft's own top speed, then scaled per axis |
+| Aerodynamic drag | Parasitic plus induced, calibrated to balance thrust at top speed |
 
 ### How Ground Acceleration Works
 
@@ -424,6 +499,88 @@ Because the two forces balance exactly at `RealMaxSpeedKmh` by construction, the
 vehicle approaches its top speed smoothly and can never overshoot it. Gear
 ratios, engine RPM and tyre models are deliberately not simulated; a single
 acceleration ceiling stands in for the grip and gearing limits instead.
+
+Steering also consumes forward speed. The current yaw rate and speed imply a
+lateral cornering acceleration; a bounded share is paid as longitudinal tyre or
+track scrub. A gentle bend therefore has a small cost, while holding full steer
+at speed prevents a vehicle from cornering forever at its straight-line maximum.
+
+### How Aircraft Drag Works
+
+An aircraft pays two kinds of drag, and both are needed. Parasitic drag rises
+with the square of airspeed; induced drag — what the wing pays for making lift —
+falls with it, and dominates at cruise:
+
+```text
+D(v) = k_parasitic * v²  +  k_induced / v²
+k_induced   = 2 * W² / (rho * pi * span² * e)      with e = 0.75
+k_parasitic chosen so D(topSpeed) equals available thrust
+```
+
+Calibrating the parasitic term against thrust at top speed keeps
+`RealMaxSpeedKmh` authoritative exactly as it is for ground vehicles, while the
+induced term supplies the drag the aircraft actually feels everywhere below it.
+Total drag is therefore a bucket curve with its minimum around a third of top
+speed, which is where a real airframe's maximum-endurance speed sits.
+
+`RealWingSpanM` is what makes this work; an aircraft that declares no span falls
+back to the parasitic term alone.
+
+Two guards keep it well behaved. The induced term may claim at most half the
+thrust budget at top speed, so a heavy short-span airframe still has a sane top
+speed, and below 12% of top speed it is held flat and faded out rather than
+diverging toward standstill.
+
+A closed throttle additionally guarantees a minimum deceleration, standing in for
+the drag of an idled or windmilling propeller disc, which the authored data
+cannot express. It is gated on the lever rather than on thrust, because low
+thrust at low speed is ordinary cruise, not coasting.
+
+### Ground Handling
+
+While an aircraft is on its wheels it tracks its nose in the horizontal plane
+only, and the vertical axis is left entirely to gravity, lift and the suspension.
+The undercarriage adds rolling resistance, and wheel braking on top of it once
+the throttle is closed, so a landing roll actually comes to a stop. Below walking
+pace with the throttle shut the aircraft is parked outright.
+
+### Stall Behaviour
+
+Below 90% of the reference airspeed a nose-high aircraft lowers its own nose,
+scaled by both how slow it is and how steeply it is pointed up. The correction is
+a bias, not a takeover: the pilot keeps full authority, it never raises the nose,
+and it never pushes past level. It stands in for the angle of attack the derived
+model does not carry, and it makes hanging on the propeller until the aircraft
+mushes into the ground impossible.
+
+### Control Authority
+
+Control authority is normalized against the aircraft's own top speed rather than
+the legacy fixed breakpoints, which assumed a two-blocks-per-tick top speed and
+dropped authority to zero above three — the reason fast aircraft used to become
+uncontrollable. It builds from zero at a standstill, peaks around a third of top
+speed, and tapers at high speed as the surfaces load up, without ever reaching
+zero.
+
+The three axes are scaled separately, because a real aircraft rolls fastest,
+pitches more slowly, and yaws slowest of all on the smallest surface. At full
+deflection and full authority a fighter with default handling modifiers rolls at
+about 100 degrees per second. The authored `RollLeftSpeed`, `LookUpSpeed`,
+`TurnLeftSpeed` and their counterparts are retained unchanged as trims on top,
+and the slew rate is scaled by the roll inertia factor derived from
+`RealWingSpanM` and `RealMassKg`, so a heavy long-winged aircraft responds more
+slowly than a light one.
+
+Changing attitude also costs airspeed. The derived model applies additional drag
+from the aircraft's actual angular rates, weighted most heavily for yaw (fuselage
+sideslip), then pitch, then roll. The loss rises with airspeed and persists while
+angular momentum is still carrying the aircraft through the manoeuvre.
+
+Mouse pitch and roll are normalized into the same stick range as the keyboard
+axes and pass through the same flap response. This fixes the former 20-degree
+direct mouse deflection versus roughly 9-degree steady key deflection. Keyboard
+pitch/roll remains active in mouse-control mode, so the two inputs can reinforce,
+cancel, or override each other without either receiving a larger authority.
 
 ## Item Tooltips
 
@@ -596,5 +753,5 @@ These are known and deliberate for the current implementation.
   a vehicle pushes entities or how impacts resolve.
 - **Very high speeds are untested in play.** Client interpolation, chunk loading
   ahead of the vehicle, and collision resolution above roughly 8 blocks per tick
-  have not been verified in a running game. Reduce `realisticVehicleSpeedScale`
-  if fast aircraft behave poorly on your server.
+  have not been verified in a running game. Reduce `realisticPlaneSpeedScale`,
+  or set `maxPlaneSpeedKmh`, if fast aircraft behave poorly on your server.

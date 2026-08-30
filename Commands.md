@@ -221,7 +221,7 @@ first. Output is visible only to the executing player.
 
 The report explains *why* a vehicle is on legacy or derived physics:
 
-- Active mode, vehicle category, the effective `realisticVehicleSpeedScale`, and
+- Active mode, vehicle category, the effective speed scale for that category, and
   `realisticAircraftReferenceSpeedScale`
 - Every authored `Real*` value, in its authored units
 - Whether each propulsion profile is complete, and which keys are missing if not

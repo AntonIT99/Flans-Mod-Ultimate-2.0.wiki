@@ -916,14 +916,14 @@ for angle conventions, precedence, penetration, damage, and explosion behavior.
 
 ### Real-World Physics Keys
 
-All keys below are optional. A key present without a value counts as not specified. Invalid values are reported as content-pack errors and ignored; they never abort loading and never activate a subsystem. See [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics) for activation rules, precedence, and the global speed scale.
+All keys below are optional. A key present without a value counts as not specified. Invalid values are reported as content-pack errors and ignored; they never abort loading and never activate a subsystem. See [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics) for activation rules, precedence, and the speed scales.
 
 Common, read on every driveable:
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `RealMassKg` | float kilograms, greater than `0` | ~ | Real vehicle mass. Required by both propulsion profiles and independently used by `UseRealisticVehicleHealth`. Unrelated to the legacy projectile/vehicle `Mass` key, which keeps its own meaning. |
-| `RealMaxSpeedKmh` | float km/h, greater than `0` | ~ | Real top speed. Authoritative terminal speed when a profile is active. Converts as `kmh / 72` blocks per tick, then multiplied by `realisticVehicleSpeedScale`. Unrelated to the legacy `MaxSpeed` key, which stays in blocks per tick. |
+| `RealMaxSpeedKmh` | float km/h, greater than `0` | ~ | Real top speed. Authoritative terminal speed when a profile is active. Converts as `kmh / 72` blocks per tick, then multiplied by `realisticPlaneSpeedScale` or `realisticGroundVehicleSpeedScale`. Unrelated to the legacy `MaxSpeed` key, which stays in blocks per tick. |
 | `RealEnginePowerKw` | float kilowatts, greater than `0` | ~ | Reference shaft power. Multiplied by the installed engine part's `EngineSpeed` at runtime. Unrelated to `PartType.EnginePower`. |
 | `RealEnginePowerHp` | float mechanical horsepower, greater than `0` | ~ | Same field as `RealEnginePowerKw`, in horsepower. Converted to kilowatts on read (`1 hp = 0.745699872 kW`). |
 | `RealEnginePowerPS` | float metric horsepower (Pferdestärke), greater than `0` | ~ | Same field as `RealEnginePowerKw`, in PS. Converted to kilowatts on read (`1 PS = 0.73549875 kW`). If more than one of `RealEnginePowerKw`/`RealEnginePowerHp`/`RealEnginePowerPS` is declared, priority follows that order, so `RealEnginePowerPS` wins over the other two. |

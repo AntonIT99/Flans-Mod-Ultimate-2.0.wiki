@@ -97,6 +97,7 @@ them.
 | `armshotDamageModifier` | Decimal number | `0.7` | Multiplies damage for arm hits. |
 | `legshotModifier` | Decimal number | `0.8` | Multiplies damage for leg hits. |
 | `vehicleWheelSeatExplosionModifier` | Decimal number, `0.0` to `1.0` | `1.0` | Reduces explosion damage when the explosion hits a vehicle wheel or seat. |
+| `driveableCollisionsBreakBlocks` | `true` or `false` | `false` | Allows collision points on crashing or ramming driveables to destroy breakable terrain. Protection-mod break events are respected, containers and unbreakable blocks are never removed, and aircraft still take impact damage when this is disabled. |
 
 Values above `1.0` increase damage. Values below `1.0` reduce damage.
 
@@ -225,24 +226,49 @@ Use namespaced block IDs such as `minecraft:barrel` or `yourmod:ammo_crate`.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `realisticVehicleSpeedScale` | decimal from `0.05` to `10.0` | `1.0` | Scales real-world vehicle speeds declared with `RealMaxSpeedKmh` and `RealMaxReverseSpeedKmh`. |
-| `realisticAircraftReferenceSpeedScale` | decimal from `0.1` to `2.0` | `0.5` | Scales the wing-loading-derived reference airspeed for real-world fixed-wing aircraft. Affects takeoff, low-speed lift, and stall-like behaviour together. |
-| `realisticAircraftThrottleResponse` | decimal from `0.25` to `5.0` | `1.0` | Exponent applied to the throttle lever before it scales derived fixed-wing thrust. `1.0` is the physical value: the lever meters engine power, so half throttle is half power and about 79% of top speed. `3.0` instead makes the lever linear in speed, at the cost of only an eighth of rated power at half throttle. Top speed at full throttle is unchanged either way. |
+| `forceLegacyPlanePhysics` | `true` / `false` | `false` | Forces every aircraft to ignore all `Real*` movement parameters and global movement tuning, including derived propulsion, lift, controls, manoeuvre drag, draft, speed scaling, speed caps, and expanded movement look-ahead/clamps. |
+| `forceLegacyVehiclePhysics` | `true` / `false` | `false` | The same legacy movement override for every ground and water vehicle; derived propulsion, cornering loss, drive type, reverse/slope/draft overrides, scaling, caps, and expanded movement look-ahead/clamps are bypassed. |
+| `realisticPlaneSpeedScale` | decimal from `0.1` to `1.0` | `1.0` | Scales the real-world speeds of aircraft, declared with `RealMaxSpeedKmh` and `RealMaxReverseSpeedKmh`. |
+| `realisticGroundVehicleSpeedScale` | decimal from `0.1` to `1.0` | `1.0` | The same, for ground and water vehicles, and independent of the aircraft scale. |
+| `realisticAircraftReferenceSpeedScale` | decimal from `0.05` to `1.0` | `0.25` | Scales the wing-loading-derived reference airspeed for real-world fixed-wing aircraft. Affects takeoff, low-speed lift, and stall-like behaviour together. |
+| `realisticAircraftThrottleResponse` | decimal from `1.0` to `5.0` | `3.0` | Exponent applied to the throttle lever before it scales derived fixed-wing thrust. `1.0` is the physical value: the lever meters engine power, so half throttle is half power and about 79% of top speed. `3.0` instead makes the lever linear in speed, at the cost of only an eighth of rated power at half throttle. Top speed at full throttle is unchanged either way. |
+| `maxPlaneSpeedKmh` | decimal from `1.0` to `100000.0` | `10000.0` | Absolute speed ceiling for aircraft. No plane may exceed it, whatever its pack or physics profile says. High enough by default to be inert. |
+| `maxVehicleSpeedKmh` | decimal from `1.0` to `100000.0` | `10000.0` | The same, for ground and water vehicles. |
 
 The mod treats one block as one metre and twenty ticks as one second, so km/h
-becomes blocks per tick as `kmh / 72`, then multiplied by this scale:
+becomes blocks per tick as `kmh / 72`, then multiplied by the scale belonging to
+that class of driveable:
 
 ```text
-effectiveBlocksPerTick = (realMaxSpeedKmh / 72) * realisticVehicleSpeedScale
+effectiveBlocksPerTick = (realMaxSpeedKmh / 72) * classSpeedScale
 ```
 
-`1.0` runs vehicles at their full real-world speed; `0.5` runs them at half
-speed. Only speeds are scaled: mass, engine power, thrust, wing area, slope, and
-draft are never scaled. Vehicles that declare no real-world parameters are
-unaffected at any setting.
+`1.0` runs a class at its full real-world speed; `0.5` runs it at half speed.
+Only speeds are scaled: mass, engine power, thrust, wing area, slope, and draft
+are never scaled. Driveables that declare no real-world parameters are
+unaffected at any setting, and mechas, which have no real-world profile of their
+own, are never scaled.
 
-This setting is synchronized to clients with the rest of the common config, so
-item tooltips on a server show the server's effective values. See
+Every real-world speed follows the class scale together — top speed, reverse
+speed, climb rate, the derived stall reference speed and the wheel look-ahead —
+so a slowed aircraft still takes off and stalls at sensible fractions of its own
+reduced top speed rather than becoming unflyable.
+
+The two hard caps are a different mechanism. A scale changes what a driveable's
+top speed *is*; a cap refuses to let anything travel faster than a fixed figure,
+whichever path produced its velocity, so it also covers legacy driveables,
+helicopters, VTOL, and six-DOF craft. It scales the whole velocity vector, so
+the direction of travel is preserved, and it does nothing at all while a
+driveable is slower than the ceiling.
+
+`forceLegacyPlanePhysics` and `forceLegacyVehiclePhysics` take precedence over
+every other movement setting in this section. They are migration and
+compatibility switches: content definitions and their `Real*` data are left
+untouched, but the selected class runs its legacy movement path globally. Damage
+and health settings are not movement physics and remain active.
+
+These settings are synchronized to clients with the rest of the common config,
+so item tooltips on a server show the server's effective values. See
 [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics)
 for the full parameter list.
 
