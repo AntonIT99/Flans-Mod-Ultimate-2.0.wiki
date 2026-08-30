@@ -243,6 +243,77 @@ See [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-
 and [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage)
 for the parameters themselves.
 
+## Flan Entity Administration
+
+### `/flansmodultimate entities <list|remove> <scope> [category]`
+
+**Permission:** Operator
+
+Lists or removes spawned Flan driveables and placed guns. This includes vehicles,
+planes, mechas, AA guns, and deployed guns. Removal is an administrative cleanup:
+removed AA and deployed guns do not drop their gun or ammunition items.
+
+Scopes:
+
+| Scope | Effect |
+| --- | --- |
+| `radius <blocks>` | Selects entities in the command source's current dimension whose position is within the non-negative radius. |
+| `dimension <dimension>` | Selects entities in one loaded dimension. The dimension uses a Minecraft resource ID such as `minecraft:overworld`, `minecraft:the_nether`, or a modded dimension ID. |
+| `world` | Selects entities across every loaded server dimension. |
+
+The optional `category` narrows the selection. If it is omitted, the command uses
+`all`.
+
+| Category | Selected entities |
+| --- | --- |
+| `all` | Every supported entity below. This is the default. |
+| `driveables` | All vehicles, planes, mechas, and any other driveable subclass. |
+| `vehicles` | Vehicles only. |
+| `planes` | Planes only. |
+| `mechas` | Mechas only. |
+| `aa_guns` | AA guns only. |
+| `deployed_guns` | Deployed guns only. |
+
+Accepted forms:
+
+```text
+/flansmodultimate entities list radius <blocks> [category]
+/flansmodultimate entities remove radius <blocks> [category]
+/flansmodultimate entities list dimension <dimension> [category]
+/flansmodultimate entities remove dimension <dimension> [category]
+/flansmodultimate entities list world [category]
+/flansmodultimate entities remove world [category]
+```
+
+Examples:
+
+```text
+# Find every supported entity within 100 blocks
+/flansmodultimate entities list radius 100
+
+# Remove only nearby deployed guns
+/flansmodultimate entities remove radius 50 deployed_guns
+
+# List planes in the Overworld
+/flansmodultimate entities list dimension minecraft:overworld planes
+
+# Remove all AA guns in the Nether
+/flansmodultimate entities remove dimension minecraft:the_nether aa_guns
+
+# Remove all loaded mechas across the server
+/flansmodultimate entities remove world mechas
+```
+
+List output includes the entity category, content-pack short name, runtime entity ID,
+coordinates, and dimension. Detail output is limited to the first 100 matches to
+avoid flooding chat; the final summary still reports the complete number of matches
+and a category breakdown.
+
+Minecraft only keeps entities in loaded chunks active. Dimension and world scopes
+therefore operate on currently loaded entities; they do not scan entity data stored
+in unloaded chunks. The radius scope is unsuitable for the dedicated-server console
+unless the command source has an intentional position and dimension.
+
 ## Console and Command Block Notes
 
 - Commands that call for the executing player (`/defaultammo`, several player teams
