@@ -14,6 +14,8 @@ A category is a named group with:
 
 - `items`: the short names of the items affected by the category.
 - `properties`: content-pack parameters to apply to all of those items.
+- `exceptions` (optional): properties that specific items of the category must not
+  receive. See [Exceptions](#exceptions).
 
 When the mod loads an item, it reads the item's normal content-pack `.txt` file and
 then applies matching category properties. For simple one-value settings, category
@@ -209,6 +211,64 @@ If an item belongs to several categories that set the same single-value property
 the later applied category wins. Avoid putting the same item in several categories
 that edit the same value unless you are deliberately overriding something.
 
+## Exceptions
+
+Sometimes almost every item in a category should share the same value, but a few
+variants must keep their own. Instead of splitting the category, add an optional
+`exceptions` block.
+
+`exceptions` maps a property name to the list of items that must **not** receive
+that property. Those items still receive every other property of the category.
+
+```json
+{
+  "Panzerkampfwagen VI Ausf. H1 Tiger": {
+    "properties": {
+      "RealMassKg": 57250,
+      "RealEnginePowerPS": 650,
+      "RealMaxSpeedKmh": "45.4",
+      "DriveType": "TRACKED",
+      "RealMaxReverseSpeedKmh": "9.2",
+      "RealMaxSlopeDeg": "35"
+    },
+    "items": [
+      "44_tiger1h",
+      "tiger",
+      "tiger131",
+      "tigersnow"
+    ],
+    "exceptions": {
+      "RealMaxSpeedKmh": ["tiger131", "tigersnow"]
+    }
+  }
+}
+```
+
+In this example:
+
+- `44_tiger1h` and `tiger` receive all six properties;
+- `tiger131` and `tigersnow` receive everything except `RealMaxSpeedKmh`, so they
+  keep the speed written in their own content-pack file (or one set by another
+  category).
+
+Rules:
+
+- `exceptions` is optional. Category files without it keep working unchanged.
+- Keys are property names taken from `properties`. A key that does not exist in
+  `properties` simply does nothing.
+- Values are item short names. A single item may be written without brackets:
+  `"RealMaxSpeedKmh": "tiger131"`.
+- Property names and item names are matched case-insensitively.
+- An excepted item stays a member of the category. Only the listed property is
+  skipped for it.
+- Exceptions are per category. They do not block a property applied by a different
+  category, so if a default category also sets the same property, add the exception
+  there or override the value in your user category.
+
+Use exceptions for variants that differ in only one or two values, such as a snow
+skin with a different top speed, a captured vehicle with a different engine, or a
+single gun in a family with a different rate of fire.
+
 ## Default Categories and User Categories
 
 By default, the mod loads built-in categories from:
@@ -376,4 +436,5 @@ or generated assets.
 | A boolean property causes problems | Use `"true"` or `"false"` as a string, not raw JSON `true` or `false`. |
 | A multi-value property only partially works | Put the whole right-hand side in one string, such as `"AP 1 162 0 800 45"`. |
 | Default category behavior still applies | Override the same property in your user category, or set `useDefaultCategories=false`. |
+| A property still applies to an excepted item | Check that the `exceptions` key matches a key in `properties` and that the item short name is spelled the same as in `items`. Another category may also set that property. |
 | Your custom edits disappeared | Make sure you edited `config/flansmodultimate/*.json`, not `config/flansmodultimate/default/*.json`. |
