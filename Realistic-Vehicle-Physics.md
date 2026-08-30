@@ -269,11 +269,15 @@ File: `config/flansmodultimate-common.toml`
 ```toml
 ["Vehicle Physics Settings"]
     realisticVehicleSpeedScale = 1.0
+    realisticAircraftReferenceSpeedScale = 0.5
+    realisticAircraftThrottleResponse = 1.0
 ```
 
 | Setting | Expected value | Default | Range |
 | --- | --- | --- | --- |
 | `realisticVehicleSpeedScale` | decimal | `1.0` | `0.05` to `10.0` |
+| `realisticAircraftReferenceSpeedScale` | decimal | `0.5` | `0.1` to `2.0` |
+| `realisticAircraftThrottleResponse` | decimal | `1.0` | `0.25` to `5.0` |
 
 Effective conversion:
 
@@ -295,6 +299,72 @@ unaffected at any setting.
 The setting is server-authoritative and is synchronized to clients along with the
 rest of the common config, so item tooltips on a multiplayer server show the
 server's effective values rather than the client's local file.
+
+The aircraft reference-speed scale is applied to the physical wing-loading result
+before the existing 45%-of-top-speed playability cap:
+
+```text
+physicalReferenceSpeed = sqrt(2 * (mass / wingArea) * g / (airDensity * 1.4))
+effectiveReferenceSpeed = min(
+    physicalReferenceSpeed * realisticAircraftReferenceSpeedScale,
+    effectiveTopSpeed * 0.45)
+```
+
+At the default `0.5`, an aircraft with a physical reference speed of `138 km/h`
+supports its weight at `69 km/h`. This one effective reference speed drives lift,
+stall-like behaviour, and wheel release during takeoff. Derived aircraft therefore
+do not also apply the legacy `TakeoffSpeed` threshold. Set the value to `1.0` for
+the unscaled physical result. Legacy aircraft, helicopters, VTOL, and six-DOF craft
+are unaffected. A derived plane's item tooltip shows the resulting value as
+**Minimum Flight Speed**, in km/h.
+
+### Aircraft Throttle Response
+
+`realisticAircraftThrottleResponse` is the exponent `n` applied to the throttle
+lever before it scales derived fixed-wing thrust:
+
+```text
+thrust = (propellerEfficiency * power / airspeed) * throttle^n
+```
+
+It exists because a throttle lever and a speed readout do not have a linear
+relationship in reality, and some servers would rather they did.
+
+At the default `1.0` the lever meters **engine power**, exactly as a real
+throttle does: half throttle is half of the rated output. Since level-flight drag
+power rises with the *cube* of airspeed, thrust balances drag at
+
+```text
+speed = topSpeed * cbrt(throttle^n)
+```
+
+so half power still gives about 79% of top speed. This is why a real fighter
+cruises fast on a modest power setting and needs full emergency power only for
+the last few percent of its top speed.
+
+Raising `n` trades that realism for a tidier HUD. At `3.0` the exponent cancels
+the cube root and the lever becomes linear in **speed** — but the engine is then
+producing only an eighth of its rated power at half throttle, which is not
+physical.
+
+For a Bf 109 G-10 (3280 kg, 1800 PS, 685 km/h):
+
+| Throttle | `n = 1.0` (default, power-linear) | `n = 2.0` | `n = 3.0` (speed-linear) |
+| --- | --- | --- | --- |
+| 10% | 318 km/h (46%) | 149 km/h (22%) | 69 km/h (10%) |
+| 25% | 432 km/h (63%) | 272 km/h (40%) | 171 km/h (25%) |
+| 50% | 544 km/h (79%) | 432 km/h (63%) | 343 km/h (50%) |
+| 75% | 622 km/h (91%) | 568 km/h (83%) | 514 km/h (75%) |
+| 100% | 685 km/h (100%) | 685 km/h (100%) | 685 km/h (100%) |
+
+Top speed at full throttle is identical in every case; only the shape of the
+lever in between changes. Values below `1.0` reach high speed sooner still.
+Legacy aircraft, helicopters, VTOL, and six-DOF craft are unaffected.
+
+One modelling caveat at low settings: the derived drag model is parasitic only
+(`k * v^2`) and has no induced-drag term, so it has no minimum-power speed. Below
+roughly 10% throttle it is therefore optimistic — a real aircraft at that power
+would be descending rather than holding level flight.
 
 ## Engine Parts
 
@@ -334,7 +404,7 @@ Computed per tick from those, using the current speed scale:
 | Effective top speed | blocks per tick |
 | Effective reverse speed | blocks per tick |
 | Available acceleration | Falls with speed, reaching zero exactly at top speed |
-| Reference airspeed | Stall-like speed from wing loading, clamped for playability |
+| Reference airspeed | Stall-like speed from wing loading, globally scaled, then clamped for playability |
 | Lift fraction | Rises with the square of airspeed |
 | Control authority | Normalized against the aircraft's own top speed |
 

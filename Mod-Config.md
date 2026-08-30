@@ -226,6 +226,8 @@ Use namespaced block IDs such as `minecraft:barrel` or `yourmod:ammo_crate`.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `realisticVehicleSpeedScale` | decimal from `0.05` to `10.0` | `1.0` | Scales real-world vehicle speeds declared with `RealMaxSpeedKmh` and `RealMaxReverseSpeedKmh`. |
+| `realisticAircraftReferenceSpeedScale` | decimal from `0.1` to `2.0` | `0.5` | Scales the wing-loading-derived reference airspeed for real-world fixed-wing aircraft. Affects takeoff, low-speed lift, and stall-like behaviour together. |
+| `realisticAircraftThrottleResponse` | decimal from `0.25` to `5.0` | `1.0` | Exponent applied to the throttle lever before it scales derived fixed-wing thrust. `1.0` is the physical value: the lever meters engine power, so half throttle is half power and about 79% of top speed. `3.0` instead makes the lever linear in speed, at the cost of only an eighth of rated power at half throttle. Top speed at full throttle is unchanged either way. |
 
 The mod treats one block as one metre and twenty ticks as one second, so km/h
 becomes blocks per tick as `kmh / 72`, then multiplied by this scale:
