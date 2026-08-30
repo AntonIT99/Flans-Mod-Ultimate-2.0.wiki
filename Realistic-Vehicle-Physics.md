@@ -359,8 +359,14 @@ acceleration ceiling stands in for the grip and gearing limits instead.
 
 Hold **Shift** over a driveable item. The tooltip shows the physics the vehicle
 is *actually* using, read from the same resolver the simulation uses, so the two
-cannot disagree. Values are grouped in three tiers: authored real-world values at
-the top level, derived and Minecraft-effective values indented beneath.
+cannot disagree.
+
+The tooltip only shows authored real-world source values and the independently
+usable overrides. It deliberately does **not** show derived or Minecraft-effective
+values — converted speeds, ratios such as power-to-weight or wing loading,
+reference airspeed, or geometry derived from the collision box and wheel
+positions. Those stay fully available through [`/vehiclephysics`](#debugging),
+which reads the same resolved physics; the tooltip is meant to stay short.
 
 When configured, the same tooltip also shows nominal hull/turret/part armour,
 authored plate slopes, normalized-health status, derived total HP, and per-part HP
@@ -374,20 +380,11 @@ Physics: Real-world derived
 Mass (kg): 2890
 Engine Power (kW): 993
 Max Speed (km/h): 635
-  Effective Speed (blocks/tick): 8.82
-  Power / Mass (kW/kg): 0.344
 Wing Span (m): 11.23
 Wing Area (m²): 22.48
 Climb Rate (m/s): 17
-  Wing Loading (kg/m²): 128.6
-  Reference Airspeed (m/s): 38.3
   Control Trim (yaw / pitch / roll): 1 / 1 / 1
-  Length (m): 9.12
-  Width (m): 1.75
 ```
-
-Length and width come from the `SetupPart core` box, so they describe the
-fuselage rather than the wings.
 
 A vehicle on legacy physics:
 
@@ -398,8 +395,6 @@ Max Reverse Throttle: 0.25
 Drag: 1
 Acceleration Model: Legacy fixed
 Drive Type: Rear wheel drive (inferred)
-  Length (m): 35.06
-  Width (m): 5.25
 ```
 
 A vehicle with independent overrides only:
@@ -426,8 +421,11 @@ Speeds scaled to 0.5x by the server config
 **Permission:** Operator; **executor:** Player
 
 Prints the full physics resolution for the driveable the player is riding, or the
-driveable item held in either hand. It answers the question the tooltip cannot:
-*why* is this vehicle on legacy physics.
+driveable item held in either hand. This is where every derived and
+Minecraft-effective value lives — effective speed, power-to-weight, wing loading,
+reference airspeed, derived geometry, and so on — none of which appear in the
+tooltip. It also answers the question the tooltip cannot: *why* is this vehicle
+on legacy physics.
 
 The report contains:
 
