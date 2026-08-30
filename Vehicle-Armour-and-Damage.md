@@ -1,0 +1,421 @@
+# Vehicle Armour and Damage
+
+Flan's Mod Ultimate 2.0 supports optional physical armour, velocity-dependent
+penetration, mass-normalized vehicle health, and armour-aware explosion damage.
+These systems are server-authoritative and are separate opt-ins: adding armour
+does not automatically normalize health, and normalizing health does not require
+armour.
+
+Legacy definitions remain compatible. A vehicle with none of the keys on this
+page keeps its authored hitbox health and has no physical armour gate. Existing
+`penetrationResistance` and `penetratingPower` values keep their legacy abstract
+meaning and are never interpreted as millimetres.
+
+## Contents
+
+- [Armour parameters](#armour-parameters)
+- [Slope convention](#slope-convention)
+- [Armour precedence](#armour-precedence)
+- [Projectile penetration](#projectile-penetration)
+- [Direct projectile damage](#direct-projectile-damage)
+- [Normalized vehicle health](#normalized-vehicle-health)
+- [Explosion damage](#explosion-damage)
+- [Global settings](#global-settings)
+- [Tooltips and debugging](#tooltips-and-debugging)
+- [Complete examples](#complete-examples)
+- [Compatibility summary](#compatibility-summary)
+
+## Armour Parameters
+
+All thicknesses are nominal millimetres. Every semantic key accepts:
+
+```text
+<thicknessMm> [slopeDeg]
+```
+
+The slope is optional and defaults to `0`. An explicit thickness of `0` means
+intentionally unarmoured; it is different from an absent value because it stops
+armour-precedence fallback.
+
+### Hull
+
+| Key | Applies to |
+| --- | --- |
+| `ArmorFrontMm` | Hull front |
+| `ArmorRearMm` | Hull rear |
+| `ArmorSideMm` | Both hull sides |
+| `ArmorTopMm` | Hull top |
+| `ArmorBottomMm` | Hull bottom |
+
+### Turret
+
+| Key | Applies to |
+| --- | --- |
+| `TurretArmorFrontMm` | Turret front |
+| `TurretArmorRearMm` | Turret rear |
+| `TurretArmorSideMm` | Both turret sides |
+| `TurretArmorTopMm` | Turret top |
+| `TurretArmorBottomMm` | Turret bottom |
+
+Turret-facing follows the turret's current yaw. A turret front plate therefore
+rotates with the turret rather than remaining attached to the hull's forward
+direction. Damageable barrel collision boxes also follow barrel pitch.
+
+### Per-Part Override
+
+```text
+PartArmorMm <part> <thicknessMm>
+```
+
+This is a uniform, unsloped override for the named driveable part. For example:
+
+```text
+ArmorSideMm 40
+PartArmorMm leftTrack 15
+PartArmorMm additionalArmor 0
+```
+
+The left track uses `15 mm` on every face. The additional-armour part is explicitly
+unarmoured and does not fall back to turret or hull armour.
+
+Negative, non-finite, malformed, or out-of-range armour values are reported as
+content-definition warnings and ignored. Valid slope angles are `0` through
+`89` degrees.
+
+## Slope Convention
+
+The authored slope describes a **virtual armour plate**, not the visible model or
+the physical cuboid hitbox. Collision boxes may remain simple cuboids.
+
+The slope is mathematically an angle away from the nominal face normal. For a
+geometrically head-on projectile:
+
+```text
+effectiveArmorMm = nominalArmorMm / cos(slopeDeg)
+```
+
+Therefore:
+
+```text
+ArmorFrontMm 80 55
+```
+
+resolves head-on as:
+
+```text
+80 / cos(55°) = 139.47 mm
+```
+
+At runtime the mod rotates the nominal collision-face normal by the authored
+slope, then compares the incoming projectile direction with that virtual normal.
+Authored slope and tactical shot obliquity are combined in this single angle; the
+mod does not apply two independent cosine multipliers.
+
+Front/rear slopes rotate around local X (the lateral axis), left/right slopes
+rotate around local Z (the longitudinal axis), and top/bottom slopes rotate around
+local X. Impact angles are capped by `maxArmorImpactAngleDeg` so grazing hits
+remain finite.
+
+Static tooltips display the authored `80 mm @ 55°`, not `139.47 mm`, because
+effective armour depends on the incoming shot.
+
+## Armour Precedence
+
+For the impacted part and collision face, resolution is:
+
+```text
+explicit PartArmorMm override
+    > turret semantic armour for turret-mounted parts
+    > hull semantic armour
+    > 0 mm / unarmoured
+```
+
+All definition-level tables and virtual plate normals are resolved once when the
+vehicle type is finalized. They are not parsed or reconstructed for every hit.
+
+## Projectile Penetration
+
+Use the existing bullet parameter:
+
+```text
+PenetrationAt100m <millimetres>
+```
+
+It is the projectile's penetration at 100 metres against the reference
+perpendicular plate. Per-round values remain available through `AddRound`:
+
+```text
+AddRound <name> <count> <massG> [explosiveMassKg] [muzzleVelocityMps] [penetrationAt100m]
+```
+
+Current penetration is based on live projectile velocity:
+
+```text
+P(v) = P100 * (v / v100)^penetrationVelocityExponent
+```
+
+`v100` is precomputed once for each bullet type or round by stepping the existing
+air-drag model to 100 metres. Gravity is excluded so it represents retained
+forward velocity. Projectile velocity converts with `20 ticks = 1 second` and
+`1 block = 1 metre`.
+
+The direct-fire gate is:
+
+| Impact | Result |
+| --- | --- |
+| Nominal armour is `0 mm` | Penetration gate is skipped. |
+| Armour is greater than `0`, but P100 is absent or invalid | Direct damage is blocked. |
+| Current penetration is below effective armour | Direct damage is blocked. |
+| Current penetration equals or exceeds effective armour | Penetration succeeds. |
+
+This prevents non-penetrating projectiles from repeatedly chipping armoured-part
+HP. It does not stop an explosive projectile from detonating.
+
+## Direct Projectile Damage
+
+Armour and the HP scale are independent.
+
+### Legacy-Health Vehicles
+
+After a successful armour gate, the existing fixed vehicle damage magnitude is
+used. The physical kinetic formula and overmatch multiplier are not applied to
+legacy 10,000–20,000 HP scales.
+
+### Normalized-Health Vehicles
+
+When the projectile has a valid positive `Mass` in grams, it uses the same
+canonical kinetic formula as other kinetic projectile damage:
+
+```text
+kineticDamage = newDamageSystemDamageReference
+              * 0.001
+              * sqrt(massGrams)
+              * velocityMetresPerSecond
+```
+
+After penetration, mass-based damage receives the hybrid overmatch multiplier:
+
+```text
+overmatch  = penetrationMm / effectiveArmorMm
+multiplier = 0.5 + 0.5 * min(overmatch, 3.0)
+```
+
+This is `1.0x` at the penetration boundary and caps at `2.0x`. Unarmoured parts
+receive ordinary kinetic damage without treating zero armour as infinite
+overmatch.
+
+If `Mass` is absent, the bullet's existing fixed `Damage` value is used unchanged
+after a successful gate. No fake mass is inferred, and legacy ammunition does not
+become harmless against normalized-health vehicles.
+
+## Normalized Vehicle Health
+
+Enable the system explicitly on a driveable:
+
+```text
+UseRealisticVehicleHealth true
+RealMassKg 45000
+```
+
+Total hitbox health is:
+
+```text
+totalHP = realisticVehicleHealthScale * RealMassKg^(2/3)
+```
+
+With the default scale of `5.0`:
+
+| Mass | Approximate total HP |
+| ---: | ---: |
+| 1,000 kg | 500 |
+| 3,000 kg | 1,040 |
+| 10,000 kg | 2,321 |
+| 20,000 kg | 3,684 |
+| 60,000 kg | 7,663 |
+
+Existing positive hitbox HP values become relative weights. For example:
+
+```text
+core       100  -> 50%
+turret      50  -> 25%
+leftTrack   25  -> 12.5%
+rightTrack  25  -> 12.5%
+```
+
+Hitboxes with authored health less than or equal to zero remain zero and are not
+given normalized HP. If `RealMassKg` is absent or invalid, or no positive weights
+exist, the mod logs a warning and retains all authored health. Re-finalizing a
+definition is idempotent and never scales already-scaled HP a second time.
+
+## Explosion Damage
+
+Direct impact, fragmentation, and blast are separate channels. An explosive
+projectile that fails direct penetration still detonates and runs both explosion
+channels.
+
+For each explosion, the driveable, wheel, and seat entities are grouped as one
+vehicle. The nearest active, damageable collision surface is selected, so one
+explosion cannot multiply its full damage by the number of proxies or hitboxes.
+
+### Fragmentation
+
+| Nominal armour | Fragmentation result |
+| --- | --- |
+| `0 mm` | Existing fragmentation damage is preserved. |
+| Greater than `0 mm` | Fragmentation HP damage is zero. |
+
+Slope and effective ballistic armour are not used for this check.
+
+### Blast and Overpressure
+
+Unarmoured parts preserve existing blast damage. Armoured parts require a valid
+positive `ExplosiveMass` in kilograms of TNT equivalent.
+
+The simplified scaled-distance model is:
+
+```text
+d = max(actualDistance, minimumBlastDistanceMeters)
+Z = d / cbrt(explosiveMassKg)
+
+pressureKPa = 1772 / Z^3
+            + 114 / Z^2
+            + 108 / Z
+
+requiredPressureKPa = armoredBlastResistanceKPaPerMm * nominalArmorMm
+```
+
+If pressure does not exceed the threshold, blast HP damage is zero. Above it:
+
+```text
+ratio      = pressureKPa / requiredPressureKPa
+multiplier = clamp((ratio - 1) / 2, 0, 1)
+blastDamage = existingBlastDamage * multiplier
+```
+
+This threshold is a gameplay calibration, not a universal armour-physics law.
+Nominal thickness is used; armour slope does not increase blast resistance.
+Missing explosive mass means armoured blast damage is zero, while unarmoured
+blast remains compatible.
+
+## Global Settings
+
+File: `config/flansmodultimate-common.toml`
+
+```toml
+["Vehicle Damage Settings"]
+    realisticVehicleHealthScale = 5.0
+    penetrationVelocityExponent = 1.43
+    maxArmorImpactAngleDeg = 80.0
+    armoredBlastResistanceKPaPerMm = 150.0
+    minimumBlastDistanceMeters = 0.5
+```
+
+| Setting | Default | Purpose |
+| --- | ---: | --- |
+| `realisticVehicleHealthScale` | `5.0` | Multiplier for mass-derived total HP. |
+| `penetrationVelocityExponent` | `1.43` | Controls how penetration changes with velocity. |
+| `maxArmorImpactAngleDeg` | `80.0` | Caps effective armour at grazing impact angles. |
+| `armoredBlastResistanceKPaPerMm` | `150.0` | Gameplay pressure threshold per nominal armour millimetre. |
+| `minimumBlastDistanceMeters` | `0.5` | Prevents singular or infinite pressure at zero distance. |
+
+These settings are synchronized from the server to clients.
+
+## Tooltips and Debugging
+
+Hold **Shift** over a driveable item to see authored hull, turret, and per-part
+armour, `RealMassKg`, normalized-health status, derived total HP, and the per-part
+allocation. Armour lines show nominal values such as:
+
+```text
+Hull front: 80 mm @ 55°
+Hull side: 40 mm
+Turret front: 120 mm @ 10°
+```
+
+The operator command `/vehiclephysics` reports the same resolved definition data
+for the ridden driveable or held driveable item, including whether normalized
+health was requested and successfully enabled.
+
+## Complete Examples
+
+### Armoured Vehicle Retaining Legacy HP
+
+```text
+ArmorFrontMm 80 55
+ArmorRearMm 40
+ArmorSideMm 40
+ArmorTopMm 16
+ArmorBottomMm 20
+
+TurretArmorFrontMm 100 12
+TurretArmorRearMm 45
+TurretArmorSideMm 45
+TurretArmorTopMm 25
+
+PartArmorMm leftTrack 15
+PartArmorMm rightTrack 15
+```
+
+Only the penetration gate is new. Successful shots still use the vehicle's
+legacy fixed-damage and authored-HP scale.
+
+### Armour and Normalized HP
+
+```text
+RealMassKg 44800
+UseRealisticVehicleHealth true
+
+ArmorFrontMm 80 55
+ArmorRearMm 40
+ArmorSideMm 40
+ArmorTopMm 16
+ArmorBottomMm 20
+
+TurretArmorFrontMm 100 12
+TurretArmorRearMm 45
+TurretArmorSideMm 45
+TurretArmorTopMm 25
+```
+
+The positive authored `SetupPart` health values determine only how the derived
+total HP is distributed.
+
+### Penetrating AP Round
+
+```text
+Mass 6200
+MuzzleVelocity 790
+PenetrationAt100m 145
+Damage 100
+```
+
+The mass enables kinetic damage against normalized-health targets. P100 controls
+whether armoured parts can be damaged. `Damage` remains the compatibility value
+for legacy-health vehicles.
+
+### Explosive Round
+
+```text
+Mass 6800
+ExplosiveMass 0.65
+MuzzleVelocity 600
+PenetrationAt100m 85
+```
+
+Direct penetration, fragments, and armoured blast pressure are resolved
+independently.
+
+## Compatibility Summary
+
+| Definition combination | Behaviour |
+| --- | --- |
+| Old vehicle + old bullet | Authored HP, fixed direct damage, no armour gate. |
+| Old vehicle + P100 bullet | No change unless the vehicle declares armour. |
+| Armoured vehicle + bullet without P100 | Armoured faces block direct damage; explicit/unresolved `0 mm` faces remain damageable. |
+| Normalized vehicle + mass bullet | Mass-derived HP and kinetic direct damage. |
+| Normalized vehicle + massless bullet | Mass-derived HP and existing fixed-damage fallback. |
+| Normalized-health opt-in without valid `RealMassKg` | Warning and authored HP retained. |
+| Armoured part + explosion without `ExplosiveMass` | Fragments blocked and armoured blast HP damage is zero. |
+
+No existing legacy penetration or damage parameter changed meaning, and no new
+parameter is required on existing content.

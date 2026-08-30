@@ -147,7 +147,7 @@ Inherited by `BulletType` and `GrenadeType`.
 | `FallSpeed` | float | `1.0` | Gravity/fall speed multiplier. |
 | `ThrowSpeed` / `ShootSpeed` | float | `1.0` | Thrown/projectile launch speed. |
 | `HitBoxSize` | float | `0.5` | Projectile hitbox size. |
-| `Mass` | float grams | `0.0` | Enables kinetic damage when greater than `0`. |
+| `Mass` | float grams | `0.0` | Enables kinetic damage when greater than `0`, including against normalized-health vehicles. A missing mass uses fixed `Damage` as the normalized-vehicle compatibility fallback. |
 | `Damage` / `DamageVsEntity` / `HitEntityDamage` | float | `1.0` | Base direct-hit damage. |
 | `DamageVsLiving` | float | inherits | Direct-hit damage against living entities. |
 | `DamageVsPlayer` / `DamageVsPlayers` | float | inherits | Direct-hit damage against players. |
@@ -181,7 +181,7 @@ Damage fallback after reading:
 | `PrimeDelay` / `TriggerDelay` | int | `0` | Minimum delay before detonation can occur.                                                                                                        |
 | `FireRadius` / `Fire` | float | `0.0` | Radius for spreading fire.                                                                                                                        |
 | `ExplosionBreaksBlocks` / `ExplosionsBreaksBlocks` / `ExplosionBreakBlocks` / `ExplosionsBreakBlocks` | bool | `true` | Whether the explosion can break blocks.                                                                                                           |
-| `ExplosiveMass` | float kg TNT equivalent | `0.0` | Enables the new explosion system when greater than `0`.                                                                                           |
+| `ExplosiveMass` | float kg TNT equivalent | `0.0` | Enables the new explosion system when greater than `0` and supplies the TNT mass used by armoured-vehicle overpressure checks.                    |
 | `ExplosionRadius` / `Explosion` | float | `0.0` | Explosion radius.                                                                                                                                 |
 | `ExplosionPower` | float | `1.0` | Explosion power multiplier.                                                                                                                       |
 | `BlastRadius` | float | `0.0` | Blast radius.                                                                                                                                     |
@@ -386,7 +386,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `BulletSpeed` | float | `0.0` | Bullet speed override. Runtime fallback may use `3.0` when a default speed is required. |
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
 | `BulletSpeedMultiplier` | float | `1.0` | Multiplies projectile speed. |
-| `PenetrationAt100m` | float | `0.0` | Penetration value at 100m. Currently marked TODO for usage. |
+| `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration at 100 m. Live penetration scales from retained projectile velocity. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
 | `FlakParticles` | int | `0` | Number of flak particles on explosion. |
 | `FlakParticleType` | string | `largesmoke` | Flak particle type. |
 | `SetEntitiesOnFire` | bool | `false` | Sets hit entities on fire. |
@@ -412,6 +412,10 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `EntityPenetrationDamageEffect` | float | `0.0` | How entity penetration loss affects damage. |
 | `BlockPenetrationDamageEffect` | float | `0.0` | How block penetration loss affects damage. |
 | `PenetrationDecayDamageEffect` | float | `0.0` | How decay affects damage. |
+
+`PenetrationAt100m` is the separate physical millimetre value used by vehicle
+armour. `Penetration` / `PenetratingPower`, decay, and block penetration remain
+legacy abstract-scale mechanics and are not converted to millimetres.
 
 ### Guidance, Lock-On, And Driveable Use
 
@@ -867,6 +871,8 @@ Inherits `InfoType`.
 
 Extends `PaintableType` and inherits its parameters along with the shared `InfoType` parameters. It also reads driveable-specific parameters for seats, parts, weapons, movement, sounds, collision meshes, and particle emitters.
 
+Driveables also accept optional real-world specification keys prefixed with `Real`, plus `DriveType`, and optional physical armour and normalized-health keys. These are documented separately on the [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics) and [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage) pages. They are entirely optional: a definition that declares none of them keeps its existing behavior exactly, and no legacy key listed on this page changed its meaning or unit.
+
 ### Engine Selection
 
 | Key | Format | Default | Purpose |
@@ -885,3 +891,64 @@ a matching `WorksWith` entry.
 | --- | --- | --- | --- |
 | `EmittersRequireOccupant` | bool | `true` | When enabled, configured emitters only produce particles while at least one entity is mounted in the driver seat, a passenger seat, or directly on the driveable. Set to `false` to allow unoccupied driveables to emit particles. |
 | `AddParticle` / `AddEmitter` | `particle rate origin extents velocity minThrottle maxThrottle minHealth maxHealth part` | none | Adds a particle emitter. The occupant requirement does not require movement; an occupied driveable may emit while stationary when its throttle and health ranges allow it. |
+
+### Physical Armour And Normalized Health
+
+All keys are optional. Semantic armour uses nominal millimetres followed by an
+optional virtual slope in degrees. An explicit `0` thickness means intentionally
+unarmoured and remains distinct from an absent value. See [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage)
+for angle conventions, precedence, penetration, damage, and explosion behavior.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `ArmorFrontMm` | `<thicknessMm> [slopeDeg]` | ~ | Hull front armour. |
+| `ArmorRearMm` | `<thicknessMm> [slopeDeg]` | ~ | Hull rear armour. |
+| `ArmorSideMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to both hull sides. |
+| `ArmorTopMm` | `<thicknessMm> [slopeDeg]` | ~ | Hull top armour. |
+| `ArmorBottomMm` | `<thicknessMm> [slopeDeg]` | ~ | Hull bottom armour. |
+| `TurretArmorFrontMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret front armour in the rotating turret frame. |
+| `TurretArmorRearMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret rear armour in the rotating turret frame. |
+| `TurretArmorSideMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to both turret sides. |
+| `TurretArmorTopMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret top armour. |
+| `TurretArmorBottomMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret bottom armour. |
+| `PartArmorMm` | `<part> <thicknessMm>` | none | Repeatable uniform per-part override. It outranks turret and hull semantic armour. |
+| `UseRealisticVehicleHealth` | bool | `false` | When true and `RealMassKg` is valid, derives total HP as `realisticVehicleHealthScale * massKg^(2/3)` and uses positive authored hitbox HP as allocation weights. |
+
+### Real-World Physics Keys
+
+All keys below are optional. A key present without a value counts as not specified. Invalid values are reported as content-pack errors and ignored; they never abort loading and never activate a subsystem. See [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics) for activation rules, precedence, and the global speed scale.
+
+Common, read on every driveable:
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `RealMassKg` | float kilograms, greater than `0` | ~ | Real vehicle mass. Required by both propulsion profiles and independently used by `UseRealisticVehicleHealth`. Unrelated to the legacy projectile/vehicle `Mass` key, which keeps its own meaning. |
+| `RealMaxSpeedKmh` | float km/h, greater than `0` | ~ | Real top speed. Authoritative terminal speed when a profile is active. Converts as `kmh / 72` blocks per tick, then multiplied by `realisticVehicleSpeedScale`. Unrelated to the legacy `MaxSpeed` key, which stays in blocks per tick. |
+| `RealEnginePowerKw` | float kilowatts, greater than `0` | ~ | Reference shaft power. Multiplied by the installed engine part's `EngineSpeed` at runtime. Unrelated to `PartType.EnginePower`. |
+| `RealEnginePowerHp` | float mechanical horsepower, greater than `0` | ~ | Same field as `RealEnginePowerKw`, in horsepower. Converted to kilowatts on read (`1 hp = 0.745699872 kW`). |
+| `RealEnginePowerPS` | float metric horsepower (Pferdestärke), greater than `0` | ~ | Same field as `RealEnginePowerKw`, in PS. Converted to kilowatts on read (`1 PS = 0.73549875 kW`). If more than one of `RealEnginePowerKw`/`RealEnginePowerHp`/`RealEnginePowerPS` is declared, priority follows that order, so `RealEnginePowerPS` wins over the other two. |
+| `RealEngineThrustKn` | float kilonewtons, greater than `0` | ~ | Reference jet thrust, used instead of power for jets. Unrelated to the legacy `MaxThrust` key. |
+
+Aircraft, read on `PlaneType`:
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `RealWingSpanM` | float metres, greater than `0` | ~ | Wing span. Required by the aircraft profile; feeds the roll inertia heuristic. |
+| `RealWingAreaM2` | float square metres, greater than `0` | ~ | Wing area. Required by the aircraft profile; feeds wing loading and lift. Unrelated to the legacy `WingArea` key. |
+| `RealClimbRateMs` | float metres per second, greater than `0` | ~ | Climb rate. Not required. Used only to constrain how much excess lift becomes a sustained climb; never assigned directly as vertical velocity. |
+
+Ground vehicles, read on `VehicleType`. Each of these applies independently, without needing a complete propulsion profile:
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `DriveType` | `RWD`, `FWD`, `AWD`, or `TRACKED` | inferred | Drive layout. When absent it is inferred from `Tank` and `FourWheelDrive`, and traction selection stays exactly as before. Also accepts `2WD`, `4WD`, `Rear`, `Front`, `Track`, `Tracks`, `Tank`, and the spelled-out forms. |
+| `RealMaxReverseSpeedKmh` | float km/h, greater than `0` | ~ | Caps reverse terminal speed. Does not scale it, so `MaxNegativeThrottle` is never applied twice. Has no effect when `MaxNegativeThrottle` is `0`, which still means the vehicle cannot reverse. |
+| `RealMaxSlopeDeg` | float degrees, greater than `0` and below `89` | ~ | Reduces uphill propulsion, ramping down from 70% of the limit and reaching zero at it. Absent means no slope limiting. |
+
+Marine, read on `VehicleType` and applied only when the hull floats:
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `RealDraftM` | float metres, greater than `0` | ~ | Settles the hull so its bottom sits this far below the waterline, replacing the constant `Buoyancy` lift. Requires `Boat` or `FloatOnWater True`. Absent keeps the legacy constant exactly. Does not affect `FloatOffset`, which remains a placement value. |
+
+There are deliberately no keys for length, width, beam, wheelbase, or track width. Those are derived from the `SetupPart core` collision box and the declared `WheelPosition` lines.

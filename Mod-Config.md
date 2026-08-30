@@ -221,6 +221,47 @@ digitalAmmoSupplyAmount = 250
 
 Use namespaced block IDs such as `minecraft:barrel` or `yourmod:ammo_crate`.
 
+### Vehicle Physics Settings
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `realisticVehicleSpeedScale` | decimal from `0.05` to `10.0` | `1.0` | Scales real-world vehicle speeds declared with `RealMaxSpeedKmh` and `RealMaxReverseSpeedKmh`. |
+
+The mod treats one block as one metre and twenty ticks as one second, so km/h
+becomes blocks per tick as `kmh / 72`, then multiplied by this scale:
+
+```text
+effectiveBlocksPerTick = (realMaxSpeedKmh / 72) * realisticVehicleSpeedScale
+```
+
+`1.0` runs vehicles at their full real-world speed; `0.5` runs them at half
+speed. Only speeds are scaled: mass, engine power, thrust, wing area, slope, and
+draft are never scaled. Vehicles that declare no real-world parameters are
+unaffected at any setting.
+
+This setting is synchronized to clients with the rest of the common config, so
+item tooltips on a server show the server's effective values. See
+[Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics)
+for the full parameter list.
+
+### Vehicle Damage Settings
+
+These settings calibrate optional physical vehicle armour and normalized health.
+Vehicles that do not opt into those definition features remain unaffected.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `realisticVehicleHealthScale` | decimal from `0.01` to `1000.0` | `5.0` | Total normalized HP multiplier: `scale * RealMassKg^(2/3)`. |
+| `penetrationVelocityExponent` | decimal from `0.1` to `5.0` | `1.43` | Exponent in `P(v) = P100 * (v / v100)^exponent`. |
+| `maxArmorImpactAngleDeg` | decimal from `0.0` to `89.9` | `80.0` | Caps the angle used for line-of-sight armour at grazing impact angles. |
+| `armoredBlastResistanceKPaPerMm` | decimal from `0.1` to `100000.0` | `150.0` | Gameplay blast-pressure threshold per millimetre of nominal armour. |
+| `minimumBlastDistanceMeters` | decimal from `0.01` to `100.0` | `0.5` | Minimum distance used by armoured overpressure calculations, preventing singular pressure at zero distance. |
+
+All five values are server-authoritative and synchronized to clients. The blast
+resistance is a gameplay calibration rather than a material-science constant.
+See [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage)
+for the content-pack parameters and calculation flow.
+
 ### Enchantment Module
 
 | Setting | Expected value | Default | Purpose |

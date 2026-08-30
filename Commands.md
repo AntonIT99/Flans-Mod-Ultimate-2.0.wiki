@@ -209,6 +209,39 @@ Examples:
 /teams admin setvariable friendlyFire false
 ```
 
+## Vehicle Physics
+
+### `/vehiclephysics`
+
+**Permission:** Operator; **executor:** Player
+
+Prints how the real-world physics system resolved the driveable the player is
+riding, or the driveable item held in either hand. The main hand is checked
+first. Output is visible only to the executing player.
+
+The report explains *why* a vehicle is on legacy or derived physics:
+
+- Active mode, vehicle category, and the effective `realisticVehicleSpeedScale`
+- Every authored `Real*` value, in its authored units
+- Whether each propulsion profile is complete, and which keys are missing if not
+- Resolved values, or the legacy source driving propulsion instead
+- Drive type, and whether it was explicit or inferred from `Tank` and `FourWheelDrive`
+- Reverse, slope, and draft overrides, or the legacy values still in force
+- The movement safety clamp and wheel probe distance
+- Geometry derived from the collision box and wheel positions
+- Authored hull, turret, and per-part armour in nominal millimetres and slope degrees
+- Whether normalized health was requested and enabled, its derived total HP, and per-part allocations
+
+Example:
+
+```text
+/vehiclephysics
+```
+
+See [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics)
+and [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage)
+for the parameters themselves.
+
 ## Console and Command Block Notes
 
 - Commands that call for the executing player (`/defaultammo`, several player teams
@@ -217,4 +250,3 @@ Examples:
   for command blocks. Explicit coordinates are recommended from the server console.
 - Success messages for administrative mutations are broadcast to operators according
   to Minecraft's normal command-feedback rules.
-
