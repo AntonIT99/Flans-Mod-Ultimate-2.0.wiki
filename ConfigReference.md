@@ -10,11 +10,11 @@ The source of truth for this page is the current Java parser code. Some legacy k
 - Most scalar values use `Key value`. `Key = value` is also accepted for scalar reads.
 - Boolean values accept `true`, `false`, `1`, or `0`.
 - Repeated scalar keys usually use the last non-empty value.
-- Repeated line-list keys, such as `Ammo`, `Paintjob`, `AddRound`, `AddGun`, and `AddAmmo`, are accumulated.
+- Repeated line-list keys, such as `Ammo`, `Paintjob`, `AddRound`, `AddGun`, `AddAmmo`, `AddToAmmoGroup`, and `UseAmmoGroup`, are accumulated.
 - Resource names are sanitized before use. Prefer lower-case names without spaces.
 - Unless a table says otherwise, times are in ticks.
 - `~` means unset, empty, or not configured.
-- Vector keys read with `readVector` should be written as bracket vectors without spaces, for example `[1,2,3]`. Keys that explicitly say `float float float` use whitespace-separated values.
+- Vector keys read with `readVector` accept bracketed, parenthesized, or bare three-component vectors. Both `[1,2,3]` and `[1 2 3]` are valid; compact comma vectors and decimal commas are also accepted where unambiguous. Keys that explicitly say `float float float` use whitespace-separated values.
 
 ## Type Inheritance
 
@@ -25,7 +25,10 @@ InfoType
 |-- PaintableType
 |   |-- AttachmentType
 |   |-- GunType
-|   `-- DriveableType (not currently registered in EnumType)
+|   `-- DriveableType
+|       |-- VehicleType
+|       |-- PlaneType
+|       `-- MechaType
 |-- ShootableType
 |   |-- BulletType
 |   `-- GrenadeType
@@ -36,8 +39,13 @@ InfoType
 |-- ArmorType
 |-- GloveType
 |-- ItemHolderType
+|-- MechaItemType
 |-- PartType
-`-- ToolType
+|-- ToolType
+|-- PlayerClass
+|-- Team
+|-- RewardBox
+`-- LoadoutPool
 ```
 
 | Config folder | Class | Inherits |
@@ -52,8 +60,16 @@ InfoType
 | `guns` | `GunType` | `PaintableType`, `InfoType` |
 | `boxes` | `GunBoxType` | `BlockType`, `InfoType` |
 | `itemHolders` | `ItemHolderType` | `InfoType` |
+| `mechaItems` | `MechaItemType` | `InfoType` |
 | `parts` | `PartType` | `InfoType` |
 | `tools` | `ToolType` | `InfoType` |
+| `vehicles` | `VehicleType` | `DriveableType`, `PaintableType`, `InfoType` |
+| `planes` | `PlaneType` | `DriveableType`, `PaintableType`, `InfoType` |
+| `mechas` | `MechaType` | `DriveableType`, `PaintableType`, `InfoType` |
+| `classes` | `PlayerClass` | `InfoType` |
+| `teams` | `Team` | `InfoType` |
+| `rewardBoxes` | `RewardBox` | `InfoType` |
+| `loadouts` | `LoadoutPool` | `InfoType` |
 
 ## Common Formats
 
@@ -131,6 +147,7 @@ Inherited by `BulletType` and `GrenadeType`.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `AddAmmoFor` | resource line, repeatable | none | Adds this shootable as extra ammo for the named gun or AA gun short name. |
+| `AddToAmmoGroup` | group name, repeatable | none | Adds this shootable to the named [ammo group](#ammo-groups). The group is declared by its first mention. |
 | `StackSize` / `MaxStackSize` | int | `1` | Maximum item stack size. |
 | `DropItemOnShoot` | resource | `~` | Item to drop when fired. |
 | `DropItemOnReload` | resource | `~` | Item to drop when reloaded. |
@@ -219,6 +236,46 @@ The same damage inheritance rules used for direct-hit damage also apply to blast
 | `NumExplodeParticles` | int | `0` | Number of detonation particles. |
 | `ExplodeParticles` | string | `largesmoke` | Detonation particle type id. |
 
+## Ammo Groups
+
+An ammo group is a named set of ammo items. It saves repeating the same ammo list in every gun,
+AA gun, and driveable that shares a calibre, and it lets a content pack extend an existing weapon's
+ammo selection without editing that weapon's definition.
+
+A group has no definition file of its own. It is declared implicitly the first time a shootable type
+claims membership, and every later claim of the same name joins the same group:
+
+```text
+// bullets/762x39_ball.txt
+AddToAmmoGroup 762x39
+
+// bullets/762x39_ap.txt
+AddToAmmoGroup 762x39
+```
+
+Guns, AA guns, and driveables then pull the whole group in with `UseAmmoGroup`:
+
+```text
+// guns/ak47.txt
+UseAmmoGroup 762x39
+```
+
+| Key | Used by | Format | Purpose |
+| --- | --- | --- | --- |
+| `AddToAmmoGroup` | `ShootableType` (`BulletType`, `GrenadeType`) | group name, repeatable | Adds this ammo item to the named group, declaring the group if it does not exist yet. |
+| `UseAmmoGroup` | `GunType`, `AAGunType`, `DriveableType` | group name, repeatable | Accepts every ammo item in the named group, exactly as if each had been listed with `Ammo` (guns and AA guns) or `AddAmmo` (driveables). |
+
+Notes:
+
+- Group names are case-insensitive and may contain spaces, for example `UseAmmoGroup 7.62 x 39 mm`. Trailing `//` comments are stripped, and repeated whitespace inside a name collapses to a single space.
+- Group names are global: a group declared in one content pack can be used from another.
+- Both keys are repeatable, so one ammo item may belong to several groups and one weapon may use several groups.
+- Ammo pulled in from a group is merged with the weapon's own `Ammo` / `AddAmmo` entries and with any
+  `AddAmmoFor` mappings. Duplicates are ignored, and the weapon's own entries keep their order and priority,
+  so the default ammo of a weapon that lists both is still its first `Ammo` / `AddAmmo` entry.
+- Driveables only accept `BulletType` members of a group; other shootables in the group are ignored there.
+- `UseAmmoGroup` naming a group that no ammo item ever joined is reported in the log and contributes no ammo.
+
 ## `AAGunType`
 
 Inherits `InfoType`.
@@ -236,6 +293,7 @@ Inherits `InfoType`.
 | `ShootDelay` | int | `0` | Delay between shots. |
 | `NumBullets` | int | `1` | Number of projectiles per shot. |
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
+| `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). |
 | `Health` | int | `0` | Entity health. |
 | `CanShootHomingMissile` | bool | `false` | Allows homing missile behavior. |
 | `CountExplodeAfterShoot` | int | `-1` | Counter for explode-after-shoot behavior. |
@@ -386,7 +444,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `BulletSpeed` | float | `0.0` | Bullet speed override. Runtime fallback may use `3.0` when a default speed is required. |
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
 | `BulletSpeedMultiplier` | float | `1.0` | Multiplies projectile speed. |
-| `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration at 100 m. Live penetration scales from retained projectile velocity. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
+| `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration rating used at every range. The historical key name is retained for pack compatibility. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
 | `FlakParticles` | int | `0` | Number of flak particles on explosion. |
 | `FlakParticleType` | string | `largesmoke` | Flak particle type. |
 | `SetEntitiesOnFire` | bool | `false` | Sets hit entities on fire. |
@@ -413,9 +471,10 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `BlockPenetrationDamageEffect` | float | `0.0` | How block penetration loss affects damage. |
 | `PenetrationDecayDamageEffect` | float | `0.0` | How decay affects damage. |
 
-`PenetrationAt100m` is the separate physical millimetre value used by vehicle
-armour. `Penetration` / `PenetratingPower`, decay, and block penetration remain
-legacy abstract-scale mechanics and are not converted to millimetres.
+`PenetrationAt100m` is the separate, range-independent physical millimetre value
+used by vehicle armour. `Penetration` / `PenetratingPower`, decay, and block
+penetration remain legacy abstract-scale mechanics and are not converted to
+millimetres.
 
 ### Guidance, Lock-On, And Driveable Use
 
@@ -568,6 +627,7 @@ Inherits `PaintableType` and `InfoType`.
 | `BulletSpeed` | float or `instant` | `5.0` | Bullet speed. `instant` sets speed to `0`. |
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
+| `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). |
 | `Mode` | fire mode list | effective default `FULLAUTO` | One or more values: `SEMIAUTO`, `FULLAUTO`, `MINIGUN`, `BURST`. First value becomes the default allowed mode. If absent, `mode` is `SEMIAUTO` but allowed/default stack mode currently remains `FULLAUTO`. |
 
 ### Spread And Recoil
@@ -830,6 +890,7 @@ Inherits `InfoType`.
 | `Fuel` | int | `0` | Fuel amount for fuel parts. |
 | `WorksWith` | one or more of `plane`, `vehicle`, `mecha` | all three | Restricts the driveable kinds the part can power and for which it can be selected as a default engine. |
 | `CanBeDefaultEngine` | bool | `true` | Allows an engine to be selected automatically or through a configured default-engine override. |
+| `IsAIChip` | bool | `false` | Marks the part as an AI chip. |
 | `PartBoxRecipe` | current parser starts amount/item pairs at the third token | none | Part box recipe ingredients. The first two tokens after the key are currently skipped by code. |
 
 RF engines are not eligible for automatic/default-engine selection, even when
@@ -867,11 +928,204 @@ Inherits `InfoType`.
 
 `ItemHolderType` currently reads no additional parameters beyond the shared `InfoType` keys.
 
+## `MechaItemType`
+
+Inherits `InfoType`. Loaded from `mechaItems`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `Type` | mecha item type | `NOTHING` | Attachment slot/type. |
+| `ToolType` | mecha tool type | `SWORD` | Tool function. |
+| `Speed` / `ToolHardness` / `Reach` | float, at least `0` | `1.0` | Tool speed, mining hardness, and reach. |
+| `Armour` | float | `0.0` | Damage resistance supplied by the item. |
+| `SpeedMultiplier` | float, at least `0` | `1.0` | Mecha movement-speed multiplier. |
+| `EnergyShield` | int, at least `0` | `0` | Energy-shield strength. |
+| `LightLevel` | int, clamped to `0..15` | `0` | Light emitted by the equipped item. |
+| `Floatation` / `StopMechaFallDamage` / `ForceBlockFallDamage` | bool | `false` | Floating and fall-damage modifiers. |
+| `AutoFuel` / `ItemVacuum` / `IronRefine` / `Nanorepair` | bool | `false` | Automatic fuel, item collection, iron refining, and repair abilities. |
+| `RocketPack` / `DiamondDetect` / `InfiniteAmmo` / `ForceDark` / `WasteCompact` / `FlameBurst` | bool | `false` | Optional special abilities. |
+| `NanorepairAmount` / `RocketPower` | float, repair at least `0` | `1.0` | Repair amount and rocket strength. |
+| `CoalMultiplier` / `DiamondMultiplier` / `EmeraldMultiplier` / `IronMultiplier` / `RedstoneMultiplier` | float | `1.0` | Resource yield multipliers. |
+| `SoundEffect` / `DetectSound` | sound | `""` | Ability and detector sounds. |
+| `SoundTime` | float, at least `0` | `0.0` | Sound interval/duration. |
+
+## `PlayerClass`
+
+Inherits `InfoType`. Loaded from `classes` for the Teams system.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `UnlockLevel` | int, at least `0` | `0` | Level required to select the class. |
+| `SkinOverride` | resource/string | `""` | Optional player skin override. |
+| `Hat` / `Helmet` | item short name | none | Starting head armour; the second alias wins when both are present. `none` clears the slot. |
+| `Chest` / `Top` | item short name | none | Starting chest armour. |
+| `Legs` / `Bottom` | item short name | none | Starting leg armour. |
+| `Shoes` / `Boots` | item short name | none | Starting foot armour. |
+| `AddItem` | `<item[+attachment...]> [amount] [damage]`, repeatable | none | Adds a starting item. Amount defaults to `1` and damage to `0`; gun attachments use `+shortName`. |
+
+## `Team`
+
+Inherits `InfoType`. Loaded from `teams`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `TeamColour` | `int int int` | `255 255 255` | RGB team colour. |
+| `TextColour` | formatting colour name | `white` | Chat/display colour. Also accepts `orange`, light-colour legacy spellings, and `Grey` spellings. |
+| `AllowedForRoundsGenerator` | bool | `false` | Allows automatic round generation to choose the team. |
+| `Hat` / `Helmet`, `Chest` / `Top`, `Legs` / `Bottom`, `Shoes` / `Boots` | item short name | none | Team armour overrides; the second alias in each pair wins. |
+| `AddDefaultClass` / `AddClass` | class short name, repeatable | none | Adds selectable player classes. Default classes are ordered before added classes. |
+
+## `RewardBox`
+
+Inherits `InfoType`. Loaded from `rewardBoxes`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `RarityWeight` | `<rarity> <weight>`, repeatable | `1.0` per rarity | Sets a non-negative selection weight for a paintjob rarity. |
+| `AddPaintjob` | `<rarity> <paintableType> <paintjob>`, repeatable | none | Adds a paintjob reward and assigns its rarity. Unknown types or paintjobs are skipped. |
+
+## `LoadoutPool`
+
+Inherits `InfoType`. Loaded from `loadouts` for ranked Teams loadouts.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `MaxLevel` | int, at least `1` | `20` | Maximum rank. |
+| `XPForKill` / `XPForDeath` / `XPForKillstreakBonus` | int, at least `0` | `10` / `5` / `10` | XP awards. |
+| `XPPerLevel` | integer list | `max(30, level * 30)` | XP thresholds, one entry per level; missing entries use the formula. |
+| `SlotUnlockLevels` | up to five integers | `0 0 5 10 20` | Unlock ranks for the five saved loadouts. |
+| `AddPrimary` / `AddSecondary` / `AddSpecial` / `AddMelee` / `AddArmour` | `<type> <unlockRank> [<extraItem> <count> ...]`, repeatable | none | Adds an item choice to a loadout slot with optional granted extras. |
+| `DefaultLoadout` | `<1..5> <primary> <secondary> <special> <melee> <armour>` | empty | Defines one saved default loadout. Use `none` for an empty slot. |
+| `AddRewardBox` | reward-box short name, repeatable | none | Adds a reward box; duplicates are removed and at most three are retained. |
+| `AddReward` | `<rewardId> <rank>`, repeatable | none | Grants a reward at a positive rank. |
+
 ## `DriveableType`
 
 Extends `PaintableType` and inherits its parameters along with the shared `InfoType` parameters. It also reads driveable-specific parameters for seats, parts, weapons, movement, sounds, collision meshes, and particle emitters.
 
 Driveables also accept optional real-world specification keys prefixed with `Real`, plus `DriveType`, and optional physical armour and normalized-health keys. These are documented separately on the [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics) and [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage) pages. They are entirely optional: a definition that declares none of them keeps its existing behavior exactly, and no legacy key listed on this page changed its meaning or unit.
+
+### Seats And Wheels
+
+Positions in these rows use legacy model units and are divided by `16` unless stated otherwise. Seat id `0` is the driver; passengers start at `1`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `Driver` / `Pilot` | `<x> <y> <z> [minYaw maxYaw minPitch maxPitch]` | model origin | Defines the driver seat. The first valid driver/pilot line is used. |
+| `DriverPart` | part name | `core` | Part carrying the driver seat. |
+| `DriverGun` / `PilotGun` | gun short name | none | Gun mounted for the driver. `DriverGun` has priority. |
+| `NumPassengers` / `Passengers` | int | number of `Passenger` lines | Declared passenger count. The highest passenger id can increase it. |
+| `Passenger` | `<id> <x> <y> <z> <part> [minYaw maxYaw minPitch maxPitch [gunType gunName]]`, repeatable | none | Defines a passenger or gunner seat. |
+| `DriverGunOrigin` | vector | driver position | Driver gun firing origin. |
+| `GunOrigin` | `<seatId> <x> <y> <z>`, repeatable | seat position | Passenger-gun firing origin. |
+| `RotatedDriverOffset` | vector | `0 0 0` | Driver offset in the rotating seat frame. |
+| `RotatedPassengerOffset` | `<seatId> <x> <y> <z>`, repeatable | `0 0 0` | Passenger rotating-frame offset. |
+| `DriverAimSpeed` | vector | `2 2 0` | Driver yaw/pitch aiming speed. |
+| `PassengerAimSpeed` | `<seatId> <x> <y> <z>`, repeatable | `2 2 0` | Passenger aiming speed. This vector is not divided by `16`. |
+| `DriverLegacyAiming` / `DriverYawBeforePitch` / `DriverLatePitch` / `DriverTraverseSounds` | bool | `false` / `false` / `true` / `false` | Driver aiming and traverse behavior. |
+| `PassengerLegacyAiming` / `PassengerYawBeforePitch` / `PassengerLatePitch` / `PassengerTraverseSounds` | `<seatId> <bool>`, repeatable | `false` / `false` / `true` / `false` | Per-passenger aiming and traverse behavior. |
+| `PassengerYawSound` / `PassengerPitchSound` | `<seatId> <sound>`, repeatable | none | Per-seat traverse sounds. |
+| `PassengerYawSoundLength` / `PassengerPitchSoundLength` | `<seatId> <ticks>`, repeatable | `0` | Per-seat traverse sound lengths. |
+| `Wheel` / `WheelPosition` | `<index> <x> <y> <z> [part]`, repeatable | none | Wheel anchor. Part defaults to `coreWheel`. |
+
+### Parts, Recipes, And Collision
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `SetupPart` / `SetupArmoredPart` / `SetupCompositeArmoredPart` | `<part> <health> <x> <y> <z> <width> <height> <depth> [resistance] [crewMultiplier]` | none | Defines a part hitbox. Resistance defaults to `5`; crew multiplier defaults to `0`. |
+| `SetupCrewedPart` / `SetuCrewedpPart` / `SetupAnimalPart` | same as `SetupPart` | none | Defines a crew-bearing part hitbox; crew multiplier defaults to `1`. `SetuCrewedpPart` is a supported legacy typo. |
+| `PartDeathExplosion` | `<part> <radius> <power> <breakBlocks> [living player plane vehicle]` | none | Explosion created when the part dies. |
+| `AddRecipeParts` / `AddRecipePart` / `AddRecipieParts` | `<part> [<amount> <item> ...]`, repeatable | none | Adds partwise and overall recipe ingredients. The misspelling is accepted. |
+| `AddDye` | `<amount> <colour>`, repeatable | none | Adds a vanilla dye ingredient. |
+| `FancyCollision` | bool | `false` | Enables authored collision meshes. |
+| `AddCollisionMesh` / `AddTurretCollisionMesh` | `<positionVector> <sizeVector> <8 vertexVectors>`, repeatable | none | Adds a core or turret collision mesh. |
+| `AddCollisionMeshRaw` / `AddTurretCollisionMeshRaw` | `<x y z> <w h d> [compat] <24 vertex values>`, repeatable | none | Raw numeric form of the collision mesh. |
+
+### Weapons
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `AllowAllAmmo` / `AcceptAllAmmo` | bool | `true` | Allows all compatible bullet types; the latter alias wins. |
+| `AddAmmo` | ammo short name, repeatable | none | Adds explicitly accepted ammo. |
+| `UseAmmoGroup` | group name, repeatable | none | Adds all bullet members of an [ammo group](#ammo-groups). |
+| `Primary` / `Secondary` | weapon type | `NONE` | Selects the primary and secondary weapon-bank types. |
+| `DamageMultiplierPrimary` / `DamageModifierPrimary` / `DammageModifierPrimary` | float | `1.0` | Primary damage multiplier aliases, applied in the displayed order. |
+| `DamageMultiplierSecondary` / `DamageModifierSecondary` | float | `1.0` | Secondary damage multiplier aliases. |
+| `ShootDelayPrimarySeconds` / `ShootDelaySecondarySeconds` | float seconds | unset | Highest-priority bank delay, converted to ticks. |
+| `RoundsPerMinPrimary` / `RoundsPerMinSecondary` | float RPM | `60` when no delay is supplied | Second-priority fire-rate form. |
+| `ShootDelayPrimary` / `ShellDelay` / `BombDelay` | float ticks | derived | Primary delay aliases, in priority order. |
+| `ShootDelaySecondary` / `ShootDelay` | float ticks | derived | Secondary delay aliases, in priority order. |
+| `ReadSecondaryWeaponFromGunType` / `ReadWeaponsFromGunTypes` | bool | `false` | Makes mounted `AddGun`/`PilotGun` gun types supply delay, speed, spread, and damage. The first name is a legacy alias; the setting applies to both banks. |
+| `PlaceTimePrimary` / `PlaceTimeSecondary` / `ReloadTimePrimary` / `ReloadTimeSecondary` | int ticks, at least `0` | `5` / `5` / `0` / `0` | Placement and reload timing. |
+| `AlternatePrimary` / `AlternateSecondary` | bool | `false` | Alternates among shoot points. |
+| `ModePrimary` / `ModeSecondary` | fire mode | `FULLAUTO` | Bank fire mode. |
+| `BulletSpeed` / `BulletSpread` | float | `3.0` / `0.0` | Driveable projectile speed and spread. |
+| `RangingGun` | bool | `false` | Enables ranging-gun behavior. |
+| `RecoilTime` | float ticks, at least `0` | `5.0` | Driveable weapon recoil duration. |
+| `ShootPointPrimary` / `ShootPointSecondary` | `<part> <positionVector> [offsetVector]`, repeatable | none | Authored firing points. |
+| `ShootParticlesPrimary` / `ShootParticlesSecondary` / `ShootParticleSecondary` | particle definition, repeatable | none | Particles emitted when a bank fires. |
+| `AddGun` | legacy gun mount, repeatable | none | Adds a mounted passenger or pilot gun. |
+| `BombPosition` / `BarrelPosition` | position definition, repeatable | none | Legacy bomb and shell firing positions. |
+| `FixedPrimary` / `FixedSecondary` | bool | `false` | Fixes the firing direction to the configured angle. |
+| `PrimaryAngle` / `SecondaryAngle` | vector | `0 0 0` | Fixed bank firing direction. |
+| `SetPlayerInvisible` / `IT1` | bool | `false` | Hides riders or enables the legacy IT-1 animation behavior. |
+
+### Movement, Placement, Storage, And Harvesting
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `MaxThrottle` / `MaxNegativeThrottle` / `ClutchBrake` | float | `1.0` / `0.0` / `0.0` | Forward throttle, reverse throttle, and clutch-brake values. |
+| `MaxThrottleInWater` | float or bool | `0.5` | Water throttle; booleans map to `1` and `0`. |
+| `MaxDepth` / `Drag` | int / float | `3` / `1.0` | Maximum depth and drag. Drag is clamped to at least `0`. |
+| `TurretOrigin` / `TurretOriginOffset` | vector | `0 0 0` | Turret rotation origin and offset, in model units. |
+| `CollisionPoint` / `AddCollisionPoint` / `CollisoinPoint` / `ollisionPoint` | `<x> <y> <z> <part>`, repeatable | none | Collision points and supported legacy misspellings. |
+| `CollisionDamageEnable` / `CollisionDamageThrottle` / `CollisionDamageTimes` | bool / float / float | `false` / `0.0` / `0.0` | Legacy collision-damage controls. |
+| `CanRoll` / `CanMountEntity` | bool | `true` / `false` | Rolling and entity-mounting behavior. |
+| `Boat` | presence flag | absent | Makes the driveable water-placeable, floating, and not land-placeable before explicit placement keys are applied. |
+| `PlaceableOnLand` / `PlaceableOnWater` / `PlaceableOnSponge` | bool | `true` / `false` / `false` | Placement surfaces. |
+| `WorksUnderwater` / `WorksUnderWater` | bool | `false` | Allows underwater operation. |
+| `FloatOnWater` / `Buoyancy` / `FloatOffset` | bool / float / float | `false` / `0.0165` / `0.0` | Floating behavior, lift, and placement offset. |
+| `WheelRadius` / `WheelStepHeight` | float | `1.0` | Wheel step height aliases. |
+| `WheelSpringStrength` / `SpringStrength` | float | `0.5` | Suspension strength aliases. |
+| `TrackFrames` / `TrackLinkLength` | int / float | `2` / `0.0` | Track animation frame count and link length. |
+| `LeftLinkPoint` / `RightLinkPoint` | vector line, repeatable | none | Track-link path points. |
+| `Harvester` / `CollectHarvest` / `DropHarvest` | bool | `false` | Enables harvesting and chooses collection/drop behavior. |
+| `HarvestMaterial` / `HarvestToolType` | text line, repeatable | none | Allowed harvested materials and tool categories. |
+| `HarvestBox` | `<sizeVector> <positionVector>` | none | Harvester volume, in model units. |
+| `CargoSlots` / `BombSlots` / `MineSlots` / `MissileSlots` / `ShellSlots` | int, at least `0` | `0` | Inventory slot counts; mine and shell names are aliases. |
+| `FuelTankSize` / `EngineStartTime` | int, at least `0` | `100` / `0` | Fuel capacity and engine start delay. |
+| `FilterAmmunitionInput` | bool | `false` | Restricts ammunition insertion. |
+| `BulletDetection` | float | derived from hitboxes | Projectile-detection radius. |
+| `YOffset` / `CameraDistance` | float | `0.625` / `5.0` | Entity vertical offset and third-person camera distance. |
+| `OnRadar` | bool | `false` | Shows the driveable on radar. |
+
+### Lock-On, Flares, Destruction, Rendering, And Sounds
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `CanLockAngle` / `CanLockOnAngle` | int degrees | `10` | Lock-on cone aliases. |
+| `MaxRangeLockOn` / `LockOnSoundTime` | int / int | `500` / `60` | Lock range and lock sound interval. |
+| `LockOnToDriveables` | bool | `false` | Enables vehicles, planes, and mechas together unless individually overridden. |
+| `LockOnToVehicles` / `LockOnToPlanes` / `LockOnToMechas` / `LockOnToPlayers` / `LockOnToLivings` | bool | `false` | Lock-on target categories. |
+| `HasFlare` / `FlareDelay` / `TimeFlareUsing` | bool / int / int | `false` / `200` / `1` | Flare availability, cooldown, and active time. |
+| `IsExplosionWhenDestroyed` | bool | `false` | Enables the destruction explosion. |
+| `DeathFireRadius` / `DeathFire` | float | `0.0` | Destruction fire radius aliases. |
+| `DeathExplosionRadius` / `DeathExplosion` / `DeathExplosionPower` | float | `4.0` / `1.0` | Destruction explosion radius aliases and power. |
+| `DeathExplosionBreaksBlocks` | bool | `false` | Allows the destruction explosion to break blocks. |
+| `DeathExplosionDamageVsLiving` / `DeathExplosionDamageVsPlayer` / `DeathExplosionDamageVsPlane` / `DeathExplosionDamageVsVehicle` | float | `1.0` | Per-target destruction explosion damage. |
+| `FallDamageFactor` | float | `1.0` | Multiplier for fall/impact damage. |
+| `VehicleGunModelScale` / `VehicleGunReloadTick` | float / int | `1.0` / `15214541` | Mounted-gun rendering scale and the legacy reload-sound sentinel/tick. |
+| `StartSound` / `EngineSound` / `IdleSound` / `ExitSound` / `BackSound` | sound | none | Engine-state sounds. |
+| `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Sound timing. |
+| `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. |
+| `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | `50` | Sound ranges; negative values use global defaults. |
+| `YawSound` / `PitchSound` | sound | none | Driver traverse sounds. |
+| `YawSoundLength` / `PitchSoundLength` | int ticks | `0` | Driver traverse sound lengths. |
+| `ShootMainSound` / `BombSound` / `ShootSoundPrimary` / `ShellSound` | sound | none | Primary firing sound aliases. |
+| `ShootSecondarySound` / `ShootSoundSecondary` | sound | none | Secondary firing sound aliases. |
+| `ShootReloadSound` / `PlaceSoundPrimary` / `PlaceSoundSecondary` / `ReloadSoundPrimary` / `ReloadSoundSecondary` | sound | none | Weapon action sounds. |
+| `LockedOnSound` / `LockOnSound` / `LockingOnSound` / `FlareSound` | sound | none | Lock-on and flare sounds. |
+| `LockedOnSoundRange` | int | `5` | Locked-on warning range. |
 
 ### Engine Selection
 
@@ -937,13 +1191,16 @@ Aircraft, read on `PlaneType`:
 | `RealWingAreaM2` | float square metres, greater than `0` | ~ | Wing area. Required by the aircraft profile; feeds wing loading and lift. Unrelated to the legacy `WingArea` key. |
 | `RealClimbRateMs` | float metres per second, greater than `0` | ~ | Climb rate. Not required. Used only to constrain how much excess lift becomes a sustained climb; never assigned directly as vertical velocity. |
 
-Ground vehicles, read on `VehicleType`. Each of these applies independently, without needing a complete propulsion profile:
+Ground vehicles, read on `VehicleType`. Each listed key applies independently, without needing a complete propulsion profile:
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `DriveType` | `RWD`, `FWD`, `AWD`, or `TRACKED` | inferred | Drive layout. When absent it is inferred from `Tank` and `FourWheelDrive`, and traction selection stays exactly as before. Also accepts `2WD`, `4WD`, `Rear`, `Front`, `Track`, `Tracks`, `Tank`, and the spelled-out forms. |
+| `DriveType` | `RWD`, `FWD`, `AWD`, or `TRACKED` | inferred | Drive layout. When absent it is inferred from `Tank` and `FourWheelDrive`, and traction selection stays exactly as before. Also contributes to the hill-climbing response derived for a complete ground profile. Accepts `2WD`, `4WD`, `Rear`, `Front`, `Track`, `Tracks`, `Tank`, and the spelled-out forms. |
 | `RealMaxReverseSpeedKmh` | float km/h, greater than `0` | ~ | Caps reverse terminal speed. Does not scale it, so `MaxNegativeThrottle` is never applied twice. Has no effect when `MaxNegativeThrottle` is `0`, which still means the vehicle cannot reverse. |
-| `RealMaxSlopeDeg` | float degrees, greater than `0` and below `89` | ~ | Reduces uphill propulsion, ramping down from 70% of the limit and reaching zero at it. Absent means no slope limiting. |
+
+Hill climbing has no separate configuration key. For complete ground profiles it
+is derived from power-to-weight ratio and `DriveType`, with a gradual falloff and
+a 20% crawl floor on extreme terrain. Legacy vehicles are unchanged.
 
 Marine, read on `VehicleType` and applied only when the hull floats:
 
@@ -952,3 +1209,85 @@ Marine, read on `VehicleType` and applied only when the hull floats:
 | `RealDraftM` | float metres, greater than `0` | ~ | Settles the hull so its bottom sits this far below the waterline, replacing the constant `Buoyancy` lift. Requires `Boat` or `FloatOnWater True`. Absent keeps the legacy constant exactly. Does not affect `FloatOffset`, which remains a placement value. |
 
 There are deliberately no keys for length, width, beam, wheelbase, or track width. Those are derived from the `SetupPart core` collision box and the declared `WheelPosition` lines.
+
+## `VehicleType`
+
+Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from `vehicles`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `TurnLeftSpeed` / `TurnRightSpeed` | float | `1.0` | Left and right steering multipliers. An empty `TurnLeftSpeed` line enables the optional-value flag behavior. |
+| `SquashMobs` / `FourWheelDrive` / `RotateWheels` | bool | `false` | Mob squashing, four-wheel drive, and wheel rendering behavior. |
+| `Tank` / `TankMode` | bool | `false` | Enables tank/tracked steering; `TankMode` is the later alias. |
+| `ThrottleDecay` | float, at least `0` | `0.0035` | Throttle decay per tick. |
+| `Mass` | float, at least `1` | `1000` | Legacy vehicle mass. This is separate from `RealMassKg`. |
+| `UseRealisticAcceleration` | bool | `false` | Enables the legacy realistic-acceleration hint when the modern real-world profile is not active. |
+| `Gravity` / `MaxFallSpeed` / `BrakingModifier` | float | `0.175` / `0.85` / `1.0` | Falling and braking parameters; the last two are clamped to at least `0`. |
+| `HasDoor` / `ShootWithOpenDoor` | bool | `false` | Door availability and firing permission while open. |
+| `ShootDelay` / `ShellDelay` | float ticks, rounded to int | `0` | Vehicle-specific primary and shell delays. |
+| `ShootSound` / `ShellSound` | sound | none | Vehicle-specific primary and secondary sounds. |
+| `DoorPosition1` / `DoorPosition2` / `DoorRotation1` / `DoorRotation2` / `DoorRate` / `DoorRotRate` | vector | `0 0 0` | First door's closed/open transforms and animation rates. |
+| `Door2Position1` / `Door2Position2` / `Door2Rotation1` / `Door2Rotation2` / `Door2Rate` / `Door2RotRate` | vector | `0 0 0` | Second door's transforms and rates. |
+| `FixTrackLink` / `TrackLinkFix` | int | `5` | Track-link correction aliases. |
+| `AddSmokePoint` / `AddSmokeDispenser` | `<positionVector> <directionVector> <detonationTicks> <part>`, repeatable | none | Adds a vehicle smoke dispenser. Position is divided by `16`. |
+| `StompSoundFrontRight` / `StompSoundFrontLeft` / `StompSoundBackRight` / `StompSoundBackLeft` | sound | none | Per-corner wheel/footstep sounds. |
+
+## `PlaneType`
+
+Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from `planes`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `Mode` | `PLANE`, `HELI`, `VTOL`, or `SIXDOF` | `PLANE` | Aircraft control mode. |
+| `NewFlightControl` | bool | `false` | Enables the newer legacy flight-control model when no modern real-world profile is active. |
+| `TurnLeftSpeed` / `TurnRightSpeed` / `LookUpSpeed` / `LookDownSpeed` / `RollLeftSpeed` / `RollRightSpeed` | float | `1.0` | Control-axis multipliers. |
+| `Lift` / `TakeoffSpeed` | float | `1.0` / `0.5` | Legacy lift and takeoff threshold. |
+| `MaxSpeed` / `MaximumSpeed` | float | `2.0` | Legacy top-speed aliases. Separate from `RealMaxSpeedKmh`. |
+| `Supersonic` | bool | `false` | Marks a supersonic aircraft. |
+| `MaxThrust` / `Mass` / `WingArea` / `EmptyDrag` | float | `50` / `1000` / `1` / `1` | Legacy physics inputs. Mass is at least `1`; wing area and empty drag are at least `0`. |
+| `HeliThrottlePull` | bool | `true` | Enables helicopter throttle pull. |
+| `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific gun and bomb delays. |
+| `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
+| `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, gun, and bomb sounds. |
+| `PropSoundLength` | int ticks | `0` | Propeller sound length. |
+| `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
+| `HasDoor` | bool | `true` | Door-control hint. |
+| `HasWing` / `FoldWingForLand` / `FlyWithOpenDoor` | bool | `false` | Folding-wing and door flight behavior. |
+| `AutoOpenDoorsNearGround` / `AutoDeployLandingGearNearGround` | bool | `true` | Automatic near-ground door and gear behavior. |
+| `RestingPitch` | float | `0.0` | Pitch used while resting on the ground. |
+| `SpinWithoutTail` / `Valkyrie` | bool | `false` | Tail-loss spin and Valkyrie transformation behavior. |
+| `InflightInventory` / `InvInflight` | bool | `true` | Allows inventory access in flight; the latter alias wins. |
+| `WingPosition1` / `WingPosition2` / `WingRotation1` / `WingRotation2` / `WingRate` / `WingRotRate` | vector | `0 0 0` | Folding-wing transforms and rates. |
+| `WingWheelPosition1` / `WingWheelPosition2` / `WingWheelRotation1` / `WingWheelRotation2` / `WingWheelRate` / `WingWheelRotRate` | vector | `0 0 0` | Wing-wheel transforms and rates. |
+| `BodyWheelPosition1` / `BodyWheelPosition2` / `BodyWheelRotation1` / `BodyWheelRotation2` / `BodyWheelRate` / `BodyWheelRotRate` | vector | `0 0 0` | Body-wheel transforms and rates. |
+| `TailWheelPosition1` / `TailWheelPosition2` / `TailWheelRotation1` / `TailWheelRotation2` / `TailWheelRate` / `TailWheelRotRate` | vector | `0 0 0` | Tail-wheel transforms and rates. |
+| `DoorPosition1` / `DoorPosition2` / `DoorRotation1` / `DoorRotation2` / `DoorRate` / `DoorRotRate` | vector | `0 0 0` | Door transforms and rates. |
+
+## `MechaType`
+
+Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from `mechas`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `TurnLeftSpeed` / `TurnRightSpeed` / `MoveSpeed` | float | `1.0` | Turning and movement multipliers. |
+| `SquashMobs` | bool | `false` | Allows the mecha to squash mobs. |
+| `StepHeight` | int, at least `0` | `0` | Maximum step height. |
+| `JumpHeight` | float | unset (`-99`) | Authored jump height; when set, jump velocity is derived from it. |
+| `RotateSpeed` | float | `10.0` | Body rotation speed. |
+| `StompSound` / `StompSoundLength` | sound / int ticks | none / `0` | Stomp sound and length. |
+| `StompRangeLower` / `StompRangeUpper` | float | `0.0` | Stomp activation range. |
+| `LeftArmOrigin` / `RightArmOrigin` | vector | `0 0 0` | Arm origins in model units. |
+| `ArmLength` / `LegLength` | float model units | `16` | Limb lengths, divided by `16` internally. |
+| `HeldItemScale` | float, at least `0` | `1.0` | Scale for held tools/items. |
+| `Height` / `Width` / `ChassisHeight` | float model units | `48` / `32` / `16` | Body dimensions, divided by `16`; height and width have a `0.1`-block floor. |
+| `Reach` | float, at least `0` | `10.0` | Mecha interaction/tool reach. |
+| `TakeFallDamage` / `DamageBlocksFromFalling` | bool | `true` | Enables self and block fall damage. |
+| `FallDamageMultiplier` / `BlockDamageFromFalling` | float, at least `0` | `1.0` | Fall-damage multipliers. |
+| `LegSwingLimit` / `LegSwingTime` | float | `2.0` / `5.0` | Leg swing range and animation time. Time has a `0.01` floor. |
+| `LimitHeadTurn` | `<bool> <degrees>` | disabled, `90` | Enables and sets the head-turn limit. |
+| `UpperArmLimit` / `LowerArmLimit` | float degrees | `90` | Arm rotation limits. |
+| `LeftHandModifier` / `RightHandModifier` | vector | `0 0 0` | Hand offsets in model units. |
+| `LegNode` | `<rotation> <lower> <upper> <speed> <legPart>`, repeatable | none | Adds a leg animation node. |
+| `LegAnimSpeed` | float | `0.0` | Leg animation speed. |
+| `RestrictInventoryInput` | bool | `false` | Restricts item insertion into the mecha inventory. |
+| `AllowMechaToolsInRestrictedInv` | bool | `true` | Still permits mecha tools when inventory input is restricted. |

@@ -141,23 +141,16 @@ Use the existing bullet parameter:
 PenetrationAt100m <millimetres>
 ```
 
-It is the projectile's penetration at 100 metres against the reference
-perpendicular plate. Per-round values remain available through `AddRound`:
+It is the projectile's range-independent penetration rating against the
+perpendicular plate. The historical key name is retained for content-pack
+compatibility. Per-round values remain available through `AddRound`:
 
 ```text
 AddRound <name> <count> <massG> [explosiveMassKg] [muzzleVelocityMps] [penetrationAt100m]
 ```
 
-Current penetration is based on live projectile velocity:
-
-```text
-P(v) = P100 * (v / v100)^penetrationVelocityExponent
-```
-
-`v100` is precomputed once for each bullet type or round by stepping the existing
-air-drag model to 100 metres. Gravity is excluded so it represents retained
-forward velocity. Projectile velocity converts with `20 ticks = 1 second` and
-`1 block = 1 metre`.
+The authored value is used directly at every range. Projectile velocity and air
+drag do not modify the armour gate.
 
 The direct-fire gate is:
 
@@ -165,8 +158,8 @@ The direct-fire gate is:
 | --- | --- |
 | Nominal armour is `0 mm` | Penetration gate is skipped. |
 | Armour is greater than `0`, but P100 is absent or invalid | Direct damage is blocked. |
-| Current penetration is below effective armour | Direct damage is blocked. |
-| Current penetration equals or exceeds effective armour | Penetration succeeds. |
+| Authored penetration is below effective armour | Direct damage is blocked. |
+| Authored penetration equals or exceeds effective armour | Penetration succeeds. |
 
 This prevents non-penetrating projectiles from repeatedly chipping armoured-part
 HP. It does not stop an explosive projectile from detonating.
@@ -304,7 +297,6 @@ File: `config/flansmodultimate-common.toml`
 ```toml
 ["Vehicle Damage Settings"]
     realisticVehicleHealthScale = 5.0
-    penetrationVelocityExponent = 1.43
     maxArmorImpactAngleDeg = 80.0
     armoredBlastResistanceKPaPerMm = 150.0
     minimumBlastDistanceMeters = 0.5
@@ -313,7 +305,6 @@ File: `config/flansmodultimate-common.toml`
 | Setting | Default | Purpose |
 | --- | ---: | --- |
 | `realisticVehicleHealthScale` | `5.0` | Multiplier for mass-derived total HP. |
-| `penetrationVelocityExponent` | `1.43` | Controls how penetration changes with velocity. |
 | `maxArmorImpactAngleDeg` | `80.0` | Caps effective armour at grazing impact angles. |
 | `armoredBlastResistanceKPaPerMm` | `150.0` | Gameplay pressure threshold per nominal armour millimetre. |
 | `minimumBlastDistanceMeters` | `0.5` | Prevents singular or infinite pressure at zero distance. |
@@ -324,13 +315,19 @@ These settings are synchronized from the server to clients.
 
 Hold **Shift** over a driveable item to see authored hull, turret, and per-part
 armour, `RealMassKg`, normalized-health status, derived total HP, and the per-part
-allocation. Armour lines show nominal values such as:
+allocation. Hull and turret armour use a compact front / side / back summary.
+For example, the Tiger I H1 values `100 mm @ 9° / 80 mm / 80 mm @ 9°` display as:
 
 ```text
-Hull front: 80 mm @ 55°
-Hull side: 40 mm
-Turret front: 120 mm @ 10°
+Armour       front / side / back
+Hull               100 (9°) / 80 / 80 (9°) mm
+Turret            100 / 80 / 80 mm
 ```
+
+The single `mm` suffix applies to all three values. A missing semantic face is
+shown as `—`. Top and bottom plates remain active in damage calculations but are
+omitted from this compact summary; `/vehiclephysics` can be used for the complete
+resolved definition. Explicit `PartArmorMm` overrides continue on separate lines.
 
 The operator command `/vehiclephysics` reports the same resolved definition data
 for the ridden driveable or held driveable item, including whether normalized

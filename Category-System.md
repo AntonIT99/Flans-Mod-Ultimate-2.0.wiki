@@ -228,8 +228,7 @@ that property. Those items still receive every other property of the category.
       "RealEnginePowerPS": 650,
       "RealMaxSpeedKmh": "45.4",
       "DriveType": "TRACKED",
-      "RealMaxReverseSpeedKmh": "9.2",
-      "RealMaxSlopeDeg": "35"
+      "RealMaxReverseSpeedKmh": "9.2"
     },
     "items": [
       "44_tiger1h",

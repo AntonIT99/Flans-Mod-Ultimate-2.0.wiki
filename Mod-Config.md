@@ -280,12 +280,11 @@ Vehicles that do not opt into those definition features remain unaffected.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `realisticVehicleHealthScale` | decimal from `0.01` to `1000.0` | `5.0` | Total normalized HP multiplier: `scale * RealMassKg^(2/3)`. |
-| `penetrationVelocityExponent` | decimal from `0.1` to `5.0` | `1.43` | Exponent in `P(v) = P100 * (v / v100)^exponent`. |
 | `maxArmorImpactAngleDeg` | decimal from `0.0` to `89.9` | `80.0` | Caps the angle used for line-of-sight armour at grazing impact angles. |
 | `armoredBlastResistanceKPaPerMm` | decimal from `0.1` to `100000.0` | `150.0` | Gameplay blast-pressure threshold per millimetre of nominal armour. |
 | `minimumBlastDistanceMeters` | decimal from `0.01` to `100.0` | `0.5` | Minimum distance used by armoured overpressure calculations, preventing singular pressure at zero distance. |
 
-All five values are server-authoritative and synchronized to clients. The blast
+All four values are server-authoritative and synchronized to clients. The blast
 resistance is a gameplay calibration rather than a material-science constant.
 See [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage)
 for the content-pack parameters and calculation flow.

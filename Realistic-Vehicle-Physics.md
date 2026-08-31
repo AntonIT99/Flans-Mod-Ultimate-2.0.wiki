@@ -104,9 +104,8 @@ excess lift may be converted into a sustained climb.
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `DriveType` | enum | yes | **yes** | traction, launch grip | `RWD`, `FWD`, `AWD`, `TRACKED` | Inferred from `Tank` and `FourWheelDrive`. |
+| `DriveType` | enum | yes | **yes** | traction, launch grip, hill climbing | `RWD`, `FWD`, `AWD`, `TRACKED` | Inferred from `Tank` and `FourWheelDrive`. |
 | `RealMaxReverseSpeedKmh` | km/h | yes | **yes** | reverse terminal speed | greater than `0`, finite | Legacy `MaxNegativeThrottle` behavior. |
-| `RealMaxSlopeDeg` | degrees | yes | **yes** | uphill propulsion | greater than `0` and below `89` | No slope limiting at all. |
 
 `DriveType` also accepts the spellings long-lived packs already use:
 `2WD`, `Rear`, `RearWheelDrive`, `Front`, `FrontWheelDrive`, `4WD`,
@@ -186,9 +185,13 @@ keys on a ground vehicle, activate nothing.
 
 ### Independent Parameters: Each On Its Own
 
-`DriveType`, `RealMaxReverseSpeedKmh`, `RealMaxSlopeDeg` and `RealDraftM` take
-effect individually. A vehicle may run legacy propulsion and still honor an
-authored slope limit.
+`DriveType`, `RealMaxReverseSpeedKmh` and `RealDraftM` take effect individually.
+
+Hill climbing has no separate authored parameter. A complete ground profile
+derives a forgiving uphill response from `RealEnginePowerKw / RealMassKg` and
+`DriveType`. Gentle slopes retain full propulsion, steeper slopes progressively
+reduce it, and even extreme block terrain retains a 20% crawl floor. Legacy
+vehicles retain their existing behavior.
 
 `UseRealisticVehicleHealth true` is also independent from the propulsion
 profiles. It needs only a valid `RealMassKg` and positive authored hitbox-health
@@ -686,7 +689,6 @@ RealEnginePowerKw 44
 RealMaxSpeedKmh 105
 DriveType AWD
 RealMaxReverseSpeedKmh 12
-RealMaxSlopeDeg 30
 ```
 
 `MaxNegativeThrottle` must still be greater than `0` for the reverse cap to
