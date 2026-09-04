@@ -9,7 +9,8 @@ armour.
 Legacy definitions remain compatible. A vehicle with none of the keys on this
 page keeps its authored hitbox health and has no physical armour gate. Existing
 `penetrationResistance` and `penetratingPower` values keep their legacy abstract
-meaning and are never interpreted as millimetres.
+meaning and are never interpreted as millimetres; they belong to the separate
+[Penetration System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Penetration-System).
 
 ## Contents
 
@@ -239,6 +240,18 @@ Hitboxes with authored health less than or equal to zero remain zero and are not
 given normalized HP. If `RealMassKg` is absent or invalid, or no positive weights
 exist, the mod logs a warning and retains all authored health. Re-finalizing a
 definition is idempotent and never scales already-scaled HP a second time.
+
+### AA Gun Mass-Scaled Health
+
+AA guns can opt into the same curve with `UseRealisticVehicleHealth true` and a
+valid `RealMassKg`. For an AA gun, `RealMassKg` is the complete firing/operational
+mass of the represented gun and integral mount, carriage, or shield; it excludes
+crew, towing vehicles, and non-integral ammunition reserves.
+
+An AA gun has one entity health pool rather than driveable hitbox weights, so the
+calculated total is rounded to the nearest integer and applied directly. A valid
+result has a minimum of one HP. If the mass is absent or invalid, the mod logs a
+warning and retains the legacy `Health` value.
 
 ## Explosion Damage
 

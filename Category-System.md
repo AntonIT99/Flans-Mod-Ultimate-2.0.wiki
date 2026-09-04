@@ -125,12 +125,27 @@ replace spaces with underscores.
 Property names are the same settings used in content-pack `.txt` files. For example:
 
 - gun properties such as `RoundsPerMin`, `MuzzleVelocity`, `Dispersion`, `Recoil`;
+- AA-gun properties such as firing-event `RoundsPerMin`, `Dispersion`, `RealMassKg`,
+  and `UseRealisticVehicleHealth`;
 - bullet properties such as `Mass`, `FallSpeed`, `ExplosiveMass`, `PenetrationAt100m`;
 - grenade properties such as `Fuse`, `ExplosiveMass`, `FragType`;
 - armor properties such as `Defence`, `DamageReduction`, `Durability`.
 
 Use [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference) to find the exact property name, expected
 format, default value, and which type supports it.
+
+Historical gun and AA-gun categories must define `RoundsPerMin` and `Dispersion`.
+Research the exact configuration first and use a compatible specialist or game
+source as a fallback. If neither establishes a value, use a gameplay-coherent value
+based on comparable weapons and disclose that it is invented in the category batch
+report.
+
+`MuzzleVelocity` is resolved from ammunition when ammunition `MuzzleVelocity` or
+`BulletSpeed` is present; that value takes precedence over the gun's. Ordinary small
+arms normally define gun-category velocity as the barrel-specific source and
+fallback. Autocannon belts, shells, and missiles define ammunition velocity for the
+exact projectile/load; a matching gun or AA gun may retain a compatible fallback.
+Do not put different configurations on the two sides.
 
 ## Property Values
 

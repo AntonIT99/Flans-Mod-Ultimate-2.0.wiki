@@ -6,8 +6,9 @@ reference book actually lists, such as mass in kilograms and top speed in km/h,
 and the mod derives acceleration, drag, lift and terminal speed from them.
 
 `RealMassKg` is also the mass source for the separate optional normalized-health
-system. Physical armour, projectile penetration, and vehicle damage are documented
-on [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage).
+system used by driveables and AA guns. Physical armour, projectile penetration,
+vehicle damage, and AA-gun mass-scaled health are documented on
+[Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage).
 
 **Everything on this page is optional.** A content pack that declares none of the
 `Real*` keys behaves exactly as it did before this system existed. No legacy key
@@ -58,7 +59,7 @@ present without a value counts as *not specified*, not as zero.
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `RealMassKg` | kilograms | yes | no | ground profile, aircraft profile, optional normalized health | greater than `0`, finite | Legacy physics/health. The legacy `Mass` key is **not** used as a substitute. |
+| `RealMassKg` | kilograms | yes | no | ground profile, aircraft profile, optional driveable/AA-gun normalized health | greater than `0`, finite | Legacy physics/health. The legacy `Mass` key is **not** used as a substitute. |
 | `RealMaxSpeedKmh` | km/h | yes | no | ground profile, aircraft profile | greater than `0`, finite | Legacy top speed from `MaxThrottle` and the legacy speed factors. |
 | `RealEnginePowerKw` | kilowatts | yes | no | ground profile, aircraft profile | greater than `0`, finite | Legacy propulsion. Unrelated to `PartType.EnginePower`. |
 | `RealEnginePowerHp` | mechanical horsepower | yes | no | ground profile, aircraft profile | greater than `0`, finite | Same as `RealEnginePowerKw`. |
@@ -194,8 +195,9 @@ reduce it, and even extreme block terrain retains a 20% crawl floor. Legacy
 vehicles retain their existing behavior.
 
 `UseRealisticVehicleHealth true` is also independent from the propulsion
-profiles. It needs only a valid `RealMassKg` and positive authored hitbox-health
-weights. It does not activate real-world movement and is documented on
+profiles. Driveables need a valid `RealMassKg` and positive authored hitbox-health
+weights; AA guns need only a valid `RealMassKg` and receive one derived health
+pool. It does not activate real-world movement and is documented on
 [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage).
 
 ### Resulting Modes

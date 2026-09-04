@@ -290,11 +290,14 @@ Inherits `InfoType`.
 | `Accuracy` / `Spread` | float | `0.0` | Barrel/projectile spread. |
 | `Dispersion` | float degrees | unset | Alternative angular spread input. Converted internally. |
 | `SpreadPattern` | enum | `CIRCLE` | Spread pattern: `CIRCLE`, `CUBE`, `TRIANGLE`, `HORIZONTAL`, `VERTICAL`. |
-| `ShootDelay` | int | `0` | Delay between shots. |
+| `ShootDelay` | float ticks | `0.0` | Legacy delay between firing events. |
+| `RoundsPerMin` | float RPM | `0.0` | Firing-event rate. When nonzero, overrides `ShootDelay` as `1200 / RPM` ticks. With alternating barrels one barrel fires per event; otherwise every loaded barrel fires per event. |
 | `NumBullets` | int | `1` | Number of projectiles per shot. |
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
 | `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). |
-| `Health` | int | `0` | Entity health. |
+| `Health` | int | `0` | Entity health, retained as the fallback when mass-normalized health is disabled or invalid. |
+| `RealMassKg` | float kilograms, greater than `0` | unset | Complete firing/operational mass used by `UseRealisticVehicleHealth`. |
+| `UseRealisticVehicleHealth` | bool | `false` | Derives the AA gun's single health pool as `realisticVehicleHealthScale * RealMassKg^(2/3)`, rounded to the nearest integer. Invalid mass retains authored `Health`. |
 | `CanShootHomingMissile` | bool | `false` | Allows homing missile behavior. |
 | `CountExplodeAfterShoot` | int | `-1` | Counter for explode-after-shoot behavior. |
 | `IsDropThis` | bool | `true` | Whether this AA gun drops itself. |
@@ -309,7 +312,7 @@ Inherits `InfoType`.
 | `TopViewLimit` | float | `75.0` | Upward view limit. |
 | `BottomViewLimit` | float | `0.0` | Downward view limit. |
 | `SideViewLimit` | float | `180.0` | Horizontal view limit. |
-| `FireAlternately` | bool | `false` | Alternates fire between barrels. |
+| `FireAlternately` | bool | `false` | Fires one barrel per firing event when true. When false, every loaded barrel fires in the event. |
 | `ShareAmmo` | bool | `false` | All barrels share one ammo slot when true. |
 
 ### Sentry Targeting And Sounds
@@ -348,6 +351,7 @@ Inherits `InfoType`.
 | `Defence` / `Defense` | double | `0.0` | Legacy ratio by default. Can be treated as armor points by common config. |
 | `OtherDefence` / `OtherDefense` | double | `0.0` | Always legacy ratio-based reduction. |
 | `BulletDefence` | double | inherits effective defense | Bullet-specific legacy defense. |
+| `PenetrationResistance` | float | unarmoured value of the slot | Cost in penetrating power of defeating this piece, and the reference used to scale bullet damage. Defaults to `1.0` for helmets and chestplates, `0.65` for leggings and `0.35` for boots, so an armour piece is never worse than bare skin. Requires `useNewPenetrationSystem`. See [Penetration System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Penetration-System). |
 | `DamageReductionAmount` / `ArmorPoints` | double | `0.0` | Vanilla Minecraft armor points. |
 | `Toughness` | int | `0` | Vanilla armor toughness. |
 | `Durability` | int | `0` | Item durability. `0` means no durability. |
@@ -462,8 +466,8 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `Penetrates` | bool | `true` | Enables penetration. If set false, penetrating power is forced to `0.7`. |
-| `Penetration` / `PenetratingPower` | float | `1.0` | Penetrating power. |
+| `Penetrates` | bool | `true` | Enables penetration. If set false, penetrating power is forced to `0.7` and the kinetic derivation is skipped. |
+| `Penetration` / `PenetratingPower` | float | `1.0` | Penetrating power. Ignored when the ammunition declares a `Mass`, because penetrating power is then derived from muzzle kinetic energy. |
 | `PenetrationDecay` | float | `0.0` | Penetration lost per tick. |
 | `BlockPenetrationModifier` | float | `-1.0` | Block penetration modifier. |
 | `PlayerPenetrationDamageEffect` | float | `0.0` | How player penetration loss affects damage. |
@@ -475,6 +479,19 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 used by vehicle armour. `Penetration` / `PenetratingPower`, decay, and block
 penetration remain legacy abstract-scale mechanics and are not converted to
 millimetres.
+
+When the ammunition declares a projectile `Mass`, meaning it uses the kinetic
+damage system, penetrating power is derived from muzzle kinetic energy instead of
+from the authored `Penetration` / `PenetratingPower`:
+
+```text
+penetratingPower = kineticPenetrationReference * cbrt(0.5 * massKg * muzzleVelocityMps^2)
+```
+
+`AddRound` belts derive it per round. See
+[Penetration System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Penetration-System)
+for the resulting scale, the velocity resolution order, and what spends the
+budget.
 
 ### Guidance, Lock-On, And Driveable Use
 
