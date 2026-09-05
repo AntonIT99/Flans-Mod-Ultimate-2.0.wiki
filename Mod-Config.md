@@ -140,7 +140,7 @@ These settings affect bullets, grenades, shells, rockets, and other shootable it
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `shootablesCanBreakGlass` | `true` or `false` | `true` | Allows guns and grenades to break glass. |
-| `newDamageSystemDamageReference` | Decimal number | `5.0` | Baseline used by the kinetic-energy damage system when a shootable has `Mass`. |
+| `newDamageSystemDamageReference` | Decimal number | `5.0` | Baseline used by the kinetic damage system when a shootable has `Mass`. A 9 g projectile retains the baseline; heavier projectiles scale with `mass^(2/3)` to remain proportional to normalized vehicle HP. |
 | `newDamageSystemExplosiveDamageReference` | Decimal number | `80.0` | Baseline damage for explosive-mass calculations when a shootable has `ExplosiveMass`. |
 | `newDamageSystemExplosivePowerReference` | Decimal number | `4.0` | Baseline explosion power for explosive-mass calculations. |
 | `newDamageSystemExplosiveRadiusReference` | Decimal number | `10.0` | Baseline explosion radius for explosive-mass calculations. |

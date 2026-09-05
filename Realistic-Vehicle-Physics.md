@@ -105,13 +105,20 @@ excess lift may be converted into a sustained climb.
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `DriveType` | enum | yes | **yes** | traction, launch grip, hill climbing | `RWD`, `FWD`, `AWD`, `TRACKED` | Inferred from `Tank` and `FourWheelDrive`. |
+| `DriveType` | enum | yes | **yes** | traction, launch grip, hill climbing | `RWD`, `FWD`, `AWD`, `TRACKED`, `MARINE` | Inferred from `Tank` and `FourWheelDrive`. `MARINE` is never inferred. |
 | `RealMaxReverseSpeedKmh` | km/h | yes | **yes** | reverse terminal speed | greater than `0`, finite | Legacy `MaxNegativeThrottle` behavior. |
 
 `DriveType` also accepts the spellings long-lived packs already use:
 `2WD`, `Rear`, `RearWheelDrive`, `Front`, `FrontWheelDrive`, `4WD`,
 `AllWheelDrive`, `FourWheelDrive`, `Track`, `Tracks`, `Tank`,
-`ContinuousTrack`. Hyphens, underscores and spaces are ignored.
+`ContinuousTrack`, and for marine craft `Ship`, `Boat`, `Naval`, `Screw`,
+`Propeller`, `Waterjet`, `Paddle`. Hyphens, underscores and spaces are ignored.
+
+`MARINE` leaves the launch ceiling unscaled, because a propeller is not traction
+limited the way a wheel is, and keeps the grade response neutral. It is never
+inferred: the `Boat` and `FloatOnWater` keywords are also carried by amphibious
+wheeled and tracked vehicles, so inferring a marine layout from them would silently
+change the traction of every amphibian. A hull that wants it declares it.
 
 ### Marine
 
@@ -122,6 +129,27 @@ excess lift may be converted into a sustained climb.
 Ships are `VehicleType` definitions carrying the legacy `Boat` keyword, so they
 also use the ground profile for propulsion. `RealDraftM` only takes effect on a
 hull that actually floats, meaning `FloatOnWater true` or the `Boat` keyword.
+
+A hull authored under `definitions/planes` instead is a `PlaneType` and is gated
+into the aircraft category, so it can never complete the ground propulsion profile
+and would need a wing span and area to complete the aircraft one. Such a definition
+still gets `RealDraftM`, normalized health and armour, but keeps legacy propulsion.
+
+Naval sources state displacement in tons and speed in knots, so four unit aliases
+exist. They are not separate quantities: each converts into the common key it
+duplicates and overrides it when both are present.
+
+| Key | Unit | Converts into | Factor |
+| --- | --- | --- | --- |
+| `RealDisplacementT` | metric tonnes | `RealMassKg` | 1000 |
+| `RealDisplacementLongTons` | imperial long tons | `RealMassKg` | 1016.0469088 |
+| `RealMaxSpeedKn` | knots | `RealMaxSpeedKmh` | 1.852 |
+| `RealMaxReverseSpeedKn` | knots | `RealMaxReverseSpeedKmh` | 1.852 |
+
+Priority within the mass group is `RealMassKg` < `RealDisplacementT` <
+`RealDisplacementLongTons`, matching how the engine power aliases already resolve.
+Long tons and metric tonnes differ by 1.6%, which is why they are separate keys
+rather than one "tons" key.
 
 ### Keys That Are Deliberately Absent
 

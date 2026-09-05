@@ -15,6 +15,7 @@ meaning and are never interpreted as millimetres; they belong to the separate
 ## Contents
 
 - [Armour parameters](#armour-parameters)
+- [Naval armour](#naval)
 - [Slope convention](#slope-convention)
 - [Armour precedence](#armour-precedence)
 - [Projectile penetration](#projectile-penetration)
@@ -61,6 +62,46 @@ armour-precedence fallback.
 Turret-facing follows the turret's current yaw. A turret front plate therefore
 rotates with the turret rather than remaining attached to the hull's forward
 direction. Damageable barrel collision boxes also follow barrel pitch.
+
+### Naval
+
+Warship armour is published per structure rather than per hull facing, and one
+structure is normally spread across several parts of a definition. Each naval key
+covers a whole family of parts and takes the same `<thicknessMm> [slopeDeg]` format
+as the hull keys.
+
+| Key | Applies to |
+| --- | --- |
+| `ArmorBeltMm` | `belt`, `port`, `starboard`, `leftsideArmor`, `rightsideArmor` |
+| `ArmorDeckMm` | `deck`, `deck2`, `deck3` |
+| `ArmorCitadelMm` | `citadel` |
+| `ArmorBulkheadMm` | `bulkhead`, `bulkhead2` |
+| `ArmorConningTowerMm` | `conningTower`, `aftTower`, `bridge` |
+| `ArmorTorpedoBulgeMm` | `torpedoBulge`, `torpedoBulge2`, `torpedoBulge3`, `torpedoBulge4` |
+| `ArmorMachineryMm` | `engineRoom1`-`8`, `boilerRoom1`-`8`, `steering` |
+| `ArmorSuperstructureMm` | `superstructure` |
+| `ArmorBowMm` | `bow` |
+| `ArmorSternMm` | `stern` |
+| `ArmorFlightDeckMm` | `flightDeck`, `flightDeck2`, `hangar`, `hangarDeck`, `hangarDeck2`, `hangarDeck3` |
+
+A naval key resolves as a part override, so it beats the turret and hull keys. An
+explicit `PartArmorMm` line for one of those parts is more specific still and wins,
+whichever order the two are declared in.
+
+Main-battery mounts need no naval key. `turret1` through `turret16` are recognised
+as turret-mounted, so `TurretArmorFrontMm` and its siblings already cover every
+mount at once.
+
+```text
+ArmorBeltMm 310 19
+ArmorDeckMm 121
+ArmorCitadelMm 439
+ArmorConningTowerMm 406
+TurretArmorFrontMm 457
+PartArmorMm deck2 37
+```
+
+Naval keys naming a part the definition does not declare are simply unused.
 
 ### Per-Part Override
 
@@ -126,6 +167,7 @@ For the impacted part and collision face, resolution is:
 
 ```text
 explicit PartArmorMm override
+    > naval structure key covering that part
     > turret semantic armour for turret-mounted parts
     > hull semantic armour
     > 0 mm / unarmoured
@@ -184,17 +226,30 @@ canonical kinetic formula as other kinetic projectile damage:
 kineticDamage = newDamageSystemDamageReference
               * 0.001
               * sqrt(massGrams)
+              * (massGrams / 9)^(1/6)
               * velocityMetresPerSecond
 ```
+
+The extra mass progression leaves a 9 g infantry projectile unchanged and makes
+damage grow with `mass^(2/3)` at a fixed velocity. This matches the geometric
+exponent used by normalized vehicle HP, preventing cannon shells from falling
+behind the mass-derived health curve while avoiding a global damage multiplier.
+
+`velocityMetresPerSecond` is the fixed firing velocity, not the projectile
+entity's current movement at impact. It is resolved from the selected `AddRound`
+velocity first, then the ammunition's `MuzzleVelocity` / `BulletSpeed`, then the
+firing weapon, and finally the deterministic default. This keeps kinetic damage
+stable across drag, guidance, collision transforms, and raytraced shots.
 
 After penetration, mass-based damage receives the hybrid overmatch multiplier:
 
 ```text
 overmatch  = penetrationMm / effectiveArmorMm
-multiplier = 0.5 + 0.5 * min(overmatch, 3.0)
+multiplier = min(overmatch, 2.5)
 ```
 
-This is `1.0x` at the penetration boundary and caps at `2.0x`. Unarmoured parts
+This is `1.0x` at the penetration boundary, scales directly with surplus
+penetration, and caps at `2.5x`. Unarmoured parts
 receive ordinary kinetic damage without treating zero armour as infinite
 overmatch.
 

@@ -164,7 +164,7 @@ Inherited by `BulletType` and `GrenadeType`.
 | `FallSpeed` | float | `1.0` | Gravity/fall speed multiplier. |
 | `ThrowSpeed` / `ShootSpeed` | float | `1.0` | Thrown/projectile launch speed. |
 | `HitBoxSize` | float | `0.5` | Projectile hitbox size. |
-| `Mass` | float grams | `0.0` | Enables kinetic damage when greater than `0`, including against normalized-health vehicles. A missing mass uses fixed `Damage` as the normalized-vehicle compatibility fallback. |
+| `Mass` | float grams | `0.0` | Enables kinetic damage when greater than `0`, including against normalized-health vehicles. Damage uses a 9 g anchored `mass^(2/3)` progression; a missing mass uses fixed `Damage` as the normalized-vehicle compatibility fallback. |
 | `Damage` / `DamageVsEntity` / `HitEntityDamage` | float | `1.0` | Base direct-hit damage. |
 | `DamageVsLiving` | float | inherits | Direct-hit damage against living entities. |
 | `DamageVsPlayer` / `DamageVsPlayers` | float | inherits | Direct-hit damage against players. |
@@ -1072,7 +1072,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `RoundsPerMinPrimary` / `RoundsPerMinSecondary` | float RPM | `60` when no delay is supplied | Second-priority fire-rate form. |
 | `ShootDelayPrimary` / `ShellDelay` / `BombDelay` | float ticks | derived | Primary delay aliases, in priority order. |
 | `ShootDelaySecondary` / `ShootDelay` | float ticks | derived | Secondary delay aliases, in priority order. |
-| `ReadSecondaryWeaponFromGunType` / `ReadWeaponsFromGunTypes` | bool | `false` | Makes mounted `AddGun`/`PilotGun` gun types supply delay, speed, spread, and damage. The first name is a legacy alias; the setting applies to both banks. |
+| `ReadSecondaryWeaponFromGunType` / `ReadWeaponsFromGunTypes` | bool | `false` | Makes mounted `AddGun`/`PilotGun` gun types supply delay, speed, spread, and damage. The first name is a legacy alias; the setting applies to both banks. It only supplies the **delay** for a bank that actually has such a mount: a bank of bare `ShootPointPrimary` / `ShootPointSecondary` lines firing straight out of the ammo bank has no gun type to read, so it falls back to the delay keys above and, with none authored, to 60 RPM. |
 | `PlaceTimePrimary` / `PlaceTimeSecondary` / `ReloadTimePrimary` / `ReloadTimeSecondary` | int ticks, at least `0` | `5` / `5` / `0` / `0` | Placement and reload timing. |
 | `AlternatePrimary` / `AlternateSecondary` | bool | `false` | Alternates among shoot points. |
 | `ModePrimary` / `ModeSecondary` | fire mode | `FULLAUTO` | Bank fire mode. |
@@ -1212,7 +1212,7 @@ Ground vehicles, read on `VehicleType`. Each listed key applies independently, w
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `DriveType` | `RWD`, `FWD`, `AWD`, or `TRACKED` | inferred | Drive layout. When absent it is inferred from `Tank` and `FourWheelDrive`, and traction selection stays exactly as before. Also contributes to the hill-climbing response derived for a complete ground profile. Accepts `2WD`, `4WD`, `Rear`, `Front`, `Track`, `Tracks`, `Tank`, and the spelled-out forms. |
+| `DriveType` | `RWD`, `FWD`, `AWD`, `TRACKED`, or `MARINE` | inferred | Drive layout. When absent it is inferred from `Tank` and `FourWheelDrive`, and traction selection stays exactly as before. Also contributes to the hill-climbing response derived for a complete ground profile. Accepts `2WD`, `4WD`, `Rear`, `Front`, `Track`, `Tracks`, `Tank`, `Ship`, `Boat`, `Naval`, `Screw`, `Propeller`, `Waterjet`, `Paddle`, and the spelled-out forms. `MARINE` is never inferred, because the `Boat` and `FloatOnWater` keywords are shared with amphibious wheeled and tracked vehicles. |
 | `RealMaxReverseSpeedKmh` | float km/h, greater than `0` | ~ | Caps reverse terminal speed. Does not scale it, so `MaxNegativeThrottle` is never applied twice. Has no effect when `MaxNegativeThrottle` is `0`, which still means the vehicle cannot reverse. |
 
 Hill climbing has no separate configuration key. For complete ground profiles it
@@ -1224,6 +1224,18 @@ Marine, read on `VehicleType` and applied only when the hull floats:
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `RealDraftM` | float metres, greater than `0` | ~ | Settles the hull so its bottom sits this far below the waterline, replacing the constant `Buoyancy` lift. Requires `Boat` or `FloatOnWater True`. Absent keeps the legacy constant exactly. Does not affect `FloatOffset`, which remains a placement value. |
+
+Naval unit aliases, read on any driveable. These are **not** separate physical
+quantities: each converts into the common key it duplicates and overrides it when
+both are present, in the priority order shown. Author the unit your source states
+and never both spellings of one quantity.
+
+| Key | Format | Converts into | Purpose |
+| --- | --- | --- | --- |
+| `RealDisplacementT` | float metric tonnes, greater than `0` | `RealMassKg` (x 1000) | Displacement as continental and modern sources state it. Overrides `RealMassKg`. |
+| `RealDisplacementLongTons` | float long tons, greater than `0` | `RealMassKg` (x 1016.0469088) | Displacement as British and American records before metrication state it. Overrides both keys above. |
+| `RealMaxSpeedKn` | float knots, greater than `0` | `RealMaxSpeedKmh` (x 1.852) | Maximum speed in knots. Overrides `RealMaxSpeedKmh`. |
+| `RealMaxReverseSpeedKn` | float knots, greater than `0` | `RealMaxReverseSpeedKmh` (x 1.852) | Astern speed in knots. Overrides `RealMaxReverseSpeedKmh`. |
 
 There are deliberately no keys for length, width, beam, wheelbase, or track width. Those are derived from the `SetupPart core` collision box and the declared `WheelPosition` lines.
 
