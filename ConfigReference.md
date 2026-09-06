@@ -275,6 +275,100 @@ Notes:
   so the default ammo of a weapon that lists both is still its first `Ammo` / `AddAmmo` entry.
 - Driveables only accept `BulletType` members of a group; other shootables in the group are ignored there.
 - `UseAmmoGroup` naming a group that no ammo item ever joined is reported in the log and contributes no ammo.
+- A weapon can restate what a shared group member does out of its own barrel with the
+  [per-ammo statistic overrides](#per-ammo-statistic-overrides) below, instead of forking the ammo item.
+
+## Per-Ammo Statistic Overrides
+
+Generic ammunition is deliberately shared. One `75mm AP Tank Shell` item is loaded by a dozen
+different vehicles, and one belt is fed to several guns, so the ammunition item cannot describe
+every barrel that fires it. These keys let the **firing weapon** restate what a shared round does
+out of its own barrel, without splitting the content pack's item into a dozen near-duplicates.
+
+They are read by `GunType`, `AAGunType`, and `DriveableType`, and they apply to ammunition reached
+through `Ammo`, `AddAmmo`, or [`UseAmmoGroup`](#ammo-groups) alike.
+
+| Key | Format | Purpose |
+| --- | --- | --- |
+| `AmmoMass` | `<ammoShortName> <grams>` | Replaces the round's projectile mass. |
+| `AmmoMuzzleVelocity` | `<ammoShortName> <metresPerSecond>` | Replaces the round's muzzle velocity. Divided by 20 internally, exactly like `MuzzleVelocity`. |
+| `AmmoExplosiveMass` | `<ammoShortName> <kgTntEquivalent>` | Replaces the round's bursting charge, and with it the derived blast radius, power and damage. |
+| `AmmoPenetrationAt100m` | `<ammoShortName> <millimetres>` | Replaces the round's armour penetration. |
+| `AddRoundForAmmo` | `<ammoShortName> <name> <count> <massG> [explosiveMassKg] [muzzleVelocityMps] [penetrationMm]` | Replaces the round's whole `AddRound` belt for this weapon. |
+
+```text
+// vehicles/panther_g.txt — the shared 75 mm shell, fired from a KwK 42 L/70
+AddAmmo 44_75APShell
+AmmoMass              44_75APShell 6800
+AmmoMuzzleVelocity    44_75APShell 935
+AmmoExplosiveMass     44_75APShell 0.029
+AmmoPenetrationAt100m 44_75APShell 188
+```
+
+The same item loaded by a Panzer IV would carry the KwK 40's 770 m/s and 143 mm instead, from that
+vehicle's own definition. Neither vehicle has to fork the shell item.
+
+### Rules
+
+- **The short name is the ammunition's own `ShortName`**, as written in its definition, before any
+  duplicate-resolution renaming. Matching is case-insensitive.
+- **Each ammunition is overridden strictly individually.** Declaring a mass for one short name says
+  nothing about any other ammunition the same weapon accepts.
+- **Resolution is against the weapon that actually fires the shot.** A driveable firing a shell from
+  its own bank uses the driveable's overrides. The same driveable firing through an `AddGun` /
+  `PilotGun` mount uses **that gun's** overrides, because the gun is what declared the ammunition.
+  Overrides never cascade from a driveable down into its mounted guns.
+- **Every key is repeatable**, once per ammunition. A later line for the same key and the same
+  ammunition replaces the earlier one; `AddRoundForAmmo` instead accumulates into that ammunition's
+  replacement belt, in declaration order.
+- **`AddRoundForAmmo` replaces rather than appends.** As soon as a weapon declares one round for an
+  ammunition, that ammunition's own `AddRound` lines are ignored for this weapon. This is the
+  opposite of `AddRound`, which accumulates.
+- Values must be finite and non-negative. A malformed or negative value is reported as an ordinary
+  content warning and dropped, leaving the ammunition's own value in place; it never aborts loading.
+- An override may give a mass to a round that had none, which puts that round on the kinetic damage
+  and penetration scale for this weapon only.
+- Overrides are resolved from the weapon type at fire time and are never written into the projectile,
+  so they survive world reloads and cost nothing in save data.
+
+### Precedence
+
+Per field, highest first:
+
+```text
+1. the weapon's AmmoMass / AmmoMuzzleVelocity / AmmoExplosiveMass / AmmoPenetrationAt100m
+2. the matching field of the weapon's AddRoundForAmmo belt
+3. the matching field of the ammunition's own AddRound belt
+4. the ammunition's own top-level value
+5. for velocity only, the firing weapon's BulletSpeed, then the default bullet speed
+```
+
+A weapon may therefore override one field and leave the rest of the round untouched. The
+ammunition's `BulletSpeedMultiplier` still applies on top of an overridden velocity.
+
+## Removing Ammunition
+
+`RemoveAmmo` refuses ammunition a weapon would otherwise accept. It is read by `GunType`,
+`AAGunType` and `DriveableType`.
+
+| Key | Format | Purpose |
+| --- | --- | --- |
+| `RemoveAmmo` | `<ammoShortName> [<ammoShortName> ...]` | Drops those rounds from the weapon's accepted ammunition. |
+
+```text
+// A cruiser's 20.3 cm main battery, wrongly handed the ship's 2 cm AA shell
+Ammo       ships_shell_german20cmhe
+RemoveAmmo ships_shell_german20mmaa
+```
+
+- **It is applied last**, after `Ammo`, `AddAmmo` and every [`UseAmmoGroup`](#ammo-groups), so it
+  always takes precedence over all three. Order within the file does not matter.
+- The short name is the ammunition's own `ShortName`, matched case-insensitively, exactly as for
+  the per-ammo overrides above.
+- The key is repeatable, and one line may name several rounds.
+- Naming ammunition the weapon never accepted is harmless and silent.
+- Use it to correct an obviously wrong inherited entry, or to deliberately narrow what a weapon
+  accepts, without having to fork a shared ammunition group.
 
 ## `AAGunType`
 
@@ -294,7 +388,7 @@ Inherits `InfoType`.
 | `RoundsPerMin` | float RPM | `0.0` | Firing-event rate. When nonzero, overrides `ShootDelay` as `1200 / RPM` ticks. With alternating barrels one barrel fires per event; otherwise every loaded barrel fires per event. |
 | `NumBullets` | int | `1` | Number of projectiles per shot. |
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
-| `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). |
+| `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). Individual members can be restated with the [per-ammo overrides](#per-ammo-statistic-overrides). |
 | `Health` | int | `0` | Entity health, retained as the fallback when mass-normalized health is disabled or invalid. |
 | `RealMassKg` | float kilograms, greater than `0` | unset | Complete firing/operational mass used by `UseRealisticVehicleHealth`. |
 | `UseRealisticVehicleHealth` | bool | `false` | Derives the AA gun's single health pool as `realisticVehicleHealthScale * RealMassKg^(2/3)`, rounded to the nearest integer. Invalid mass retains authored `Health`. |
@@ -644,7 +738,7 @@ Inherits `PaintableType` and `InfoType`.
 | `BulletSpeed` | float or `instant` | `5.0` | Bullet speed. `instant` sets speed to `0`. |
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
-| `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). |
+| `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). Individual members can be restated with the [per-ammo overrides](#per-ammo-statistic-overrides). |
 | `Mode` | fire mode list | effective default `FULLAUTO` | One or more values: `SEMIAUTO`, `FULLAUTO`, `MINIGUN`, `BURST`. First value becomes the default allowed mode. If absent, `mode` is `SEMIAUTO` but allowed/default stack mode currently remains `FULLAUTO`. |
 
 ### Spread And Recoil
@@ -1207,6 +1301,8 @@ Aircraft, read on `PlaneType`:
 | `RealWingSpanM` | float metres, greater than `0` | ~ | Wing span. Required by the aircraft profile; feeds the roll inertia heuristic. |
 | `RealWingAreaM2` | float square metres, greater than `0` | ~ | Wing area. Required by the aircraft profile; feeds wing loading and lift. Unrelated to the legacy `WingArea` key. |
 | `RealClimbRateMs` | float metres per second, greater than `0` | ~ | Climb rate. Not required. Used only to constrain how much excess lift becomes a sustained climb; never assigned directly as vertical velocity. |
+| `RealRotorDiameterM` | float metres, greater than `0` | ~ | Main rotor diameter of a rotorcraft. Stands in for `RealWingSpanM`, and supplies `RealWingAreaM2` as the swept rotor disc, so a helicopter can complete the aircraft profile without inventing a wing. An authored wing span or area always wins. |
+| `RealRotorCount` | whole number, at least `1` | `1` | Number of main rotors. `2` for a tandem or coaxial layout, which sweeps two discs. Only affects the derived area; the derived span stays one rotor wide. |
 
 Ground vehicles, read on `VehicleType`. Each listed key applies independently, without needing a complete propulsion profile:
 

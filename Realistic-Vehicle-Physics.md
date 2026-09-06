@@ -101,6 +101,35 @@ a calibration input, not a vertical velocity: the aircraft still climbs because
 thrust and lift exceed drag and weight, and the climb rate only caps how much
 excess lift may be converted into a sustained climb.
 
+### Rotorcraft
+
+A helicopter has no wing, so `RealWingSpanM` and `RealWingAreaM2` have nothing to describe and the
+aircraft profile would never activate for one. Rotor geometry supplies both instead, and unlike an
+invented wing it is a published figure for every real rotorcraft.
+
+| Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
+| --- | --- | --- | --- | --- | --- | --- |
+| `RealRotorDiameterM` | metres | yes | no | aircraft profile, span and disc area | greater than `0`, finite | No derived lifting surface, so a wingless craft cannot complete the profile. |
+| `RealRotorCount` | rotors | yes | no | derived disc area | whole number, at least `1` | A single main rotor. |
+
+The derivation is:
+
+```text
+span = rotorDiameter
+area = rotorCount * pi * (rotorDiameter / 2)^2
+```
+
+so the reference area is the **swept rotor disc**, which is the quantity a helicopter's published
+disc loading is calculated from. The physics model then treats disc loading exactly as it treats
+wing loading on a fixed-wing aircraft.
+
+The span deliberately stays one rotor wide on a tandem or coaxial layout: two rotors sweep two discs
+but the craft is not twice as wide, and span feeds the roll-inertia heuristic rather than lift.
+
+An authored `RealWingSpanM` or `RealWingAreaM2` always wins over the derivation, which is what a
+compound helicopter with real wings needs. A craft that declares neither a wing nor a rotor still has
+no lifting surface and still cannot complete the aircraft profile.
+
 ### Ground Vehicles
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |

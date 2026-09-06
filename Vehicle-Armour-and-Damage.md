@@ -368,7 +368,16 @@ File: `config/flansmodultimate-common.toml`
     maxArmorImpactAngleDeg = 80.0
     armoredBlastResistanceKPaPerMm = 150.0
     minimumBlastDistanceMeters = 0.5
+    maxExplosionRadius = 128.0
 ```
+
+`maxExplosionRadius` clamps the explosion, blast and fragmentation radii of every detonation. It is a
+performance guard rather than a balance setting: the authored `ExplosiveMass` is left untouched, so
+damage and every derived figure stay honest, and only the radii the server actually has to iterate
+are bounded. Conventional ordnance never reaches the default - the largest researched charge in the
+built-in categories, an 88 kg TNT-equivalent naval shell, works out at about 45 blocks - but a
+nuclear weapon's true yield would ask for a radius of tens of thousands of blocks. Raise it if your
+hardware can process a larger detonation, lower it if it cannot.
 
 | Setting | Default | Purpose |
 | --- | ---: | --- |
