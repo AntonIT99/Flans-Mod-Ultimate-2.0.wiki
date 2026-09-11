@@ -49,6 +49,7 @@ server.
 | `addAllPaintjobsToCreative` | `true` or `false` | `true` | Shows every paintjob variant in creative mode. |
 | `disableCrosshairForGuns` | `true` or `false` | `true` | Hides the normal crosshair while holding guns, except melee weapons. |
 | `explosionBreakBlocks` | `true` or `false` | `true` | Allows Flan's Mod explosions to break blocks. |
+| `forceNewExplosionsBreakBlocks` | `true` or `false` | `false` | Forces shootables using the new explosion system to break blocks even when their `ExplosionBreaksBlocks` property is false. The teams rule and `explosionBreakBlocks` can still disable block breaking globally. |
 | `flanExplosionsDropBlocks` | `true` or `false` | `true` | Makes blocks broken by Flan's Mod explosions drop items. This only matters if explosions can break blocks. |
 | `defaultVehicleEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created vehicles. An invalid or incompatible value falls back to automatic selection. |
 | `defaultPlaneEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created planes. An invalid or incompatible value falls back to automatic selection. |
@@ -141,10 +142,10 @@ These settings affect bullets, grenades, shells, rockets, and other shootable it
 | --- | --- | --- | --- |
 | `shootablesCanBreakGlass` | `true` or `false` | `true` | Allows guns and grenades to break glass. |
 | `newDamageSystemDamageReference` | Decimal number | `5.0` | Baseline used by the kinetic damage system when a shootable has `Mass`. A 9 g projectile retains the baseline; heavier projectiles scale with `mass^(2/3)` to remain proportional to normalized vehicle HP. |
-| `newDamageSystemExplosiveDamageReference` | Decimal number | `80.0` | Baseline damage for explosive-mass calculations when a shootable has `ExplosiveMass`. |
+| `newDamageSystemExplosiveDamageReference` | Decimal number | `80.0` | Baseline damage for explosive-mass calculations when a shootable has an explosive mass. |
 | `newDamageSystemExplosivePowerReference` | Decimal number | `4.0` | Baseline explosion power for explosive-mass calculations. |
 | `newDamageSystemExplosiveRadiusReference` | Decimal number | `10.0` | Baseline explosion radius for explosive-mass calculations. |
-| `maxExplosionRadius` | Decimal number, `1`-`4096` | `128.0` | Hard ceiling in blocks on the explosion, blast and fragmentation radii of any single detonation. It is a performance guard, not a balance setting: an authored `ExplosiveMass` stays honest and only the radii the server has to iterate are clamped. Conventional ordnance is far below the default; the largest researched charge in the built-in categories reaches about 45 blocks. A nuclear weapon would otherwise ask for tens of thousands of blocks. Raise it if your hardware can process a larger detonation, lower it if it cannot. |
+| `maxExplosionRadius` | Decimal number, `1`-`4096` | `128.0` | Hard ceiling in blocks on the explosion, blast and fragmentation radii of any single detonation. It is a performance guard, not a balance setting: an authored explosive mass stays honest and only the radii the server has to iterate are clamped. Conventional ordnance is far below the default; the largest researched charge in the built-in categories reaches about 45 blocks. A nuclear weapon would otherwise ask for tens of thousands of blocks. Raise it if your hardware can process a larger detonation, lower it if it cannot. |
 | `newDamageSystemBlastToExplosionRadiusRatio` | Decimal number, `0.0` to `10.0` | `2.5` | Ratio between blast damage radius and the visual/block-breaking explosion radius. |
 | `shootableProximityTriggerFriendlyFire` | `true` or `false` | `false` | Allows proximity-triggered shootables to trigger from allies and cause friendly fire. |
 | `shootableDefaultRespawnTime` | Integer ticks, `0` or higher | `0` | Default maximum despawn time for shootables. `0` means no default despawn time. |
@@ -156,7 +157,7 @@ These settings affect bullets, grenades, shells, rockets, and other shootable it
 | `smokeParticlesRange` | Decimal number, blocks | `32.0` | Range for sending smoke particle packets to clients. |
 
 The new damage-system reference settings are advanced balance controls. Change them
-when you want to rebalance a whole pack around `Mass` or `ExplosiveMass`, not when
+when you want to rebalance a whole pack around projectile mass or explosive mass, not when
 you only want to adjust one bullet or grenade.
 
 Particle range settings affect how far the server sends visual-effect packets. Larger
@@ -303,6 +304,14 @@ File: `config/flansmodultimate-client.toml`
 
 These settings only affect the local client. They do not change server rules.
 
+to their model classes or an additional config option. The renderer reuses local
+transforms for leaf parts and retains geometry/face-normal data while transformed
+vertices remain unchanged. Animated transforms and bone-group changes are still
+evaluated. Polygon caps also submit fewer duplicate vertices while keeping the
+same triangles; incomplete legacy normal lists retain their original submission
+order. These optimizations reduce CPU work and vertex traffic, but the FPS benefit
+depends on the scene and hardware.
+
 ### General Settings
 
 | Setting | Expected value | Default | Purpose |
@@ -419,6 +428,7 @@ contentLoadingSystemVersion=3
 
 ```toml
 explosionBreakBlocks = false
+forceNewExplosionsBreakBlocks = false
 flanExplosionsDropBlocks = false
 ```
 

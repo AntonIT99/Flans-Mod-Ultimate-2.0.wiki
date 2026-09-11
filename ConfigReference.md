@@ -164,7 +164,7 @@ Inherited by `BulletType` and `GrenadeType`.
 | `FallSpeed` | float | `1.0` | Gravity/fall speed multiplier. |
 | `ThrowSpeed` / `ShootSpeed` | float | `1.0` | Thrown/projectile launch speed. |
 | `HitBoxSize` | float | `0.5` | Projectile hitbox size. |
-| `Mass` | float grams | `0.0` | Enables kinetic damage when greater than `0`, including against normalized-health vehicles. Damage uses a 9 g anchored `mass^(2/3)` progression; a missing mass uses fixed `Damage` as the normalized-vehicle compatibility fallback. |
+| `Mass` / `MassKg` | float grams / float kilograms | `0.0` | Enables kinetic damage when greater than `0`, including against normalized-health vehicles. Damage uses a 9 g anchored `mass^(2/3)` progression; a missing mass uses fixed `Damage` as the normalized-vehicle compatibility fallback. The two keys are the same stat at different scales, so set one, not both. |
 | `Damage` / `DamageVsEntity` / `HitEntityDamage` | float | `1.0` | Base direct-hit damage. |
 | `DamageVsLiving` | float | inherits | Direct-hit damage against living entities. |
 | `DamageVsPlayer` / `DamageVsPlayers` | float | inherits | Direct-hit damage against players. |
@@ -198,7 +198,7 @@ Damage fallback after reading:
 | `PrimeDelay` / `TriggerDelay` | int | `0` | Minimum delay before detonation can occur.                                                                                                        |
 | `FireRadius` / `Fire` | float | `0.0` | Radius for spreading fire.                                                                                                                        |
 | `ExplosionBreaksBlocks` / `ExplosionsBreaksBlocks` / `ExplosionBreakBlocks` / `ExplosionsBreakBlocks` | bool | `true` | Whether the explosion can break blocks.                                                                                                           |
-| `ExplosiveMass` | float kg TNT equivalent | `0.0` | Enables the new explosion system when greater than `0` and supplies the TNT mass used by armoured-vehicle overpressure checks.                    |
+| `ExplosiveMassTNTg` / `ExplosiveMassTNTKg` | float grams / float kg TNT equivalent | `0.0` | Enables the new explosion system when greater than `0` and supplies the TNT mass used by armoured-vehicle overpressure checks. The two keys are the same stat at different scales, so set one, not both. |
 | `ExplosionRadius` / `Explosion` | float | `0.0` | Explosion radius.                                                                                                                                 |
 | `ExplosionPower` | float | `1.0` | Explosion power multiplier.                                                                                                                       |
 | `BlastRadius` | float | `0.0` | Blast radius.                                                                                                                                     |
@@ -292,16 +292,16 @@ through `Ammo`, `AddAmmo`, or [`UseAmmoGroup`](#ammo-groups) alike.
 | --- | --- | --- |
 | `AmmoMass` | `<ammoShortName> <grams>` | Replaces the round's projectile mass. |
 | `AmmoMuzzleVelocity` | `<ammoShortName> <metresPerSecond>` | Replaces the round's muzzle velocity. Divided by 20 internally, exactly like `MuzzleVelocity`. |
-| `AmmoExplosiveMass` | `<ammoShortName> <kgTntEquivalent>` | Replaces the round's bursting charge, and with it the derived blast radius, power and damage. |
+| `AmmoExplosiveMassTNTg` / `AmmoExplosiveMassTNTKg` | `<ammoShortName> <gTntEquivalent>` / `<ammoShortName> <kgTntEquivalent>` | Replaces the round's bursting charge, and with it the derived blast radius, power and damage. |
 | `AmmoPenetrationAt100m` | `<ammoShortName> <millimetres>` | Replaces the round's armour penetration. |
-| `AddRoundForAmmo` | `<ammoShortName> <name> <count> <massG> [explosiveMassKg] [muzzleVelocityMps] [penetrationMm]` | Replaces the round's whole `AddRound` belt for this weapon. |
+| `AddRoundForAmmo` | `<ammoShortName> <name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationMm]` | Replaces the round's whole `AddRound` belt for this weapon. |
 
 ```text
 // vehicles/panther_g.txt — the shared 75 mm shell, fired from a KwK 42 L/70
 AddAmmo 44_75APShell
 AmmoMass              44_75APShell 6800
 AmmoMuzzleVelocity    44_75APShell 935
-AmmoExplosiveMass     44_75APShell 0.029
+AmmoExplosiveMassTNTg 44_75APShell 29
 AmmoPenetrationAt100m 44_75APShell 188
 ```
 
@@ -336,7 +336,7 @@ vehicle's own definition. Neither vehicle has to fork the shell item.
 Per field, highest first:
 
 ```text
-1. the weapon's AmmoMass / AmmoMuzzleVelocity / AmmoExplosiveMass / AmmoPenetrationAt100m
+1. the weapon's AmmoMass(Kg) / AmmoMuzzleVelocity / AmmoExplosiveMassTNTg(Kg) / AmmoPenetrationAt100m
 2. the matching field of the weapon's AddRoundForAmmo belt
 3. the matching field of the ammunition's own AddRound belt
 4. the ammunition's own top-level value
@@ -635,7 +635,7 @@ budget.
 | `SubmunitionDelay` | int | `0` | Delay before deploying submunitions. |
 | `SubmunitionSpread` | float | `1.0` | Submunition spread. |
 | `DestroyOnDeploySubmunition` | bool | `false` | Destroys parent projectile when submunitions deploy. |
-| `AddRound` | `<name> <count> <massG> [explosiveMassKg] [muzzleVelocityMps] [penetrationAt100m]` | none | Adds per-round stats when `RoundsPerItem > 1`. |
+| `AddRound` | `<name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationAt100m]` | none | Adds per-round stats when `RoundsPerItem > 1`. |
 
 ## `GrenadeType`
 

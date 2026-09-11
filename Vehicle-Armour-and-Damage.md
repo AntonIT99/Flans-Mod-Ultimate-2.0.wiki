@@ -189,7 +189,7 @@ perpendicular plate. The historical key name is retained for content-pack
 compatibility. Per-round values remain available through `AddRound`:
 
 ```text
-AddRound <name> <count> <massG> [explosiveMassKg] [muzzleVelocityMps] [penetrationAt100m]
+AddRound <name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationAt100m]
 ```
 
 The authored value is used directly at every range. Projectile velocity and air
@@ -330,7 +330,8 @@ Slope and effective ballistic armour are not used for this check.
 ### Blast and Overpressure
 
 Unarmoured parts preserve existing blast damage. Armoured parts require a valid
-positive `ExplosiveMass` in kilograms of TNT equivalent.
+positive explosive mass, authored as `ExplosiveMassTNTg` in grams or `ExplosiveMassTNTKg` in
+kilograms of TNT equivalent.
 
 The simplified scaled-distance model is:
 
@@ -372,7 +373,7 @@ File: `config/flansmodultimate-common.toml`
 ```
 
 `maxExplosionRadius` clamps the explosion, blast and fragmentation radii of every detonation. It is a
-performance guard rather than a balance setting: the authored `ExplosiveMass` is left untouched, so
+performance guard rather than a balance setting: the authored explosive mass is left untouched, so
 damage and every derived figure stay honest, and only the radii the server actually has to iterate
 are bounded. Conventional ordnance never reaches the default - the largest researched charge in the
 built-in categories, an 88 kg TNT-equivalent naval shell, works out at about 45 blocks - but a
@@ -471,7 +472,7 @@ for legacy-health vehicles.
 
 ```text
 Mass 6800
-ExplosiveMass 0.65
+ExplosiveMassTNTg 650
 MuzzleVelocity 600
 PenetrationAt100m 85
 ```
@@ -489,7 +490,7 @@ independently.
 | Normalized vehicle + mass bullet | Mass-derived HP and kinetic direct damage. |
 | Normalized vehicle + massless bullet | Mass-derived HP and existing fixed-damage fallback. |
 | Normalized-health opt-in without valid `RealMassKg` | Warning and authored HP retained. |
-| Armoured part + explosion without `ExplosiveMass` | Fragments blocked and armoured blast HP damage is zero. |
+| Armoured part + explosion without an explosive mass | Fragments blocked and armoured blast HP damage is zero. |
 
 No existing legacy penetration or damage parameter changed meaning, and no new
 parameter is required on existing content.

@@ -127,8 +127,8 @@ Property names are the same settings used in content-pack `.txt` files. For exam
 - gun properties such as `RoundsPerMin`, `MuzzleVelocity`, `Dispersion`, `Recoil`;
 - AA-gun properties such as firing-event `RoundsPerMin`, `Dispersion`, `RealMassKg`,
   and `UseRealisticVehicleHealth`;
-- bullet properties such as `Mass`, `FallSpeed`, `ExplosiveMass`, `PenetrationAt100m`;
-- grenade properties such as `Fuse`, `ExplosiveMass`, `FragType`;
+- bullet properties such as `Mass`, `FallSpeed`, `ExplosiveMassTNTg`, `PenetrationAt100m`;
+- grenade properties such as `Fuse`, `ExplosiveMassTNTg`, `FragType`;
 - armor properties such as `Defence`, `DamageReduction`, `Durability`.
 
 Use [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference) to find the exact property name, expected
@@ -162,13 +162,13 @@ Examples:
 ```
 
 ```json
-"ExplosiveMass": "0.085"
+"ExplosiveMassTNTg": "85"
 ```
 
 ```json
 "AddRound": [
   "AP 1 162 0 800 45",
-  "HE 2 135 0.016 835 0"
+  "HE 2 135 16 835 0"
 ]
 ```
 
@@ -369,7 +369,7 @@ File: `config/flansmodultimate/bullet_categories.json`
   "Heavy Explosive Ammo": {
     "properties": {
       "Mass": 42,
-      "ExplosiveMass": "0.0013",
+      "ExplosiveMassTNTg": "1.3",
       "PenetrationAt100m": 20
     },
     "items": [
@@ -391,7 +391,7 @@ File: `config/flansmodultimate/bullet_categories.json`
     "properties": {
       "AddRound": [
         "AP 1 162 0 800 45",
-        "HE 2 135 0.016 835 0"
+        "HE 2 135 16 835 0"
       ]
     },
     "items": [
@@ -411,7 +411,7 @@ File: `config/flansmodultimate/grenade_categories.json`
 {
   "Frag Grenades": {
     "properties": {
-      "ExplosiveMass": "0.085",
+      "ExplosiveMassTNTg": "85",
       "FragType": "STD_FRAG",
       "Fuse": 80
     },
