@@ -313,6 +313,13 @@ same triangles; incomplete legacy normal lists retain their original submission
 order. These optimizations reduce CPU work and vertex traffic, but the FPS benefit
 depends on the scene and hardware.
 
+Distant driveable impostor views are copied directly into their texture atlas on
+the GPU. Captures reuse a vertex buffer and share measured bounds between cached
+paint variants of the same model and vehicle type. Vehicles already displayed as
+impostors skip detailed per-frame render-state preparation; their animation
+history continues updating for the return to exact geometry. These changes target
+capture hitches and distant crowds without adding settings or changing model classes.
+
 ### General Settings
 
 | Setting | Expected value | Default | Purpose |
