@@ -304,6 +304,7 @@ File: `config/flansmodultimate-client.toml`
 
 These settings only affect the local client. They do not change server rules.
 
+Legacy multipart models receive automatic rendering optimizations without changes
 to their model classes or an additional config option. The renderer reuses local
 transforms for leaf parts and retains geometry/face-normal data while transformed
 vertices remain unchanged. Animated transforms and bone-group changes are still
