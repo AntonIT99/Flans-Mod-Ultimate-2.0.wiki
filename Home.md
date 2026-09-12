@@ -15,3 +15,17 @@ Press **Numpad 0** while riding any plane, vehicle, or mecha to move to the next
 free, intact seat. Seats are visited in order and wrap from the last passenger
 back to the driver; occupied or destroyed seats are skipped. The binding appears
 as **Change Seat** in Minecraft's Controls screen and can be rebound.
+
+## Standing on Driveables
+
+Players, mobs, dropped items and AA guns can stand and walk on planes, vehicles
+and mecha. The solid shape is the driveable's collision geometry: its collision
+meshes when `FancyCollision` is enabled, otherwise its part hitboxes. Destroyed
+parts stop being solid.
+
+A hull behaves like terrain. You can step up onto low edges, jump from it, sneak
+up to its edge without falling off, and landing on it from a height causes the
+same fall damage as landing on the ground. Standing on a deck does not count as
+flying for the server's anti-flight check. Anything standing on a moving or
+turning driveable is carried and turned with it, and a hull that drives into an
+entity pushes it aside.

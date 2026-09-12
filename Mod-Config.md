@@ -338,6 +338,49 @@ when many content packs are installed.
 | --- | --- | --- | --- |
 | `deployedGunRenderDistance` | Integer blocks, `1` to `4096` | `64` | Client-side visual render distance for deployed guns. |
 | `aaGunRenderDistance` | Integer blocks, `1` to `4096` | `128` | Client-side visual render distance for AA guns. |
+| `enableDriveableLod` | `true` or `false` | `true` | Enables distance-dependent detail reduction and generated impostors in world rendering. |
+| `minimumDriveablePartPixelSize` | Screen pixels, `0` to `16` | `0.75` | Near-detail threshold for omitting tiny model parts. `0` disables part-size culling, including its distance ramp. |
+| `maximumDriveableLodPartPixelSize` | Screen pixels, `0` to `32` | `2` | Base far-detail threshold; must exceed the near threshold. |
+| `driveableLodDetailMultiplier` | Number, `1` to `4` | `2` | Multiplies the far-detail threshold, giving a default maximum of 4 pixels across the whole model. |
+| `groundVehicleLodDistanceFactor` | Number, `0.25` to `1` | `0.5` | Shortens detail and impostor transition distances for small land vehicles. Boats and aircraft are excluded; the reduction fades out for very large ground models. |
+| `driveableImpostorPixelSize` | Screen pixels, `0` to `256` | `32` | Base impostor threshold. Small land vehicles gradually increase this allowance as the maximum distance approaches. Set this and maximum distance to `0` to disable impostors. |
+| `driveableImpostorMinimumDistance` | Integer blocks, `8` to `4096` | `64` | Base minimum distance, multiplied by model-size and ground-vehicle factors. |
+| `driveableImpostorMaximumDistance` | Integer blocks, `0` to `4096` | `128` | Base distance for preferring a ready impostor, subject to image quality. `0` keeps pixel-only selection. |
+| `driveableImpostorQualityMultiplier` | Integer, `1` or `2` | `2` | Multiplies configured capture resolution and yaw samples, capped at 256 pixels and 16 views. Existing defaults of 64 pixels/8 views become 128 pixels/16 views. Higher quality uses more memory. |
+| `driveableTrackLinkLodPixelSize` | Screen pixels, `0` to `32` | `8` | Simplifies supported multipart tank track links when their projected bounding diameter is this small. Requires `enableDriveableLod`; `0` disables this geometry LOD. |
+
+Track geometry LOD replaces each supported link with a textured six-face envelope;
+it keeps every link's placement and animation, and each track's damage visibility.
+It removes fine geometry, so the appearance is approximate. Selection includes
+model scaling and track-path offsets, stays at full detail nearby (at least 32
+blocks), and uses 25% size hysteresis to avoid flickering between detail levels.
+Previews, the locally controlled vehicle, and unsupported geometry (including
+glowing, bone-deformed, hidden, child or custom renderer parts) retain full detail.
+Wheels remain unchanged. No edits to legacy model classes are needed.
+
+Whole-model detail reduction smoothly raises the part-size threshold over 24–80
+size-scaled blocks. This applies to eligible small parts throughout the model,
+including hull and turret details, even if damage or a full impostor cache prevents
+using a billboard. It omits small parts rather than rebuilding their meshes. Menu
+previews and the locally controlled vehicle do not receive this stronger reduction.
+
+The distance scale is `max(1, modelRadius / 3)`, with no upper cap. Small land
+vehicles additionally use `groundVehicleLodDistanceFactor`; that discount fades
+out between radii of 6 and 12 blocks. For example, a 3-block-radius tank uses base
+impostor distances of 32/64 blocks, while a 60-block-radius ship uses 1280/2560.
+These are eligibility distances: the requested view must be captured, and its
+projected size must fit the quality limit. At the effective default resolution of
+128 pixels, a new impostor is limited to about 143 pixels across, with hysteresis
+on the return transition. Zooming in can therefore restore geometry.
+
+Default impostor captures now use 128×128 pixels and 16 yaw angles (three pitch
+angles). Captures remain limited to one view per client tick and always use full
+geometry. A fully populated default 32-entry cache needs approximately 96 MiB of
+GPU atlas storage, plus similar native image storage, compared with 12 MiB each
+at the former effective quality. Set `driveableImpostorQualityMultiplier` to `1`
+to use the configured resolution/view counts directly; the smaller image-quality
+limit may delay impostor transitions. Mechas, damaged vehicles and the locally
+controlled vehicle still do not use neutral-pose impostors.
 
 These settings only affect client-side rendering. On multiplayer, the server still
 controls whether the entity is tracked and synced through the common tracking range.

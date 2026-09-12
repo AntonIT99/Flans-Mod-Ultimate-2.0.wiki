@@ -620,9 +620,10 @@ mushes into the ground impossible.
 Control authority is normalized against the aircraft's own top speed rather than
 the legacy fixed breakpoints, which assumed a two-blocks-per-tick top speed and
 dropped authority to zero above three — the reason fast aircraft used to become
-uncontrollable. It builds from zero at a standstill, peaks around a third of top
-speed, and tapers at high speed as the surfaces load up, without ever reaching
-zero.
+uncontrollable. For more arcade-friendly reduced-throttle flight, all three axes
+build quickly from zero at a standstill, reach full authority at one tenth of top
+speed, and keep it through the low-speed range. They taper at high speed as the
+surfaces load up without ever reaching zero.
 
 The three axes are scaled separately, because a real aircraft rolls fastest,
 pitches more slowly, and yaws slowest of all on the smallest surface. At full

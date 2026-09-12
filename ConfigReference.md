@@ -1148,7 +1148,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `PartDeathExplosion` | `<part> <radius> <power> <breakBlocks> [living player plane vehicle]` | none | Explosion created when the part dies. |
 | `AddRecipeParts` / `AddRecipePart` / `AddRecipieParts` | `<part> [<amount> <item> ...]`, repeatable | none | Adds partwise and overall recipe ingredients. The misspelling is accepted. |
 | `AddDye` | `<amount> <colour>`, repeatable | none | Adds a vanilla dye ingredient. |
-| `FancyCollision` | bool | `false` | Enables authored collision meshes. |
+| `FancyCollision` | bool | `false` | Makes the authored collision meshes, instead of the part hitboxes, the solid shape entities stand on and bump into. Projectiles and damage always use the part hitboxes. |
 | `AddCollisionMesh` / `AddTurretCollisionMesh` | `<positionVector> <sizeVector> <8 vertexVectors>`, repeatable | none | Adds a core or turret collision mesh. |
 | `AddCollisionMeshRaw` / `AddTurretCollisionMeshRaw` | `<x y z> <w h d> [compat] <24 vertex values>`, repeatable | none | Raw numeric form of the collision mesh. |
 
