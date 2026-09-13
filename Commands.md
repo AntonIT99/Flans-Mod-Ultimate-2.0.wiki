@@ -37,6 +37,26 @@ Examples:
 /defaultammo 16
 ```
 
+## Allowed Gun Attachments
+
+### `/flans attachments`
+
+**Permission:** Player
+
+Lists the attachments explicitly accepted by the Flan's Mod gun held in either hand;
+the main hand is checked first. Each entry includes the localized item name and its
+modern registry ID. Guns configured to accept every compatible attachment report
+that policy directly instead of printing the complete attachment catalog.
+
+`/flansmodultimate attachments` is the namespaced form. The legacy
+`/flans allowedAttachments` spelling is also accepted for compatibility.
+
+Example:
+
+```text
+/flans attachments
+```
+
 ## Digital Ammo
 
 All `/digitalammo` commands require **Operator** permission and only work while the
@@ -109,8 +129,9 @@ Running `/teams` or `/teams help` prints a short in-game command summary.
 | Command | Executor | Effect |
 | --- | --- | --- |
 | `/teams join <team>` | Player | Selects a team for the player's next respawn. The request can fail if the team is unavailable or would unbalance the round. |
-| `/teams class <class>` | Player | Selects an available class for the player's selected team and rank. |
+| `/teams class <class>` | Player | Selects an available class for the player's selected team and rank. Changing class on the team you are already playing for takes effect at your next spawn; changing team counts as defecting and kills you where you stand. |
 | `/teams score` | Player | Shows the current score, kills, and deaths. |
+| `/teams motd` | Anyone | Prints the server's teams message of the day. |
 | `/teams vote <option>` | Player | Votes in the active round vote. `option` is from `1` to `5`. |
 | `/teams stats` | Player | Shows the player's persistent rank, XP, kills, deaths, and flag captures. |
 | `/teams stats <player>` | Operator | Shows persistent stats for another online player. |
@@ -147,6 +168,7 @@ All commands in this section require **Operator** permission.
 | `/teams forceAdventure <true\|false>` | Controls whether adventure mode is forced on respawn. |
 | `/teams forceAdventureMode <true\|false>` | Alias of `forceAdventure`. |
 | `/teams fuelNeeded <true\|false>` | Controls whether vehicles require fuel. |
+| `/teams vehiclesCanZoom <true\|false>` | Allows or prevents drivers from using vehicle zoom. |
 | `/teams start` | Starts the next configured round. |
 | `/teams nextRound` | Advances to the next configured round. |
 | `/teams getOpKit` | Gives the executing player the teams operator kit. |
@@ -179,6 +201,30 @@ are preferred for server administration.
 | `/teams admin kit` | Gives the executing player the teams operator kit described above. |
 
 The `kit` form is player-only.
+
+#### The break between rounds
+
+When a round ends the server runs up to three stages in order before the next round
+starts: the **scoreboard**, then the **rank update** screen where a loadout pool is
+active, then **voting** where it is enabled. Setting a stage's duration to `0` skips it.
+
+| Command | Effect |
+| --- | --- |
+| `/teams admin scoreDisplayTime <seconds>` | How long the end-of-round scoreboard stays up. |
+| `/teams admin rankUpdateTime <seconds>` | How long the rank and XP results stay up. Only applies while a loadout pool is selected. |
+| `/teams admin votingTime <seconds>` | How long players have to vote for the next round. |
+| `/teams admin autobalancetime <seconds>` | How often autobalance runs during a round, with a 10-second warning. Minimum `11`. |
+| `/teams admin roundsGenerator <true\|false>` | Enables automatic round generation from the loaded maps and game types. |
+
+#### Message of the day
+
+The greeting appears as the header of the ranked loadout screen.
+
+| Command | Executor | Effect |
+| --- | --- | --- |
+| `/teams motd` | Anyone | Prints the current message of the day. |
+| `/teams motd <text>` | Operator | Sets it. The rest of the line is used verbatim; a blank value restores the default. |
+| `/teams admin motd <text>` | Operator | Grouped form of the same setting. |
 
 #### Ranked progression
 

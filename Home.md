@@ -6,8 +6,10 @@
 - [Category System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Category-System): how to use JSON category files to apply or override content-pack settings for groups of items.
 - [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference): legacy content-pack `.txt` type parameters, inherited type behavior, expected formats, defaults, and parser notes.
 - [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics): optional real-world vehicle data, how it activates, what it replaces, the speed scales and enforced ceilings, and how legacy packs stay unchanged.
+- [Helicopter Flight](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Helicopter-Flight): collective, rotorcraft physics, historical performance inputs, legacy fallbacks, and rotor animation.
 - [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage): physical armour in millimetres, virtual slopes, P100 penetration, normalized vehicle health, and armour-aware explosions.
 - [Penetration System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Penetration-System): the abstract penetrating-power budget, kinetic derivation from mass and muzzle velocity, what spends it, player armour resistance, and which parts are gated by config.
+- [Apocalypse](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Apocalypse): the wasteland dimension, its biomes and generation, the AI-chip trigger and what it costs you, the things that live there, and the full config reference.
 
 ## Driveable Controls
 
@@ -15,6 +17,11 @@ Press **Numpad 0** while riding any plane, vehicle, or mecha to move to the next
 free, intact seat. Seats are visited in order and wrap from the last passenger
 back to the driver; occupied or destroyed seats are skipped. The binding appears
 as **Change Seat** in Minecraft's Controls screen and can be rebound.
+
+When an operator enables `/teams vehiclesCanZoom true`, the driver of a ground
+vehicle can press **C** to toggle a magnified view. The dedicated **Toggle Driver
+Zoom** binding can be rebound. Zoom closes automatically on dismount or when the
+server disables it, restoring the player's previous mouse sensitivity.
 
 ## Standing on Driveables
 

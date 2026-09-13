@@ -130,6 +130,8 @@ Property names are the same settings used in content-pack `.txt` files. For exam
 - bullet properties such as `Mass`, `FallSpeed`, `ExplosiveMassTNTg`, `PenetrationAt100m`;
 - grenade properties such as `Fuse`, `ExplosiveMassTNTg`, `FragType`;
 - armor properties such as `Defence`, `DamageReduction`, `Durability`.
+- mecha properties such as `RealMassKg`, `RealMaxSpeedKmh`, `RotateSpeed`,
+  `StepHeight`, `JumpHeight`, `Reach`, and `UseRealisticVehicleHealth`.
 
 Use [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference) to find the exact property name, expected
 format, default value, and which type supports it.
@@ -452,3 +454,19 @@ or generated assets.
 | Default category behavior still applies | Override the same property in your user category, or set `useDefaultCategories=false`. |
 | A property still applies to an excepted item | Check that the `exceptions` key matches a key in `properties` and that the item short name is spelled the same as in `items`. Another category may also set that property. |
 | Your custom edits disappeared | Make sure you edited `config/flansmodultimate/*.json`, not `config/flansmodultimate/default/*.json`. |
+
+## Mecha category maintenance
+
+Mecha chassis use `mecha_categories.json` and the `mechas` definition folder.
+Tools and upgrades are separate `mecha_item` definitions. The repository coverage
+scanner now includes chassis from source packs and ZIP packs; a missing shipped
+mecha category file leaves all chassis in the research queue.
+
+The maintainer skill's `references/mechas.md` defines Utility, Recon, Assault and
+Heavy profiles with fixed movement and part-health targets. These are initial
+balance assignments, not physical specifications or playtested guarantees.
+Health categories preserve each model's collision geometry and disable realistic
+mass-based health scaling. Engine and addon modifiers still affect performance;
+mounted weapons keep their own categories. Chassis rules do not require tank or
+aircraft propulsion parameters. Adding these maintenance rules does not itself
+assign existing mechas to categories.

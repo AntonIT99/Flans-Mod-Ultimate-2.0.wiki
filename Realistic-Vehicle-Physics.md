@@ -3,7 +3,9 @@
 Flan's Mod Ultimate 2.0 can drive vehicle behavior from real-world specifications
 instead of the legacy hand-tuned numbers. A content pack declares figures a
 reference book actually lists, such as mass in kilograms and top speed in km/h,
-and the mod derives acceleration, drag, lift and terminal speed from them.
+and the mod derives acceleration, drag, lift and terminal speed from them. Mechas
+can independently use `RealMaxSpeedKmh` as their chassis movement speed without
+activating a ground or aircraft propulsion profile.
 
 `RealMassKg` is also the mass source for the separate optional normalized-health
 system used by driveables and AA guns. Physical armour, projectile penetration,
@@ -43,8 +45,10 @@ Every real-world speed therefore converts to Minecraft units as:
 blocksPerTick = kmh / 3.6 / 20 = kmh / 72
 ```
 
-and is then multiplied by the speed scale for that class of driveable,
-`realisticPlaneSpeedScale` or `realisticGroundVehicleSpeedScale`.
+Ground vehicles and aircraft then apply the speed scale for their class,
+`realisticPlaneSpeedScale` or `realisticGroundVehicleSpeedScale`. Mechas instead
+apply their installed-engine and addon speed modifiers; they have no separate
+global realistic-speed scale.
 
 All `Real*` values are stored exactly as authored, in the units their key name
 declares. Scaling happens only at the moment a speed is converted for use; the
@@ -60,7 +64,7 @@ present without a value counts as *not specified*, not as zero.
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
 | `RealMassKg` | kilograms | yes | no | ground profile, aircraft profile, optional driveable/AA-gun normalized health | greater than `0`, finite | Legacy physics/health. The legacy `Mass` key is **not** used as a substitute. |
-| `RealMaxSpeedKmh` | km/h | yes | no | ground profile, aircraft profile | greater than `0`, finite | Legacy top speed from `MaxThrottle` and the legacy speed factors. |
+| `RealMaxSpeedKmh` | km/h | yes | yes for mechas | ground profile, aircraft profile, independent mecha movement | greater than `0`, finite | Legacy ground/aircraft speed, or mecha `MoveSpeed`. |
 | `RealEnginePowerKw` | kilowatts | yes | no | ground profile, aircraft profile | greater than `0`, finite | Legacy propulsion. Unrelated to `PartType.EnginePower`. |
 | `RealEnginePowerHp` | mechanical horsepower | yes | no | ground profile, aircraft profile | greater than `0`, finite | Same as `RealEnginePowerKw`. |
 | `RealEnginePowerPS` | metric horsepower (Pferdestärke) | yes | no | ground profile, aircraft profile | greater than `0`, finite | Same as `RealEnginePowerKw`. |
@@ -129,6 +133,11 @@ but the craft is not twice as wide, and span feeds the roll-inertia heuristic ra
 An authored `RealWingSpanM` or `RealWingAreaM2` always wins over the derivation, which is what a
 compound helicopter with real wings needs. A craft that declares neither a wing nor a rotor still has
 no lifting surface and still cannot complete the aircraft profile.
+
+For how helicopters use rotor geometry, power, mass, speed and climb rate in
+flight, including fallback rules for incomplete profiles, see
+[Helicopter Flight](Helicopter-Flight). These rotorcraft rules also apply to VTOL
+hover mode; the fixed-wing lift and stall rules apply in plane mode.
 
 ### Ground Vehicles
 
@@ -502,6 +511,11 @@ The ground-vehicle lever travels on its own fine step rather than the momentary
 **W** / **S** pedal rate, so every setting in the range is reachable. This
 applies to all driveables, including those on legacy physics.
 
+Holding **Space** applies the ground-vehicle brake progressively. The throttle
+lever uses the same accelerating step as holding its decrease-toward-zero key,
+stopping at neutral, while wheel-braking deceleration is applied as a physical
+speed limit instead of the former one-tick velocity cut.
+
 ## Engine Parts
 
 `RealEnginePowerKw` is the vehicle's **reference powerplant**, and the installed
@@ -606,6 +620,10 @@ The undercarriage adds rolling resistance, and wheel braking on top of it once
 the throttle is closed, so a landing roll actually comes to a stop. Below walking
 pace with the throttle shut the aircraft is parked outright.
 
+On a low-throttle landing roll, pitch and roll ease back toward the aircraft's
+authored resting pose. This removes any remaining bank gradually while leaving
+full-power takeoff rotation unaffected.
+
 ### Stall Behaviour
 
 Below 90% of the reference airspeed a nose-high aircraft lowers its own nose,
@@ -614,6 +632,14 @@ a bias, not a takeover: the pilot keeps full authority, it never raises the nose
 and it never pushes past level. It stands in for the angle of attack the derived
 model does not carry, and it makes hanging on the propeller until the aircraft
 mushes into the ground impossible.
+
+The loss of lift also adds a small progressive sink penalty below reference
+speed. It grows with the speed deficit and is capped at one quarter of gravity,
+so slowing down loses altitude more decisively without introducing a hard stall.
+Lift and stall severity use airspeed projected along the aircraft's nose rather
+than total world velocity, so falling vertically does not restore lift or clear
+the penalty. Direction alignment also preserves accumulated downward momentum;
+the aircraft must regain forward airflow to recover from the descent.
 
 ### Control Authority
 

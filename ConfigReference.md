@@ -1204,7 +1204,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `HarvestMaterial` / `HarvestToolType` | text line, repeatable | none | Allowed harvested materials and tool categories. |
 | `HarvestBox` | `<sizeVector> <positionVector>` | none | Harvester volume, in model units. |
 | `CargoSlots` / `BombSlots` / `MineSlots` / `MissileSlots` / `ShellSlots` | int, at least `0` | `0` | Inventory slot counts; mine and shell names are aliases. |
-| `FuelTankSize` / `EngineStartTime` | int, at least `0` | `100` / `0` | Fuel capacity and engine start delay. |
+| `FuelTankSize` / `EngineStartTime` | int, at least `0` | `100` / `0` | Fuel capacity and engine start delay. A vehicle or plane starts automatically when its driver enters with fuel, or when fuel is added after entering with an empty tank; the engine key can then turn it off or on manually. |
 | `FilterAmmunitionInput` | bool | `false` | Restricts ammunition insertion. |
 | `BulletDetection` | float | derived from hitboxes | Projectile-detection radius. |
 | `YOffset` / `CameraDistance` | float | `0.625` / `5.0` | Entity vertical offset and third-person camera distance. |
@@ -1226,9 +1226,13 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `DeathExplosionDamageVsLiving` / `DeathExplosionDamageVsPlayer` / `DeathExplosionDamageVsPlane` / `DeathExplosionDamageVsVehicle` | float | `1.0` | Per-target destruction explosion damage. |
 | `FallDamageFactor` | float | `1.0` | Multiplier for fall/impact damage. |
 | `VehicleGunModelScale` / `VehicleGunReloadTick` | float / int | `1.0` / `15214541` | Mounted-gun rendering scale and the legacy reload-sound sentinel/tick. |
-| `StartSound` / `EngineSound` / `IdleSound` / `ExitSound` / `BackSound` | sound | none | Engine-state sounds. |
-| `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Sound timing. |
-| `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. |
+| `StartEngineSound` | sound | none | One-shot sound played when the engine becomes active. When absent, the idle loop begins immediately. |
+| `IdleEngineSound` / `IdleSound` / `StartSound` | sound | none | Engine idle-loop sources in descending precedence. `StartSound` remains the legacy fallback. |
+| `EngineSound` / `ExitSound` / `BackSound` | sound | none | Throttled engine, exit, and reverse sounds. |
+| `EngineSoundPitchRange` | float, at least `0` | `0.8` | Forward pitch span of the throttled `EngineSound`, starting at `0.6` and reaching `1.4` at full forward throttle by default. The reverse span is multiplied by maximum reverse speed divided by maximum forward speed. |
+| `StartEngineSoundLength` | int ticks | `20` | Time before the idle or throttled loop begins after `StartEngineSound`; measured sound metadata may replace it. |
+| `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Legacy sound timing. |
+| `IdleEngineSoundLength` / `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. `IdleEngineSoundLength` is an alias of `IdleSoundLength`. |
 | `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | `50` | Sound ranges; negative values use global defaults. |
 | `YawSound` / `PitchSound` | sound | none | Driver traverse sounds. |
 | `YawSoundLength` / `PitchSoundLength` | int ticks | `0` | Driver traverse sound lengths. |
@@ -1255,7 +1259,7 @@ a matching `WorksWith` entry.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `EmittersRequireOccupant` | bool | `true` | When enabled, configured emitters only produce particles while at least one entity is mounted in the driver seat, a passenger seat, or directly on the driveable. Set to `false` to allow unoccupied driveables to emit particles. |
-| `AddParticle` / `AddEmitter` | `particle rate origin extents velocity minThrottle maxThrottle minHealth maxHealth part` | none | Adds a particle emitter. The occupant requirement does not require movement; an occupied driveable may emit while stationary when its throttle and health ranges allow it. |
+| `AddParticle` / `AddEmitter` | `particle rate origin extents velocity minThrottle maxThrottle minHealth maxHealth part` | none | Adds a particle emitter. Vehicle and plane emitters require an active engine; the occupant and throttle/health filters are then applied normally. |
 
 ### Physical Armour And Normalized Health
 
@@ -1288,7 +1292,7 @@ Common, read on every driveable:
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `RealMassKg` | float kilograms, greater than `0` | ~ | Real vehicle mass. Required by both propulsion profiles and independently used by `UseRealisticVehicleHealth`. Unrelated to the legacy projectile/vehicle `Mass` key, which keeps its own meaning. |
-| `RealMaxSpeedKmh` | float km/h, greater than `0` | ~ | Real top speed. Authoritative terminal speed when a profile is active. Converts as `kmh / 72` blocks per tick, then multiplied by `realisticPlaneSpeedScale` or `realisticGroundVehicleSpeedScale`. Unrelated to the legacy `MaxSpeed` key, which stays in blocks per tick. |
+| `RealMaxSpeedKmh` | float km/h, greater than `0` | ~ | Real top speed. Authoritative terminal speed when a ground/aircraft profile is active, and independently the mecha chassis speed before engine/addon modifiers. Converts as `kmh / 72` blocks per tick. Ground and aircraft profiles then apply their class speed scale. Unrelated to the legacy `MaxSpeed` key. |
 | `RealEnginePowerKw` | float kilowatts, greater than `0` | ~ | Reference shaft power. Multiplied by the installed engine part's `EngineSpeed` at runtime. Unrelated to `PartType.EnginePower`. |
 | `RealEnginePowerHp` | float mechanical horsepower, greater than `0` | ~ | Same field as `RealEnginePowerKw`, in horsepower. Converted to kilowatts on read (`1 hp = 0.745699872 kW`). |
 | `RealEnginePowerPS` | float metric horsepower (Pferdestärke), greater than `0` | ~ | Same field as `RealEnginePowerKw`, in PS. Converted to kilowatts on read (`1 PS = 0.73549875 kW`). If more than one of `RealEnginePowerKw`/`RealEnginePowerHp`/`RealEnginePowerPS` is declared, priority follows that order, so `RealEnginePowerPS` wins over the other two. |
@@ -1370,7 +1374,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `MaxSpeed` / `MaximumSpeed` | float | `2.0` | Legacy top-speed aliases. Separate from `RealMaxSpeedKmh`. |
 | `Supersonic` | bool | `false` | Marks a supersonic aircraft. |
 | `MaxThrust` / `Mass` / `WingArea` / `EmptyDrag` | float | `50` / `1000` / `1` / `1` | Legacy physics inputs. Mass is at least `1`; wing area and empty drag are at least `0`. |
-| `HeliThrottlePull` | bool | `true` | Enables helicopter throttle pull. |
+| `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
 | `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific gun and bomb delays. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
 | `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, gun, and bomb sounds. |
@@ -1394,18 +1398,20 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `TurnLeftSpeed` / `TurnRightSpeed` / `MoveSpeed` | float | `1.0` | Turning and movement multipliers. |
+| `TurnLeftSpeed` / `TurnRightSpeed` | float | `1.0` | Legacy turning multipliers. |
+| `RealMaxSpeedKmh` | float km/h, greater than `0` | unset | Preferred chassis speed, converted as `kmh / 72` blocks per tick and then multiplied by installed-engine and addon speed modifiers. Takes precedence over `MoveSpeed` without activating ground/aircraft propulsion. |
+| `MoveSpeed` | float, at least `0` | `1.0` | Legacy movement multiplier used only when `RealMaxSpeedKmh` is absent or invalid. Its baseline is `4.3 * MoveSpeed` blocks/second before engine/addon modifiers. |
 | `SquashMobs` | bool | `false` | Allows the mecha to squash mobs. |
-| `StepHeight` | int, at least `0` | `0` | Maximum step height. |
-| `JumpHeight` | float | unset (`-99`) | Authored jump height; when set, jump velocity is derived from it. |
-| `RotateSpeed` | float | `10.0` | Body rotation speed. |
+| `StepHeight` | int blocks, at least `0` | `0` | Maximum automatic step height, clamped to `0..8` blocks at runtime. |
+| `JumpHeight` | float nominal blocks | unset (`-99`) | Jump parameter converted to upward blocks/tick as `sqrt(abs(9.81 * (JumpHeight + 0.2) / 200))`; discrete movement means it is not a guaranteed measured apex. |
+| `RotateSpeed` | float degrees/tick | `10.0` | Maximum body-yaw change per game tick. |
 | `StompSound` / `StompSoundLength` | sound / int ticks | none / `0` | Stomp sound and length. |
 | `StompRangeLower` / `StompRangeUpper` | float | `0.0` | Stomp activation range. |
 | `LeftArmOrigin` / `RightArmOrigin` | vector | `0 0 0` | Arm origins in model units. |
 | `ArmLength` / `LegLength` | float model units | `16` | Limb lengths, divided by `16` internally. |
 | `HeldItemScale` | float, at least `0` | `1.0` | Scale for held tools/items. |
 | `Height` / `Width` / `ChassisHeight` | float model units | `48` / `32` / `16` | Body dimensions, divided by `16`; height and width have a `0.1`-block floor. |
-| `Reach` | float, at least `0` | `10.0` | Mecha interaction/tool reach. |
+| `Reach` | dimensionless float, at least `0` | `10.0` | Multiplies the equipped tool's reach in blocks; effective reach is clamped to `1..32` blocks. |
 | `TakeFallDamage` / `DamageBlocksFromFalling` | bool | `true` | Enables self and block fall damage. |
 | `FallDamageMultiplier` / `BlockDamageFromFalling` | float, at least `0` | `1.0` | Fall-damage multipliers. |
 | `LegSwingLimit` / `LegSwingTime` | float | `2.0` / `5.0` | Leg swing range and animation time. Time has a `0.01` floor. |
