@@ -1226,11 +1226,11 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `DeathExplosionDamageVsLiving` / `DeathExplosionDamageVsPlayer` / `DeathExplosionDamageVsPlane` / `DeathExplosionDamageVsVehicle` | float | `1.0` | Per-target destruction explosion damage. |
 | `FallDamageFactor` | float | `1.0` | Multiplier for fall/impact damage. |
 | `VehicleGunModelScale` / `VehicleGunReloadTick` | float / int | `1.0` / `15214541` | Mounted-gun rendering scale and the legacy reload-sound sentinel/tick. |
-| `StartEngineSound` | sound | none | One-shot sound played when the engine becomes active. When absent, the idle loop begins immediately. |
-| `IdleEngineSound` / `IdleSound` / `StartSound` | sound | none | Engine idle-loop sources in descending precedence. `StartSound` remains the legacy fallback. |
-| `EngineSound` / `ExitSound` / `BackSound` | sound | none | Throttled engine, exit, and reverse sounds. |
+| `StartEngineSound` | sound | none | One-shot engine-start sound. Vehicles use only this key for startup; planes fall back to `StartSound`. It is not replayed when a running engine changes drivers. |
+| `IdleEngineSound` / `IdleSound` / `StartSound` | sound | none | `IdleEngineSound` and `IdleSound` are idle-loop aliases. Vehicles prefer that idle sound and fall back to looping legacy `StartSound`; planes never loop `StartSound`. |
+| `EngineSound` / `ExitSound` / `BackSound` | sound | none | Throttled engine, exit, and reverse sounds. Vehicles play `EngineSound` only at nonzero throttle; planes also use it at the lowest pitch as their idle fallback. |
 | `EngineSoundPitchRange` | float, at least `0` | `0.8` | Forward pitch span of the throttled `EngineSound`, starting at `0.6` and reaching `1.4` at full forward throttle by default. The reverse span is multiplied by maximum reverse speed divided by maximum forward speed. |
-| `StartEngineSoundLength` | int ticks | `20` | Time before the idle or throttled loop begins after `StartEngineSound`; measured sound metadata may replace it. |
+| `StartEngineSoundLength` | int ticks | `20` | Time before the continuous loop begins after `StartEngineSound`; measured sound metadata may replace it. Planes use `StartSoundLength` when `StartSound` supplies the startup instead. |
 | `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Legacy sound timing. |
 | `IdleEngineSoundLength` / `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. `IdleEngineSoundLength` is an alias of `IdleSoundLength`. |
 | `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | `50` | Sound ranges; negative values use global defaults. |
@@ -1377,7 +1377,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
 | `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific gun and bomb delays. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
-| `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, gun, and bomb sounds. |
+| `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, gun, and bomb sounds. `PropSound` takes priority over inherited `EngineSound`; without an idle sound, it loops at the lowest engine pitch while the running plane is at zero throttle. |
 | `PropSoundLength` | int ticks | `0` | Propeller sound length. |
 | `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
 | `HasDoor` | bool | `true` | Door-control hint. |

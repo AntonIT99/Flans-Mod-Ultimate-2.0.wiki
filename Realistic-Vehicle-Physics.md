@@ -633,13 +633,12 @@ and it never pushes past level. It stands in for the angle of attack the derived
 model does not carry, and it makes hanging on the propeller until the aircraft
 mushes into the ground impossible.
 
-The loss of lift also adds a small progressive sink penalty below reference
-speed. It grows with the speed deficit and is capped at one quarter of gravity,
-so slowing down loses altitude more decisively without introducing a hard stall.
-Lift and stall severity use airspeed projected along the aircraft's nose rather
-than total world velocity, so falling vertically does not restore lift or clear
-the penalty. Direction alignment also preserves accumulated downward momentum;
-the aircraft must regain forward airflow to recover from the descent.
+Lift uses airspeed projected along the aircraft's nose rather than total world
+velocity, so falling vertically does not restore lift merely because total speed
+is increasing. Aerodynamic direction alignment can still redirect and damp the
+descent without treating it as lift, while regaining forward airflow restores
+the wing progressively. There is no separate downward stall force: sink comes
+from gravity exceeding the reduced lift below reference speed.
 
 ### Control Authority
 
@@ -659,6 +658,15 @@ about 100 degrees per second. The authored `RollLeftSpeed`, `LookUpSpeed`,
 and the slew rate is scaled by the roll inertia factor derived from
 `RealWingSpanM` and `RealMassKg`, so a heavy long-winged aircraft responds more
 slowly than a light one.
+
+With keyboard and mouse roll input neutral, an airborne aircraft receives a
+very slow restoring roll moment toward horizontal. It scales with usable forward
+airflow for fixed wings or rotor authority for helicopters, yields immediately
+to the pilot, and is disabled for a fixed-wing aircraft missing either wing.
+Complete real-world profiles also scale the rate with the existing span-and-mass
+roll response; aircraft without those characteristics use a conservative
+default. Common config `enableAircraftRollSelfLeveling` disables the restoring
+moment globally when set to `false`.
 
 Changing attitude also costs airspeed. The derived model applies additional drag
 from the aircraft's actual angular rates, weighted most heavily for yaw (fuselage

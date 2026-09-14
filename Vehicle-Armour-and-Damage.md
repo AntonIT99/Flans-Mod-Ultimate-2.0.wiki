@@ -72,13 +72,13 @@ as the hull keys.
 
 | Key | Applies to |
 | --- | --- |
-| `ArmorBeltMm` | `belt`, `port`, `starboard`, `leftsideArmor`, `rightsideArmor` |
+| `ArmorBeltMm` | `belt`, `beltl`, `beltr`, `port`, `starboard`, `left`, `right`, `leftsideArmor`, `rightsideArmor` |
 | `ArmorDeckMm` | `deck`, `deck2`, `deck3` |
 | `ArmorCitadelMm` | `citadel` |
 | `ArmorBulkheadMm` | `bulkhead`, `bulkhead2` |
 | `ArmorConningTowerMm` | `conningTower`, `aftTower`, `bridge` |
-| `ArmorTorpedoBulgeMm` | `torpedoBulge`, `torpedoBulge2`, `torpedoBulge3`, `torpedoBulge4` |
-| `ArmorMachineryMm` | `engineRoom1`-`8`, `boilerRoom1`-`8`, `steering` |
+| `ArmorTorpedoBulgeMm` | `torpedoBulge`, `torpedoBulge2`, `torpedoBulge3`, `torpedoBulge4`, `bulge`, `bulgel`, `bulger` |
+| `ArmorMachineryMm` | `engineRoom1`-`8`, `engine`, `engine2`-`6`, `boilerRoom1`-`8`, `steering` |
 | `ArmorSuperstructureMm` | `superstructure` |
 | `ArmorBowMm` | `bow` |
 | `ArmorSternMm` | `stern` |
@@ -88,9 +88,10 @@ A naval key resolves as a part override, so it beats the turret and hull keys. A
 explicit `PartArmorMm` line for one of those parts is more specific still and wins,
 whichever order the two are declared in.
 
-Main-battery mounts need no naval key. `turret1` through `turret16` are recognised
-as turret-mounted, so `TurretArmorFrontMm` and its siblings already cover every
-mount at once.
+Main-battery mounts need no naval key. `turret1` through `turret16`, `turretarmor`,
+`moreturretarmor`, `turretside`, `turretSkirt`, `weakTrt`, and `weakTrt2` are
+recognised as turret-mounted. Their hitboxes rotate in the turret frame and
+`TurretArmorFrontMm` and its siblings cover them unless a `PartArmorMm` override wins.
 
 ```text
 ArmorBeltMm 310 19

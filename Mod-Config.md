@@ -231,6 +231,7 @@ Use namespaced block IDs such as `minecraft:barrel` or `yourmod:ammo_crate`.
 | --- | --- | --- | --- |
 | `forceLegacyPlanePhysics` | `true` / `false` | `false` | Forces every aircraft to ignore all `Real*` movement parameters and global movement tuning, including derived propulsion, lift, controls, manoeuvre drag, draft, speed scaling, speed caps, and expanded movement look-ahead/clamps. |
 | `forceLegacyVehiclePhysics` | `true` / `false` | `false` | The same legacy movement override for every ground and water vehicle; derived propulsion, cornering loss, drive type, reverse/slope/draft overrides, scaling, caps, and expanded movement look-ahead/clamps are bypassed. |
+| `enableAircraftRollSelfLeveling` | `true` / `false` | `true` | Enables the weak airborne roll force that slowly returns planes, helicopters, and VTOL hover mode toward horizontal while roll input is neutral. Set to `false` to disable it globally. |
 | `realisticPlaneSpeedScale` | decimal from `0.1` to `1.0` | `1.0` | Scales the real-world speeds of aircraft, declared with `RealMaxSpeedKmh` and `RealMaxReverseSpeedKmh`. |
 | `realisticGroundVehicleSpeedScale` | decimal from `0.1` to `1.0` | `1.0` | The same, for ground and water vehicles, and independent of the aircraft scale. |
 | `realisticAircraftReferenceSpeedScale` | decimal from `0.05` to `1.0` | `0.25` | Scales the wing-loading-derived reference airspeed for real-world fixed-wing aircraft. Affects takeoff, low-speed lift, and stall-like behaviour together. |
@@ -274,6 +275,39 @@ These settings are synchronized to clients with the rest of the common config,
 so item tooltips on a server show the server's effective values. See
 [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics)
 for the full parameter list.
+
+### Vehicle Fuel Settings
+
+Driveables normally run on Fuel Can parts, or on Forge Energy when their engine sets
+`UseRFPower`. This section adds liquid fuel: any container that reports Forge's fluid
+handler capability — buckets included — can be dropped into a driveable's fuel or cargo
+slot and will be emptied into the tank.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `fluidFuels` | list of `<namespace:fluid>; <fuel per bucket>` | BuildCraft oil and fuel | Which liquids burn, and what a full bucket of each is worth. |
+
+Each line names a fluid by registry id and the fuel one bucket of it yields. A trailing
+`*` on the fluid path matches everything starting with it, which covers a mod's grade
+and heat variants in a single line. The first matching line wins, so a specific fluid
+placed above a wildcard overrides it. Anything not listed — water and lava included —
+is never accepted as fuel.
+
+The defaults are:
+
+```
+fluidFuels = ["buildcraftenergy:oil*; 1000", "buildcraftenergy:fuel*; 2000"]
+```
+
+For scale, the Parts pack Fuel Can holds `1000` fuel and vehicle tanks are usually
+`1000` to `6000`, so a bucket of crude oil is worth one can and a bucket of refined
+fuel two — the same ratio Flan's Mod used on 1.7.10.
+
+No mod is required for this and none is depended on: fluids are matched by registry id,
+so a server running BuildCraft gets its oil and fuel out of the box, and any other mod's
+liquid fuel can be added or retuned with a line of config. Fuel is taken a bucket at a
+time and only when the tank has room for the whole bucket, and the emptied container is
+left in the slot it came from.
 
 ### Vehicle Damage Settings
 
@@ -358,7 +392,7 @@ Previews, the locally controlled vehicle, and unsupported geometry (including
 glowing, bone-deformed, hidden, child or custom renderer parts) retain full detail.
 Wheels remain unchanged. No edits to legacy model classes are needed.
 
-Whole-model detail reduction smoothly raises the part-size threshold over 24�80
+Whole-model detail reduction smoothly raises the part-size threshold over 24�80
 size-scaled blocks. This applies to eligible small parts throughout the model,
 including hull and turret details, even if damage or a full impostor cache prevents
 using a billboard. It omits small parts rather than rebuilding their meshes. Menu
@@ -373,7 +407,7 @@ projected size must fit the quality limit. At the effective default resolution o
 128 pixels, a new impostor is limited to about 143 pixels across, with hysteresis
 on the return transition. Zooming in can therefore restore geometry.
 
-Default impostor captures now use 128�128 pixels and 16 yaw angles (three pitch
+Default impostor captures now use 128�128 pixels and 16 yaw angles (three pitch
 angles). Captures remain limited to one view per client tick and always use full
 geometry. A fully populated default 32-entry cache needs approximately 96 MiB of
 GPU atlas storage, plus similar native image storage, compared with 12 MiB each

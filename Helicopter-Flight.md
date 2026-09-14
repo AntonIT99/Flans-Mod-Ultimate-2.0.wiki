@@ -16,14 +16,19 @@ Pitch and roll tilt the rotor thrust with the aircraft. Tilting accelerates the
 helicopter horizontally and reduces vertical support, so maintaining altitude
 requires extra collective. Yaw controls heading independently of forward speed.
 Forward/backward pitch determines forward/backward acceleration. Throttle also
-sets a horizontal speed ceiling that rises linearly from zero at 50% to the full
-configured maximum at 100% (75% throttle allows half maximum speed). At or below
-50%, powered horizontal acceleration is zero; existing motion slows smoothly.
+sets a horizontal speed ceiling that rises linearly from zero at 0% to the full
+configured maximum at 100%, matching planes' default speed response (50% throttle
+allows half maximum speed). Pitch produces horizontal acceleration below the
+hover setting too; reducing throttle slows existing motion smoothly.
 Pitch still determines direction and actual speed may remain below the ceiling.
 A level
 helicopter produces no horizontal thrust and brakes residual drift over roughly
-two seconds. Returning the controls to neutral does not automatically level the
-aircraft. Vertical damping helps throttle changes reverse climbs and descents.
+two seconds. With roll input neutral, rotor authority supplies a very slow
+self-leveling moment toward horizontal; keyboard or mouse roll input overrides
+it immediately. A complete real-world profile scales the rate from lifting-
+surface span and mass, while other craft use a conservative default. Set common
+config `enableAircraftRollSelfLeveling` to `false` to disable it globally. Vertical
+damping helps throttle changes reverse climbs and descents.
 
 The rotor takes about three seconds to spin up and five seconds to coast down.
 Lift and control authority depend on rotor speed squared. Switching off the
