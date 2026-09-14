@@ -289,6 +289,176 @@ See [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-
 and [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage)
 for the parameters themselves.
 
+## Shoot Point Debugging
+
+Content-pack tooling for placing driveable muzzles: where a vehicle's shells and
+bullets are spawned from. Use it when rounds appear somewhere other than the end of
+the barrel that fires them. Every command below targets the driveable the player is
+riding, or the driveable item held in either hand, with the main hand checked first.
+
+Coordinates are in the units and convention of a type file: model pixels, Y up,
+lateral axis as authored. A value reported here can be pasted into a definition
+unchanged. These are **not** world coordinates, so unlike most commands on this page
+they do not accept Minecraft's relative `~` notation; use the `nudge` forms for a
+relative move.
+
+The keys these commands stand in for — `ShootPointPrimary`, `ShootPointSecondary`,
+`BarrelPosition` and `GunOrigin` — are described in
+[Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference).
+
+A moved point is not a preview. It replaces the real value on the loaded type, so it
+follows turret traverse and elevation, follows the vehicle as it moves and rolls, and
+the weapon genuinely fires from it. Firing at a candidate point and watching where
+the tracer leaves the model is the check worth making before writing a value down.
+
+Overrides apply to every driveable of that type and last until `reset` or until the
+game is restarted. **Nothing is written to disk** — the point of the tooling is to
+find a value that you then edit into the type file yourself.
+
+### Seeing the markers
+
+Press **F10** (default) to toggle the mod's debug rendering, which draws a dot and a
+direction vector at every shoot point and passenger gun. The toggle needs operator
+permission, the same as the commands.
+
+| Colour | Meaning |
+| --- | --- |
+| Cyan | Authored primary shoot point |
+| Orange | Authored secondary shoot point |
+| Green | Authored passenger `GunOrigin` |
+| Yellow | A point one of these commands has moved |
+| White | A muzzle measured from the model |
+
+The gap between a white marker and the coloured one beside it is the correction the
+definition needs.
+
+### Multiplayer
+
+Overrides are mirrored to every player on the server, because the markers are drawn
+from each client's own copy of the type. This is developer tooling on a permission
+level 2 command: use it on a test server or in singleplayer, not on a live one.
+
+### `/flandebug shootpoint list`
+
+**Permission:** Operator; **executor:** Player
+
+Reports every shoot point and `GunOrigin` of the target, each with the value its
+type file authors, the value measured from the loaded model where one can be
+measured, the difference between them, and a ready-to-paste type-file line. It also
+names the file and content pack to edit.
+
+```text
+=== tiger shoot points ===
+type-file units; edit Tiger.txt in Wolff's Germany WW2 Pack
+-- primary (SHELL) --
+  [0] turret  0.0 34.0 0.0
+        measured barrel 90.0 27.5 0.0   delta 90.0 -6.5 0.0
+        ShootPointPrimary 0.0 34.0 0.0 turret
+-- secondary (GUN) --
+  [0] turret maschinengewehr34  8.0 20.0 0.0
+        measured barrel 90.0 27.5 0.0   delta 82.0 7.5 0.0
+        ShootPointSecondary 8.0 20.0 0.0 turret maschinengewehr34
+-- passenger guns --
+  (none)
+```
+
+Read that as: the height is roughly right and the forward coordinate is 90 pixels —
+about five and a half blocks — short, because the author placed it at the turret
+pivot instead of the muzzle. That is the shell spawning inside the tank.
+
+Measured values come from the model geometry the client draws: the forward face of
+the furthest-reaching section of `barrelModel` for the driveable's own weapons, and
+of the registered gun model for a passenger gun.
+
+Three limits are worth knowing before you trust a measured value.
+
+- **Only one barrel is measured per vehicle**, so every point in both weapon banks is
+  compared against the main armament. The line says `measured barrel` for that
+  reason. In the example above the secondary is a coaxial machine gun mounted beside
+  the main gun, so its delta is meaningless — the measurement describes the cannon,
+  not the coaxial. Place a coaxial by eye with `nudge`.
+- **Aircraft cannot be measured at all.** Planes draw their fixed guns as part of the
+  fuselage and wings, with nothing in the geometry marking a muzzle, so the measured
+  line is simply absent and plane `ShootPointPrimary` lines are placed by eye. The
+  registered gun of a plane's *passenger* seat is measured normally.
+- **A dedicated server has no model geometry.** The command still reports authored
+  values and still moves points; the measured lines are replaced by a note.
+
+If a measured line is missing in singleplayer for a vehicle that should have one,
+look at the vehicle first: measurement reads the model the client has loaded, which
+for an item you have never placed may not be cached yet.
+
+### `/flandebug shootpoint <primary|secondary> <index> <x> <y> <z>`
+
+**Permission:** Operator; **executor:** Player
+
+Moves one shoot point of that weapon bank. `index` is the position shown by
+`list`, counting from `0`. The mount the point is attached to is left alone, so a
+point that belongs to an `AddGun` keeps its gun.
+
+### `/flandebug shootpoint nudge <primary|secondary> <index> <dx> <dy> <dz>`
+
+**Permission:** Operator; **executor:** Player
+
+As above, but the coordinates are added to the point's current position. This is
+the form to use when walking a point onto the barrel a pixel at a time.
+
+### `/flandebug shootpoint add <primary|secondary> <x> <y> <z> [part]`
+
+**Permission:** Operator; **executor:** Player
+
+Appends a new shoot point to that weapon bank, for a definition that declares none
+to move. `part` is a driveable part short name such as `turret` or `leftWing`, and
+defaults to `core`.
+
+### `/flandebug shootpoint reset`
+
+**Permission:** Operator; **executor:** Player
+
+Restores every shoot point and `GunOrigin` of the target to the values its type
+file authors.
+
+### `/flandebug gunorigin <seat> <x> <y> <z>`
+
+**Permission:** Operator; **executor:** Player
+
+Moves one passenger seat's `GunOrigin`. Seats are numbered from `1`; the driver's
+weapons are shoot points, not gun origins. The seat must mount a gun.
+
+Note that `GunOrigin` is not the muzzle: the firing path lifts it by the legacy
+mounted-gunner offset of 1.35 blocks before spawning the round. The measured value
+`list` reports already accounts for that, so the shot leaves the measured barrel tip.
+
+### `/flandebug gunorigin nudge <seat> <dx> <dy> <dz>`
+
+**Permission:** Operator; **executor:** Player
+
+As above, relative to the seat's current `GunOrigin`.
+
+### `/flandebug barrelposition <x> <y> <z>`
+
+**Permission:** Operator; **executor:** Player
+
+Shorthand for the legacy `BarrelPosition` key: moves primary shoot point `0`, and
+creates it on the turret when the definition declares no primary point at all.
+
+### Worked example
+
+Fixing the tank from the `list` output above:
+
+```text
+/flandebug shootpoint list
+/flandebug barrelposition 90 27.5 0
+/flandebug shootpoint nudge primary 0 -2 0 0
+/flandebug shootpoint list
+```
+
+Ride the tank with F10 rendering on, put the yellow marker on the end of the barrel,
+fire a round to confirm the tracer leaves the muzzle, then take the
+`ShootPointPrimary` line from the final `list` and replace the vehicle's
+`BarrelPosition` with it. Run `/flandebug shootpoint reset` afterwards, or restart,
+so the loaded type stops differing from its file.
+
 ## Flan Entity Administration
 
 ### `/flansmodultimate entities <list|remove> <scope> [category]`
@@ -362,8 +532,9 @@ unless the command source has an intentional position and dimension.
 
 ## Console and Command Block Notes
 
-- Commands that call for the executing player (`/defaultammo`, several player teams
-  commands, and the two operator-kit commands) fail from the dedicated-server console.
+- Commands that call for the executing player (`/defaultammo`, `/flandebug`, several
+  player teams commands, and the two operator-kit commands) fail from the
+  dedicated-server console.
 - `/fmparticle` uses the command source's position and dimension, making it suitable
   for command blocks. Explicit coordinates are recommended from the server console.
 - Success messages for administrative mutations are broadcast to operators according

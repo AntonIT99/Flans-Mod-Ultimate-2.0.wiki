@@ -1128,7 +1128,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `NumPassengers` / `Passengers` | int | number of `Passenger` lines | Declared passenger count. The highest passenger id can increase it. |
 | `Passenger` | `<id> <x> <y> <z> <part> [minYaw maxYaw minPitch maxPitch [gunType gunName]]`, repeatable | none | Defines a passenger or gunner seat. |
 | `DriverGunOrigin` | vector | driver position | Driver gun firing origin. |
-| `GunOrigin` | `<seatId> <x> <y> <z>`, repeatable | seat position | Passenger-gun firing origin. |
+| `GunOrigin` | `<seatId> <x> <y> <z>`, repeatable | seat position | Passenger-gun firing origin. The round leaves `1.35` blocks above this point, the legacy mounted-gunner offset, so the authored value sits below the muzzle it produces. Positions are divided by `16`. |
 | `RotatedDriverOffset` | vector | `0 0 0` | Driver offset in the rotating seat frame. |
 | `RotatedPassengerOffset` | `<seatId> <x> <y> <z>`, repeatable | `0 0 0` | Passenger rotating-frame offset. |
 | `DriverAimSpeed` | vector | `2 2 0` | Driver yaw/pitch aiming speed. |
@@ -1173,10 +1173,10 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `BulletSpeed` / `BulletSpread` | float | `3.0` / `0.0` | Driveable projectile speed and spread. |
 | `RangingGun` | bool | `false` | Enables ranging-gun behavior. |
 | `RecoilTime` | float ticks, at least `0` | `5.0` | Driveable weapon recoil duration. |
-| `ShootPointPrimary` / `ShootPointSecondary` | `<part> <positionVector> [offsetVector]`, repeatable | none | Authored firing points. |
+| `ShootPointPrimary` / `ShootPointSecondary` | `<x> <y> <z> [part] [gun] [offsetVector]`, repeatable | none | Authored firing points. Position comes first; `part` defaults to `core`, and naming a `gun` shortname mounts that gun here and adds it to the vehicle recipe, as `AddGun` does. The muzzle is position plus offset. Positions are divided by `16`. |
 | `ShootParticlesPrimary` / `ShootParticlesSecondary` / `ShootParticleSecondary` | particle definition, repeatable | none | Particles emitted when a bank fires. |
 | `AddGun` | legacy gun mount, repeatable | none | Adds a mounted passenger or pilot gun. |
-| `BombPosition` / `BarrelPosition` | position definition, repeatable | none | Legacy bomb and shell firing positions. |
+| `BombPosition` / `BarrelPosition` | `<x> <y> <z> [offsetVector]`, repeatable | none | Legacy bomb and shell firing positions, added to the primary bank. `BombPosition` mounts on `core` and `BarrelPosition` on `turret`; neither takes a part. Declaring either also sets `Primary` to `Bomb` or `Shell` respectively. Positions are divided by `16`. |
 | `FixedPrimary` / `FixedSecondary` | bool | `false` | Fixes the firing direction to the configured angle. |
 | `PrimaryAngle` / `SecondaryAngle` | vector | `0 0 0` | Fixed bank firing direction. |
 | `SetPlayerInvisible` / `IT1` | bool | `false` | Hides riders or enables the legacy IT-1 animation behavior. |
