@@ -37,6 +37,72 @@ Examples:
 /defaultammo 16
 ```
 
+## Rearm a Driveable
+
+### `/rearm [ammo]`
+
+**Permission:** Operator; **executor:** Player
+
+Loads the bombs, missiles, shells and mounted-gun ammunition of the driveable the
+player is riding, or of the driveable item held in either hand, with the main hand
+checked first. `/flanrearm` is an exact alias. Riding any seat works, not only the
+driver's. Nothing is taken from the player's inventory; this is the vehicle
+equivalent of `/defaultammo`.
+
+Three groups of slots are filled, each from the driveable's own definition:
+
+| Slots | Filled with |
+| --- | --- |
+| Gun ammunition, one per `AddGun` mount and per passenger gunner seat | That gun's own default ammunition, exactly as `/defaultammo` gives it for a held gun. |
+| `BombSlots` | The driveable's first declared bomb or mine round, when it declares a bomb or mine weapon bank. |
+| `MissileSlots`, spelled `ShellSlots` by tanks | The driveable's first declared missile or shell round, when it declares a missile or shell weapon bank. |
+
+A mecha has none of those banks. Instead, each gun held in its tool slots gets a
+stack of its default ammunition in a free cargo slot, which is where a mecha
+reloads its hand guns from.
+
+**How the default round is chosen.** A weapon bank takes the first entry of the
+driveable's own `Ammo` and `AddAmmo` list that belongs to that bank, the same way
+the first entry of a gun's list is that gun's default round. Definitions that
+declare bomb or shell slots and no ammunition at all, relying on `AcceptAllAmmo`,
+fall back to the *least destructive* registered round of the right kind, preferring
+one from the driveable's own content pack. That keeps the pick stable across loads
+and stops an aircraft being rearmed with the largest bomb some unrelated pack
+happens to register. Name the round explicitly when you want a different one.
+
+**What is left alone.** Ammunition already loaded is kept, and a partly spent item
+is topped back up to its full rounds-per-item. Running the command again therefore
+rearms without discarding a loadout assembled by hand.
+
+`ammo` names one ammunition short name and overrides every default above. It is
+loaded into every slot that accepts it and **does** replace ammunition already
+loaded; whatever it displaces is put back into the player's inventory, or dropped
+at their position if the inventory is full. Slots that do not accept the named
+round are reported and left untouched. Tab completion offers only the rounds the
+current target can actually take.
+
+Each bank is reported on its own line, with the count loaded, topped up, replaced
+or left as loaded, and the round used. A bank that could not be filled is reported
+in red with the reason, and the rest of the driveable is still loaded.
+
+```text
+=== A-10 Thunderbolt rearmed ===
+  GAU-8 Avenger (1 slot): 1 loaded (30mm HE)
+  bombs (7 slots): 5 loaded, 2 topped up (FAB-100 Bomb)
+Rearmed A-10 Thunderbolt: 7 slots
+```
+
+Reloading a driveable's weapon inventory takes the crew the definition's
+`ReloadTimePrimary` and `ReloadTimeSecondary`, exactly as loading it by hand does,
+so the weapons stay unavailable for that long after the command runs.
+
+Examples:
+
+```text
+/rearm
+/rearm BombUSSRFAB500
+```
+
 ## Allowed Gun Attachments
 
 ### `/flans attachments`
@@ -532,8 +598,8 @@ unless the command source has an intentional position and dimension.
 
 ## Console and Command Block Notes
 
-- Commands that call for the executing player (`/defaultammo`, `/flandebug`, several
-  player teams commands, and the two operator-kit commands) fail from the
+- Commands that call for the executing player (`/defaultammo`, `/rearm`, `/flandebug`,
+  several player teams commands, and the two operator-kit commands) fail from the
   dedicated-server console.
 - `/fmparticle` uses the command source's position and dimension, making it suitable
   for command blocks. Explicit coordinates are recommended from the server console.
