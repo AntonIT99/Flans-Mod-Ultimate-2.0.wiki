@@ -222,6 +222,8 @@ The legacy aliases `/teams listGametypes`, `/teams listMaps`, `/teams listRounds
 `/teams listAllTeams` remain available. Prefer the grouped `/teams list ...` forms in
 new documentation and scripts.
 
+To try a class without running a round at all, see [Try a Player Class](#try-a-player-class).
+
 ### Operator shortcuts and compatibility commands
 
 All commands in this section require **Operator** permission.
@@ -320,6 +322,94 @@ Examples:
 /teams admin start 0
 /teams admin setvariable friendlyFire false
 ```
+
+## Try a Player Class
+
+`/tryclass` equips a teams player class outside of a round, so a class can be tried
+without first configuring a map, a game type and two teams. `/flantryclass` is an
+exact alias. All forms require **Operator** permission. `/tryclass <class>` and
+`/tryclass clear` act on the executing player and cannot be run from the console;
+`/tryclass list` can.
+
+| Command | Effect |
+| --- | --- |
+| `/tryclass <class>` | Clears the inventory, wears the class armour, gives the class starting items, and applies the class skin. |
+| `/tryclass clear` | Forgets the class, removing the class skin. The inventory is left untouched. |
+| `/tryclass list` | Lists every loaded class. |
+| `/tryclass list <team>` | Lists the classes belonging to one team. |
+| `/tryclass list <content pack>` | Lists the classes belonging to one content pack. |
+
+### Equipping a class
+
+`/tryclass <class>` takes a class ID as shown by `/tryclass list` or
+`/teams list classes`, and performs the same steps the teams system performs when a
+player spawns into a round:
+
+- The whole inventory, including armour and the off hand, is emptied first.
+- The class `Hat`, `Chest`, `Legs`, and `Shoes` entries are worn.
+- Every `AddItem` entry is given, with the requested amount and damage value. Guns are
+  built with the attachments written after `+` in the entry and are loaded with their
+  default ammunition.
+- Items that do not fit are dropped at the player's position.
+- The class is recorded on the player, so a class with a `SkinOverride` is drawn on
+  that skin for every client that has player class skin overrides enabled.
+
+Two parts of a real round spawn are deliberately **not** applied, because there is no
+round to take them from:
+
+- Team armour. Only the class's own armour is worn; a class that leaves a slot empty
+  leaves it empty rather than falling back to a team piece.
+- The ranked loadout pool. `/tryclass` always gives the class's own starting items,
+  even when a loadout pool is active, so what you get is exactly what the class
+  definition declares.
+
+No team is joined and the round state is not touched. The class is remembered across
+respawns until it is changed or cleared.
+
+`UnlockLevel` is ignored: any class can be equipped regardless of the executing
+player's rank, which is the point of the command.
+
+### Removing the class skin
+
+```text
+/tryclass clear
+```
+
+This forgets the class and removes the skin override. It does not empty the inventory
+or remove the armour, so a loadout can be kept after the skin has been checked.
+
+### Listing classes
+
+`/tryclass list` prints one line per class:
+
+```text
+shortname - Display Name (rank 3) [Content Pack]
+```
+
+The rank suffix is shown only for classes with a non-zero `UnlockLevel`.
+
+The optional filter is resolved as a team ID first, then as a content pack name.
+Content pack names are matched loosely: case, spaces, underscores, and hyphens are
+ignored, so `modernwarfare`, `Modern Warfare`, and `modern-warfare` all match the same
+pack. Tab completion offers team IDs followed by the names of every content pack that
+defines at least one class.
+
+Examples:
+
+```text
+/tryclass list
+/tryclass list us
+/tryclass list Modern Warfare
+/tryclass mw_assault
+/tryclass clear
+```
+
+### Class names that collide with a subcommand
+
+`clear` and `list` are matched as subcommands before the class argument. A class whose
+ID is literally `clear` or `list` therefore cannot be selected by name; use the team or
+content pack listing to inspect it, and `/teams class <class>` inside a round to select
+it.
 
 ## Vehicle Physics
 
@@ -599,8 +689,9 @@ unless the command source has an intentional position and dimension.
 ## Console and Command Block Notes
 
 - Commands that call for the executing player (`/defaultammo`, `/rearm`, `/flandebug`,
-  several player teams commands, and the two operator-kit commands) fail from the
-  dedicated-server console.
+  `/tryclass`, several player teams commands, and the two operator-kit commands) fail
+  from the dedicated-server console. `/tryclass list` is the one `/tryclass` form that
+  does not need a player.
 - `/fmparticle` uses the command source's position and dimension, making it suitable
   for command blocks. Explicit coordinates are recommended from the server console.
 - Success messages for administrative mutations are broadcast to operators according
