@@ -1132,6 +1132,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `RotatedDriverOffset` | vector | `0 0 0` | Driver offset in the rotating seat frame. |
 | `RotatedPassengerOffset` | `<seatId> <x> <y> <z>`, repeatable | `0 0 0` | Passenger rotating-frame offset. |
 | `DriverAimSpeed` | vector | `2 2 0` | Driver yaw/pitch aiming speed. |
+| `TurretRotationSpeed` | float | none | Legacy vehicle driver-yaw fallback used only when `DriverAimSpeed` is absent. This older mouse-turn coefficient is converted to yaw degrees per tick by multiplying it by `100 / 3`; it does not change pitch speed. |
 | `PassengerAimSpeed` | `<seatId> <x> <y> <z>`, repeatable | `2 2 0` | Passenger aiming speed. This vector is not divided by `16`. |
 | `DriverLegacyAiming` / `DriverYawBeforePitch` / `DriverLatePitch` / `DriverTraverseSounds` | bool | `false` / `false` / `true` / `false` | Driver aiming and traverse behavior. |
 | `PassengerLegacyAiming` / `PassengerYawBeforePitch` / `PassengerLatePitch` / `PassengerTraverseSounds` | `<seatId> <bool>`, repeatable | `false` / `false` / `true` / `false` | Per-passenger aiming and traverse behavior. |

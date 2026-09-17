@@ -22,6 +22,7 @@ meaning and are never interpreted as millimetres; they belong to the separate
 - [Direct projectile damage](#direct-projectile-damage)
 - [Normalized vehicle health](#normalized-vehicle-health)
 - [Explosion damage](#explosion-damage)
+- [Destroyed tracked mobility](#destroyed-tracked-mobility)
 - [Global settings](#global-settings)
 - [Tooltips and debugging](#tooltips-and-debugging)
 - [Complete examples](#complete-examples)
@@ -359,6 +360,17 @@ This threshold is a gameplay calibration, not a universal armour-physics law.
 Nominal thickness is used; armour slope does not increase blast resistance.
 Missing explosive mass means armoured blast damage is zero, while unarmoured
 blast remains compatible.
+
+## Destroyed Tracked Mobility
+
+For vehicles declared with `Tank true`, losing either `leftTrack` or `rightTrack`
+removes all forward and reverse propulsion. The surviving track can still rotate
+the vehicle in place at reduced authority. The normal left/right controls keep
+their direction, while forward and reverse turn the vehicle in opposite directions
+according to which track survives. The destroyed track remains visually stationary.
+Destroying both tracks disables this emergency turning as well.
+
+This is resolved by the server and requires no additional definition parameter.
 
 ## Global Settings
 

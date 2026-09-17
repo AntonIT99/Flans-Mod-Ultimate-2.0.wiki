@@ -359,6 +359,7 @@ capture hitches and distant crowds without adding settings or changing model cla
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `showPackNameInItemDescriptions` | `true` or `false` | `true` | Shows the content pack name in item tooltips. |
+| `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. |
 | `loadAllModelsInCache` | `true` or `false` | `false` | Loads and caches all models during resource reload. Leave this off unless you specifically need it. |
 | `showShootableDurabilityBars` | `true` or `false` | `true` | Shows a durability-style bar for shootable items when their current round item is not full. |
 | `showArmorDamageAbsorptionBar` | `true` or `false` | `true` | Shows the HUD bar for legacy armor damage absorption. |
