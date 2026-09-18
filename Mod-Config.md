@@ -54,6 +54,7 @@ server.
 | `defaultVehicleEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created vehicles. An invalid or incompatible value falls back to automatic selection. |
 | `defaultPlaneEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created planes. An invalid or incompatible value falls back to automatic selection. |
 | `defaultMechaEngine` | Engine item shortname or ID | empty | Preferred default engine for newly created mechas. An invalid or incompatible value falls back to automatic selection. |
+| `noticeSpawnKillTime` | Integer seconds, `0` to `600` | `10` | Writes a warning to the server log when a Flan bullet or grenade explosion kills a player whose current life is younger than this threshold. `0` disables only the warning; detailed explosion-kill audit records remain enabled. |
 | `bonusRegenAmount` | Integer, `0` to `1000` | `0` | Adds extra player health regeneration. Use with increased max health setups. |
 | `bonusRegenTickDelay` | Integer ticks, `0` to `1000` | `80` | Delay between bonus regeneration heals. Minecraft runs 20 ticks per second; vanilla natural regen uses `80`. |
 | `bonusRegenFoodLimit` | Integer, `0` to `20` | `18` | Food level required before bonus regeneration can happen. |
@@ -366,6 +367,13 @@ capture hitches and distant crowds without adding settings or changing model cla
 
 `loadAllModelsInCache` can use a lot of RAM and make resource reloads much slower
 when many content packs are installed.
+
+### Ammo HUD Settings
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `showAmmoHud` | `true` or `false` | `true` | Shows or hides the held-gun ammo HUD independently of the rest of the HUD. |
+| `ammoHudLayout` | `CURRENT`, `LEGACY_FANCY`, or `LEGACY_DEFAULT` | `CURRENT` | Selects the existing Ultimate 2.0 layout or either Ultimate 1.7.10 placement. The default keeps the existing layout unchanged. |
 
 ### Entity Rendering Settings
 
