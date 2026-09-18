@@ -1074,6 +1074,19 @@ Inherits `InfoType`. Loaded from `classes` for the Teams system.
 | `Shoes` / `Boots` | item short name | none | Starting foot armour. |
 | `AddItem` | `<item[+attachment...]> [amount] [damage]`, repeatable | none | Adds a starting item. Amount defaults to `1` and damage to `0`; gun attachments use `+shortName`. |
 
+The `SkinOverride` texture is read from the pack's `skins` folder and is only applied when
+its size matches a player skin layout, otherwise it is ignored with a warning in the log:
+
+- A **square** sheet (`64x64`, or any whole multiple of it for HD skins) is used as it is.
+- A **2:1** sheet (`64x32`, or any whole multiple of it) is read as the **old skin format**
+  and rebuilt into the modern layout before use, the same way Minecraft treats old skins:
+  the left arm and the left leg are filled with horizontally mirrored copies of the right
+  ones, only the head keeps a second layer, and a hat layer painted fully opaque, which is
+  how old editors wrote "no hat", is dropped.
+
+Clients only draw the override when `enablePlayerClassSkinOverrides` is on, and never on
+players another mod renders with its own player renderer or model.
+
 ## `Team`
 
 Inherits `InfoType`. Loaded from `teams`.

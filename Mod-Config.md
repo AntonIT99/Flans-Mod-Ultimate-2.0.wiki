@@ -126,8 +126,8 @@ when `forceDefenseAsModernArmor` is enabled.
 | `defaultADSSpreadMultiplier` | Decimal number, `0.0` to `10.0` | `0.2` | Default spread multiplier while aiming down sights. Lower values make aimed shots tighter. |
 | `defaultADSSpreadMultiplierShotgun` | Decimal number, `0.0` to `10.0` | `0.8` | Default aimed spread multiplier for multishot guns such as shotguns. |
 | `cancelReloadOnWeaponSwitch` | `true` or `false` | `true` | Cancels reloads when the player switches to a different item. |
-| `combineAmmoOnReload` | `true` or `false` | `true` | Combines unloaded ammo with damaged or partially used ammo in the inventory. |
-| `ammoToUpperInventoryOnReload` | `true` or `false` | `false` | Tries to place unloaded ammo in the upper inventory first. |
+| `combineAmmoOnReload` | `true` or `false` | `true` | Allows combining unloaded ammo with damaged or partially used ammo in the inventory. Turning this off forbids it for everyone, whatever players set in their own client config. |
+| `ammoToUpperInventoryOnReload` | `true` or `false` | `false` | Places unloaded ammo in the upper inventory first for players who have not set their own client preference. |
 | `realisticRecoil` | `true` or `false` | `false` | Enables the alternate recoil behavior. |
 | `enableSightDownwardMovement` | `true` or `false` | `true` | Allows the sight to move downward after shooting. |
 
@@ -438,6 +438,20 @@ MOUSE_MIDDLE
 MOUSE_4
 MOUSE_5
 ```
+
+### Reload Settings
+
+Each player chooses for themselves what a reload does with the ammo it takes out of the
+gun. The client sends these preferences to the server when joining and whenever they
+change, so they apply to reloads the player requests and to automatic reloads alike.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `combineAmmoOnReload` | `true` or `false` | `true` | Combines the unloaded ammo with matching damaged ammo in the inventory. A server whose own `combineAmmoOnReload` is `false` forbids this, and the option then has no effect. |
+| `ammoToUpperInventoryOnReload` | `true` or `false` | `false` | Tries to place the unloaded ammo in the upper inventory first instead of the hotbar. This overrides the server's `ammoToUpperInventoryOnReload` setting. |
+
+Players on a vanilla or outdated client never announce a preference, so the server's own
+settings decide for them.
 
 ### Gun Rendering Settings
 

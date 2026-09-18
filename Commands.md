@@ -14,7 +14,9 @@ Syntax notation:
 - Coordinates support Minecraft's normal absolute and relative (`~`) notation.
 - IDs for teams, classes, maps, game types, loadout pools, and reward boxes come from
   the currently loaded content and configuration. Use the corresponding `/teams list`
-  command to discover them.
+  command to discover them. They are unique across content packs, which may differ from
+  the `ShortName` a pack wrote; see [Shortnames shared by two content
+  packs](#shortnames-shared-by-two-content-packs).
 
 ## Default Ammo
 
@@ -222,7 +224,11 @@ The legacy aliases `/teams listGametypes`, `/teams listMaps`, `/teams listRounds
 `/teams listAllTeams` remain available. Prefer the grouped `/teams list ...` forms in
 new documentation and scripts.
 
-To try a class without running a round at all, see [Try a Player Class](#try-a-player-class).
+Every ID these commands print is unique across content packs and is the ID the other
+teams commands expect; see [Shortnames shared by two content
+packs](#shortnames-shared-by-two-content-packs) for what happens when two packs pick the
+same name. To try a class or a team's uniform without running a round at all, see [Try a
+Player Class](#try-a-player-class) and [Try a Team](#try-a-team).
 
 ### Operator shortcuts and compatibility commands
 
@@ -333,11 +339,14 @@ exact alias. All forms require **Operator** permission. `/tryclass <class>` and
 
 | Command | Effect |
 | --- | --- |
-| `/tryclass <class>` | Clears the inventory, wears the class armour, gives the class starting items, and applies the class skin. |
-| `/tryclass clear` | Forgets the class, removing the class skin. The inventory is left untouched. |
+| `/tryclass <class>` | Empties the carried items, wears the class armour, gives the class starting items, and applies the class skin. |
+| `/tryclass clear` | Empties the carried items and forgets the class, removing the class skin. |
 | `/tryclass list` | Lists every loaded class. |
 | `/tryclass list <team>` | Lists the classes belonging to one team. |
 | `/tryclass list <content pack>` | Lists the classes belonging to one content pack. |
+
+Neither form touches the armour slots. To put on or take off armour, use
+[`/tryteam`](#try-a-team).
 
 ### Equipping a class
 
@@ -345,8 +354,10 @@ exact alias. All forms require **Operator** permission. `/tryclass <class>` and
 `/teams list classes`, and performs the same steps the teams system performs when a
 player spawns into a round:
 
-- The whole inventory, including armour and the off hand, is emptied first.
-- The class `Hat`, `Chest`, `Legs`, and `Shoes` entries are worn.
+- The carried inventory and the off hand are emptied first. The armour slots are not.
+- The class `Hat`, `Chest`, `Legs`, and `Shoes` entries are worn. A slot the class does
+  not define keeps whatever is already worn, which is how a real spawn lets team armour
+  fill the gaps the class does not cover.
 - Every `AddItem` entry is given, with the requested amount and damage value. Guns are
   built with the attachments written after `+` in the entry and are loaded with their
   default ammunition.
@@ -354,14 +365,19 @@ player spawns into a round:
 - The class is recorded on the player, so a class with a `SkinOverride` is drawn on
   that skin for every client that has player class skin overrides enabled.
 
-Two parts of a real round spawn are deliberately **not** applied, because there is no
-round to take them from:
+Because the armour slots survive, one team's uniform can be put on once with
+`/tryteam <team>` and then kept while trying one class after another:
 
-- Team armour. Only the class's own armour is worn; a class that leaves a slot empty
-  leaves it empty rather than falling back to a team piece.
-- The ranked loadout pool. `/tryclass` always gives the class's own starting items,
-  even when a loadout pool is active, so what you get is exactly what the class
-  definition declares.
+```text
+/tryteam us
+/tryclass us_assault
+/tryclass us_sniper
+```
+
+One part of a real round spawn is deliberately **not** applied, because there is no
+round to take it from: the ranked loadout pool. `/tryclass` always gives the class's own
+starting items, even when a loadout pool is active, so what you get is exactly what the
+class definition declares.
 
 No team is joined and the round state is not touched. The class is remembered across
 respawns until it is changed or cleared.
@@ -369,14 +385,15 @@ respawns until it is changed or cleared.
 `UnlockLevel` is ignored: any class can be equipped regardless of the executing
 player's rank, which is the point of the command.
 
-### Removing the class skin
+### Clearing the class
 
 ```text
 /tryclass clear
 ```
 
-This forgets the class and removes the skin override. It does not empty the inventory
-or remove the armour, so a loadout can be kept after the skin has been checked.
+This empties the carried items and forgets the class, which removes the skin override.
+The armour slots are left as they are, so the team uniform underneath survives; take it
+off with `/tryteam clear`.
 
 ### Listing classes
 
@@ -386,7 +403,15 @@ or remove the armour, so a loadout can be kept after the skin has been checked.
 shortname - Display Name (rank 3) [Content Pack]
 ```
 
-The rank suffix is shown only for classes with a non-zero `UnlockLevel`.
+The rank suffix is shown only for classes with a non-zero `UnlockLevel`. The name at
+the start of the line is always the name to type. When a class had to be given an alias
+because another pack claimed its shortname first, the pack's own spelling follows it in
+parentheses (see [Shortnames shared by two content
+packs](#shortnames-shared-by-two-content-packs)):
+
+```text
+assault_2 (= assault) - Assault [Modern Warfare]
+```
 
 The optional filter is resolved as a team ID first, then as a content pack name.
 Content pack names are matched loosely: case, spaces, underscores, and hyphens are
@@ -410,6 +435,120 @@ Examples:
 ID is literally `clear` or `list` therefore cannot be selected by name; use the team or
 content pack listing to inspect it, and `/teams class <class>` inside a round to select
 it.
+
+## Try a Team
+
+`/tryteam` wears the armour a team issues, outside of a round. It is the companion of
+[`/tryclass`](#try-a-player-class): a team contributes the armour a player spawns in, so
+this puts on exactly the pieces the team defines. `/flantryteam` is an exact alias. All
+forms require **Operator** permission. `/tryteam <team>` and `/tryteam clear` act on the
+executing player and cannot be run from the console; `/tryteam list` can.
+
+| Command | Effect |
+| --- | --- |
+| `/tryteam <team>` | Wears the team's `Hat`, `Chest`, `Legs`, and `Shoes` pieces. |
+| `/tryteam clear` | Empties the armour slots. |
+| `/tryteam list` | Lists every loaded team. |
+| `/tryteam list <content pack>` | Lists the teams belonging to one content pack. |
+
+No team is actually joined: no round state, score, or team membership changes, and the
+carried inventory is left alone. Only the four armour slots are written.
+
+### Wearing a team's armour
+
+All four armour slots are written, including the ones the team leaves empty, so
+switching from one team to another never leaves a piece of the previous uniform behind.
+A team that issues no armour at all therefore empties the armour slots and says so.
+
+`/tryteam` and `/tryclass` are designed to be used together and neither undoes the
+other:
+
+- `/tryteam` writes only the armour slots; `/tryclass` writes only the carried items
+  plus the armour slots its class actually defines.
+- Applying a class after a team lets the class override the pieces it defines and keeps
+  the team pieces in the remaining slots, which is the order a real spawn applies them
+  in.
+- Applying a team after a class replaces the whole uniform with the team's, since every
+  slot is written.
+
+```text
+/tryteam us
+/tryclass us_assault
+/tryclass clear
+/tryteam clear
+```
+
+### Listing teams
+
+`/tryteam list` prints one line per team:
+
+```text
+shortname - Team Name (3 class(es), 4 armour piece(s)) [Content Pack]
+```
+
+The team name is drawn in the team's own `TextColour`. As in `/tryclass list`, the name
+at the start of the line is the name to type, and a team that had to be given an alias
+shows the pack's own spelling in parentheses (see [Shortnames shared by two content
+packs](#shortnames-shared-by-two-content-packs)).
+
+`/teams list teams` prints the same teams in a shorter form and needs no operator
+permission; use it when only the IDs and names are wanted.
+
+The optional filter is a content pack name, matched loosely: case, spaces, underscores,
+and hyphens are ignored. Tab completion offers the name of every content pack that
+defines at least one team.
+
+Examples:
+
+```text
+/tryteam list
+/tryteam list Modern Warfare
+/tryteam us
+/tryteam clear
+```
+
+### Team names that collide with a subcommand
+
+As with `/tryclass`, `clear` and `list` are matched as subcommands before the team
+argument, so a team whose ID is literally `clear` or `list` cannot be selected by name.
+
+## Shortnames Shared by Two Content Packs
+
+Nothing stops two content packs from giving a player class, a team, a loadout pool, or
+a reward box the same `ShortName`. When that happens, both definitions are kept and
+both stay usable; the later one is simply reachable under a different ID.
+
+The first pack to load keeps the plain shortname. Every later pack that reuses it gets
+an `_2`, `_3`, and so on suffix, exactly as colliding item shortnames already do:
+
+```text
+assault      Assault  [Modern Warfare]   loaded first, keeps the plain name
+assault_2    Assault  [WW2 Pack]         same ShortName, aliased on load
+```
+
+Each alias is reported in the log as it is created, for example:
+
+```text
+Detected conflict for player class id 'assault': ... Creating id alias 'assault_2' in [WW2 Pack]
+```
+
+What this means in practice:
+
+- **Commands, saved rounds, and stats use the unique name.** `/tryclass <class>`,
+  `/teams class <class>`, `/teams join <team>`, `/teams setloadoutpool <id>`, and
+  `/teams admin round add ...` all expect the name the corresponding `list` command
+  prints, which is the unique one. Tab completion only ever offers unique names.
+- **References inside a content pack keep meaning that pack's own content.** A team's
+  `AddClass assault` line resolves against its own pack first, so a team always gets
+  its own class no matter which pack happened to load first, and pack authors never
+  need to know about the alias.
+- **Load order decides which definition keeps the plain name**, so an alias can move
+  between packs when packs are added or removed. Where that matters, such as in a
+  round configuration on a server, prefer to check `/teams list teams` after changing
+  the installed packs.
+- **Two definitions of one shortname inside a single pack** are treated as a mistake in
+  that pack rather than a collision between packs: the later file is ignored with a
+  warning, which is how duplicate item shortnames have always been handled.
 
 ## Vehicle Physics
 
@@ -689,9 +828,9 @@ unless the command source has an intentional position and dimension.
 ## Console and Command Block Notes
 
 - Commands that call for the executing player (`/defaultammo`, `/rearm`, `/flandebug`,
-  `/tryclass`, several player teams commands, and the two operator-kit commands) fail
-  from the dedicated-server console. `/tryclass list` is the one `/tryclass` form that
-  does not need a player.
+  `/tryclass`, `/tryteam`, several player teams commands, and the two operator-kit
+  commands) fail from the dedicated-server console. `/tryclass list` and `/tryteam list`
+  are the forms of those two that do not need a player.
 - `/fmparticle` uses the command source's position and dimension, making it suitable
   for command blocks. Explicit coordinates are recommended from the server console.
 - Success messages for administrative mutations are broadcast to operators according
