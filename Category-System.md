@@ -14,6 +14,8 @@ A category is a named group with:
 
 - `items`: the short names of the items affected by the category.
 - `properties`: content-pack parameters to apply to all of those items.
+- `inherits` (optional): a same-type parent category to reuse. See
+  [Inheritance and Default Overrides](#inheritance-and-default-overrides).
 - `exceptions` (optional): properties that specific items of the category must not
   receive. See [Exceptions](#exceptions).
 
@@ -95,7 +97,8 @@ A category file with one category looks like this:
 }
 ```
 
-The category name is only a label for humans. Use clear names such as
+The category name identifies it for inheritance and default overrides. Names are
+case-sensitive. Use clear names such as
 `"Assault Rifle Tuning"` or `"Heavy Explosive Ammo"`.
 
 ## Item Names
@@ -334,13 +337,13 @@ Then it loads your user categories from:
 config/flansmodultimate/
 ```
 
-Because user categories load after default categories, your user category can
+User categories apply after untouched default categories. Your user category can
 override default category values for the same items.
 
 To disable all built-in default categories, edit:
 
 ```text
-config/flansmodultimate-content-loading.properties
+config/flansmodultimate-content-loading.toml
 ```
 
 Set:
@@ -350,7 +353,93 @@ useDefaultCategories=false
 ```
 
 Leave this enabled if you want the mod's built-in balancing categories. Disable it
-if you want category behavior to come only from your own JSON files.
+if you want only your own categories applied. Explicit inheritance can still reuse
+built-in definitions.
+
+## Inheritance and Default Overrides
+
+Use the optional `inherits` string to name one parent category from the **same
+InfoType subtype** (the same category file). Category names are case-sensitive;
+property names and item short names are case-insensitive.
+
+```json
+{
+  "My Ammo Base": {
+    "properties": { "Mass": 12, "FallSpeed": 1 },
+    "items": []
+  },
+  "My Heavy Ammo": {
+    "inherits": "My Ammo Base",
+    "properties": { "Mass": 20 },
+    "items": ["my_heavy_ammo"]
+  }
+}
+```
+
+The child receives `Mass = 20` and `FallSpeed = 1`. Parents may appear later in the
+file, and inheritance chains are supported. A parent with an empty `items` list is
+a useful settings template. Inheritance also carries the parent's items: if the
+parent lists items, the child applies to those items as well as its own.
+
+### Editing a Built-in Category
+
+With `useDefaultCategories=true`, declaring the **exact same category name** in the
+user file automatically merges it with the built-in category. No `inherits` is
+needed. For example, if a built-in category named `Example Ammo` supplies `Mass`,
+`FallSpeed`, and items `old_ammo_a` and `old_ammo_b`, this user declaration:
+
+```json
+{
+  "Example Ammo": {
+    "properties": { "Mass": 20 },
+    "items": ["my_extra_ammo"]
+  }
+}
+```
+
+keeps the built-in `FallSpeed`, changes `Mass` to 20, and applies the resulting
+settings to all three items. Omitting `items` keeps all built-in members. The
+merged category is applied once, so redeclaration does not duplicate repeatable
+properties from the built-in declaration.
+
+### Explicitly Inheriting Built-in Settings
+
+Use `"inherits": "default:Example Ammo"` to select the original built-in definition,
+even if a user category has the same name. Replace `Example Ammo` with an actual
+name from the corresponding default file. This works with
+`useDefaultCategories=false`, including when the child has the same name as its
+built-in parent. Only your child is activated; other default categories stay
+disabled. The child still inherits the selected parent's item membership.
+
+An unqualified name such as `"inherits": "Example Ammo"` selects the active
+category, including user edits. When defaults are disabled, unqualified names can
+only select user categories; same-name declarations do not automatically keep
+built-in values or items. The `default:` prefix is reserved for built-in lookup.
+
+### Merge and Application Rules
+
+- Precedence is the same-name built-in base (when enabled), then the explicitly
+  inherited parent, then the child's own fields.
+- `properties` merge by parameter name. An overridden parameter replaces its
+  **entire value list**, including repeatable parameters such as `AddRound`.
+  Omitted parameters retain inherited values.
+- `items` are combined in order, removing case-insensitive duplicates. An empty
+  list does not remove inherited members.
+- `propertyModes` and `exceptions` merge by parameter name too. A child entry
+  replaces that parameter's inherited mode or exception list. Use an empty
+  exception list (`"Mass": []`) to clear an inherited exclusion for that property.
+- `propertyModes` control application to content-pack lines and earlier categories;
+  they do not change the inheritance merge rules.
+- Untouched built-in categories apply first, followed by user categories in user
+  JSON order. Parent lookup order does not change application order. If both a
+  parent and child contain an item, both categories apply; repeatable properties
+  can therefore be added twice unless an appropriate `replace` mode is used.
+- Cross-type parents, missing parents, self-inheritance, and inheritance cycles
+  are invalid. Affected categories and their dependents are skipped with an error
+  in the log; unrelated valid categories still load. Use `default:Name` when a
+  same-name user category should inherit its built-in definition instead of itself.
+
+Restart the game or server after editing category files.
 
 ## Examples
 

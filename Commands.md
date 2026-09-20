@@ -242,7 +242,7 @@ All commands in this section require **Operator** permission.
 | `/teams forceAdventure <true\|false>` | Controls whether adventure mode is forced on respawn. |
 | `/teams forceAdventureMode <true\|false>` | Alias of `forceAdventure`. |
 | `/teams fuelNeeded <true\|false>` | Controls whether vehicles require fuel. |
-| `/teams vehiclesCanZoom <true\|false>` | Allows or prevents drivers from using vehicle zoom. |
+| `/teams vehiclesCanZoom <true\|false>` | Allows or prevents fallback 7x driver zoom on ground vehicles without configured optics. Explicit content-pack scopes work independently; see [Vehicle Optics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Optics). |
 | `/teams start` | Starts the next configured round. |
 | `/teams nextRound` | Advances to the next configured round. |
 | `/teams getOpKit` | Gives the executing player the teams operator kit. |

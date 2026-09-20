@@ -387,13 +387,13 @@ Inherits `InfoType`.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `Damage` | float | `0.0` | Multiplier applied to ammo damage for display and use. |
-| `ReloadTime` | int | `0` | Reload time. |
+| `ReloadTime` | int ticks | `0` | Reload time, scaled by the heaviest loaded `ReloadTimeMultiplier`. The wait after the round that empties a barrel is this or the cadence, whichever is longer. A multi-barrel mount reloads every barrel together, and only once all of them have run dry. See [Fire Rate and Reloading](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Fire-Rate-and-Reloading). |
 | `Recoil` | float | `5.0` | Recoil value. |
 | `Accuracy` / `Spread` | float | `0.0` | Barrel/projectile spread. |
 | `Dispersion` | float degrees | unset | Alternative angular spread input. Converted internally. |
 | `SpreadPattern` | enum | `CIRCLE` | Spread pattern: `CIRCLE`, `CUBE`, `TRIANGLE`, `HORIZONTAL`, `VERTICAL`. |
-| `ShootDelay` | float ticks | `0.0` | Legacy delay between firing events. |
-| `RoundsPerMin` | float RPM | `0.0` | Firing-event rate. When nonzero, overrides `ShootDelay` as `1200 / RPM` ticks. With alternating barrels one barrel fires per event; otherwise every loaded barrel fires per event. |
+| `ShootDelay` | float ticks | `0.0` | Legacy delay between firing events. With neither this nor `RoundsPerMin` stated, the gun fires once per tick. |
+| `RoundsPerMin` | float RPM | `0.0` | Firing-event rate. When nonzero, overrides `ShootDelay` as `1200 / RPM` ticks. Fractional delays are kept, so rates above 1200 RPM put several events into one tick. With alternating barrels one barrel fires per event; otherwise every loaded barrel fires per event. |
 | `NumBullets` | int | `1` | Number of projectiles per shot. |
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
 | `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). Individual members can be restated with the [per-ammo overrides](#per-ammo-statistic-overrides). |
@@ -727,11 +727,11 @@ Inherits `PaintableType` and `InfoType`.
 | `MeleeDamage` | float | `1.0` | Melee damage. Also affects inferred primary/secondary functions. |
 | `MeleeDamageDriveableModifier` | float | `1.0` | Melee damage modifier against driveables. |
 | `CanForceReload` | bool | `true` | Allows reload key reloads. |
-| `ReloadTime` | int | `0` | Reload time. |
+| `ReloadTime` | int ticks | `0` | Whole-magazine reload, scaled by attachment multipliers and the loaded ammunition's `ReloadTimeMultiplier`, and divided across `NumAmmoSlots` so only the slots actually refilled are paid for. The wait after the round that empties the gun is this or the cadence, whichever is longer. See [Fire Rate and Reloading](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Fire-Rate-and-Reloading). |
 | `ConsumeBulletType` | int | `1` | Digital ammo type consumed by reloads. |
 | `BulletsPerReload` | double | `30.0` | Digital ammo amount consumed per reload. |
-| `ShootDelay` | float | `0.0` | Legacy delay between shots. |
-| `RoundsPerMin` | float | `0.0` | Fire rate in RPM. |
+| `ShootDelay` | float ticks | `0.0` | Legacy delay between shots. Falls back to 2 ticks (600 RPM) when neither this nor `RoundsPerMin` is stated. |
+| `RoundsPerMin` | float RPM | `0.0` | Fire rate in RPM; overrides `ShootDelay` as `1200 / RPM` ticks. Fractional delays are kept, so rates above 1200 RPM fire more than once per tick. |
 | `NumBullets` | int | `1` | Projectiles fired per shot. |
 | `NumAmmoSlots` / `NumAmmoItemsInGun` / `LoadIntoGun` | int | `1` | Number of ammo stacks loaded into the gun. |
 | `NumBurstRounds` | int | `3` | Shots per burst. |
@@ -1133,6 +1133,10 @@ Driveables also accept optional real-world specification keys prefixed with `Rea
 
 ### Seats And Wheels
 
+Driver/seat gunsights, magnification, thermal and night sights, optics cameras,
+and the configurable optics HUD use the Krishna-compatible parameters documented
+in [Vehicle Optics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Optics).
+
 Positions in these rows use legacy model units and are divided by `16` unless stated otherwise. Seat id `0` is the driver; passengers start at `1`.
 
 | Key | Format | Default | Purpose |
@@ -1178,12 +1182,16 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `Primary` / `Secondary` | weapon type | `NONE` | Selects the primary and secondary weapon-bank types. |
 | `DamageMultiplierPrimary` / `DamageModifierPrimary` / `DammageModifierPrimary` | float | `1.0` | Primary damage multiplier aliases, applied in the displayed order. |
 | `DamageMultiplierSecondary` / `DamageModifierSecondary` | float | `1.0` | Secondary damage multiplier aliases. |
-| `ShootDelayPrimarySeconds` / `ShootDelaySecondarySeconds` | float seconds | unset | Highest-priority bank delay, converted to ticks. |
-| `RoundsPerMinPrimary` / `RoundsPerMinSecondary` | float RPM | `60` when no delay is supplied | Second-priority fire-rate form. |
-| `ShootDelayPrimary` / `ShellDelay` / `BombDelay` | float ticks | derived | Primary delay aliases, in priority order. |
-| `ShootDelaySecondary` / `ShootDelay` | float ticks | derived | Secondary delay aliases, in priority order. |
-| `ReadSecondaryWeaponFromGunType` / `ReadWeaponsFromGunTypes` | bool | `false` | Makes mounted `AddGun`/`PilotGun` gun types supply delay, speed, spread, and damage. The first name is a legacy alias; the setting applies to both banks. It only supplies the **delay** for a bank that actually has such a mount: a bank of bare `ShootPointPrimary` / `ShootPointSecondary` lines firing straight out of the ammo bank has no gun type to read, so it falls back to the delay keys above and, with none authored, to 60 RPM. |
-| `PlaceTimePrimary` / `PlaceTimeSecondary` / `ReloadTimePrimary` / `ReloadTimeSecondary` | int ticks, at least `0` | `5` / `5` / `0` / `0` | Placement and reload timing. |
+| `ShootDelayPrimarySeconds` / `ShootDelaySecondarySeconds` | float seconds | unset | Highest-priority bank cadence, converted to ticks. |
+| `RoundsPerMinPrimary` / `RoundsPerMinSecondary` | float RPM | `60` when no cadence is supplied | Second-priority fire-rate form. Fractional delays are kept, so rates above 1200 RPM fire more than once per tick. |
+| `ShootDelayPrimary` / `ShellDelay` / `BombDelay` | float ticks | derived | Primary cadence aliases, in priority order. |
+| `ShootDelaySecondary` / `ShootDelay` | float ticks | derived | Secondary cadence aliases, in priority order. |
+| `ReadSecondaryWeaponFromGunType` / `ReadWeaponsFromGunTypes` | bool | `false` | Makes mounted `AddGun`/`PilotGun` gun types **unconditionally** supply cadence, reload time, speed, spread, and damage, so a bank key added later cannot shadow the gun category. The first name is a legacy alias; the setting applies to both banks. Without it, a bank that has such a mount still takes the gun's cadence and reload time by default, and the vehicle overrides them one key at a time. A bank of bare `ShootPointPrimary` / `ShootPointSecondary` lines firing straight out of the ammo bank has no gun type to read, so it uses the keys above and, with none authored, 60 RPM. |
+| `ReloadTimePrimary` / `ReloadTimeSecondary` | int ticks, at least `0` | `0` | Bank reload time. For a bank firing the vehicle's own ordnance the reload actually used is the **longest** of this, `ReloadTime`, every cadence key above, and the resolved cadence — so a definition stating only `ShellDelay 60` still reloads in three seconds. |
+| `ReloadTime` | int ticks, at least `0` | `0` | Shared reload time, counted into both banks like the per-bank keys. |
+| `ReloadRoundsPrimary` / `ReloadRoundsSecondary` | int rounds, at least `0` | `0` | Rounds a bank fires between full reloads, when that is fewer than the loaded ammunition's `RoundsPerItem`. A Panzer II feeding ten-round magazines states `ReloadRoundsPrimary 10`. `0` leaves the ammunition item's own count in charge. |
+| `ReloadRounds` | int rounds, at least `0` | `0` | Shared fallback for both banks. |
+| `PlaceTimePrimary` / `PlaceTimeSecondary` | int ticks, at least `0` | `5` | Placement timing for mines and similar. |
 | `AlternatePrimary` / `AlternateSecondary` | bool | `false` | Alternates among shoot points. |
 | `ModePrimary` / `ModeSecondary` | fire mode | `FULLAUTO` | Bank fire mode. |
 | `BulletSpeed` / `BulletSpread` | float | `3.0` / `0.0` | Driveable projectile speed and spread. |
@@ -1254,7 +1262,8 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `YawSoundLength` / `PitchSoundLength` | int ticks | `0` | Driver traverse sound lengths. |
 | `ShootMainSound` / `BombSound` / `ShootSoundPrimary` / `ShellSound` | sound | none | Primary firing sound aliases. |
 | `ShootSecondarySound` / `ShootSoundSecondary` | sound | none | Secondary firing sound aliases. |
-| `ShootReloadSound` / `PlaceSoundPrimary` / `PlaceSoundSecondary` / `ReloadSoundPrimary` / `ReloadSoundSecondary` | sound | none | Weapon action sounds. |
+| `ShootReloadSound` / `PlaceSoundPrimary` / `PlaceSoundSecondary` / `ReloadSoundPrimary` / `ReloadSoundSecondary` | sound | none | Weapon action sounds. `ReloadSoundPrimary` / `ReloadSoundSecondary` play on every reload of their bank. |
+| `ReloadSound` | sound | none | Shared reload sound, used by a bank naming none of its own. A bank firing mounted guns prefers the gun's own `ReloadSound`. |
 | `LockedOnSound` / `LockOnSound` / `LockingOnSound` / `FlareSound` | sound | none | Lock-on and flare sounds. |
 | `LockedOnSoundRange` | int | `5` | Locked-on warning range. |
 
@@ -1369,7 +1378,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `UseRealisticAcceleration` | bool | `false` | Enables the legacy realistic-acceleration hint when the modern real-world profile is not active. |
 | `Gravity` / `MaxFallSpeed` / `BrakingModifier` | float | `0.175` / `0.85` / `1.0` | Falling and braking parameters; the last two are clamped to at least `0`. |
 | `HasDoor` / `ShootWithOpenDoor` | bool | `false` | Door availability and firing permission while open. |
-| `ShootDelay` / `ShellDelay` | float ticks, rounded to int | `0` | Vehicle-specific primary and shell delays. |
+| `ShootDelay` / `ShellDelay` | float ticks, rounded to int | `0` | Vehicle-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `ShootSound` / `ShellSound` | sound | none | Vehicle-specific primary and secondary sounds. |
 | `DoorPosition1` / `DoorPosition2` / `DoorRotation1` / `DoorRotation2` / `DoorRate` / `DoorRotRate` | vector | `0 0 0` | First door's closed/open transforms and animation rates. |
 | `Door2Position1` / `Door2Position2` / `Door2Rotation1` / `Door2Rotation2` / `Door2Rate` / `Door2RotRate` | vector | `0 0 0` | Second door's transforms and rates. |
@@ -1391,7 +1400,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `Supersonic` | bool | `false` | Marks a supersonic aircraft. |
 | `MaxThrust` / `Mass` / `WingArea` / `EmptyDrag` | float | `50` / `1000` / `1` / `1` | Legacy physics inputs. Mass is at least `1`; wing area and empty drag are at least `0`. |
 | `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
-| `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific gun and bomb delays. |
+| `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
 | `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, gun, and bomb sounds. `PropSound` takes priority over inherited `EngineSound`; without an idle sound, it loops at the lowest engine pitch while the running plane is at zero throttle. |
 | `PropSoundLength` | int ticks | `0` | Propeller sound length. |
