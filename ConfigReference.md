@@ -235,6 +235,14 @@ The same damage inheritance rules used for direct-hit damage also apply to blast
 | `TrailParticleType` | string | `smoke` | Trail particle type id. |
 | `NumExplodeParticles` | int | `0` | Number of detonation particles. |
 | `ExplodeParticles` | string | `largesmoke` | Detonation particle type id. |
+| `SmokeTime` | int ticks | `0` | Keeps a detonated bullet or grenade as a smoke source for this duration. A bullet shell stops at its impact point while smoking. |
+| `SmokeParticles` / `SmokeParticleType` | string | `explode` | Particle type emitted by the active smoke source. |
+| `SmokeParticlesCount` | int | common config `smokeParticlesCount` | Particles emitted by the smoke source each tick. |
+| `SmokeRadius` | float | `5.0` | Radius in which the smoke applies its effects. |
+| `SmokeEffect` | effect line, repeatable | none | Potion effect applied to unprotected living entities within `SmokeRadius`; ambient/visible default to `false`. |
+
+These smoke keys are shared by bullets and grenades. A smoke shell should use a physical projectile
+(`BulletSpeed` or `MuzzleVelocity`) so its projectile entity can remain at the impact point for `SmokeTime`.
 
 ## Ammo Groups
 
@@ -654,7 +662,7 @@ Inherits `ShootableType` and `InfoType`.
 | `BounceSound` | sound | `""` | Sound played on bounce. |
 | `Bounciness` | float | `0.9` if absent | Overrides inherited bounciness. If the key is absent or has no value, grenade bounciness becomes `0.9`. |
 
-### Sticky, Remote, Flash, And Smoke
+### Sticky, Remote, And Flash
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
@@ -681,12 +689,6 @@ Inherits `ShootableType` and `InfoType`.
 | `FlashEffectsID` / `AddFlashEffect` | effect line, repeatable | none | Adds a flash potion effect. The keys are exact aliases and may be repeated or mixed. Omitted duration and amplifier use `FlashEffectsDuration` and `FlashEffectsLevel`; ambient/visible default to `false`. |
 | `FlashEffectsDuration` | int | `0` | Default duration for flash effect lines that omit duration. |
 | `FlashEffectsLevel` | int | `0` | Default amplifier for flash effect lines that omit amplifier. |
-| `SmokeTime` | int | `0` | Smoke duration after detonation. |
-| `SmokeParticles` | string | `explode` | Smoke particle type. |
-| `SmokeParticleType` | string | `explode` | Smoke particle type. |
-| `SmokeParticlesCount` | int | common config `smokeParticlesCount` | Smoke particle count. |
-| `SmokeRadius` | float | `5.0` | Radius for smoke effects. |
-| `SmokeEffect` | effect line | none | Potion effects applied in smoke. Ambient/visible default to `false`. |
 
 Flash effects use the standard effect-line format and support multiple entries:
 

@@ -120,6 +120,12 @@ Use this in a category:
 Short names are sanitized by the mod, so it is best to write them in lowercase and
 replace spaces with underscores.
 
+When a content-pack item is renamed, shipped/default categories should add the new
+sanitized short name without deleting the former one. Keeping both names preserves
+compatibility with older content-pack releases and external packs that still use the
+legacy `ShortName`. Remove a legacy category entry only as an explicit retirement,
+not as an automatic part of a rename or coverage cleanup.
+
 ## Property Names
 
 Property names are the same settings used in content-pack `.txt` files. For example:
@@ -223,6 +229,35 @@ Content-pack bullet file: AddRound Ball 1 147 0 850 30
 Category property:      "AddRound": "Tracer 1 145 0 850 25"
 Final result:           both rounds are available
 ```
+
+Categories can select a different merge strategy for individual properties with
+`propertyModes`:
+
+```json
+"properties": {
+  "AddRound": [
+    "AP 1 162 0 800 45",
+    "HE 2 135 16 835 0"
+  ]
+},
+"propertyModes": {
+  "AddRound": "replace"
+}
+```
+
+The supported modes are:
+
+- `append`: add the category values after existing values. This is the default and
+  preserves the behavior of category files that do not declare a mode.
+- `replace`: discard values supplied by the content definition or earlier
+  categories, then use the values from this category.
+- `ifAbsent`: apply the category values only when neither the content definition nor
+  an earlier category supplied that property.
+
+Property names and mode values are case-insensitive. A complete category-authored
+`AddRound` belt should normally use `replace`. It then remains usable as a fallback
+in the content definition when categories are disabled without doubling the belt
+when categories are enabled.
 
 If an item belongs to several categories that set the same single-value property,
 the later applied category wins. Avoid putting the same item in several categories

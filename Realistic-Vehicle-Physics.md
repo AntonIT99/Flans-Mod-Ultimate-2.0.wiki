@@ -164,14 +164,29 @@ change the traction of every amphibian. A hull that wants it declares it.
 | --- | --- | --- | --- | --- | --- | --- |
 | `RealDraftM` | metres | yes | **yes** | flotation height | greater than `0`, finite | Legacy constant `Buoyancy` lift. |
 
-Ships are `VehicleType` definitions carrying the legacy `Boat` keyword, so they
-also use the ground profile for propulsion. `RealDraftM` only takes effect on a
-hull that actually floats, meaning `FloatOnWater true` or the `Boat` keyword.
+`RealDraftM` only takes effect on a hull that actually floats, meaning
+`FloatOnWater true` or the `Boat` keyword.
 
-A hull authored under `definitions/planes` instead is a `PlaneType` and is gated
-into the aircraft category, so it can never complete the ground propulsion profile
-and would need a wing span and area to complete the aircraft one. Such a definition
-still gets `RealDraftM`, normalized health and armour, but keeps legacy propulsion.
+Unlike the ground and aircraft profiles, the marine profile is **not** gated on the
+definition's category. It activates whenever the hull floats and all of the following
+are present and valid, whether the definition is a `VehicleType` or a `PlaneType`:
+
+- `RealMassKg`, or a displacement alias;
+- `RealMaxSpeedKmh`, or `RealMaxSpeedKn`;
+- one engine power key;
+- `RealDraftM`.
+
+What makes a hull a hull is that it floats, not which folder the pack filed it under.
+So a ship authored under `definitions/planes` — as the bundled Manus ships pack does
+for the Prinz Eugen, with `Mode Plane` and `Boat True` — is still fully simulated: it
+gets marine propulsion, normalized health, armour and draft. It cannot complete the
+*aircraft* profile, which would demand a wing span and area, and being outside the
+`GROUND` category it never completes the ground one either. Neither matters, because
+the marine branch is the one a hull is meant to take.
+
+A hull carrying only displacement and draft completes nothing and silently stays on
+the legacy `MaxThrottle` curve. Author the whole set or none of it, and confirm the
+result with `/vehiclephysics`.
 
 Naval sources state displacement in tons and speed in knots, so four unit aliases
 exist. They are not separate quantities: each converts into the common key it
@@ -362,9 +377,12 @@ File: `config/flansmodultimate-common.toml`
 | `maxVehicleSpeedKmh` | decimal | `10000.0` | `1.0` to `100000.0` |
 
 Aircraft and ground vehicles carry their own independent scale, so the two
-classes can be tuned against each other. Marine craft are ground vehicles here,
-so they follow `realisticGroundVehicleSpeedScale`. Mechas have no real-world
-profile of their own and are never scaled.
+classes can be tuned against each other. The scale is selected by the definition's
+category, so a marine craft authored as a `VehicleType` follows
+`realisticGroundVehicleSpeedScale`, while a hull authored under `definitions/planes`
+is in the aircraft category and follows `realisticPlaneSpeedScale` and
+`forceLegacyPlanePhysics` instead — even though its propulsion comes from the marine
+profile. Mechas have no real-world profile of their own and are never scaled.
 
 Effective conversion:
 
