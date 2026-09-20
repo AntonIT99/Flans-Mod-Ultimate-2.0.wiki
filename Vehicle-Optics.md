@@ -1,6 +1,6 @@
 # Vehicle Optics
 
-Vehicles, aircraft and mechas support configurable driver and passenger gunsights. The definition syntax follows the Krishna Mk6C reference: ordered overlay and zoom lists, one-based sight indices, seat aliases, and camera coordinates in model pixels. The 1.20.1 implementation uses the existing mounted camera and server-validated input; scope state belongs to each occupied seat.
+Vehicles, aircraft and mechas support configurable driver and passenger gunsights.
 
 ## Controls
 
