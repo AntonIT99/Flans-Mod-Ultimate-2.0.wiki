@@ -1,3 +1,5 @@
+Updated for version beta-6.
+
 ## Pages
 
 - [Commands](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands): complete in-game command syntax for ammo, particles, teams gameplay, shoot point debugging, and server administration.
