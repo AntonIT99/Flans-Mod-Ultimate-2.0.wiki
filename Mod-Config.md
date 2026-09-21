@@ -492,6 +492,7 @@ controls whether the entity is tracked and synced through the common tracking ra
 | `shootButtonOffhand` | Mouse button enum | `"MOUSE_RIGHT"` | Offhand gun shooting or primary function. |
 | `aimButton` | Mouse button enum | `"MOUSE_RIGHT"` | Aiming or secondary function. |
 | `aimType` | `"HOLD"` or `"TOGGLE"` | `"TOGGLE"` | Whether aiming is held while pressing the button or toggled on/off. |
+| `predictDriveableMovement` | `true` or `false` | `true` | Simulates the vehicle or plane you are driving on your own client, so it answers the controls at once instead of a network round trip later. The server stays authoritative and corrects any difference. `false` shows only the movement the server reports. See [Driveable Controls](Driveable-Controls#responsive-driving-in-multiplayer). |
 
 Allowed mouse button values:
 

@@ -152,6 +152,25 @@ Standing on a deck does not count as flying for the server's anti-flight check.
 Anything standing on a moving or turning driveable is carried and turned with
 it, and a hull that drives into an entity pushes it aside.
 
+## Responsive Driving in Multiplayer
+
+The server decides where every driveable is. Without help, the driver would only
+see the result of a control input once it had travelled to the server and back.
+Instead, the driver's own client simulates the vehicle or plane they are driving
+with the same movement code as the server, so it answers the controls at once.
+Every tick the server reports where it really has the driveable, and the client
+corrects any difference: small ones blend in over a few ticks, large ones, such
+as a teleport, are applied at once.
+
+Differences are rare while driving normally. They come from things only the
+server knows about, such as an explosion's push or a collision with another
+driveable, and from exactly when a changed control reached the server. Other
+players see the server's movement, as before. Passengers are not predicted, and
+neither are mechas, whose torso turns with the pilot's view.
+
+The client option `predictDriveableMovement` turns prediction off; see
+[Mod Config](Mod-Config#input-settings).
+
 ## If a Control Does Not Work
 
 - Check the three Flan's Mod Ultimate sections in Minecraft's Controls screen
