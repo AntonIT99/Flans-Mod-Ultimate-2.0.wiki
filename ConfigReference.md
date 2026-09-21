@@ -1507,8 +1507,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `StompRangeLower` / `StompRangeUpper` | float | `0.0` | Stomp activation range. |
 | `LeftArmOrigin` / `RightArmOrigin` | vector | `0 0 0` | Arm origins in model units. |
 | `ArmLength` / `LegLength` | float model units | `16` | Limb lengths, divided by `16` internally. |
-| `RearLegLength` / `FrontLegLength` | float model units, at least `0` | `16` | Separate 1.12.2 rear/front leg-group lengths, divided by `16`. Accepted and stored for legacy model compatibility; the current built-in renderer does not consume them. |
-| `LegTrans` / `RearLegTrans` / `FrontLegTrans` | float model units | `0` | Legacy leg-group translations, divided by `16`. Accepted and stored for legacy model compatibility; the current built-in renderer does not consume them. |
+| `RearLegLength` / `FrontLegLength` | float model units, at least `0` | `16` | Separate 1.12.2 rear/front leg-group lengths, divided by `16`. Used by the `leftRearLegModel` / `leftFrontLegModel` (and matching right, foot) parts of a `ModelMecha`. As in 1.12.2 they do not inherit `LegLength`. |
+| `LegTrans` / `RearLegTrans` / `FrontLegTrans` | float model units | `0` | 1.12.2 sideways (model X) offsets of the main, rear and front leg groups, divided by `16`. Each group pivots at its own length and translation. |
 | `HeldItemScale` | float, at least `0` | `1.0` | Scale for held tools/items. |
 | `Height` / `Width` / `ChassisHeight` | float model units | `48` / `32` / `16` | Body dimensions, divided by `16`; height and width have a `0.1`-block floor. |
 | `Reach` | dimensionless float, at least `0` | `10.0` | Multiplies the equipped tool's reach in blocks; effective reach is clamped to `1..32` blocks. |
