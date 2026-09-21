@@ -561,6 +561,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `DragInAir` | float | `0.99` | Air drag, clamped to `0..1`. |
 | `DragInWater` | float | `0.8` | Water drag, clamped to `0..1`. |
 | `TrailTexture` | resource | `defaultbullettrail` if blank | Bullet trail texture. |
+| `FancyDescription` | bool | `true` | When `false`, the ammo tooltip shows only the pack name and description, without the hold-for-details statistics. |
 | `BlockHitFXScale` | float | computed | Block-hit particle velocity scale. If absent, computed from explosion radius. |
 | `AddPotionEffect` / `PotionEffect` | effect line | none | Potion effects applied on hit. Ambient defaults to `false`, visible defaults to `false`. |
 
@@ -945,6 +946,8 @@ All keys in this subsection are read by `GunAnimationConfig` from gun type files
 | `animRotateClipVertical` / `animStagedRotateClipVertical` / `animRotateClipHorizontal` / `animStagedRotateClipHorizontal` / `animTiltClip` / `animStagedTiltClip` | float | Clip rotation and tilt. |
 | `animStagedTranslateClip` / `animThirdPersonOffset` / `animItemFrameOffset` | vector | Staged clip, third-person, and item-frame offsets. |
 | `animAdsEffectMultiplier` | float | ADS visual effect multiplier. |
+| `animAnimationType` | `NONE`, `BOTTOM_CLIP`, `PISTOL_CLIP`, `TOP_CLIP`, `SIDE_CLIP`, `P90`, `SHOTGUN`, `RIFLE`, `REVOLVER`, `END_LOADED`, `RIFLE_TOP`, `BULLPUP`, `ALT_PISTOL_CLIP`, `GENERIC`, `BACK_LOADED`, `STRIKER`, `BREAK_ACTION`, any of those prefixed `CUSTOM`, or `CUSTOM` | Replaces the reload animation the gun model declares. As in 1.7.10, `REVOLVER2` and `CUSTOMREVOLVER2` resolve to `REVOLVER` and `CUSTOMREVOLVER`. |
+| `animMeleeAnimation` | `DEFAULT`, `NONE`, `BLUNT_SWING`, `BLUNT_BASH`, `STAB_UNDERARM`, or `STAB_OVERARM` | Replaces the melee animation field the gun model declares. As in 1.7.10, the built-in renderer does not act on it; custom model code can read it. |
 
 ## `GunBoxType`
 
@@ -1049,7 +1052,7 @@ Inherits `InfoType`. Loaded from `mechaItems`.
 | --- | --- | --- | --- |
 | `Type` | mecha item type | `NOTHING` | Attachment slot/type. |
 | `ToolType` | mecha tool type | `SWORD` | Tool function. |
-| `Speed` / `ToolHardness` / `Reach` | float, at least `0` | `1.0` | Tool speed, mining hardness, and reach. |
+| `Speed` / `ToolHardness` / `Reach` | float, at least `0` | `1.0` | Tool speed, mining hardness, and reach. A mecha digs one block at a time with one combined rate, as in 1.7.10: it starts at `1` and is multiplied by the `Speed` of every tool in an intact arm whose `ToolType` suits the block and whose `ToolHardness` is at least the block hardness. Each tick adds a tenth of that rate, divided by the block hardness, to the break progress, so two effective tools work much faster together than either alone. |
 | `Armour` | float | `0.0` | Damage resistance supplied by the item. |
 | `SpeedMultiplier` | float, at least `0` | `1.0` | Mecha movement-speed multiplier. |
 | `EnergyShield` | int, at least `0` | `0` | Energy-shield strength. |
@@ -1393,7 +1396,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `Mode` | `PLANE`, `HELI`, `VTOL`, or `SIXDOF` | `PLANE` | Aircraft control mode. |
-| `NewFlightControl` | bool | `false` | Enables the newer legacy flight-control model when no modern real-world profile is active. |
+| `NewFlightControl` | bool | `false` | Enables the newer legacy flight-control model when no modern real-world profile is active. It keeps the 1.7.10 shoot-down sequence: once the `airframe`, `tail`, `leftWing`, or `rightWing` part is destroyed in plane mode, the aircraft sinks, pitches or rolls away (a lost airframe cuts the throttle and dives), wears its core down every tick, and burns and explodes until it is lost. It ends if every one of those parts is repaired. Planes flying on a real-world aircraft profile get the same sequence adapted to that model: the lost lift and control of a wing or tail are already simulated there, so the sequence only adds the core wear, fire and explosions; a lost airframe also removes all wing lift. On that profile the sequence pauses while the plane rests on the ground. On either legacy flight model a plane buffets with small random attitude kicks: above 2 blocks per tick normally, or between 1.9 and 2.05 blocks per tick with this key. There is no buffeting on the wheels. |
 | `TurnLeftSpeed` / `TurnRightSpeed` / `LookUpSpeed` / `LookDownSpeed` / `RollLeftSpeed` / `RollRightSpeed` | float | `1.0` | Control-axis multipliers. |
 | `Lift` / `TakeoffSpeed` | float | `1.0` / `0.5` | Legacy lift and takeoff threshold. |
 | `MaxSpeed` / `MaximumSpeed` | float | `2.0` | Legacy top-speed aliases. Separate from `RealMaxSpeedKmh`. |
@@ -1409,7 +1412,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `HasWing` / `FoldWingForLand` / `FlyWithOpenDoor` | bool | `false` | Folding-wing and door flight behavior. |
 | `AutoOpenDoorsNearGround` / `AutoDeployLandingGearNearGround` | bool | `true` | Automatic near-ground door and gear behavior. |
 | `RestingPitch` | float | `0.0` | Pitch used while resting on the ground. |
-| `SpinWithoutTail` / `Valkyrie` | bool | `false` | Tail-loss spin and Valkyrie transformation behavior. |
+| `SpinWithoutTail` | bool | `false` | Tail-loss spin behavior. |
+| `Valkyrie` | bool | `false` | Drives the 1.7.10 Valkyrie skeleton, a fixed 33-joint VF-1 hierarchy. The model's `valkyrie[i]` groups are the joints, modelled relative to their joint positions, and each joint carries its children. The wing toggle switches between fighter mode (wings folded) and GERWALK, which unfolds through four stages. Above 0.2 throttle the feet fire afterburner exhaust, and fighter mode raises the wheel anchors by 90/16 blocks. |
 | `InflightInventory` / `InvInflight` | bool | `true` | Allows inventory access in flight; the latter alias wins. |
 | `WingPosition1` / `WingPosition2` / `WingRotation1` / `WingRotation2` / `WingRate` / `WingRotRate` | vector | `0 0 0` | Folding-wing transforms and rates. |
 | `WingWheelPosition1` / `WingWheelPosition2` / `WingWheelRotation1` / `WingWheelRotation2` / `WingWheelRate` / `WingWheelRotRate` | vector | `0 0 0` | Wing-wheel transforms and rates. |

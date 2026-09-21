@@ -34,6 +34,59 @@ change is purely visual.
 - In `.properties` files, use `key=value`.
 - In JSON category files, use valid JSON. Comments are not allowed.
 
+## Options Screen
+
+Most settings do not need the TOML files at all. Flan's Mod adds an options screen,
+reachable from:
+
+- the **Flan's Mod Options...** button in the vanilla options screen, just above its
+  Done button. `optionsButtonPlacement` can move this button to the pause menu, show
+  it in both menus, or leave it out;
+- the **Config** button next to Flan's Mod Ultimate in the Mods list.
+
+The menu button opens the quick screen: the HUD, crosshair and gameplay settings
+worth changing mid-game, plus a few server toggles. Its **All Settings...** button,
+and the Config button of the Mods list, open a chooser between the two config files:
+
+    All Settings -> Client Settings  -> every entry of flansmodultimate-client.toml
+                 -> Common Settings  -> every entry of flansmodultimate-common.toml
+
+Both lists are grouped by the sections of the file itself, and each row uses the
+comment of that setting as its tooltip, so the screen says the same thing the file
+does. Settings that are free text or lists, such as the penetrable block list or the
+default engine names, are not shown; those stay in the config file.
+
+### Client settings
+
+They take effect as soon as they are changed and are written straight to
+`flansmodultimate-client.toml`, so they survive the session. Sliders are the
+exception: they change the value while dragged and write the file once the screen
+closes, so a drag does not rewrite the config a hundred times. Switching uncensored
+content on or off reloads client resources, exactly as editing the file would.
+
+### Common settings
+
+Who owns them depends on where you are:
+
+- **Outside a world**, the common screen edits this installation's own
+  `flansmodultimate-common.toml`, which is the config a world hosted from here uses.
+- **In a world**, the settings belong to the server. The screen shows the values the
+  server reports, not the local file, and a change is a request the server checks. An
+  operator, or the owner of a single player world, may make it; for everyone else the
+  rows are shown greyed out. The footer of the screen says which of these applies.
+
+An accepted change is saved to the server's `flansmodultimate-common.toml` and sent
+to every connected client at once, without a restart. The server always answers with
+the values that ended up in force, so a refused change, or one another operator made
+at the same time, snaps the row back instead of leaving a value the server never
+accepted on screen. Settings whose comment says a restart is required still need one
+to take effect, however they were changed.
+
+The quick screen keeps five of these within reach without opening the full list:
+`disableCrosshairForGuns`, `explosionBreakBlocks`, `flanExplosionsDropBlocks`,
+`driveableCollisionsBreakBlocks` and `shootablesCanBreakGlass`.
+
+
 ## Common Config
 
 File: `config/flansmodultimate-common.toml`
@@ -361,6 +414,9 @@ capture hitches and distant crowds without adding settings or changing model cla
 | --- | --- | --- | --- |
 | `showPackNameInItemDescriptions` | `true` or `false` | `true` | Shows the content pack name in item tooltips. |
 | `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. |
+| `optionsButtonPlacement` | `OPTIONS_SCREEN`, `PAUSE_MENU`, `BOTH`, or `NONE` | `OPTIONS_SCREEN` | Where the button opening the Flan's Mod options screen is added. With `NONE` the screen stays reachable from the Config button of the Mods list. |
+| `showFlansHud` | `true` or `false` | `true` | Master switch for Flan's Mod's own HUD: ammunition, AA and deployed gun readouts, team information and the kill feed. |
+| `hideCrosshairForGuns` | `true` or `false` | `false` | Personal preference hiding the crosshair while holding a non-melee gun. The server's `disableCrosshairForGuns` hides it for everyone regardless; this option can only hide it, never bring it back. |
 | `loadAllModelsInCache` | `true` or `false` | `false` | Loads and caches all models during resource reload. Leave this off unless you specifically need it. |
 | `showShootableDurabilityBars` | `true` or `false` | `true` | Shows a durability-style bar for shootable items when their current round item is not full. |
 | `showArmorDamageAbsorptionBar` | `true` or `false` | `true` | Shows the HUD bar for legacy armor damage absorption. |
