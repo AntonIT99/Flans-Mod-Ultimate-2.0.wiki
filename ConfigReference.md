@@ -168,7 +168,7 @@ Inherited by `BulletType` and `GrenadeType`.
 | `Damage` / `DamageVsEntity` / `HitEntityDamage` | float | `1.0` | Base direct-hit damage. |
 | `DamageVsLiving` | float | inherits | Direct-hit damage against living entities. |
 | `DamageVsPlayer` / `DamageVsPlayers` | float | inherits | Direct-hit damage against players. |
-| `DamageVsVehicle` / `DamageVsVehicles` / `DamageVsDrivable` / `DamageVsDrivables` | float | inherits | Direct-hit damage against driveables/vehicles. |
+| `DamageVsVehicle` / `DamageVsVehicles` / `DamageVsDriveable` / `DamageVsDriveables` | float | inherits | Direct-hit damage against driveables/vehicles. |
 | `DamageVsPlane` / `DamageVsPlanes` | float | inherits | Direct-hit damage against planes. |
 | `IgnoreArmorProbability` | float | `0.0` | Chance or factor used by armor ignoring logic. |
 | `IgnoreArmorDamageFactor` | float | `0.0` | Damage factor used when armor is ignored. |
@@ -217,12 +217,12 @@ The same damage inheritance rules used for direct-hit damage also apply to blast
 | `BlastDamage` / `ExplosionDamage` / `ExplosionDamageVsEntity` | float | `1.0`, then scaled | Base blast damage. The loaded blast stats are scaled by `8 * ExplosionRadius + 1`. |
 | `ExplosionDamageVsLiving` | float | inherits | Blast damage against living entities. |
 | `ExplosionDamageVsPlayer` / `ExplosionDamageVsPlayers` | float | inherits | Blast damage against players. |
-| `ExplosionDamageVsVehicle` / `ExplosionDamageVsVehicles` / `ExplosionDamageVsDrivable` / `ExplosionDamageVsDrivables` | float | inherits | Blast damage against driveables/vehicles. |
+| `ExplosionDamageVsVehicle` / `ExplosionDamageVsVehicles` / `ExplosionDamageVsDriveable` / `ExplosionDamageVsDriveables` | float | inherits | Blast damage against driveables/vehicles. |
 | `ExplosionDamageVsPlane` / `ExplosionDamageVsPlanes` | float | inherits | Blast damage against planes. |
 | `FragDamage` / `FragDamageVsEntity` | float | `1.0` | Base fragment damage. |
 | `FragDamageVsLiving` | float | inherits | Fragment damage against living entities. |
 | `FragDamageVsPlayer` / `FragDamageVsPlayers` | float | inherits | Fragment damage against players. |
-| `FragDamageVsVehicle` / `FragDamageVsVehicles` / `FragDamageVsDrivable` / `FragDamageVsDrivables` | float | inherits | Fragment damage against driveables/vehicles. |
+| `FragDamageVsVehicle` / `FragDamageVsVehicles` / `FragDamageVsDriveable` / `FragDamageVsDriveables` | float | inherits | Fragment damage against driveables/vehicles. |
 | `FragDamageVsPlane` / `FragDamageVsPlanes` | float | inherits | Fragment damage against planes. |
 
 ### Particles
@@ -233,8 +233,8 @@ The same damage inheritance rules used for direct-hit damage also apply to blast
 | `DebrisParticleCount` | int | `0` | Debris particle count. |
 | `TrailParticles` / `SmokeTrail` | bool | `false` | Enables projectile trail particles. |
 | `TrailParticleType` | string | `smoke` | Trail particle type id. |
-| `NumExplodeParticles` | int | `0` | Number of detonation particles. |
-| `ExplodeParticles` | string | `largesmoke` | Detonation particle type id. |
+| `NumExplodeParticles` / `ExplodeParticles` | int | `0` | Number of detonation particles; the latter alias wins. |
+| `ExplodeParticleType` | string | `largesmoke` | Detonation particle type id. |
 | `SmokeTime` | int ticks | `0` | Keeps a detonated bullet or grenade as a smoke source for this duration. A bullet shell stops at its impact point while smoking. |
 | `SmokeParticles` / `SmokeParticleType` | string | `explode` | Particle type emitted by the active smoke source. |
 | `SmokeParticlesCount` | int | common config `smokeParticlesCount` | Particles emitted by the smoke source each tick. |
@@ -298,7 +298,7 @@ through `Ammo`, `AddAmmo`, or [`UseAmmoGroup`](#ammo-groups) alike.
 
 | Key | Format | Purpose |
 | --- | --- | --- |
-| `AmmoMass` | `<ammoShortName> <grams>` | Replaces the round's projectile mass. |
+| `AmmoMass` / `AmmoMassKg` | `<ammoShortName> <grams>` / `<ammoShortName> <kilograms>` | Replaces the round's projectile mass. Both spellings write the same gram-based value; a later line wins. |
 | `AmmoMuzzleVelocity` | `<ammoShortName> <metresPerSecond>` | Replaces the round's muzzle velocity. Divided by 20 internally, exactly like `MuzzleVelocity`. |
 | `AmmoExplosiveMassTNTg` / `AmmoExplosiveMassTNTKg` | `<ammoShortName> <gTntEquivalent>` / `<ammoShortName> <kgTntEquivalent>` | Replaces the round's bursting charge, and with it the derived blast radius, power and damage. |
 | `AmmoPenetrationAt100m` | `<ammoShortName> <millimetres>` | Replaces the round's armour penetration. |
@@ -970,8 +970,8 @@ Inherits `BlockType` and `InfoType`.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `Page` / `SetPage` | text line | `Default` | Starts or names a page. Pages hold up to 8 guns; overflow creates another default page. |
-| `AddGun` | `<shortName> [<amount> <item> ...]` | none | Adds a gun/item entry and its required parts. |
-| `AddAmmo` / `AddAltAmmo` / `AddAlternateAmmo` | `<shortName> [<amount> <item> ...]` | none | Adds ammo to the most recently added gun entry. |
+| `AddGun` / `AddType` | `<shortName> [<amount> <item> ...]` | none | Adds a gun/item entry and its required parts. |
+| `AddAmmo` / `AddAltType` / `AddAltAmmo` / `AddAlternateAmmo` | `<shortName> [<amount> <item> ...]` | none | Adds ammo to the most recently added gun entry. |
 
 ## `ArmorBoxType`
 
@@ -1024,7 +1024,7 @@ Inherits `InfoType`.
 | `Heal` / `HealPlayers` | bool | `false` | Enables player healing. |
 | `Repair` / `RepairVehicles` | bool | `false` | Enables driveable repair. |
 | `HealAmount` / `RepairAmount` | int | `0` | Heal/repair amount per use. |
-| `ToolLife` / `ToolUes` | int | `0` | Number of uses. `0` means infinite. `ToolUes` is the typo currently accepted by code. |
+| `ToolLife` / `ToolUes` / `ToolUses` | int | `0` | Number of uses. `0` means infinite. `ToolUes` is the supported legacy typo; `ToolUses` is the corrected alias. |
 | `DestroyOnEmpty` | bool | `true` | Destroys the tool when depleted. |
 | `Food` / `Foodness` | int | `0` | Hunger restored when eaten/used as food. |
 | `RechargeRecipe` | current parser starts amount/item pairs at the second token | none | Shapeless recharge ingredients. The first token after the key is currently skipped by code. |
@@ -1134,11 +1134,65 @@ Extends `PaintableType` and inherits its parameters along with the shared `InfoT
 
 Driveables also accept optional real-world specification keys prefixed with `Real`, plus `DriveType`, and optional physical armour and normalized-health keys. These are documented separately on the [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics) and [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage) pages. They are entirely optional: a definition that declares none of them keeps its existing behavior exactly, and no legacy key listed on this page changed its meaning or unit.
 
-### Seats And Wheels
+### Vehicle Optics
 
-Driver/seat gunsights, magnification, thermal and night sights, optics cameras,
-and the configurable optics HUD use the Krishna-compatible parameters documented
-in [Vehicle Optics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Optics).
+These Krishna-compatible keys configure driver, pilot, and passenger gunsights.
+Sight indices are one-based. Camera positions use model units and are divided by
+`16`. See [Vehicle Optics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Optics)
+for controls, rendering behavior, examples, and the HUD editor.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `HasScope` | bool | `false` | Enables the driver scope. |
+| `NightScope` / `NightSight` | bool | `false` | Enables optical night vision for the driver sight. |
+| `Gunsight` | one or more textures | inherited `Overlay` | Ordered driver sight overlays. |
+| `GunsightZoom` | one or more floats, each at least `1` | `1` | Ordered magnifications; missing later values reuse the last value. |
+| `ThermalGuis` | one or more one-based sight indices | none | Marks driver sights as thermal channels. |
+| `ThermalSight` | bool | `false` | Allows thermal toggling for a single driver sight. |
+| `ShowCrosshair` | bool | `false` | Retains the vanilla crosshair while using driver optics. |
+| `HasGunsightPos` | bool | `false` | Enables a custom driver camera anchor. |
+| `GunsightPos` | `<x> <y> <z>` | `0 0 0` | Driver camera anchor following the turret. |
+| `HeliGUI` / `PassengerGunsight` | texture | none | Shared passenger fallback overlay. Singular `PassengerGunsight` is distinct from plural `PassengerGunsights`. |
+| `OpticsModeSeat` / `SeatOpticsMode` | `<seat> <bool>` | `false` | Enables a toggleable optics mode for a seat and enables scope support. |
+| `PilotOptics` / `DriverOptics` / `GunnerOptic` | bool | `false` | Applies the same optics-mode setting to seat `0`. |
+| `SeatOpticsCamera` / `OpticsCameraSeat` | `<seat> <x> <y> <z>` | none | Enables and positions a seat camera anchor. |
+| `PilotOpticsCamera` / `DriverOpticsCamera` / `GunnerOpticCamera` | `<x> <y> <z>` | none | Enables and positions the seat `0` camera anchor. |
+| `PassengerZoom` | `<seat> <float>` | `1` | Fallback seat magnification, clamped to at least `1`. |
+| `SeatHasScope` / `PassengerHasScope` | `<seat> <bool>` | `false` | Enables scope availability for a seat. |
+| `SeatAutoScope` / `PassengerAutoScope` | `<seat> <bool>` | `false` | Automatically enters the seat scope while occupied. |
+| `SeatNightSight` / `PassengerNightSight` | `<seat> <bool>` | `false` | Enables optical night vision for a seat. |
+| `HeliGUISeat` / `SeatOverlay` | `<seat> <bool>` | `false` | Enables the automatic passenger overlay for a seat. |
+| `SeatGunsight` / `PassengerGunsights` | `<seat> <texture...>` | fallback overlay | Sets ordered seat overlays and enables scope support. |
+| `SeatGunsightZoom` / `SeatGunsightZooms` / `PassengerGunsightZoom` | `<seat> <float...>` | `1` | Sets ordered per-sight magnifications. |
+| `SeatThermalGuis` / `PassengerThermalGuis` | `<seat> <index...>` | none | Marks one-based thermal channels and enables scope support. |
+
+Optics HUD keys beginning with `SeatOptics` take a seat id immediately after the
+key. `Sight` variants then take a one-based sight id. The `PilotOpticsHUD...`
+forms apply to seat `0` and omit the seat id.
+
+| Key | Remaining format | Default | Purpose |
+| --- | --- | --- | --- |
+| `SeatOpticsHUD` / `SeatOpticsHUDEdit` / `SeatOpticsHUDRequireRangeKey` | `<seat> <bool>` | `false` / `false` / `true` | Enables the HUD, its editor, or stored rather than live range measurement. |
+| `SeatOpticsHUDMaxRange` | `<seat> <distance>` | `5000` | Maximum ranging distance, clamped to at least `1`. |
+| `SeatOpticsHUDInherit` | `<seat> <sourceSeat>` or `<seat> NONE` | inferred | Selects another seat's HUD or disables inheritance. |
+| `SeatOpticsHUDScale` / `SeatOpticsHUDScaleSight` | `<seat> <scale>` / `<seat> <sight> <scale>` | `1` | Global or per-sight HUD scale, clamped to at least `0.1`. |
+| `SeatOpticsHUDColor` / `SeatOpticsHUDColorSight` | `<seat> <color>` / `<seat> <sight> <color>` | `55FF55` | Packed or RGB HUD colour, globally or per sight. |
+| `SeatOpticsElevationIndicator` | `<seat> <bool>` | `false` | Enables the elevation indicator. |
+| `SeatOpticsCompassMarker` / `SeatOpticsCompassMarkerSight` | `<seat> <texture>` / `<seat> <sight> <texture>` | none | Compass marker texture, globally or per sight. |
+| `SeatOpticsCompassMarkerSize` / `SeatOpticsCompassMarkerOffset` | `<seat> <width> <height>` / `<seat> <x> <y>` | `18 24` / `0 10` | Compass marker size and offset. |
+| `SeatOpticsRangePos` / `SeatOpticsRangePosSight` / `SeatOpticsRangeScale` / `SeatOpticsRangeScaleSight` / `SeatOpticsRangeTexture` / `SeatOpticsRangeTextureSight` / `SeatOpticsRangeTextureSize` | seat, optional sight, then the value | built-in range layout | Range-element position, scale, texture, and texture size. |
+| `SeatOpticsSpeedPos` / `SeatOpticsSpeedPosSight` / `SeatOpticsSpeedScale` / `SeatOpticsSpeedScaleSight` / `SeatOpticsSpeedTexture` / `SeatOpticsSpeedTextureSight` / `SeatOpticsSpeedTextureSize` | seat, optional sight, then the value | built-in speed layout | Speed-element position, scale, texture, and texture size. |
+| `SeatOpticsTraversePos` / `SeatOpticsTraversePosSight` / `SeatOpticsTraverseScale` / `SeatOpticsTraverseScaleSight` / `SeatOpticsTraverseTexture` / `SeatOpticsTraverseTextureSight` / `SeatOpticsTraverseTextureSize` | seat, optional sight, then the value | built-in traverse layout | Traverse-element position, scale, texture, and texture size. |
+| `SeatOpticsCompassPos` / `SeatOpticsCompassPosSight` / `SeatOpticsCompassScale` / `SeatOpticsCompassScaleSight` / `SeatOpticsCompassTexture` / `SeatOpticsCompassTextureSight` / `SeatOpticsCompassTextureSize` | seat, optional sight, then the value | built-in compass layout | Compass-element position, scale, texture, and texture size. |
+| `SeatOpticsElevationPos` / `SeatOpticsElevationPosSight` / `SeatOpticsElevationScale` / `SeatOpticsElevationScaleSight` / `SeatOpticsElevationTexture` / `SeatOpticsElevationTextureSight` / `SeatOpticsElevationTextureSize` | seat, optional sight, then the value | built-in elevation layout | Elevation-element position, scale, texture, and texture size. |
+| `PilotOpticsHUD` / `PilotOpticsHUDEdit` / `PilotOpticsHUDRequireRangeKey` / `PilotOpticsHUDMaxRange` / `PilotOpticsHUDInherit` / `PilotOpticsHUDScale` / `PilotOpticsHUDScaleSight` / `PilotOpticsHUDColor` / `PilotOpticsHUDColorSight` | same values as the corresponding `SeatOpticsHUD...` key, without a seat id | same | Configures the seat `0` HUD directly. |
+
+For each element family, `Pos` takes `<x> <y>`, `Scale` takes a positive float,
+`Texture` takes a texture or `NONE`, and `TextureSize` takes `<width> <height>`.
+The listed `PosSight`, `ScaleSight`, and `TextureSight` forms insert a one-based
+sight id for a per-sight override; texture size is global to the element.
+
+### Seats And Wheels
 
 Positions in these rows use legacy model units and are divided by `16` unless stated otherwise. Seat id `0` is the driver; passengers start at `1`.
 
@@ -1309,7 +1363,20 @@ for angle conventions, precedence, penetration, damage, and explosion behavior.
 | `TurretArmorTopMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret top armour. |
 | `TurretArmorBottomMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret bottom armour. |
 | `PartArmorMm` | `<part> <thicknessMm>` | none | Repeatable uniform per-part override. It outranks turret and hull semantic armour. |
+| `ArmorBeltMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to belt, port/starboard, left/right, and side-armour parts. |
+| `ArmorDeckMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the deck part family. |
+| `ArmorCitadelMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the citadel part. |
+| `ArmorBulkheadMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to bulkhead parts. |
+| `ArmorConningTowerMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to conning-tower and bridge parts. |
+| `ArmorTorpedoBulgeMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to torpedo-bulge and bulge parts. |
+| `ArmorSuperstructureMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the superstructure part. |
+| `ArmorBowMm` / `ArmorSternMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the bow or stern part. |
+| `ArmorMachineryMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to engine-room, boiler-room, and steering parts. |
+| `ArmorFlightDeckMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to flight-deck and hangar part families. |
 | `UseRealisticVehicleHealth` | bool | `false` | When true and `RealMassKg` is valid, derives total HP as `realisticVehicleHealthScale * massKg^(2/3)` and uses positive authored hitbox HP as allocation weights. |
+
+Naval semantic armour is resolved as a set of per-part overrides before explicit
+`PartArmorMm` lines are applied, so an explicit per-part line always wins.
 
 ### Real-World Physics Keys
 
@@ -1333,6 +1400,7 @@ Aircraft, read on `PlaneType`:
 | `RealWingSpanM` | float metres, greater than `0` | ~ | Wing span. Required by the aircraft profile; feeds the roll inertia heuristic. |
 | `RealWingAreaM2` | float square metres, greater than `0` | ~ | Wing area. Required by the aircraft profile; feeds wing loading and lift. Unrelated to the legacy `WingArea` key. |
 | `RealClimbRateMs` | float metres per second, greater than `0` | ~ | Climb rate. Not required. Used only to constrain how much excess lift becomes a sustained climb; never assigned directly as vertical velocity. |
+| `RealAirBrakeAreaM2` | float square metres, greater than `0` | ~ | Total frontal area presented by fully deployed air-brake panels. Used by both modern and legacy flight physics; when absent, the brake area is derived from `RealWingAreaM2`. |
 | `RealRotorDiameterM` | float metres, greater than `0` | ~ | Main rotor diameter of a rotorcraft. Stands in for `RealWingSpanM`, and supplies `RealWingAreaM2` as the swept rotor disc, so a helicopter can complete the aircraft profile without inventing a wing. An authored wing span or area always wins. |
 | `RealRotorCount` | whole number, at least `1` | `1` | Number of main rotors. `2` for a tandem or coaxial layout, which sweeps two discs. Only affects the derived area; the derived span stays one rotor wide. |
 
@@ -1409,6 +1477,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `PropSoundLength` | int ticks | `0` | Propeller sound length. |
 | `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
 | `HasDoor` | bool | `true` | Door-control hint. |
+| `HasAirBrake` / `AirBrake` | bool | `true` for fixed-wing modes, `false` for `HELI` | Enables the air-brake toggle and its drag in both legacy and modern flight physics; the latter alias wins. |
 | `HasWing` / `FoldWingForLand` / `FlyWithOpenDoor` | bool | `false` | Folding-wing and door flight behavior. |
 | `AutoOpenDoorsNearGround` / `AutoDeployLandingGearNearGround` | bool | `true` | Automatic near-ground door and gear behavior. |
 | `RestingPitch` | float | `0.0` | Pitch used while resting on the ground. |
@@ -1438,6 +1507,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `StompRangeLower` / `StompRangeUpper` | float | `0.0` | Stomp activation range. |
 | `LeftArmOrigin` / `RightArmOrigin` | vector | `0 0 0` | Arm origins in model units. |
 | `ArmLength` / `LegLength` | float model units | `16` | Limb lengths, divided by `16` internally. |
+| `RearLegLength` / `FrontLegLength` | float model units, at least `0` | `16` | Separate 1.12.2 rear/front leg-group lengths, divided by `16`. Accepted and stored for legacy model compatibility; the current built-in renderer does not consume them. |
+| `LegTrans` / `RearLegTrans` / `FrontLegTrans` | float model units | `0` | Legacy leg-group translations, divided by `16`. Accepted and stored for legacy model compatibility; the current built-in renderer does not consume them. |
 | `HeldItemScale` | float, at least `0` | `1.0` | Scale for held tools/items. |
 | `Height` / `Width` / `ChassisHeight` | float model units | `48` / `32` / `16` | Body dimensions, divided by `16`; height and width have a `0.1`-block floor. |
 | `Reach` | dimensionless float, at least `0` | `10.0` | Multiplies the equipped tool's reach in blocks; effective reach is clamped to `1..32` blocks. |
