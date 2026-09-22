@@ -1,0 +1,147 @@
+# Rendering performance
+
+The experimental GPU model cache is controlled by **Rendering -> GPU Model Cache**
+on the main Flan's options screen, or `enableGpuModelCache` in the client config.
+It remains disabled by default. Its purpose is to avoid transforming and uploading
+every vertex of detailed rigid models on the CPU every frame. Distance LOD remains
+an independent setting.
+
+## Execution path and costs
+
+| Operation | When it runs | Optimization |
+| --- | --- | --- |
+| Build TMT shapes | Model construction | Private vertex/face arrays grow geometrically, then compact on first use; repeated exact-size copying is avoided. Legacy subclass `copyTo` hooks still run. |
+| Flatten texture groups | First use or membership/order change | Unchanged internally owned geometry returns its cached array in O(1). Exact group iteration and polygon order are retained. |
+| Validate rigid geometry | Primitive epoch comparison per part; polygon revisions after a mutation hint | No per-face scan in the normal unchanged path. Mutating another part triggers validation but does not unnecessarily discard this part's GPU geometry. |
+| Validate exposed geometry | Each render of an exposed part | Conservative scans observe direct field, array and arbitrary list mutations which cannot notify a generation counter. This is a compatibility cost. |
+| Compose a leaf pose | Per part | Local transforms are rebuilt only when public angles, pivots, offsets, scale or rotation order change. Quaternion scratch storage is reused, including animated parts. |
+| Projected-size culling | Per eligible part | Squared comparisons avoid four square roots. The threshold factor is calculated once per model culling scope. A conservative scale bound handles nonuniform scale followed by rotation; near-camera and non-finite cases remain visible. |
+| Submit a rigid part | Per part | Consecutive parts with equal transforms, tint, light and overlay share one palette entry. Distinct entries copy into reusable primitive arrays. No per-frame pose snapshots or draw records. |
+| Find a mesh | Per batch | A reusable identity-sequence probe looks up an immutable stored key in a bounded LRU; no stream or temporary key list on hits. |
+| Build/upload vertices | Cache miss, subject to upload budget | Existing polygon expansion and normal behavior are reused. Additional large flattened heap meshes are not retained. |
+| Draw | Up to 192 geometries sharing at most 24 transform entries | Cached uniform references, reused arrays, one VBO draw. Consecutive GPU batches avoid redundant global buffer flushes. Batches split at the upload size limit. |
+| CPU fallback | Per unsupported polygon/vertex | Existing legacy vertex expansion and bone/transform-group behavior are retained. |
+
+For supported fancy tank tracks, the distance LOD also reduces the number of
+rendered links. Once a source link is at most eight physical screen pixels across
+by default, two original links share one longer six-face envelope. At four pixels, four share
+one. This reduces CPU link placement, geometry submission and GPU vertex work by
+roughly one half or three quarters for those track sections. The real animation
+state still advances for every link; nearby and locally controlled tracks retain
+their detailed geometry. This is a workload reduction, not an FPS measurement.
+
+The successful warmed-up batch path no longer allocates `Batch`, `ArrayList`,
+`Draw`, `PoseStack`, `Pose`, `Matrix4f`, float arrays, stream pipelines or temporary
+geometry-key lists per submission. Vehicle and gun call sites also avoid capturing
+render callbacks. Reusable contexts are indexed by nesting depth; a nested renderer
+flushes its parent's pending work before acquiring independent storage. Scopes drop
+references to geometry and render buffers on completion. The retained context pool
+is bounded to 16 idle nesting levels.
+
+## Invalidation and ordering
+
+Static TMT leaves automatically bake their local pivots, offsets, rotations and
+positive scale into cached vertices at upload time. After two unchanged render
+observations, their geometries can share the enclosing vehicle/turret transform.
+No individual model source changes are required. Screen-size culling and visibility
+still run per part, and submission order is preserved. The cache key includes the
+geometry-to-palette mapping so changing which parts share a transform cannot reuse
+an incompatible mesh.
+
+Any observed local-transform change permanently disables baking for that part
+instance, retaining the original animated path and preventing continuous VBO
+rebuilds. Moving or rotating the parent vehicle/turret does not invalidate a baked
+mesh. Geometry edits replace the baked snapshot through the existing revision
+checks. Parents with children, custom parts, nonpositive scales and non-finite
+local matrices retain the existing path. Baking uses the existing packed vertex
+normal format, so rotated normals may have slightly different quantization.
+
+Polygon mutators and the default texture-group list update a mutation epoch. Each
+part remembers its last checked epoch and polygon revisions. Membership changes
+compare polygon identity and order, not just polygon count. Geometry, UV, normals,
+face flipping, mirroring, texture fitting and construction invalidate the relevant
+CPU/GPU representation and bounds.
+
+`copyTo`, external polygon inputs, imported model geometry and exposed texture
+groups may retain writable aliases. Those parts keep a compatibility scan, including
+when a caller replaces `TextureGroup.poly` with an arbitrary list. New direct
+vertex edits can also explicitly call `TexturedPolygon.invalidateCompiledVertices()`.
+Transform vertices always remain deformable. A retained normals list is excluded
+from immutable GPU geometry even while empty; filling that list cannot silently
+freeze the old lighting representation.
+
+Initial entry, CPU fallback and nested rendering establish buffer ordering barriers.
+A client-only accessor checks Minecraft's started-buffer set before subsequent GPU
+draws, so custom renderers that queue work outside the supplied consumer also cause
+a flush. If this accessor is unavailable, flushing remains conservative. GPU shader
+state is restored after each draw rather than left active across arbitrary model code.
+
+VBO storage remains limited to 64 MiB and 2,048 cached sequences, with at most 2 MiB
+uploaded per client tick. Eviction, replacement and clearing close owned resources.
+Shader registration resolves new uniform references and clears old bindings before
+reload; failed shader registration disables the GPU path. Runtime submission errors
+fall back to CPU rendering until reload. Clearing only the mesh cache retains the
+currently registered shader.
+
+## Shader and compatibility
+
+Normal palettes use `mat3`; poses and metadata use `mat4`, with two parts sharing
+each metadata matrix. Twenty-four transform entries consume 792 vertex-uniform components
+before vanilla uniforms. Even accounting for padded
+matrix columns, the budget stays below GL 3.2's guaranteed 1,024 components (see the
+[OpenGL 3.2 core specification](https://registry.khronos.org/OpenGL/specs/gl/glspec32.core.pdf)). Raising
+the palette without considering this limit is unsafe. Long full sequences need about
+16.7% fewer draws than the previous 20-part palette; partial batches may see less benefit.
+Metadata storage is halved, reducing total palette data per part from 41 to 33 floats.
+This is a draw-count calculation, not a measured FPS improvement.
+
+Glow, deforming/custom geometry, legacy compiler flags, outlines and other buffer
+wrappers, glint, GUI previews, thermal rendering, sorted transparency, Fabulous,
+Iris/Oculus and OptiFine retain their conservative fallback behavior. Parent/child
+inheritance, old rotation order and negative, zero and non-finite scale handling
+remain supported. Public transform fields must still be compared because direct
+assignments cannot increment a revision counter.
+
+## Validation and measuring
+
+Regression tests cover geometry/UV/normal mutation, group order and replacement,
+construction buffers, legacy hooks and flags, deforming and glow fallbacks, original
+transform math, conservative culling, identity keys, LRU disposal, partial/full
+batches, nested scopes, upload-throttle fallback and injected draw failures.
+Additional checks cover shared palette identities, upload-size splitting, parent
+motion, local-transform edits, and baked versus original vertex/normal output.
+
+Set `FLANS_GPU_TEST=true` while running Gradle tests to enable the hidden-window
+OpenGL shader test. It checks the actual shader JSON, matrix-array upload through
+Minecraft's uniform implementation, and shader registration/reload/failure lifecycle.
+It expands vanilla GLSL imports for the standalone harness; it does not launch Forge.
+
+Set `FLANS_RENDER_BENCHMARK=true` and run `test --tests '*RenderingAllocationTest'`
+to measure the warmed TMT submission and mesh-cache lookup path. The local harness
+measured **0 allocated bytes over 800,000 animated part submissions** (40 parts,
+64 boxes per part). It excludes OpenGL calls, uniform uploads and the rest of a
+Minecraft frame. No expensive instrumentation runs in production.
+
+The static-hull case uses 120 parts with eight boxes each and a moving parent.
+After warming, it submits one batch per frame instead of five with the previous
+24-parts-per-batch path, with no additional mesh-cache misses. The local harness
+measured zero allocated bytes over 2.4 million part submissions. This measures
+submission and cache lookup, not actual OpenGL draw time or in-game FPS. Very large
+geometry groups split earlier to respect the upload size cap.
+
+Compare actual frame times in the same in-game scene with the option on and off,
+after warming the cache. GPU fill rate, transparent overdraw, texture changes,
+bone animation, exposed mutable geometry validation, and Minecraft's shader
+uniform/driver submission can still dominate. No universal FPS gain is claimed.
+
+## Further architectural work
+
+True instancing is most promising for many identical opaque vehicles or repeated
+assemblies. It requires collecting compatible draws across entities and preserving
+the ordering of transparent and glow passes. Instanced vertex attributes also need
+GL 3.3 or the relevant extension (see the [OpenGL vertex-attrib-divisor reference](https://wikis.khronos.org/opengl/GLAPI/glVertexAttribDivisor));
+they are not guaranteed by the GL 3.2 baseline.
+Uniform-driven instancing within one palette can reduce duplicated mesh storage but
+does not eliminate that palette's transform uploads or draw boundaries. The current
+implementation therefore retains mixed-geometry palettes. A future instance-buffer
+path should be capability-gated and justified by in-game submission profiling.

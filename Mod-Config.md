@@ -433,8 +433,68 @@ when many content packs are installed.
 
 ### Entity Rendering Settings
 
+The main options screen's **Rendering** section has separate **Model LOD**
+and **Impostors** sliders. Their handles snap to marked stops: **Off**, **Quality**,
+**Balanced**, **Performance**, **Aggressive**, **Extreme**, and **Max FPS**.
+Balanced matches the default config. Hovering over either slider shows the exact
+client config values for its selected stop. Choosing a preset writes those values when the screen
+closes; no new preset field is added to the file. On opening the screen,
+**Custom** indicates that advanced values do not match any preset. This last
+stop leaves the current config values unchanged.
+
+| Preset | Model near/far part cutoff (pixels) | Far detail multiplier | Track simplification/grouping (pixels) | Impostor pixel threshold | Impostor minimum/preferred distance (blocks) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Off | 0 / 0 | 1 | 0 / 0 | 0 | unchanged / 0 |
+| Quality | 0.5 / 1 | 1 | 4 / 0 | 16 | 96 / 192 |
+| Balanced | 0.75 / 2 | 2 | 8 / 8 | 32 | 64 / 128 |
+| Performance | 1.5 / 4 | 2 | 12 / 12 | 64 | 48 / 96 |
+| Aggressive | 3 / 8 | 3 | 16 / 16 | 96 | 32 / 64 |
+| Extreme | 4 / 12 | 3.5 | 24 / 16 | 128 | 24 / 48 |
+| Max FPS | 6 / 16 | 4 | 32 / 16 | 160 | 16 / 32 |
+
+Model-detail presets adjust part-size culling and supported tank-track LOD. **Off**
+sets their thresholds to zero while leaving generated impostors available. Impostor
+presets adjust the projected-size threshold and minimum/maximum distances; **Off**
+sets the pixel and maximum-distance thresholds to zero while leaving model LOD
+available. Both sliders enable the shared `enableDriveableLod` master switch when
+changed. If it was previously off, the other feature stays off until its own slider
+is changed. The advanced `groundVehicleLodDistanceFactor` is shared by both features,
+so neither slider changes it. Impostor presets other than Off use the default
+64-pixel resolution, 8 yaw views and quality multiplier of 2 (128 pixels/16 views
+effective). They leave the impostor cache-size limit unchanged. Actual transitions
+still depend on model size, screen size, whether a view has been captured, and the
+image-quality limit; Max FPS is an aggressive preset, not a guaranteed FPS gain.
+
+`enableGpuModelCache` is an experimental client option, disabled by default. Set it
+to `true` in this section of `config/flansmodultimate-client.toml`, or use the
+**GPU Model Cache** toggle under **Rendering** on the main Flan's options screen.
+The toggle saves and applies immediately. It caches rigid vehicle and gun model geometry on the
+GPU. Up to 192 geometries sharing at most 24 transform entries fit in each draw, while animation, tint, overlay and lighting
+are updated every frame. This retains the selected geometry's detail; existing
+distance LOD settings continue to apply independently.
+
+The cache uses at most 64 MiB of vertex buffers, with a 2 MiB upload budget per
+client tick. Resource reload, disconnect and toggling the option release cached
+buffers. Glowing or bone-deformed geometry, GUI previews, glint, thermal masks,
+sorted transparency, Fabulous graphics and known Iris/Oculus/OptiFine integrations
+use the standard path. Translucent models need `enableFastTranslucentRendering`
+enabled to use the cache. Armor and other renderers are currently unchanged.
+
+Compare frame times after looking around to warm the cache. This is intended to
+reduce CPU vertex processing for detailed models; it cannot eliminate GPU
+fill-rate bottlenecks. Extra draw calls, slightly different normal rounding and
+render ordering may cause slower frame times or visual differences on some setups.
+Set `enableGpuModelCache = false` to restore the standard path without a restart.
+
+The renderer reuses submission buffers and geometry cache probes after warm-up.
+Normal internally owned geometry uses revision checks instead of scanning every
+polygon on every draw. Geometry exposed through legacy mutable APIs retains
+conservative validation. See [Rendering Performance](Rendering-Performance) for
+implementation details, compatibility limits and the development benchmark.
+
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
+| `enableGpuModelCache` | `true` or `false` | `false` | Experimental GPU cache for rigid vehicle and gun geometry; see compatibility notes above. |
 | `deployedGunRenderDistance` | Integer blocks, `1` to `4096` | `64` | Client-side visual render distance for deployed guns. |
 | `aaGunRenderDistance` | Integer blocks, `1` to `4096` | `128` | Client-side visual render distance for AA guns. |
 | `enableDriveableLod` | `true` or `false` | `true` | Enables distance-dependent detail reduction and generated impostors in world rendering. |
@@ -447,10 +507,13 @@ when many content packs are installed.
 | `driveableImpostorMaximumDistance` | Integer blocks, `0` to `4096` | `128` | Base distance for preferring a ready impostor, subject to image quality. `0` keeps pixel-only selection. |
 | `driveableImpostorQualityMultiplier` | Integer, `1` or `2` | `2` | Multiplies configured capture resolution and yaw samples, capped at 256 pixels and 16 views. Existing defaults of 64 pixels/8 views become 128 pixels/16 views. Higher quality uses more memory. |
 | `driveableTrackLinkLodPixelSize` | Screen pixels, `0` to `32` | `8` | Simplifies supported multipart tank track links when their projected bounding diameter is this small. Requires `enableDriveableLod`; `0` disables this geometry LOD. |
+| `driveableTrackLinkGroupingPixelSize` | Screen pixels, `0` to `16` | `8` | Groups simplified links in pairs at this size and fours at half this size. Clamped by the single-link LOD threshold. `0` keeps the existing one-envelope-per-link LOD. |
 
-Track geometry LOD replaces each supported link with a textured six-face envelope;
-it keeps every link's placement and animation, and each track's damage visibility.
-It removes fine geometry, so the appearance is approximate. Selection includes
+Track geometry LOD replaces each supported link with a textured six-face envelope.
+At up to eight screen pixels per link by default, one longer envelope represents
+two links; at up to four pixels, it represents four. The original per-link angle simulation
+continues so links resume their correct animation when closer. Damage still hides
+each whole track side. The distant envelope is an approximation. Selection includes
 model scaling and track-path offsets, stays at full detail nearby (at least 32
 blocks), and uses 25% size hysteresis to avoid flickering between detail levels.
 Previews, the locally controlled vehicle, and unsupported geometry (including
