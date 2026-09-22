@@ -1317,7 +1317,8 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | `50` | Sound ranges; negative values use global defaults. |
 | `YawSound` / `PitchSound` | sound | none | Driver traverse sounds. |
 | `YawSoundLength` / `PitchSoundLength` | int ticks | `0` | Driver traverse sound lengths. |
-| `ShootMainSound` / `BombSound` / `ShootSoundPrimary` / `ShellSound` | sound | none | Primary firing sound aliases. |
+| `ShootMainSound` / `ShootSoundPrimary` | sound | none | Primary firing sound aliases. |
+| `ShellSound` / `BombSound` | sound | none | Legacy weapon-type fallbacks. Sound precedence for either bank is its explicit `ShootSoundPrimary` / `ShootSoundSecondary`, then the matching `ShellSound` / `BombSound` when typed `shell` / `bomb`, then generic `ShootSound`. Gun banks ignore both typed sounds. |
 | `ShootSecondarySound` / `ShootSoundSecondary` | sound | none | Secondary firing sound aliases. |
 | `ShootReloadSound` / `PlaceSoundPrimary` / `PlaceSoundSecondary` / `ReloadSoundPrimary` / `ReloadSoundSecondary` | sound | none | Weapon action sounds. `ReloadSoundPrimary` / `ReloadSoundSecondary` play on every reload of their bank. |
 | `ReloadSound` | sound | none | Shared reload sound, used by a bank naming none of its own. A bank firing mounted guns prefers the gun's own `ReloadSound`. |
@@ -1450,7 +1451,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `Gravity` / `MaxFallSpeed` / `BrakingModifier` | float | `0.175` / `0.85` / `1.0` | Falling and braking parameters; the last two are clamped to at least `0`. |
 | `HasDoor` / `ShootWithOpenDoor` | bool | `false` | Door availability and firing permission while open. |
 | `ShootDelay` / `ShellDelay` | float ticks, rounded to int | `0` | Vehicle-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
-| `ShootSound` / `ShellSound` | sound | none | Vehicle-specific primary and secondary sounds. |
+| `ShootSound` / `ShellSound` | sound | none | Vehicle-specific generic and shell fallback sounds. For a shell bank, an explicit bank sound wins, followed by `ShellSound`, then `ShootSound`. Gun banks ignore `ShellSound`. |
 | `DoorPosition1` / `DoorPosition2` / `DoorRotation1` / `DoorRotation2` / `DoorRate` / `DoorRotRate` | vector | `0 0 0` | First door's closed/open transforms and animation rates. |
 | `Door2Position1` / `Door2Position2` / `Door2Rotation1` / `Door2Rotation2` / `Door2Rate` / `Door2RotRate` | vector | `0 0 0` | Second door's transforms and rates. |
 | `FixTrackLink` / `TrackLinkFix` | int | `5` | Track-link correction aliases. |
@@ -1473,7 +1474,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
 | `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
-| `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, gun, and bomb sounds. `PropSound` takes priority over inherited `EngineSound`; without an idle sound, it loops at the lowest engine pitch while the running plane is at zero throttle. |
+| `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, generic firing, and bomb fallback sounds. For a bomb bank, an explicit bank sound wins, followed by `BombSound`, then `ShootSound`; gun banks ignore `BombSound`. `PropSound` takes priority over inherited `EngineSound`; without an idle sound, it loops at the lowest engine pitch while the running plane is at zero throttle. |
 | `PropSoundLength` | int ticks | `0` | Propeller sound length. |
 | `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
 | `HasDoor` | bool | `true` | Door-control hint. |

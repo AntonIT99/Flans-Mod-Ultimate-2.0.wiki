@@ -41,6 +41,29 @@ tail or an authored tail rotor produces an uncontrolled yaw on craft that need
 anti-torque control. Explicit tandem/coaxial craft without tail rotors do not
 depend on a conventional tail rotor to cancel torque.
 
+## Rotor strikes
+
+The `blades` part box is the main rotor's hitbox. While the rotor is turning
+(helicopter or VTOL hover mode, above roughly 15% rotor speed), the server treats
+that box as a disc spanning its width and depth and as thick as it is tall, and
+checks it every tick against solid blocks. The check does not depend on how fast
+the aircraft moves: a hovering or landed helicopter whose disc touches a slope,
+a wall or a tree is struck too.
+
+- **Soft blocks** (hardness 0.2 or less, such as leaves and snow) are chopped.
+  Each costs the blades about 1% of their health and 3% of rotor speed at full
+  speed. The block is broken only when `driveableCollisionsBreakBlocks` is enabled;
+  otherwise the rotor keeps grinding against it.
+- **Anything harder** (soil, wood, stone, unbreakable blocks) destroys a rotor
+  turning at operating speed. A rotor still spooling up or winding down takes a
+  share of that damage, scaled by rotor speed squared and block hardness.
+
+Consequences apply in the same tick. Rotor speed drops at once, and lift and
+control authority drop with it. The airframe is thrown toward the struck side of
+the disc, and the rotor's momentum yaws the fuselage. Forward momentum is also
+reduced. If the `blades` part is destroyed, all lift is lost. Tail rotors and
+craft without a `blades` part box are not checked.
+
 ## Historical parameters and legacy fallbacks
 
 Historical values are read from the existing resolved vehicle specification;

@@ -19,7 +19,7 @@ Right-click a driveable or one of its seats to board it.
 | --- | --- | --- |
 | **Numpad 0** | Change Seat | Moves to the next free, intact seat. Seats are visited in definition order and wrap from the last passenger seat to the driver. Occupied and destroyed seats are skipped. |
 | **Left Shift** | Exit | Dismounts from the current seat. This uses Minecraft's **Sneak** binding rather than a separate Flan's Mod binding. |
-| **R** | Open Driveable Inventory | Opens the vehicle's fuel, ammunition, repair and cargo inventory. Its exact layout depends on the driveable. |
+| **R** | Open Driveable Inventory | Drivers open the vehicle's fuel, ammunition, repair and cargo inventory. Passengers with a mounted gun open its ammunition slot only. |
 | **Z** | Open Player Inventory | Opens the ordinary player inventory while mounted. The normal inventory key is reserved by the driveable controls. |
 
 Changing seats closes an active scope. Vehicle movement and vehicle-wide
@@ -183,4 +183,3 @@ The client option `predictDriveableMovement` turns prediction off; see
   flares, smoke, sights and alternate flight modes individually.
 - If an old zoom key is still saved, reset **Toggle Vehicle Scope** to restore
   its current default.
-

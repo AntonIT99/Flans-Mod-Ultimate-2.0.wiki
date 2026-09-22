@@ -58,17 +58,39 @@ plateaus where it rises.
 - **Abandoned villages.** Roughly one per 20×20 chunks: a well, gravel lanes and a
   handful of collapsing cobblestone-and-plank houses and worked-out fields, some with
   loot chests or a gun rack.
-- **Research labs and runways**, on the High Plateau only, as they were in 1.7.10.
-  Labs are guarded.
-- **Sulphur pools**, in the Sulphur Pits only.
-- **Dye factories, dead trees, buried skeleton displays, boss pillars** and
-  **abandoned vehicles** from your installed content packs — damaged, out of fuel, and
-  repairable.
+- **Research labs**, on the High Plateau only: a 3×3-chunk complex with a lab-stone
+  bunker on the surface and eight floors below it. Each floor of each chunk is a
+  random room: a stairwell down, a liquids lab with brewing stands and fluid tanks, a
+  gun range with gun racks, a plant room or indoor farm, a forge with weapon caches, or
+  a server and power room. Rogue mechas short enough to fit the rooms guard them. The
+  bottom floor of the centre chunk holds an unpowered portal frame with one power cube,
+  watched by eight mechas.
+- **Airfields**, on the High Plateau only: a runway four chunks long on a stepped stone
+  foundation, with a green hangar holding workbenches, weapon boxes and supply chests,
+  and a damaged plane from your content packs parked at one end.
+- **Dye factories**, on flat Deep Canyon floor only: a timber workshop with weapon
+  boxes, a gun workbench, a vehicle crafting table, racks of chests, a sewing table,
+  dressed armour stands and vats of coloured wool.
+- **The boss pillars**: four bedrock towers around the world origin, one per quadrant,
+  rising from the ground 300 blocks out to about y=236 at their inner corners. The
+  roads run through the gaps between them.
+- **Underground**: the wasteland's own ore distribution (iron throughout; diamond, gold,
+  lapis and redstone under the High Plateau; coal deep under the Sulphur Pits),
+  monster-spawner dungeons, ravines and abandoned mineshafts.
+- **Sulphuric acid lakes**, in the Sulphur Pits only. They are lined with sulphur and
+  mostly buried around y=30–40.
+- **Abandoned portals** stand on a stepped lab-stone foundation next to a cache of
+  weapons, obsidian and a spare power cube.
+- **Dead trees, buried skeleton displays** and **abandoned vehicles** from your
+  installed content packs — damaged, out of fuel, and repairable.
 
 ### What lives there
 
-- **Survivors** carry a loaded gun from your content packs and fight the wasteland's
-  monsters. They drop food, tools and ammunition.
+- **Survivors** are hostile. They carry a loaded semi-automatic gun from your content
+  packs, plus two to five spare magazines they reload from when it runs dry. They hunt
+  players, iron golems, animals and skull drones, strafing once in range, and leave the
+  Skull Boss alone. More of them wander in after dark, about 50 blocks from a player.
+  They drop their gun, spare ammunition, food and tools.
 - **Rogue mechas** guard research labs and some abandoned portals. They have nobody
   inside, run on their own power, pick the nearest player within 20 blocks, and fire
   the guns in their hands when the shot is clear, closing the distance when it is not.
@@ -76,7 +98,20 @@ plateaus where it rises.
   They take damage, lose parts and drop their contents like any other mecha.
 - **Derelict aircraft** cross the sky at altitude with a skeleton at the controls.
   Shoot one down and it breaks up like any other plane.
-- **Skull drones**, and the **Skull Boss** summoned at a bedrock altar.
+- **Skull drones** are flying guns. Now and then one picks the nearest player within 100
+  blocks, and it always turns on whoever hurts it. It hovers five to ten blocks above its
+  target at a drifting offset and fires at its gun's own rate, reloading once from a
+  spare magazine. Explosions, fire, the boss and other drones cannot hurt it. Drones
+  never despawn.
+- The **Skull Boss**. To summon it, place a power cube on the inner corner of each of
+  the four boss pillars, at x and z of ±13. It appears above the crossroads at the
+  origin and never leaves that arena. It sways around the origin and drifts between
+  y=140 and y=220, laughing out explosions, launching TNT and releasing drones. It fights
+  whoever summoned it and switches to whoever last hurt it, falling back to the nearest
+  player if its target is gone. Explosions, fire, its drones and Flan's weapons with no
+  player behind them cannot hurt it. Other damage is capped at 99, then halved on Normal
+  and quartered on Hard. Bedrock altars left by older versions of the wasteland still
+  work.
 
 ## Configuration
 
@@ -88,7 +123,7 @@ plateaus where it rises.
 | `apocalypseDimensionEnabled` | `true` | Registers the dimension datapack. Needs a full restart to change. |
 | `apocalypsePortalsEnabled` | `true` | Power-cube portals work. |
 | `apocalypseOverworldPortalGenerationEnabled` | `true` | Abandoned portals generate outside the wasteland. |
-| `apocalypseWorldgenEnabled` | `true` | Roads, villages, structures and decoration. |
+| `apocalypseWorldgenEnabled` | `true` | Roads, villages, structures and decoration. Ores, dungeons, ravines, mineshafts and acid lakes are ordinary biome features and generate regardless. |
 | `apocalypseMobsEnabled` | `true` | Survivors, drones, the boss and rogue mecha guards. |
 | `apocalypseNukeDropsEnabled` | `true` | Nuke drops during the countdown and boss fight. |
 | `apocalypseCountdownLength` | `469` | Ticks between placing an AI-chip mecha and the apocalypse starting. |
@@ -99,9 +134,9 @@ plateaus where it rises.
 | `apocalypseSkeletonRarity` | `50` | Chunk rarity for buried skeleton displays. |
 | `apocalypseDeadTreeRarity` | `100` | Chunk rarity for dead trees. |
 | `apocalypseVehicleRarity` | `2000` | Chunk rarity for abandoned vehicles. |
-| `apocalypseAirportRarity` | `125` | Chunk rarity for runways, on the High Plateau. |
-| `apocalypseDyeFactoryRarity` | `400` | Chunk rarity for dye factories. |
-| `apocalypseLabRarity` | `100` | Chunk rarity for research labs, on the High Plateau. |
+| `apocalypseAirportRarity` | `125` | Rarity for airfields, rolled once per four-chunk strip on the High Plateau. |
+| `apocalypseDyeFactoryRarity` | `400` | Chunk rarity for dye factories, on flat Deep Canyon floor. |
+| `apocalypseLabRarity` | `100` | Rarity for research labs, rolled once per 3×3-chunk region on the High Plateau. |
 | `apocalypseAbandonedPortalRarity` | `4000` | Chunk rarity for abandoned portals in the wasteland. |
 | `apocalypseAbandonedPortalOverworldRarity` | `4000` | Chunk rarity for abandoned portals elsewhere. |
 | `apocalypseReturnRadius` | `100` | How far from your entry point a return portal is looked for. |

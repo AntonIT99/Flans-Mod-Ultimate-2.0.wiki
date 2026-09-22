@@ -24,12 +24,19 @@ Syntax notation:
 
 **Permission:** Operator; **executor:** Player
 
-Gives the executing player the default ammunition for the Flan's Mod gun or AA gun
-held in either hand. The main hand is checked first. If the inventory is full, the
-ammo is dropped at the player's position.
+Gives the executing player the default ammunition for every supported item held in
+the main or off hand: guns, AA guns, and driveables. If neither hand holds an item
+with default ammunition, the command falls back to the driveable, AA gun, or
+deployed gun the player is riding. If the inventory is full, ammunition is dropped
+at the player's position.
 
 - `amount` is an integer from `1` to `64` and defaults to `1`.
-- A gun must define a default ammo type.
+- Guns, AA guns, and deployed guns use their first configured ammunition type.
+- A driveable gives each distinct default round required by its mounted guns and
+  bomb, mine, missile, or shell banks. A mecha also includes the defaults for guns
+  currently installed in its hand-tool slots.
+- When both hands contain supported items, duplicate ammunition types are given
+  only once.
 - Ammo items are created fully loaded with their configured rounds-per-item value.
 
 Examples:
@@ -39,17 +46,16 @@ Examples:
 /defaultammo 16
 ```
 
-## Rearm a Driveable
+## Rearm a Driveable or Mounted Gun
 
 ### `/rearm [ammo]`
 
 **Permission:** Operator; **executor:** Player
 
-Loads the bombs, missiles, shells and mounted-gun ammunition of the driveable the
-player is riding, or of the driveable item held in either hand, with the main hand
-checked first. `/flanrearm` is an exact alias. Riding any seat works, not only the
-driver's. Nothing is taken from the player's inventory; this is the vehicle
-equivalent of `/defaultammo`.
+Loads the ridden driveable, AA gun, or deployed gun, or the driveable item held in
+either hand, with the main hand checked first. `/flanrearm` is an exact alias.
+Riding any driveable seat works, not only the driver's. Nothing is taken from the
+player's inventory; this is the mounted-weapon equivalent of `/defaultammo`.
 
 Three groups of slots are filled, each from the driveable's own definition:
 
@@ -62,6 +68,11 @@ Three groups of slots are filled, each from the driveable's own definition:
 A mecha has none of those banks. Instead, each gun held in its tool slots gets a
 stack of its default ammunition in a free cargo slot, which is where a mecha
 reloads its hand guns from.
+
+For a ridden AA gun, every barrel's ammunition slot is filled with the AA gun's
+default round. A deployed gun has its single loaded-ammunition slot filled with its
+gun definition's default round. The same keep, top-up, explicit replacement, and
+displaced-ammunition rules described below apply to both.
 
 **How the default round is chosen.** A weapon bank takes the first entry of the
 driveable's own `Ammo` and `AddAmmo` list that belongs to that bank, the same way
