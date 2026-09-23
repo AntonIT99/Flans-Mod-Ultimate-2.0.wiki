@@ -142,7 +142,11 @@ it is the way to make deferring *unconditional*, so that a vehicle key added lat
 cannot quietly shadow the gun category.
 
 The gun's own `ReloadSound` plays on every reload of such a bank, whoever owns the
-timings.
+timings, including the reload that follows loading ammunition into its slot. A gun
+without one falls back only to that bank's `ReloadSoundPrimary` /
+`ReloadSoundSecondary`: the shared `ReloadSound` and `ShootReloadSound` belong to
+the main gun, so a machine gun never sounds like a shell being loaded. Only the
+restocked bank reloads; loading shells or a passenger's belt leaves a gun bank alone.
 
 ## Banks Firing Shells, Bombs And Missiles
 
@@ -242,6 +246,12 @@ A passenger seat's gun is outside every driveable key above. It uses its own
 spent and playing its own `ReloadSound`. A hull with twenty passenger mounts
 therefore needs no driveable timing keys at all — only correct gun definitions.
 
+Loading ammunition into a seat gun's slot also costs that reload, just as
+restocking a driver's gun bank does: putting the first belt into an empty gun,
+swapping in a different round, or topping the slot up all make the gunner wait
+out `ReloadTime` before the first shot. Firing, and the automatic refill from
+cargo when a belt runs out, do not count as a restock.
+
 Mecha hand guns behave the same way, with two deliberate floors: a semi-automatic
 hand gun cannot cycle faster than five ticks, and a failed reload costs at least
 four.
@@ -279,8 +289,13 @@ MG 34: No Ammo
 ```
 
 The count is what the gun's ammunition slot holds against what went into it at the
-last restock. A seat mounting no gun shows no line. The driver additionally sees
-the name of the round each ordnance bank currently has chambered.
+last restock. In creative, where firing never consumes the item, the count still
+runs down towards the next reload. A seat mounting no gun shows no line.
+
+Each crew member sees only the weapons they work. The driver sees both weapon
+banks and, under **Current Ammo**, the round loaded in each of them. A passenger
+sees only the gun on their own seat and the round it is loaded with; the driver's
+banks and smoke are not shown to them.
 
 So the driver of a Panzer II sees both of its weapons at once: its 2 cm gun as a
 shell bank counting down its magazine, and its coaxial machine gun by name.

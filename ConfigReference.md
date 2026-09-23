@@ -1159,9 +1159,9 @@ for controls, rendering behavior, examples, and the HUD editor.
 | `PilotOpticsCamera` / `DriverOpticsCamera` / `GunnerOpticCamera` | `<x> <y> <z>` | none | Enables and positions the seat `0` camera anchor. |
 | `PassengerZoom` | `<seat> <float>` | `1` | Fallback seat magnification, clamped to at least `1`. |
 | `SeatHasScope` / `PassengerHasScope` | `<seat> <bool>` | `false` | Enables scope availability for a seat. |
-| `SeatAutoScope` / `PassengerAutoScope` | `<seat> <bool>` | `false` | Automatically enters the seat scope while occupied. |
+| `SeatAutoScope` / `PassengerAutoScope` | `<seat> <bool>` | `false` | Keeps the seat scope up while occupied; the occupant cannot lower it. |
 | `SeatNightSight` / `PassengerNightSight` | `<seat> <bool>` | `false` | Enables optical night vision for a seat. |
-| `HeliGUISeat` / `SeatOverlay` | `<seat> <bool>` | `false` | Enables the automatic passenger overlay for a seat. |
+| `HeliGUISeat` / `SeatOverlay` | `<seat> <bool>` | `false` | Enables the automatic passenger overlay for a seat: it opens when a gunner sits down and can be lowered with the vehicle scope key. |
 | `SeatGunsight` / `PassengerGunsights` | `<seat> <texture...>` | fallback overlay | Sets ordered seat overlays and enables scope support. |
 | `SeatGunsightZoom` / `SeatGunsightZooms` / `PassengerGunsightZoom` | `<seat> <float...>` | `1` | Sets ordered per-sight magnifications. |
 | `SeatThermalGuis` / `PassengerThermalGuis` | `<seat> <index...>` | none | Marks one-based thermal channels and enables scope support. |
@@ -1321,7 +1321,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `ShellSound` / `BombSound` | sound | none | Legacy weapon-type fallbacks. Sound precedence for either bank is its explicit `ShootSoundPrimary` / `ShootSoundSecondary`, then the matching `ShellSound` / `BombSound` when typed `shell` / `bomb`, then generic `ShootSound`. Gun banks ignore both typed sounds. |
 | `ShootSecondarySound` / `ShootSoundSecondary` | sound | none | Secondary firing sound aliases. |
 | `ShootReloadSound` / `PlaceSoundPrimary` / `PlaceSoundSecondary` / `ReloadSoundPrimary` / `ReloadSoundSecondary` | sound | none | Weapon action sounds. `ReloadSoundPrimary` / `ReloadSoundSecondary` play on every reload of their bank. |
-| `ReloadSound` | sound | none | Shared reload sound, used by a bank naming none of its own. A bank firing mounted guns prefers the gun's own `ReloadSound`. |
+| `ReloadSound` | sound | none | Shared reload sound, used by a bank naming none of its own. A bank firing mounted guns never uses it: it plays the gun's own `ReloadSound`, else its bank-specific sound. `ShootReloadSound` is likewise skipped when the primary bank fires mounted guns. |
 | `LockedOnSound` / `LockOnSound` / `LockingOnSound` / `FlareSound` | sound | none | Lock-on and flare sounds. |
 | `LockedOnSoundRange` | int | `5` | Locked-on warning range. |
 

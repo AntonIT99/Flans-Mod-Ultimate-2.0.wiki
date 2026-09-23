@@ -431,6 +431,17 @@ when many content packs are installed.
 | `showAmmoHud` | `true` or `false` | `true` | Shows or hides the held-gun ammo HUD independently of the rest of the HUD. |
 | `ammoHudLayout` | `CURRENT`, `LEGACY_FANCY`, or `LEGACY_DEFAULT` | `CURRENT` | Selects the existing Ultimate 2.0 layout or either Ultimate 1.7.10 placement. The default keeps the existing layout unchanged. |
 
+### Vehicle HUD Settings
+
+These place the two blocks of the vehicle HUD, which AA guns and deployed guns share. They are in GUI pixels and also appear in the **HUD** section of the in-game options screen, where dragging a slider moves the HUD straight away.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `vehicleHudLeftX` | Integer `0`-`500` | `2` | Distance from the left screen edge to the left block (name, health, fuel, speed). |
+| `vehicleHudLeftY` | Integer `0`-`500` | `2` | Distance from the top screen edge to the left block. |
+| `vehicleHudRightX` | Integer `0`-`500` | `12` | Distance from the right screen edge to the right block (aim, weapons, ammunition). The block is anchored by its right edge. |
+| `vehicleHudRightY` | Integer `0`-`500` | `2` | Distance from the top screen edge to the right block. |
+
 ### Entity Rendering Settings
 
 The main options screen's **Rendering** section has separate **Model LOD**
