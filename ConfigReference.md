@@ -112,11 +112,13 @@ Inherited by every concrete type.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `DungeonProbability` / `DungeonLootChance` | int | `1` | Relative chance for dungeon loot handling. |
-| `RecipeOutput` | int | `1` | Output stack count for generated crafting recipes. |
+| `RecipeOutput` | int | `1` | Output stack count for generated crafting recipes. On 1.21.1, the generated count is limited to the output item's maximum stack size; durable fuel parts therefore produce one item. |
 | `SmeltableFrom` | resource | `~` | Item id used to generate a smelting recipe. |
 | `CanDrop` | bool | `true` | Whether the item can be dropped. |
 | `Recipe` | `Recipe <char> <item> ...`, followed by 3 shape rows | none | Defines a shaped crafting recipe. Key tokens are character/item pairs; the next 3 lines are the grid. |
 | `ShapelessRecipe` | `<item> [item ...]` | none | Defines a shapeless crafting recipe. |
+
+The same `.txt` recipe definitions are used by both maintained versions. Their generated JSON lives under `data/<namespace>/recipes/` on 1.20.1 and `data/<namespace>/recipe/` on 1.21.1. The 1.21.1 generator writes crafting outputs as `result.id` and smelting outputs as a result object with `id`. When loading a copied 1.20.1 content pack, it also migrates JSON from the old folder before regenerating recipes backed by definitions.
 
 ## `PaintableType`
 
@@ -148,7 +150,7 @@ Inherited by `BulletType` and `GrenadeType`.
 | --- | --- | --- | --- |
 | `AddAmmoFor` | resource line, repeatable | none | Adds this shootable as extra ammo for the named gun or AA gun short name. |
 | `AddToAmmoGroup` | group name, repeatable | none | Adds this shootable to the named [ammo group](#ammo-groups). The group is declared by its first mention. |
-| `StackSize` / `MaxStackSize` | int | `1` | Maximum item stack size. |
+| `StackSize` / `MaxStackSize` | int | `1` | Maximum item stack size. The parsed value is raised to at least `RecipeOutput` for shootables. |
 | `DropItemOnShoot` | resource | `~` | Item to drop when fired. |
 | `DropItemOnReload` | resource | `~` | Item to drop when reloaded. |
 | `DropItemOnHit` | resource | `~` | Item to drop when the projectile hits. |
