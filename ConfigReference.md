@@ -206,7 +206,7 @@ Damage fallback after reading:
 | `BlastRadius` | float | `0.0` | Blast radius.                                                                                                                                     |
 | `FragRadius` | float | `0.0` | Frag radius.                                                                                                                                      |
 | `FragIntensity` | float | `0.0` | Fragment intensity.                                                                                                                               |
-| `FragType` | enum | `DEFAULT` | Fragment preset: `DEFAULT`, `LOW_FRAG`, `STD_FRAG`, `SLEEVE_FRAG`, `HIGH_FRAG`, `IED_SHRAPNEL`, `HE_SHELL`, `GP_BOMB`, `THICK_CASE`, `AIRBURST_AP`. |
+| `FragType` | enum | `DEFAULT` | Fragment preset: `DEFAULT`, `LOW_FRAG`, `STD_FRAG`, `SLEEVE_FRAG`, `HIGH_FRAG`, `IED_SHRAPNEL`, `HE_SHELL`, `GP_BOMB`, `THICK_CASE`, `AIRBURST_AP`. Any preset other than `DEFAULT` sets `FragIntensity`; with an explosive mass it also replaces `FragRadius` and `FragDamage` with values derived from the charge. Fragment reach grows with the charge like the blast radius, but fragment damage only as `mass^0.2` (blast damage uses the cube root), because a bigger charge mostly throws more fragments further rather than harder-hitting ones. The hand-grenade presets (`STD_FRAG`, `SLEEVE_FRAG`, `HIGH_FRAG`) throw fragments further per kilogram than `HE_SHELL`, since grenade filler sits below the charge range the curve was fitted to. |
 | `DropItemOnDetonate` | resource | `~` | Item to drop when detonating.                                                                                                                     |
 | `DetonateSound` | string | `""` | Detonation sound name.                                                                                                                            |
 
@@ -474,7 +474,7 @@ Inherits `InfoType`.
 | `FireResistance` | bool | `false` | Prevents fire damage. |
 | `WaterBreathing` / `Submarine` | bool | `false` | Allows breathing underwater. |
 | `SmokeProtection` | bool | `false` | Protects from smoke grenade effects. |
-| `OnWaterWalking` | bool | `false` | Allows walking on water. |
+| `OnWaterWalking` | bool | `false` | Lets the wearer stand and walk on the surface of still (source) water. A wearer who is already deeper than ankle-deep swims normally. |
 | `Hunger` | bool | `false` | Applies hunger debuff behavior. |
 | `Regenerate` | bool | `false` | Applies regeneration behavior. |
 | `EquipSound` | sound | `""` | Sound played when equipped. |

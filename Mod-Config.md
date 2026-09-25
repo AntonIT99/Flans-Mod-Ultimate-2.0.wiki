@@ -223,7 +223,7 @@ values can increase network and client particle load on busy servers.
 | --- | --- | --- | --- |
 | `soundRange` | Decimal number, blocks | `48.0` | Range for general sound packets. Also affects volume handling. |
 | `gunFireSoundRange` | Decimal number, blocks | `128.0` | Range for gunfire sounds. |
-| `explosionSoundRange` | Decimal number, blocks | `256.0` | Range for explosion sounds. |
+| `explosionSoundRange` | Decimal number, blocks | `1024.0` | Maximum hearing range for explosions. Each explosion is heard at 6 blocks per block of blast radius (at least 48 blocks), up to this cap. |
 
 Larger values make sounds carry farther and may increase how much sound traffic is
 sent on busy servers.
@@ -557,6 +557,26 @@ controlled vehicle still do not use neutral-pose impostors.
 
 These settings only affect client-side rendering. On multiplayer, the server still
 controls whether the entity is tracked and synced through the common tracking range.
+
+### Particle Rendering Settings
+
+Every Flan's Mod particle effect has its own natural drawing distance. Ordinary
+particles such as smoke, sparks and impact dust use 128 blocks. Larger effects
+reach further: an explosion's afterglow, dust skirt, rising column and mushroom
+cap are drawn from 16 blocks per block of crater radius, up to 256 blocks, so a
+heavy charge's column stays visible across the battlefield. These distances are
+not settings; `particleDistanceScale` scales all of them together.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `particleDistanceScale` | Number, `0.125` to `4` | `1.0` | Multiplies every effect's natural drawing distance. `0.5` halves them all; `2` doubles them. Effects are still limited by how far the server sends them. |
+| `fullParticleDensityShare` | Number, `0` to `1` | `0.25` | Share of each effect's drawing distance within which it keeps full density. Beyond it, particles are gradually dropped until only `distantParticleDensity` remain at the edge. Large explosion layers are never thinned, because gaps in a few big puffs are visible. |
+| `distantParticleDensity` | Number, `0` to `1` | `0.25` | Fraction of particles kept at the edge of an effect's drawing distance. |
+| `maxFlansParticlesPerTick` | Integer, `16` to `100000` | `512` | Maximum particles Flan's Mod creates in one client tick, whatever their distance. This is the hard performance ceiling during heavy barrages. |
+
+`particleDistanceScale` and `fullParticleDensityShare` replace the older
+`particleRenderDistance` and `fullParticleDensityDistance` block values. An old
+client config drops those two entries and starts from the new defaults.
 
 ### Input Settings
 

@@ -182,7 +182,7 @@ directory, then run:
 .\gradlew.bat packsManagerJar
 ```
 
-The build copies those packs into `src/packsmanager/resources/flan` and writes the
+The build bundles those packs into the jar's `flan/` directory and writes the
 Packs Manager jar to `build/libs/`. Increment
 `src/packsmanager/resources/flansmodultimate_packs_manager/bundled_packs_version.txt`
 whenever an update should replace a previously extracted bundle.
