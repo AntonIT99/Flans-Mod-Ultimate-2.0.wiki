@@ -446,6 +446,7 @@ Inherits `InfoType`.
 | --- | --- | --- | --- |
 | `Type` | enum/synonym | helmet if missing or invalid | Armor slot. Accepted groups: `helmet`, `hat`, `head`; `chestplate`, `chest`, `body`; `leggings`, `legs`, `pants`; `boots`, `shoes`, `feet`. |
 | `ArmourTexture` / `ArmorTexture` | resource | inherited `Texture` | Armor texture name. The runtime appends `_1` or `_2` depending on the slot. |
+| `CapeTexture` | resource | none | Cape drawn on any player or humanoid mob wearing the piece, from `textures/skins/<name>.png` of the same pack (a vanilla-layout 64x32 cape sheet). It replaces the wearer's own cape and ignores their cape display setting. Ignored with a warning if the file does not exist. When several worn pieces declare one, the first of chest, helmet, leggings, boots wins. Hidden while an elytra is worn or the wearer is invisible. |
 
 ### Defense And Durability
 
@@ -822,8 +823,10 @@ Inherits `PaintableType` and `InfoType`.
 | `MeleeDamagePoint` / `MeleeDamageOffset` | `<x> <y> <z>` | none | Adds melee damage point. Values are divided by `16`. |
 | `UseCustomMeleeWhenShoot` | bool | `false` | Makes shooting use custom melee behavior. |
 | `UseCustomMelee` | optional bool | `false` | Enables custom melee. A key with no value counts as true. |
-| `PrimaryFunction` | enum | inferred, usually `SHOOT` | `shoot`, `fire`, `zoom`, `melee`, `custommelee`, `custom_melee`; otherwise defaults to `ADS_ZOOM`. |
-| `SecondaryFunction` | enum | inferred, usually `ADS_ZOOM` | Same accepted values as `PrimaryFunction`. |
+| `PrimaryFunction` | enum | inferred, usually `SHOOT` | `shoot`, `fire`, `zoom`, `melee`, `custommelee`, `custom_melee`; otherwise defaults to `ADS_ZOOM`. `throw` is refused here with a content warning and falls back to `SHOOT`. |
+| `SecondaryFunction` | enum | inferred, usually `ADS_ZOOM` | Same accepted values as `PrimaryFunction`, plus `throw`: holding the use button raises the weapon with the vanilla spear pose and releasing it after `ThrowChargeTime` throws the item itself, trident-style. The thrown item keeps its NBT, sticks where it lands and can be picked up again (it despawns after 5 minutes, like a dropped item; creative throws are not consumed and cannot be picked up). Its speed is the gun's `MuzzleVelocity` / `BulletSpeed`, its spread the gun's `Dispersion` / `Accuracy` including movement modifiers, and `RoundsPerMin` / `ShootDelay` becomes an item cooldown after each throw. `ShootSound` replaces the vanilla trident throw sound. In flight it is drawn with the item's flat icon, tip first, sized by `ModelScale`. |
+| `ThrowMass` | float, grams | `0` | With `SecondaryFunction Throw`: a positive mass derives the hit damage kinetically from the mass and the throw speed, with the same formula as ammunition `Mass`; otherwise the gun's `Damage` is dealt. The result is rounded to the nearest half point. Hits use the shootable damage type, so armour `BulletDefence` applies. |
+| `ThrowChargeTime` | int, ticks | `10` | With `SecondaryFunction Throw`: how long the throw must be held before releasing it throws. Negative values become `0`. |
 
 ### Display And Sounds
 
@@ -880,8 +883,8 @@ Inherits `PaintableType` and `InfoType`.
 | `ZoomAugment` | float | `1.0` | Variable zoom step/change. |
 | `CasingModel` | string | `""` | Casing model. |
 | `CasingTexture` | resource | `""` | Casing texture. |
-| `FlashModel` | string | `""` | Flash model. |
-| `FlashTexture` | resource | `""` | Flash texture. |
+| `FlashModel` | string | `""` | Three-frame flash model drawn at the muzzle after each shot. `DefaultFlash` selects the built-in flash (Warfare 44 geometry), which needs no `FlashTexture`; its frames are centred on the origin, so `animMuzzleFlashPoint` is the muzzle position divided by the flash scale. |
+| `FlashTexture` | resource | `""` | Flash texture. Optional with `FlashModel DefaultFlash`, which defaults to the built-in texture. |
 | `MuzzleFlashModel` | string | `""` | Muzzle flash model. |
 | `HitTexture` | resource | `""` | Hit marker texture. |
 | `MuzzleFlashParticle` | string | `flansmod.muzzleflash` | Muzzle flash particle type. |
@@ -901,7 +904,9 @@ Inherits `PaintableType` and `InfoType`.
 | `AllowPumpAttachments` | bool | `false` | Allows pump slot. |
 | `AllowAccessoryAttachments` | bool | `false` | Allows accessory slot. |
 | `NumGenericAttachmentSlots` | int | `0` | Number of generic attachment slots. |
-| `Shield` | `<absorb> <originX> <originY> <originZ> <sizeX> <sizeY> <sizeZ>` | none | Adds a shield hitbox. Coordinates and size are divided by `16`; absorption is `0.0..1.0`. |
+| `Shield` | `<absorb> <originX> <originY> <originZ> <sizeX> <sizeY> <sizeZ>` | none | Adds a shield hitbox. Coordinates and size are divided by `16`; absorption is `0.0..1.0`. Bullets crossing the hitbox lose that much penetrating power; other non-melee damage from the front is reduced by that fraction. Melee and blockable projectiles are handled by `ShieldBlockChance` instead. |
+| `ShieldBlockChance` | float `0.0..1.0` | `0.5` | Chance that a shield held in either hand blocks a melee hit (vanilla attacks, mob attacks and custom melee) or a projectile (vanilla projectiles such as arrows and tridents, and guns thrown with `SecondaryFunction Throw`) coming from the front half-circle; for a projectile, the front is judged from the direction it flies in. Flan's bullets and grenades are not rolled for: they meet the shield hitbox instead. A blocked hit is cancelled entirely: no damage, no knockback, and a shield-block sound. The best chance among both hands applies. |
+| `ShieldMaxBlockableMeleeDamage` | float | `10` | Melee hits stronger than this cannot be blocked. It is compared with the Flan's weapon's `MeleeDamage`, whether swung or thrown, with the attack damage attribute of any other melee attacker, and with the damage dealt by any other projectile. |
 
 ### Gun Animation Keys
 
@@ -911,7 +916,7 @@ All keys in this subsection are read by `GunAnimationConfig` from gun type files
 | --- | --- | --- |
 | `animMinigunBarrelOrigin` | vector | Minigun barrel origin. |
 | `animBarrelAttachPoint` / `animScopeAttachPoint` / `animStockAttachPoint` / `animGripAttachPoint` / `animGadgetAttachPoint` / `animSlideAttachPoint` / `animPumpAttachPoint` / `animAccessoryAttachPoint` | vector | Attachment points. |
-| `animDefaultBarrelFlashPoint` / `animMuzzleFlashPoint` | vector | Flash/muzzle points. |
+| `animDefaultBarrelFlashPoint` / `animMuzzleFlashPoint` | vector | Flash/muzzle points, in model blocks; the flash is scaled by `animFlashScale` before this translation. `animDefaultBarrelFlashPoint` is added only while no barrel attachment is fitted. |
 | `animHasFlash` / `animHasArms` / `easyArms` | bool | Flash and arm-rendering toggles. |
 | `armScale` | vector | Global arm scale. |
 | `animLeftArmPos` / `animLeftArmRot` / `animLeftArmScale` | vector | Left arm transform. |
