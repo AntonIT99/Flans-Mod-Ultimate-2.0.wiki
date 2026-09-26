@@ -186,7 +186,7 @@ when `forceDefenseAsModernArmor` is enabled.
 | `realisticRecoil` | `true` or `false` | `false` | Enables the alternate recoil behavior. |
 | `enableSightDownwardMovement` | `true` or `false` | `true` | Allows the sight to move downward after shooting. |
 | `playerAimPose` | `"FREE_CHOICE"`, `"ENFORCED"` or `"DYNAMIC"` | `"FREE_CHOICE"` | How players hold guns. `FREE_CHOICE` lets each player pick with their own `aimPose` client setting; the other two apply to every player. See [Aim Pose](#aim-pose). |
-| `entityAimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"ENFORCED"` | How humanoid mobs, such as apocalypse survivors, hold guns. Mobs cannot aim, so in `DYNAMIC` only firing raises a gun. |
+| `entityAimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"DYNAMIC"` | How humanoid mobs, such as apocalypse survivors, hold guns. Mobs cannot aim, so in `DYNAMIC` only firing raises a gun. |
 
 For broad balancing, start with global multipliers. For per-weapon tuning, use the
 [Category System](Category-System.md) or edit the weapon's content-pack file.
@@ -620,7 +620,7 @@ settings decide for them.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `enableArms` | `true` or `false` | `true` | Renders player arms with guns. |
-| `aimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"ENFORCED"` | How your arms hold a gun, as other players see you. Also on the quick options screen, and switched while playing with the **Toggle Aim Pose** key (default **N**). A server whose `playerAimPose` is not `FREE_CHOICE` overrides it. See [Aim Pose](#aim-pose). |
+| `aimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"DYNAMIC"` | How your arms hold a gun, as other players see you. Also on the quick options screen, and switched while playing with the **Toggle Aim Pose** key (default **N**). A server whose `playerAimPose` is not `FREE_CHOICE` overrides it. See [Aim Pose](#aim-pose). |
 | `enableGunAnimationsInThirdPerson` | `true` or `false` | `true` | Shows reload, melee, and other gun animations in third person, including on other players. |
 | `enableWeaponSprintStance` | `true` or `false` | `true` | Lowers weapons while sprinting. |
 | `enableRandomSprintStance` | `true` or `false` | `false` | Generates a unique sprint stance per weapon using the weapon name as a seed. |
@@ -631,14 +631,14 @@ Players and humanoid mobs hold guns and shields with each arm posed on its own:
 
 | Held | Arms |
 | --- | --- |
+| A shield | The shield arm is always raised on its own, whatever the other hand holds and whichever pose applies. |
 | A gun, other hand empty | The gun arm is raised and the free arm reaches across to support it, as with a bow. |
-| A shield, other hand empty | Only the shield arm is raised. |
-| A gun or shield in each hand | Both arms aim straight ahead. |
-| A gun and any other item | Only the gun arm is raised. |
+| A gun in each hand | Both arms aim straight ahead. |
+| A gun and any other item, a shield included | Only the gun arm is raised. |
 
-`ENFORCED` keeps every held gun raised this way. `DYNAMIC` lowers a gun until it is fired
-or aimed through the sights, and keeps it up for a second after the last shot; a shield
-always stays raised. When only one of two guns is active, only its own arm comes up.
+`ENFORCED` keeps every held gun raised this way. `DYNAMIC`, the default, lowers a gun until
+it is fired or aimed through the sights, and keeps it up for a second after the last shot.
+When only one of two guns is active, only its own arm comes up.
 
 Your choice is sent to the server, which relays it to every player who can see you, so
 they see your arms the way you chose. The server's hit detection follows the same pose,
