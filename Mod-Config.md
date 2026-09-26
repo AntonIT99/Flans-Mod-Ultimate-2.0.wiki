@@ -165,6 +165,8 @@ Values above `1.0` increase damage. Values below `1.0` reduce damage.
 | `defaultArmorDurability` | Integer | `500` | Durability used when `breakableArmor = 1`. |
 | `defaultArmorEnchantability` | Integer | `0` | Default enchantability for armor. `0` means not enchantable. Higher values give better enchantment rolls. |
 | `forceDefenseAsModernArmor` | `true` or `false` | `false` | Makes `Defence` / `Defense` in armor content files behave like modern Minecraft armor points instead of the legacy ratio-based armor system. |
+| `ambientMobArmorSpawnRate` | Integer `0`-`100` | `20` | Percentage chance for naturally spawning zombies and skeletons to wear armor from loaded content packs or team outfits. `0` disables it. |
+| `ambientMobArmorDrops` | `true` or `false` | `true` | Makes mobs spawned wearing Flan's armor always drop that armor, undamaged, on death. |
 
 `DamageReduction` and `OtherDefence` / `OtherDefense` keep their legacy behavior even
 when `forceDefenseAsModernArmor` is enabled.
