@@ -51,6 +51,13 @@ the vector drawn from it shows a direction and is two blocks long.
 Cyan, orange, green and yellow markers show where projectiles are really spawned.
 They follow the turret, the barrel pitch and each gunner's aim.
 
+A turret shoot point pitches round the rotation point of the `barrelModel` section
+it is built on, as the renderer draws that section, so a machine gun modelled on
+the turret roof tilts in place instead of swinging round the main gun's trunnion.
+A point more than 3 model pixels from every barrel section pitches round the main
+gun's pivot. The server receives these pivots with the driver's input, since only
+the driver's client has the model.
+
 ### White markers: measured muzzles
 
 A white dot is where the muzzle is according to the model's geometry, rather than
@@ -72,7 +79,9 @@ Limits of the measurement:
 - Barrel recoil is not included, so the white dot can sit slightly ahead of the
   barrel for a moment after a shot.
 - A passenger gun is assumed to turn around a single pivot. If its parts use
-  different pivots, the white dot drifts off the barrel as the gun aims.
+  different pivots, the white dot drifts off the barrel as the gun aims. The
+  green `GunOrigin` dot turns round that same pivot, so once the two coincide at
+  rest they stay together.
 - Aircraft measurements have not been checked as thoroughly as ground vehicles.
 
 ## AA guns and sentries
@@ -81,7 +90,13 @@ Limits of the measurement:
 | --- | --- | --- | --- |
 | Red | ✓ | ✓ (orange-red) | The barrel that fires next, with the firing direction |
 | Yellow | ✓ | ✓ | The other barrels |
+| Magenta | ✓ | ✓ | Where each type-file `Barrel` line puts the round; drawn once the model's muzzles are what fires |
 | Blue | ✓ | ✓ (up) | Gunner seat (not drawn for sentries) |
+
+Once a client has reported the loaded model, the gun fires from the model's
+muzzles, so the red and yellow markers sit on the barrels. The `Barrel` lines only
+fire before that, for example on a dedicated server before anyone has looked at
+the gun. `/flandebug shootpoint list` and `apply` compare and correct them.
 
 ## Shots and impacts
 

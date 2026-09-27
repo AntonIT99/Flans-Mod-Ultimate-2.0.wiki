@@ -1214,7 +1214,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `NumPassengers` / `Passengers` | int | number of `Passenger` lines | Declared passenger count. The highest passenger id can increase it. |
 | `Passenger` | `<id> <x> <y> <z> <part> [minYaw maxYaw minPitch maxPitch [gunType gunName]]`, repeatable | none | Defines a passenger or gunner seat. |
 | `DriverGunOrigin` | vector | driver position | Driver gun firing origin. |
-| `GunOrigin` | `<seatId> <x> <y> <z>`, repeatable | seat position | Passenger-gun firing origin. The round leaves `1.35` blocks above this point, the legacy mounted-gunner offset, so the authored value sits below the muzzle it produces. Positions are divided by `16`. |
+| `GunOrigin` | `<seatId> <x> <y> <z>`, repeatable | seat position | Passenger-gun firing origin. The round leaves `1.35` blocks above this point, the legacy mounted-gunner offset, so the authored value sits below the muzzle it produces. Author the muzzle with the gun at rest: when the seat's registered gun model has a pivot, the origin turns round that pivot as the gun aims. Positions are divided by `16`. |
 | `RotatedDriverOffset` | vector | `0 0 0` | Driver offset in the rotating seat frame. |
 | `RotatedPassengerOffset` | `<seatId> <x> <y> <z>`, repeatable | `0 0 0` | Passenger rotating-frame offset. |
 | `DriverAimSpeed` | vector | `2 2 0` | Driver yaw/pitch aiming speed. |

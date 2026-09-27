@@ -724,6 +724,13 @@ confirmation and paste-ready line use that name. The firing path lifts
 `GunOrigin` by the legacy mounted-gunner offset of 1.35 blocks; measured values
 reported by `list` already account for it.
 
+`GunOrigin` is the muzzle with the gun in its rest pose. When the model's pivot for
+that gun is known, the round's origin is turned round the pivot with the gun as it
+aims, so a `GunOrigin` on the barrel tip stays on it at every aim. `list` prints
+the pivot as `gun pivot`, in the same units; a `GunOrigin` placed on the pivot fires
+from one fixed point. On a dedicated server the pivot comes from the gunner's own
+client, and until one has reported it the origin stays fixed, as in legacy Flan's.
+
 ### `/flandebug shootpoint nudge seat <seat> <dx> <dy> <dz>`
 
 **Permission:** Operator; **executor:** Player
@@ -737,6 +744,33 @@ As above, relative to the passenger gun's current `GunOrigin`.
 Appends a new shoot point to that weapon bank, for a definition that declares none
 to move. `part` is a driveable part short name such as `turret` or `leftWing`, and
 defaults to `core`.
+
+### `/flandebug shootpoint apply`
+
+**Permission:** Operator; **executor:** Player
+
+Moves every point that `list` can measure onto its measured value in one step, so
+the suggestions can be tried in game and undone with `reset`. Each passenger gun
+with a measured muzzle takes it as its `GunOrigin`. The measured barrel is applied
+only when the primary bank has exactly one point and it is not an `AddGun`: only one
+barrel is measured, so applying it anywhere else would pull a coaxial or a twin
+barrel onto the main gun's muzzle. The secondary bank is never changed. Skipped
+points are listed, and each moved point prints its paste-ready type-file line.
+
+### AA guns and sentries
+
+`list`, `apply` and `reset` also work on an AA gun or sentry you ride, hold as an
+item, or look at from within 8 blocks, as long as you are not also in or holding a
+driveable. `list` shows each `Barrel` line beside the model's measured muzzle,
+converted into a `Barrel` line, and `apply` writes those in. `Barrel` lines are
+whole pixels, so applied values are rounded.
+
+The model's muzzles already fire once a client has reported them, so the `Barrel`
+lines are only the fallback, shown by the magenta markers in
+[Debug Rendering](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Debug-Rendering#aa-guns-and-sentries).
+The suggested line matches the model with the gun level. Legacy barrels pitch
+around the gun's base rather than the barrel's pivot, so the two separate as the
+gun elevates.
 
 ### `/flandebug shootpoint reset`
 
