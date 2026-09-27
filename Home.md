@@ -3,6 +3,7 @@ Updated for version beta-6.
 ## Pages
 
 - [Commands](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands): complete in-game command syntax for ammo, particles, teams gameplay, shoot point debugging, and server administration.
+- [Debug Rendering](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Debug-Rendering): what each coloured dot, vector and hitbox outline drawn in debug mode (F10) means, for driveables, AA guns, shots, impacts and melee.
 - [Packs Manager](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Packs-Manager): how the optional companion mod distributes and extracts bundled content packs, where files are installed, and how backups work.
 - [Mod Config](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config): user-facing guide to the generated TOML and properties files for gameplay, client options, content loading, and common setup choices.
 - [Encrypted Optional Content](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Encrypted-Optional-Content): authoring and packaging optional encrypted translation and texture replacements.
@@ -16,3 +17,4 @@ Updated for version beta-6.
 - [Penetration System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Penetration-System): the abstract penetrating-power budget, kinetic derivation from mass and muzzle velocity, what spends it, player armour resistance, and which parts are gated by config.
 - [Fire Rate and Reloading](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Fire-Rate-and-Reloading): how cadence and reload time resolve for guns, AA guns and driveable weapon banks, sub-tick rates, magazines and `ReloadRounds`, and which round a vehicle has chambered.
 - [Apocalypse](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Apocalypse): the wasteland dimension, its biomes and generation, the AI-chip trigger and what it costs you, the things that live there, and the full config reference.
+- [API](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/API): the public `com.flansmodultimate.api` package for other mods: looking up content-pack definitions, driveable geometry, and client model previews.

@@ -528,7 +528,7 @@ Inherits `PaintableType` and `InfoType`.
 | `SecondaryFireMode` | fire mode | `SEMIAUTO` | Secondary fire mode. |
 | `SecondaryShootSound` | sound | `~` | Secondary shoot sound. |
 | `SecondaryReloadSound` | sound | `~` | Secondary reload sound. |
-| `ModeSwitchSound` | sound | `~` | Sound played when toggling modes. |
+| `ModeSwitchSound` | sound | `~` | Sound played when toggling the grip's secondary fire on or off. |
 
 ### Scope
 
@@ -797,7 +797,9 @@ Inherits `PaintableType` and `InfoType`.
 | `MinigunStartSpeed` | float | `15.0` | Spin speed needed before minigun fires. |
 | `CanShootUnderwater` | bool | `true` | Allows firing underwater. |
 | `CanSetPosition` | bool | `false` | Allows setting guided/launcher target position. |
-| `OneHanded` | bool | `false` | Allows one-handed/dual-wield behavior. |
+| `OneHanded` | bool | `true` | Allows one-handed/dual-wield behavior. |
+| `ForceAimPose` | bool | `false` | Keeps this gun's holding arm raised in the aiming pose even when the holder uses dynamic aiming. Applies to players and humanoid mobs; the other hand follows its normal pose rules. |
+| `MirrorInLeftHand` | bool | `false` | Mirrors the custom gun model across its side axis in first- and third-person left-hand views. Right-hand, inventory, and dropped-item views are unchanged. |
 | `UsableByPlayers` | bool | `true` | Allows player use. |
 | `UsableByMechas` | bool | `true` | Allows mecha use. |
 | `ItemUseAction` | enum | `BOW` | Minecraft `UseAnim` value. |
@@ -824,7 +826,7 @@ Inherits `PaintableType` and `InfoType`.
 | `UseCustomMeleeWhenShoot` | bool | `false` | Makes shooting use custom melee behavior. |
 | `UseCustomMelee` | optional bool | `false` | Enables custom melee. A key with no value counts as true. |
 | `PrimaryFunction` | enum | inferred, usually `SHOOT` | `shoot`, `fire`, `zoom`, `melee`, `custommelee`, `custom_melee`; otherwise defaults to `ADS_ZOOM`. `throw` is refused here with a content warning and falls back to `SHOOT`. |
-| `SecondaryFunction` | enum | inferred, usually `ADS_ZOOM` | Same accepted values as `PrimaryFunction`, plus `throw`: holding the use button raises the weapon with the vanilla spear pose and releasing it after `ThrowChargeTime` throws the item itself, trident-style. The thrown item keeps its NBT, sticks where it lands and can be picked up again (it despawns after 5 minutes, like a dropped item; creative throws are not consumed and cannot be picked up). Its speed is the gun's `MuzzleVelocity` / `BulletSpeed`, its spread the gun's `Dispersion` / `Accuracy` including movement modifiers, and `RoundsPerMin` / `ShootDelay` becomes an item cooldown after each throw. `ShootSound` replaces the vanilla trident throw sound. In flight it is drawn with the item's flat icon, tip first, sized by `ModelScale`. |
+| `SecondaryFunction` | enum | inferred, usually `ADS_ZOOM` | Same accepted values as `PrimaryFunction`, plus `throw`: holding the use button draws the throwing arm back over the shoulder, like the vanilla spear pose, while the other arm keeps the pose it had (a shield stays raised, and a free arm that supported the raised weapon keeps pointing ahead), and releasing it after `ThrowChargeTime` throws the item itself, trident-style. The thrown item keeps its NBT, sticks where it lands and can be picked up again (it despawns after 5 minutes, like a dropped item; creative throws are not consumed and cannot be picked up). Its speed is the gun's `MuzzleVelocity` / `BulletSpeed`, its spread the gun's `Dispersion` / `Accuracy` including movement modifiers, and `RoundsPerMin` / `ShootDelay` becomes an item cooldown after each throw. `ShootSound` replaces the vanilla trident throw sound. In flight it is drawn with the item's flat icon, tip first, sized by `ModelScale`. |
 | `ThrowMass` | float, grams | `0` | With `SecondaryFunction Throw`: a positive mass derives the hit damage kinetically from the mass and the throw speed, with the same formula as ammunition `Mass`; otherwise the gun's `Damage` is dealt. The result is rounded to the nearest half point. Hits use the shootable damage type, so armour `BulletDefence` applies. |
 | `ThrowChargeTime` | int, ticks | `10` | With `SecondaryFunction Throw`: how long the throw must be held before releasing it throws. Negative values become `0`. |
 
@@ -860,6 +862,7 @@ Inherits `PaintableType` and `InfoType`.
 | `EmptyReloadSound` | sound | `~` | Empty reload sound. |
 | `EmptyClickSound` | sound | `~` | One-shot empty click sound. |
 | `EmptyClickSoundRepeated` | sound | `~` | Repeated empty click sound. |
+| `ModeSwitchSound` | sound | `switchfiringmode` | Sound played when the fire mode is cycled (fire mode key). Use `None` or leave the value empty to disable it. |
 | `IdleSound` | sound | `~` | Idle/held sound. |
 | `MeleeSound` | sound | `~` | Melee swing sound. |
 | `WarmupSound` | string | `~` | Loop warmup sound. |
@@ -1221,7 +1224,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `PassengerLegacyAiming` / `PassengerYawBeforePitch` / `PassengerLatePitch` / `PassengerTraverseSounds` | `<seatId> <bool>`, repeatable | `false` / `false` / `true` / `false` | Per-passenger aiming and traverse behavior. |
 | `PassengerYawSound` / `PassengerPitchSound` | `<seatId> <sound>`, repeatable | none | Per-seat traverse sounds. |
 | `PassengerYawSoundLength` / `PassengerPitchSoundLength` | `<seatId> <ticks>`, repeatable | `0` | Per-seat traverse sound lengths. |
-| `Wheel` / `WheelPosition` | `<index> <x> <y> <z> [part]`, repeatable | none | Wheel anchor. Part defaults to `coreWheel`. |
+| `Wheel` / `WheelPosition` | `<index> <x> <y> <z> [part]`, repeatable | none | Wheel anchor. Part defaults to `coreWheel`. As in 1.7.10, `ModelScale` scales the anchors' horizontal spacing but not their height, so a driveable rests at the same height at any scale. |
 
 ### Parts, Recipes, And Collision
 

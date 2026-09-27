@@ -1,0 +1,127 @@
+Updated for version beta-6.
+
+Debug mode draws coloured dots, vectors and boxes in the world so that content-pack
+authors can see where the mod thinks muzzles, seats, hitboxes and bullet impacts
+are. This page lists every marker and what its colour means.
+
+## Contents
+
+- [Turning it on](#turning-it-on)
+- [Driveables](#driveables)
+- [AA guns and sentries](#aa-guns-and-sentries)
+- [Shots and impacts](#shots-and-impacts)
+- [Melee](#melee)
+- [Hitboxes](#hitboxes)
+- [Driveable HUD readout](#driveable-hud-readout)
+
+## Turning it on
+
+Press **F10** (default) to toggle debug mode. The toggle needs operator permission,
+the same as the [`/flandebug`](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands#shoot-point-debugging)
+commands. Markers are drawn through blocks and other geometry, so a point hidden
+inside a hull is still visible.
+
+Markers come in two lifetimes:
+
+- **Live markers** (driveables, AA guns) are redrawn every tick and follow the
+  entity as it moves, turns and aims.
+- **Event markers** (shots, impacts, melee, the shooter's eye) are left where the
+  event happened and fade after about 50 seconds (10 seconds for melee swings), so
+  you can walk around a burst of fire and inspect it.
+
+Shot, impact and melee markers are produced by the hit simulation. In singleplayer
+you see all of them; on a dedicated server you only see those your own client
+simulates.
+
+## Driveables
+
+Every vehicle, plane and mecha in view shows these markers. A dot marks a point;
+the vector drawn from it shows a direction and is two blocks long.
+
+| Colour | Dot | Vector | Meaning |
+| --- | --- | --- | --- |
+| Cyan | ✓ | ✓ | Primary shoot point as authored in the type file, with the direction the primary weapon fires in |
+| Orange | ✓ | ✓ | Secondary shoot point as authored, with its firing direction |
+| Green | ✓ | ✓ | Passenger gun `GunOrigin` as authored, with the direction that gun fires in |
+| Yellow | ✓ | ✓ | A shoot point or `GunOrigin` moved with `/flandebug shootpoint` (replaces the colour above) |
+| White | ✓ | | A muzzle measured from the loaded model |
+| Blue | ✓ | ✓ (up) | Driver seat |
+| Magenta | ✓ | ✓ (up) | Passenger seats |
+
+Cyan, orange, green and yellow markers show where projectiles are really spawned.
+They follow the turret, the barrel pitch and each gunner's aim.
+
+### White markers: measured muzzles
+
+A white dot is where the muzzle is according to the model's geometry, rather than
+the type file. The mod finds the forward face of the vehicle's main barrel and of
+every registered passenger gun, then applies the same scaling (`ModelScale`, the
+vehicle gun scale, turret scale) and rotations the renderer uses. White dots
+therefore follow the turret and each passenger gun's aim as well.
+
+When a white dot and the coloured dot beside it do not coincide, the definition's
+shoot point is off by the gap between them. `/flandebug shootpoint list` prints
+that gap as numbers, together with a ready-to-paste type-file line. See
+[Shoot Point Debugging](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands#shoot-point-debugging).
+
+Limits of the measurement:
+
+- It finds the part of the barrel geometry that reaches furthest forward. A model
+  with something built in front of the muzzle, such as an aerial or a bulldozer
+  blade in the barrel group, will be measured wrongly.
+- Barrel recoil is not included, so the white dot can sit slightly ahead of the
+  barrel for a moment after a shot.
+- A passenger gun is assumed to turn around a single pivot. If its parts use
+  different pivots, the white dot drifts off the barrel as the gun aims.
+- Aircraft measurements have not been checked as thoroughly as ground vehicles.
+
+## AA guns and sentries
+
+| Colour | Dot | Vector | Meaning |
+| --- | --- | --- | --- |
+| Red | ✓ | ✓ (orange-red) | The barrel that fires next, with the firing direction |
+| Yellow | ✓ | ✓ | The other barrels |
+| Blue | ✓ | ✓ (up) | Gunner seat (not drawn for sentries) |
+
+## Shots and impacts
+
+| Colour | Marker | Meaning |
+| --- | --- | --- |
+| White | Dot | Eye position of a player firing a hand-held gun, left at every shot |
+| White | Vector | A projectile's movement during one tick, drawn from its position |
+| Blue | Dot | Projectile hit a driveable |
+| Red | Dot | Projectile hit a player |
+| Yellow | Dot | Projectile hit another entity |
+| Green | Dot | Projectile hit a block |
+
+Instant-hit (hitscan) shots draw their whole path at once instead:
+
+| Colour | Marker | Meaning |
+| --- | --- | --- |
+| Yellow to white | Vectors | Path segments between successive hits, yellow at the muzzle turning white towards the last hit |
+| White | Dot | Entity hit along the path |
+| Magenta | Dot | Block hit along the path |
+
+A sequence of projectile vectors gives the flight path; following it shows drop,
+drift and where penetration stopped.
+
+## Melee
+
+| Colour | Marker | Meaning |
+| --- | --- | --- |
+| Red | Vector | Movement of each melee point during the swing |
+| Red | Dot | Where the swing hit a player or entity |
+
+## Hitboxes
+
+Debug mode also outlines hitboxes:
+
+- **Driveable parts:** yellow while projectiles can hit the part, red once
+  projectiles pass through it.
+- **Players:** red head, orange body, yellow arms, green legs, blue held items.
+  Your own hitboxes are hidden in first person.
+
+## Driveable HUD readout
+
+While you ride a driveable in debug mode, the HUD adds its entity id and short
+name, world position, yaw/pitch/roll and turret yaw/pitch.

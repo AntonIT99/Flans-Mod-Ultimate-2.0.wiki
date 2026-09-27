@@ -634,9 +634,11 @@ permission, the same as the commands.
 | Green | Authored passenger `GunOrigin` |
 | Yellow | A point one of these commands has moved |
 | White | A muzzle measured from the model |
+| Blue / Magenta | Driver / passenger seat |
 
 The gap between a white marker and the coloured one beside it is the correction the
-definition needs.
+definition needs. [Debug Rendering](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Debug-Rendering)
+lists every debug marker, including shot, impact and hitbox colours.
 
 ### Multiplayer
 
@@ -709,6 +711,25 @@ point that belongs to an `AddGun` keeps its gun.
 As above, but the coordinates are added to the point's current position. This is
 the form to use when walking a point onto the barrel a pixel at a time.
 
+### `/flandebug shootpoint seat <seat> <x> <y> <z>`
+
+**Permission:** Operator; **executor:** Player
+
+Moves the firing origin of a passenger gun. Seats are numbered from `1`; the
+driver's weapons use the primary and secondary shoot-point banks. The seat must
+mount a gun.
+
+Passenger weapons are authored with `GunOrigin` rather than `ShootPoint`, so the
+confirmation and paste-ready line use that name. The firing path lifts
+`GunOrigin` by the legacy mounted-gunner offset of 1.35 blocks; measured values
+reported by `list` already account for it.
+
+### `/flandebug shootpoint nudge seat <seat> <dx> <dy> <dz>`
+
+**Permission:** Operator; **executor:** Player
+
+As above, relative to the passenger gun's current `GunOrigin`.
+
 ### `/flandebug shootpoint add <primary|secondary> <x> <y> <z> [part]`
 
 **Permission:** Operator; **executor:** Player
@@ -728,18 +749,13 @@ file authors.
 
 **Permission:** Operator; **executor:** Player
 
-Moves one passenger seat's `GunOrigin`. Seats are numbered from `1`; the driver's
-weapons are shoot points, not gun origins. The seat must mount a gun.
-
-Note that `GunOrigin` is not the muzzle: the firing path lifts it by the legacy
-mounted-gunner offset of 1.35 blocks before spawning the round. The measured value
-`list` reports already accounts for that, so the shot leaves the measured barrel tip.
+Compatibility alias for `/flandebug shootpoint seat <seat> <x> <y> <z>`.
 
 ### `/flandebug gunorigin nudge <seat> <dx> <dy> <dz>`
 
 **Permission:** Operator; **executor:** Player
 
-As above, relative to the seat's current `GunOrigin`.
+Compatibility alias for `/flandebug shootpoint nudge seat <seat> <dx> <dy> <dz>`.
 
 ### `/flandebug barrelposition <x> <y> <z>`
 
@@ -764,6 +780,56 @@ fire a round to confirm the tracer leaves the muzzle, then take the
 `ShootPointPrimary` line from the final `list` and replace the vehicle's
 `BarrelPosition` with it. Run `/flandebug shootpoint reset` afterwards, or restart,
 so the loaded type stops differing from its file.
+
+## Vehicle Collision Bypass
+
+### `/flandebug vehiclecollision [true|false]`
+
+**Permission:** Operator; **executor:** Player
+
+Temporarily turns vehicle collision off or on for the executing player. The
+argument is the collision state: `false` lets the player pass completely through
+driveable collision hulls, and `true` makes the hulls solid for them again. With no
+argument, the command toggles the current state.
+
+The bypass affects only physical contact with driveables. Their shaped hulls no
+longer stop, carry, separate, push, squash, or deal collision damage to that player.
+Blocks and ordinary entities remain solid, and vehicle interaction and projectile
+hits are unchanged. The state follows the player through respawns and dimension
+changes, but is cleared on disconnect or server restart.
+
+### `/flandebug vehiclecollision player <targets> [true|false]`
+
+**Permission:** Operator; **executor:** Any
+
+As above, for the selected players. Without a state, each target is toggled
+individually, so a selector covering players in different states flips each of
+them. Targets other than the executor are told their new state.
+
+### `/flandebug vehiclecollision all [true|false]`
+
+**Permission:** Operator; **executor:** Any
+
+Turns vehicle collision off or on for every entity. With `false`, players, mobs,
+dropped items and other loose entities all pass through driveable hulls; `true`
+restores it. Vehicles still collide with each other, since that contact is not
+resolved through hulls. Without a state, the command toggles the current setting.
+
+This is a separate switch from the per-player setting: while `all` is `false`,
+every player passes through hulls whatever their own setting, and setting it back
+to `true` restores each player's own setting. It is cleared on server restart, and
+players who join while it is `false` receive it.
+
+Examples:
+
+```text
+/flandebug vehiclecollision
+/flandebug vehiclecollision false
+/flandebug vehiclecollision player Steve false
+/flandebug vehiclecollision player @a true
+/flandebug vehiclecollision all
+/flandebug vehiclecollision all false
+```
 
 ## Flan Entity Administration
 
