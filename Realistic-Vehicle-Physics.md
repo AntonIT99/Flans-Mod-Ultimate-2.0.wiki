@@ -281,6 +281,16 @@ weights; AA guns need only a valid `RealMassKg` and receive one derived health
 pool. It does not activate real-world movement and is documented on
 [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage).
 
+### Crew-pushed guns
+
+`PushSpeedKmh` gives a ground `VehicleType` a walking-speed movement mode for
+wheeled emplacements. A positive value sets its full-throttle forward speed in
+km/h, independent of engine power, fuel, and the realistic speed scale. It takes
+precedence over both a complete real-world propulsion profile and legacy
+`MaxThrottle`. `MaxNegativeThrottle` still gates reversing; steering uses
+`TurnLeftSpeed` and `TurnRightSpeed`. The built-in anti-tank-gun category sets
+these controls and a 4 km/h push speed for PaK 40 and similar guns.
+
 ### Resulting Modes
 
 | Mode | Meaning |

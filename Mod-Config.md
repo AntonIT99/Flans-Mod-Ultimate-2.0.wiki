@@ -64,6 +64,10 @@ exception: they change the value while dragged and write the file once the scree
 closes, so a drag does not rewrite the config a hundred times. Switching uncensored
 content on or off reloads client resources, exactly as editing the file would.
 
+The driveable HUD shows speed in km/h by default. Plane vertical speed has a
+separate `driveableVerticalSpeedUnit` setting and defaults to m/s; both units can
+be changed independently in the client options or TOML file.
+
 ### Common settings
 
 Who owns them depends on where you are:

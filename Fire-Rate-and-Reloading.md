@@ -148,6 +148,24 @@ without one falls back only to that bank's `ReloadSoundPrimary` /
 the main gun, so a machine gun never sounds like a shell being loaded. Only the
 restocked bank reloads; loading shells or a passenger's belt leaves a gun bank alone.
 
+## Driveable Muzzle Flashes
+
+`FlashModel DefaultFlash` enables the three-frame default muzzle flash on a
+driveable. Successful shots from primary and secondary gun or shell banks flash
+at the specific shoot point and barrel that fired. Passenger guns flash at their
+`GunOrigin` barrel. Flashes follow the live muzzle and aim as the driveable moves
+or turns.
+
+A mounted gun's `FlashModel` and `FlashTexture` replace the default flash for that
+point. Its `MuzzleFlashModel` is used when it has no `FlashModel`. Its
+`ShowMuzzleFlashParticle`, `MuzzleFlashParticle`, and `MuzzleFlashParticleSize`
+settings also apply at that muzzle. Existing `ShootParticlesPrimary` and
+`ShootParticlesSecondary` effects continue to spawn separately.
+
+The WW2 Tiger I (`WW2_Vehicle_TigerI_1A`) includes the setting as an example.
+A deployable gun uses its gun definition's `FlashModel` in the same way; the
+WW2 MG42 Zweibein (`WW2_MG_MG42ZB_1A`) also selects `DefaultFlash`.
+
 ## Banks Firing Shells, Bombs And Missiles
 
 A bank firing the vehicle's own ordnance has no gun to defer to. Its **cadence**

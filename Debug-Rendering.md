@@ -9,6 +9,7 @@ are. This page lists every marker and what its colour means.
 - [Turning it on](#turning-it-on)
 - [Driveables](#driveables)
 - [AA guns and sentries](#aa-guns-and-sentries)
+- [Deployed guns](#deployed-guns)
 - [Shots and impacts](#shots-and-impacts)
 - [Melee](#melee)
 - [Hitboxes](#hitboxes)
@@ -66,6 +67,11 @@ every registered passenger gun, then applies the same scaling (`ModelScale`, the
 vehicle gun scale, turret scale) and rotations the renderer uses. White dots
 therefore follow the turret and each passenger gun's aim as well.
 
+A twin or quad mount gets a white dot on every barrel it draws, and fires from each
+of them in turn, so its cyan or green marker is drawn once per barrel too, spread
+round the authored point. See
+[Twin and quad mounts](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands#twin-and-quad-mounts).
+
 When a white dot and the coloured dot beside it do not coincide, the definition's
 shoot point is off by the gap between them. `/flandebug shootpoint list` prints
 that gap as numbers, together with a ready-to-paste type-file line. See
@@ -90,13 +96,26 @@ Limits of the measurement:
 | --- | --- | --- | --- |
 | Red | ✓ | ✓ (orange-red) | The barrel that fires next, with the firing direction |
 | Yellow | ✓ | ✓ | The other barrels |
-| Magenta | ✓ | ✓ | Where each type-file `Barrel` line puts the round; drawn once the model's muzzles are what fires |
-| Blue | ✓ | ✓ (up) | Gunner seat (not drawn for sentries) |
+| Magenta | ✓ | ✓ | Where each type-file `Barrel` line puts the round, elevated round the model's barrel pivot; drawn once the model's muzzles are what fires, and on the red or yellow marker at every elevation when the line is correct |
+| Blue | ✓ | ✓ (up) | Gunner seat, where a seated gunner's hips rest, 0.5 blocks above their feet as for driveable seats (not drawn for sentries) |
 
 Once a client has reported the loaded model, the gun fires from the model's
-muzzles, so the red and yellow markers sit on the barrels. The `Barrel` lines only
+muzzles, so the red and yellow markers sit on the barrels: each is the centre of
+its barrel's front face, measured on the model as drawn. The `Barrel` lines only
 fire before that, for example on a dedicated server before anyone has looked at
 the gun. `/flandebug shootpoint list` and `apply` compare and correct them.
+
+## Deployed guns
+
+| Colour | Dot | Meaning |
+| --- | --- | --- |
+| White | ✓ | Muzzle measured from the loaded deployed-gun model |
+
+The white dot follows the gun's yaw and pitch. It marks the front face of the
+barrel geometry as drawn, with `ModelScale` applied, and is where projectiles
+start when the model can be measured. `PivotHeight` remains the fallback for a
+model that cannot be loaded or measured. A sight or other part protruding past
+the barrel may cause the measurement to land ahead of the actual muzzle.
 
 ## Shots and impacts
 
@@ -133,6 +152,8 @@ Debug mode also outlines hitboxes:
 
 - **Driveable parts:** yellow while projectiles can hit the part, red once
   projectiles pass through it.
+- **AA guns:** a yellow wireframe outlines the single collision box. It follows
+  gun yaw and shows the shape used for hits, walking into it, and standing on it.
 - **Players:** red head, orange body, yellow arms, green legs, blue held items.
   Your own hitboxes are hidden in first person.
 

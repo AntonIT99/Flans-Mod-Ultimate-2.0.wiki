@@ -60,7 +60,7 @@ SeatOpticsCamera 1 16 32 0
 
 | Parameter and aliases | Arguments and behavior |
 | --- | --- |
-| `OpticsModeSeat` / `SeatOpticsMode` | `<seat> <bool>`: enables a toggled optics mode, sets scope support, and disables automatic overlay when true. |
+| `OpticsModeSeat` / `SeatOpticsMode` | `<seat> <bool>`: enables a toggled optics mode and scope support. |
 | `PilotOptics` / `DriverOptics` / `GunnerOptic` | `<bool>`: same mode for seat 0, including aircraft. |
 | `SeatOpticsCamera` / `OpticsCameraSeat` | `<seat> <x y z>`: enable a camera anchor in model pixels. |
 | `PilotOpticsCamera` / `DriverOpticsCamera` / `GunnerOpticCamera` | `<x y z>`: camera anchor for seat 0. |
@@ -68,13 +68,13 @@ SeatOpticsCamera 1 16 32 0
 | `SeatHasScope` / `PassengerHasScope` | `<seat> <bool>`: scope availability. |
 | `SeatAutoScope` / `PassengerAutoScope` | `<seat> <bool>`: always use the scope while occupied; the occupant cannot lower it. |
 | `SeatNightSight` / `PassengerNightSight` | `<seat> <bool>`: optical night vision. |
-| `SeatGunsight` / `PassengerGunsights` | `<seat> <texture...>`: overlays; also enables scope support and automatic overlay unless optics mode is already enabled. |
+| `SeatGunsight` / `PassengerGunsights` | `<seat> <texture...>`: overlays; also enables scope support. The occupant starts unscoped. |
 | `SeatGunsightZoom` / `SeatGunsightZooms` / `PassengerGunsightZoom` | `<seat> <float...>`: per-sight magnification. |
 | `SeatThermalGuis` / `SeatThermalGUIs` / `PassengerThermalGuis` | `<seat> <index...>`: one-based thermal channels; enables scope support. |
 | `heliGUI` / `HeliGUI` / `PassengerGunsight` | `<texture>`: shared fallback passenger overlay (singular `PassengerGunsight` is distinct from plural `PassengerGunsights`). |
-| `heliGuiSeat` / `SeatOverlay` | `<seat> <bool>`: automatic passenger overlay, opened on entry. |
+| `heliGuiSeat` / `SeatOverlay` | `<seat> <bool>`: enables the passenger overlay; the occupant opens it with Toggle Vehicle Scope. |
 
-Passenger sight count follows the longest overlay/zoom list or highest thermal index. Missing overlay or zoom entries reuse the last configured entry. A single thermal channel can be toggled between thermal and TV with the cycle key. A seat with an automatic overlay (`SeatOverlay`, or `SeatGunsight` without optics mode) starts looking through its sight when a gunner sits down, and the gunner can lower and raise it with **Toggle Vehicle Scope** like the driver. Only `SeatAutoScope true` keeps the scope up until the occupant leaves the seat.
+Passenger sight count follows the longest overlay/zoom list or highest thermal index. Missing overlay or zoom entries reuse the last configured entry. A single thermal channel can be toggled between thermal and TV with the cycle key. Passenger seats start unscoped, and the gunner can raise or lower the sight with **Toggle Vehicle Scope**. `SeatAutoScope true` starts scoped and keeps the scope up until the occupant leaves the seat.
 
 The modern camera uses the project's common attachment transforms, so camera anchors follow model orientation, aircraft banking, and turret-mounted parts. Night vision is local to the optics and never adds or removes the player's potion effects. Thermal mode draws visible living entities and vehicles white against a grayscale scene; scene depth occludes heat behind terrain. It uses its own post-processing chain and releases its buffers when no longer needed or when resources reload.
 

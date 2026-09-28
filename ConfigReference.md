@@ -411,11 +411,15 @@ Inherits `InfoType`.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `NumBarrels` | int | `1` | Number of barrels, clamped to `1..16`. |
-| `Barrel` | `<id> <x> <y> <z>` | all `0` | Barrel origin for the given barrel id. |
-| `GunnerPos` | `<x> <y> <z>` | `0 0 0` | Gunner position. |
+| `Barrel` | `<id> <x> <y> <z>` | all `0` | Barrel origin for the given barrel id. The id is a whole number; the position may be fractional (1.7.10 read whole pixels only). Used until a client reports the model's measured muzzles. |
+| `GunnerPos` | `<x> <y> <z>` | `0 0 0` | Gunner eye position in model pixels; the seated gunner's feet go 1.62 blocks below it. |
+| `HitBoxSize` | float | `2.0` | Width and height, in blocks, of the AA gun's physical and targetable box. |
+| `HitBoxWidth` | float | `HitBoxSize` | Width and depth in blocks, with a minimum of `0.0625` and no upper cap. The single square box is centred on the gun, turns with gun yaw, and controls hits, walking into it, and standing on it. |
+| `HitBoxHeight` | float | `HitBoxSize` | Height in blocks, with a minimum of `0.0625` and no upper cap. The axis-aligned entity box only encloses the rotating box for broad queries. |
 | `TopViewLimit` | float | `75.0` | Upward view limit. |
 | `BottomViewLimit` | float | `0.0` | Downward view limit. |
 | `SideViewLimit` | float | `180.0` | Horizontal view limit. |
+| `TraverseSpeed` | float degrees per second | `0` (unlimited) | Caps yaw and pitch traverse per axis for mounted gunners and sentries. Mouse sensitivity still controls the input amount; this value sets the mount's maximum rate. Omitted or `0` retains legacy instant rider aiming. |
 | `FireAlternately` | bool | `false` | Fires one barrel per firing event when true. When false, every loaded barrel fires in the event. |
 | `ShareAmmo` | bool | `false` | All barrels share one ammo slot when true. |
 
@@ -810,16 +814,18 @@ Inherits `PaintableType` and `InfoType`.
 
 ### Deployable And Melee
 
+Deployable guns keep the direction chosen at placement across world reloads. Their barrel can traverse within `SideViewLimit` while operated, then returns to the placed direction when unoccupied. They move an operator who mounts from the front to a clear position behind the gun. They cannot be mounted without room there. An obstruction to either side stops the operator from moving farther around the emplacement, while the weapon can continue traversing through its normal yaw range. A configured `FlashModel` is drawn for two ticks at the deployed model's automatically measured muzzle and follows its yaw and pitch. When that muzzle can be measured, projectiles start there and first-person view height follows the model with enough clearance to see over the weapon. Unmeasurable legacy models retain normal standing eye height and use `PivotHeight` for firing. The bundled conventional machine guns use consistent envelopes: bipod guns use 30 degrees up, 10 degrees down and at most 40 degrees to either side; tripod and heavy guns use 20 degrees vertically and at most 40 degrees to either side.
+
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `Deployable` | bool | `false` | Places a deployed gun instead of normal firing. |
 | `DeployedModel` | string | `""` | Model for deployed gun. |
 | `DeployedTexture` | resource | `""` | Texture for deployed gun. |
-| `StandBackDistance` | float | `1.5` | Player distance from deployed gun. |
+| `StandBackDistance` | float | `1.5` | Player distance behind a deployed gun. The standing player follows the gun around the emplacement until an obstruction blocks further movement, and follows the ground surface, dismounting if no support is within one block below the gun. |
 | `TopViewLimit` | float | `-60.0` | Upward view limit. Positive configured values are negated. |
 | `BottomViewLimit` | float | `30.0` | Downward view limit. |
-| `SideViewLimit` | float | `45.0` | Horizontal view limit. |
-| `PivotHeight` | float | `0.375` | Deployed gun pivot height. |
+| `SideViewLimit` | float | `40.0` | Horizontal view limit, capped at 40 degrees when loaded. |
+| `PivotHeight` | float | `0.375` | Compatibility projectile origin in blocks above the gun's block position, matching its 1.7.10 meaning. A successfully measured deployed model fires from its actual muzzle instead. This value does not control the operator's standing position or eye height. |
 | `MeleeTime` | int | `1` | Delay between custom melee attacks. |
 | `AddNode` | `<x> <y> <z> <pitch> <yaw> <roll>` | none | Adds a melee path node. Position values are divided by `16`. |
 | `MeleeDamagePoint` / `MeleeDamageOffset` | `<x> <y> <z>` | none | Adds melee damage point. Values are divided by `16`. |
@@ -886,9 +892,9 @@ Inherits `PaintableType` and `InfoType`.
 | `ZoomAugment` | float | `1.0` | Variable zoom step/change. |
 | `CasingModel` | string | `""` | Casing model. |
 | `CasingTexture` | resource | `""` | Casing texture. |
-| `FlashModel` | string | `""` | Three-frame flash model drawn at the muzzle after each shot. `DefaultFlash` selects the built-in flash (Warfare 44 geometry), which needs no `FlashTexture`; its frames are centred on the origin, so `animMuzzleFlashPoint` is the muzzle position divided by the flash scale. |
+| `FlashModel` | string | `""` | Three-frame flash model drawn at the muzzle for two ticks after each shot, including on `Deployable` guns whose `DeployedModel` has measurable gun geometry. `DefaultFlash` selects the built-in flash (Warfare 44 geometry), which needs no `FlashTexture`; its frames are centred on the origin, so `animMuzzleFlashPoint` is the hand-held muzzle position divided by the flash scale. Deployable placement is measured automatically. |
 | `FlashTexture` | resource | `""` | Flash texture. Optional with `FlashModel DefaultFlash`, which defaults to the built-in texture. |
-| `MuzzleFlashModel` | string | `""` | Muzzle flash model. |
+| `MuzzleFlashModel` | string | `""` | Alternative single-frame muzzle flash model. On deployable guns it is placed at the automatically measured `DeployedModel` muzzle. |
 | `HitTexture` | resource | `""` | Hit marker texture. |
 | `MuzzleFlashParticle` | string | `flansmod.muzzleflash` | Muzzle flash particle type. |
 | `MuzzleFlashParticleSize` | float | `1.0` | Muzzle flash particle size. |
@@ -1171,7 +1177,7 @@ for controls, rendering behavior, examples, and the HUD editor.
 | `SeatHasScope` / `PassengerHasScope` | `<seat> <bool>` | `false` | Enables scope availability for a seat. |
 | `SeatAutoScope` / `PassengerAutoScope` | `<seat> <bool>` | `false` | Keeps the seat scope up while occupied; the occupant cannot lower it. |
 | `SeatNightSight` / `PassengerNightSight` | `<seat> <bool>` | `false` | Enables optical night vision for a seat. |
-| `HeliGUISeat` / `SeatOverlay` | `<seat> <bool>` | `false` | Enables the automatic passenger overlay for a seat: it opens when a gunner sits down and can be lowered with the vehicle scope key. |
+| `HeliGUISeat` / `SeatOverlay` | `<seat> <bool>` | `false` | Enables the passenger overlay for a seat; the gunner opens and closes it with the vehicle scope key. |
 | `SeatGunsight` / `PassengerGunsights` | `<seat> <texture...>` | fallback overlay | Sets ordered seat overlays and enables scope support. |
 | `SeatGunsightZoom` / `SeatGunsightZooms` / `PassengerGunsightZoom` | `<seat> <float...>` | `1` | Sets ordered per-sight magnifications. |
 | `SeatThermalGuis` / `PassengerThermalGuis` | `<seat> <index...>` | none | Marks one-based thermal channels and enables scope support. |
@@ -1247,6 +1253,7 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `AddAmmo` | ammo short name, repeatable | none | Adds explicitly accepted ammo. |
 | `UseAmmoGroup` | group name, repeatable | none | Adds all bullet members of an [ammo group](#ammo-groups). |
 | `Primary` / `Secondary` | weapon type | `NONE` | Selects the primary and secondary weapon-bank types. |
+| `FlashModel` | `DefaultFlash` | none | Enables the three-frame default flash at each fired primary or secondary gun/shell barrel and passenger-gun muzzle. |
 | `DamageMultiplierPrimary` / `DamageModifierPrimary` / `DammageModifierPrimary` | float | `1.0` | Primary damage multiplier aliases, applied in the displayed order. |
 | `DamageMultiplierSecondary` / `DamageModifierSecondary` | float | `1.0` | Secondary damage multiplier aliases. |
 | `ShootDelayPrimarySeconds` / `ShootDelaySecondarySeconds` | float seconds | unset | Highest-priority bank cadence, converted to ticks. |
@@ -1456,6 +1463,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `SquashMobs` / `FourWheelDrive` / `RotateWheels` | bool | `false` | Mob squashing, four-wheel drive, and wheel rendering behavior. |
 | `Tank` / `TankMode` | bool | `false` | Enables tank/tracked steering; `TankMode` is the later alias. |
 | `ThrottleDecay` | float, at least `0` | `0.0035` | Throttle decay per tick. |
+| `PushSpeedKmh` | float km/h, greater than `0` | unset (`0`) | Makes a crew-controlled vehicle movable at the stated walking speed without engine power or fuel. Takes precedence over realistic and legacy propulsion; reverse requires `MaxNegativeThrottle` above `0`. |
 | `Mass` | float, at least `1` | `1000` | Legacy vehicle mass. This is separate from `RealMassKg`. |
 | `UseRealisticAcceleration` | bool | `false` | Enables the legacy realistic-acceleration hint when the modern real-world profile is not active. |
 | `Gravity` / `MaxFallSpeed` / `BrakingModifier` | float | `0.175` / `0.85` / `1.0` | Falling and braking parameters; the last two are clamped to at least `0`. |

@@ -21,8 +21,14 @@ configured maximum at 100%, matching planes' default speed response (50% throttl
 allows half maximum speed). Pitch produces horizontal acceleration below the
 hover setting too; reducing throttle slows existing motion smoothly.
 Pitch still determines direction and actual speed may remain below the ceiling.
-A level
-helicopter produces no horizontal thrust and brakes residual drift over roughly
+A helicopter resting on its skids or gear cannot pitch at zero throttle; pitch
+control resumes when collective is raised or the aircraft leaves the ground.
+On landing at low throttle, its pitch and roll ease back toward the initial
+resting attitude, with the skids or gear still following the terrain. A fast
+downward ground strike uses the same crash damage and possible airframe loss as
+a plane.
+
+A level helicopter produces no horizontal thrust and brakes residual drift over roughly
 two seconds. With roll input neutral, rotor authority supplies a very slow
 self-leveling moment toward horizontal; keyboard or mouse roll input overrides
 it immediately. A complete real-world profile scales the rate from lifting-

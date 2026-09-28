@@ -3,6 +3,7 @@ Updated for version beta-6.
 ## Pages
 
 - [Commands](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands): complete in-game command syntax for ammo, particles, teams gameplay, shoot point debugging, and server administration.
+- [Entity Permissions](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Entity-Permissions): Forge permission nodes for entering, attacking, and picking up driveables and placed guns.
 - [Debug Rendering](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Debug-Rendering): what each coloured dot, vector and hitbox outline drawn in debug mode (F10) means, for driveables, AA guns, shots, impacts and melee.
 - [Packs Manager](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Packs-Manager): how the optional companion mod distributes and extracts bundled content packs, where files are installed, and how backups work.
 - [Mod Config](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config): user-facing guide to the generated TOML and properties files for gameplay, client options, content loading, and common setup choices.

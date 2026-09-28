@@ -696,6 +696,31 @@ If a measured line is missing in singleplayer for a vehicle that should have one
 look at the vehicle first: measurement reads the model the client has loaded, which
 for an item you have never placed may not be cached yet.
 
+#### Twin and quad mounts
+
+A gun whose model draws several barrels, such as a bomber's twin turret or a
+Flakvierling, fires from each barrel in turn. `list` prints them under the point or
+seat as offsets from it, in type-file pixels:
+
+```text
+  seat 3 PassengerGun3  23.0 62.9 0.0
+        fires from 2 measured barrels in turn: (0.0 0.0 4.0), (0.0 0.0 -4.0)
+```
+
+The barrels are measured while the packs load, on the server as on each client,
+for every content pack, including those in the mods folder. The authored point or
+`GunOrigin` is not moved for that: the barrels are spread round it. A point on one
+of the barrels stands for that barrel; any other point stands for the middle of
+the mount. Nothing is added to the type file, and the rate of fire, ammunition use
+and damage are unchanged: each shot just leaves from the next barrel.
+
+This applies to every seat gun with several barrels, and to the primary bank when
+all of its points stand on one spot and none is an `AddGun`. A primary bank that
+repeats the same point, as some packs do by writing `BarrelPosition` twice, still
+fires once per point per shot, as in legacy Flan's; each copy starts on a different
+barrel, so those shots leave from different tubes. A bank whose points stand apart
+was placed by its author and keeps those points.
+
 ### `/flandebug shootpoint <primary|secondary> <index> <x> <y> <z>`
 
 **Permission:** Operator; **executor:** Player
@@ -762,15 +787,17 @@ points are listed, and each moved point prints its paste-ready type-file line.
 `list`, `apply` and `reset` also work on an AA gun or sentry you ride, hold as an
 item, or look at from within 8 blocks, as long as you are not also in or holding a
 driveable. `list` shows each `Barrel` line beside the model's measured muzzle,
-converted into a `Barrel` line, and `apply` writes those in. `Barrel` lines are
-whole pixels, so applied values are rounded.
+converted into a `Barrel` line, and `apply` writes those in, kept to the
+hundredth of a pixel. The muzzle is the centre of the barrel's front face, the
+same point the red and yellow markers show.
 
 The model's muzzles already fire once a client has reported them, so the `Barrel`
 lines are only the fallback, shown by the magenta markers in
 [Debug Rendering](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Debug-Rendering#aa-guns-and-sentries).
-The suggested line matches the model with the gun level. Legacy barrels pitch
-around the gun's base rather than the barrel's pivot, so the two separate as the
-gun elevates.
+The suggested line matches the model with the gun level. Once the model is known,
+`Barrel` lines elevate around the model's barrel pivot, as its barrels do, so a
+line that matches at rest keeps matching at every elevation. Without a model (the
+fallback) there is no pivot, so they elevate around the gun's base.
 
 ### `/flandebug shootpoint reset`
 
@@ -814,6 +841,33 @@ fire a round to confirm the tracer leaves the muzzle, then take the
 `ShootPointPrimary` line from the final `list` and replace the vehicle's
 `BarrelPosition` with it. Run `/flandebug shootpoint reset` afterwards, or restart,
 so the loaded type stops differing from its file.
+
+### Writing measured points into the type files
+
+For the tracked content packs, the `shootPointSync` Gradle task does what `apply`
+does for every vehicle, plane, mecha and AA gun at once, and writes the result into
+the source `.txt` definitions:
+
+```text
+gradlew shootPointSync [-Pwrite] [-Pfilter=<text>] [-PreportFile=<path>]
+```
+
+It builds each model outside the game, measures it as `list` does, and applies the
+same rules as `apply`: the measured barrel replaces a primary bank of one plain
+point (an authored offset keeps its root and takes the difference), each measured
+seat gun sets its `GunOrigin`, and each measured AA gun barrel sets its `Barrel`
+line. A missing `GunOrigin` or `Barrel` line is added. Only the numbers change;
+spacing, comments, line endings and encoding are kept.
+
+Without `-Pwrite` nothing is written. `-Pfilter` keeps definitions whose
+`<source set>: <pack>/definitions/<folder>/<file>` name contains the text, such as
+`/aaguns/` or `44_Tiger`. The task never fails the build. What it cannot measure or
+place goes into the report, `build/reports/shootPointSync/shoot-point-sync.md` by
+default. The report opens with the values most worth checking by hand. A large
+move alone counts for little there; what ranks high are signs that the measurement
+may be wrong: a gun far from its gunner seat or on the other side of the hull, a
+muzzle on its own aim pivot, barrels measured on top of each other, a main gun that
+measures short or off centre, and points the tool had to leave alone.
 
 ## Vehicle Collision Bypass
 
@@ -874,6 +928,9 @@ Examples:
 Lists or removes spawned Flan driveables and placed guns. This includes vehicles,
 planes, mechas, AA guns, and deployed guns. Removal is an administrative cleanup:
 removed AA and deployed guns do not drop their gun or ammunition items.
+Occupied entities are skipped, including driveables with a rider in any seat.
+The command reports how many were skipped. Operators can use `remove force` to
+remove occupied entities deliberately; this dismounts their riders.
 
 Scopes:
 
@@ -905,6 +962,7 @@ Accepted forms:
 /flansmodultimate entities remove dimension <dimension> [category]
 /flansmodultimate entities list world [category]
 /flansmodultimate entities remove world [category]
+/flansmodultimate entities remove force <radius <blocks>|dimension <dimension>|world> [category]
 ```
 
 Examples:
@@ -915,6 +973,9 @@ Examples:
 
 # Remove only nearby deployed guns
 /flansmodultimate entities remove radius 50 deployed_guns
+
+# Deliberately remove nearby deployed guns even while ridden
+/flansmodultimate entities remove force radius 50 deployed_guns
 
 # List planes in the Overworld
 /flansmodultimate entities list dimension minecraft:overworld planes
