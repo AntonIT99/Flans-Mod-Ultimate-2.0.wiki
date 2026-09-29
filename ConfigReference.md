@@ -164,9 +164,10 @@ Inherited by `BulletType` and `GrenadeType`.
 | `Accuracy` / `Spread` | float | `-1.0` | Ammo-side spread value or multiplier. |
 | `Dispersion` | float degrees | unset | Alternative angular spread input. Converted internally. |
 | `FallSpeed` | float | `1.0` | Gravity/fall speed multiplier. |
-| `ThrowSpeed` / `ShootSpeed` | float | `1.0` | Thrown/projectile launch speed. |
+| `ThrowSpeed` / `ShootSpeed` | float | `1.0` | Legacy grenade throw speed; grenade launch velocity is `0.5` blocks/tick per unit (`10` m/s). |
+| `ThrowSpeedMs` | float m/s | unset | Grenade throw speed in metres per second. Overrides `ThrowSpeed` and `ShootSpeed` regardless of definition or category order; divided by `20` for launch velocity. `0` drops the item. Always shown in grenade tooltips. |
 | `HitBoxSize` | float | `0.5` | Projectile hitbox size. |
-| `Mass` / `MassKg` | float grams / float kilograms | `0.0` | Enables kinetic damage when greater than `0`, including against normalized-health vehicles. Damage uses a 9 g anchored `mass^(2/3)` progression; a missing mass uses fixed `Damage` as the normalized-vehicle compatibility fallback. The two keys are the same stat at different scales, so set one, not both. |
+| `Mass` / `MassKg` | float grams / float kilograms | `0.0` | Enables kinetic damage when greater than `0`, including against normalized-health vehicles. Damage uses a 9 g anchored `mass^(2/3)` progression; a missing mass uses fixed `Damage` as the normalized-vehicle compatibility fallback. Grenades and bomb-type bullets use `getDeltaMovement()` at impact; other bullets use firing velocity. The two keys are the same stat at different scales, so set one, not both. |
 | `Damage` / `DamageVsEntity` / `HitEntityDamage` | float | `1.0` | Base direct-hit damage. |
 | `DamageVsLiving` | float | inherits | Direct-hit damage against living entities. |
 | `DamageVsPlayer` / `DamageVsPlayers` | float | inherits | Direct-hit damage against players. |
@@ -204,9 +205,11 @@ Damage fallback after reading:
 | `ExplosionRadius` / `Explosion` | float | `0.0` | Explosion radius.                                                                                                                                 |
 | `ExplosionPower` | float | `1.0` | Explosion power multiplier.                                                                                                                       |
 | `BlastRadius` | float | `0.0` | Blast radius.                                                                                                                                     |
-| `FragRadius` | float | `0.0` | Frag radius.                                                                                                                                      |
-| `FragIntensity` | float | `0.0` | Fragment intensity.                                                                                                                               |
-| `FragType` | enum | `DEFAULT` | Fragment preset: `DEFAULT`, `LOW_FRAG`, `STD_FRAG`, `SLEEVE_FRAG`, `HIGH_FRAG`, `IED_SHRAPNEL`, `HE_SHELL`, `GP_BOMB`, `THICK_CASE`, `AIRBURST_AP`. Any preset other than `DEFAULT` sets `FragIntensity`; with an explosive mass it also replaces `FragRadius` and `FragDamage` with values derived from the charge. Fragment reach grows with the charge like the blast radius, but fragment damage only as `mass^0.2` (blast damage uses the cube root), because a bigger charge mostly throws more fragments further rather than harder-hitting ones. The hand-grenade presets (`STD_FRAG`, `SLEEVE_FRAG`, `HIGH_FRAG`) throw fragments further per kilogram than `HE_SHELL`, since grenade filler sits below the charge range the curve was fitted to. |
+| `FragType` | enum | `DEFAULT` | Casing preset: `DEFAULT` (none), `LOW_FRAG`, `STD_FRAG`, `SLEEVE_FRAG`, `HIGH_FRAG`, `IED_SHRAPNEL`, `HE_SHELL`, `HE_GRENADE`, `GP_BOMB`, `THICK_CASE`, `AIRBURST_AP`, `PREFORMED`. Supplies typical metal mass when `Mass` is absent, effective fragment size/count, energy retention and peak fragment damage. Requires a positive `ExplosiveMassTNTg/Kg`. See [Fragmentation Damage](Fragmentation-Damage). |
+| `FragPattern` | enum | `RADIAL` | `RADIAL`, `HORIZONTAL_BAND`, `FORWARD_FAN`, or `FORWARD_CONE`. Controls solid angle and which targets can be hit. Forward patterns follow the projectile's travel direction while moving, or its facing when stopped. |
+| `FragMetalMassg` | float grams | derived | Optional metal mass available to form fragments. Normally derived from `Mass` minus TNT-equivalent charge, or from the casing preset when `Mass` is absent. This changes count and energy retention, not blast damage. |
+| `FragCount` | float | derived | Optional effective fragment count; useful for preformed balls or subprojectiles. It replaces the count derived from metal mass and preset fragment size. |
+| `FragBurstHeight` | float blocks | `0` | For grenade entities such as bounding mines: move the detonation point this far upward if the space is clear. Blast, fragments, sound, fire and visual effects all use that actual raised point. A ceiling leaves the burst at the grenade position. |
 | `DropItemOnDetonate` | resource | `~` | Item to drop when detonating.                                                                                                                     |
 | `DetonateSound` | string | `""` | Detonation sound name.                                                                                                                            |
 
@@ -221,7 +224,7 @@ The same damage inheritance rules used for direct-hit damage also apply to blast
 | `ExplosionDamageVsPlayer` / `ExplosionDamageVsPlayers` | float | inherits | Blast damage against players. |
 | `ExplosionDamageVsVehicle` / `ExplosionDamageVsVehicles` / `ExplosionDamageVsDriveable` / `ExplosionDamageVsDriveables` | float | inherits | Blast damage against driveables/vehicles. |
 | `ExplosionDamageVsPlane` / `ExplosionDamageVsPlanes` | float | inherits | Blast damage against planes. |
-| `FragDamage` / `FragDamageVsEntity` | float | `1.0` | Base fragment damage. |
+| `FragDamage` / `FragDamageVsEntity` | float | preset peak for a non-default `FragType`; otherwise `1.0` | Peak fragment damage before hit probability and retained energy. TNT mass does not multiply it. |
 | `FragDamageVsLiving` | float | inherits | Fragment damage against living entities. |
 | `FragDamageVsPlayer` / `FragDamageVsPlayers` | float | inherits | Fragment damage against players. |
 | `FragDamageVsVehicle` / `FragDamageVsVehicles` / `FragDamageVsDriveable` / `FragDamageVsDriveables` | float | inherits | Fragment damage against driveables/vehicles. |
@@ -400,7 +403,7 @@ Inherits `InfoType`.
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
 | `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). Individual members can be restated with the [per-ammo overrides](#per-ammo-statistic-overrides). |
 | `Health` | int | `0` | Entity health, retained as the fallback when mass-normalized health is disabled or invalid. |
-| `RealMassKg` | float kilograms, greater than `0` | unset | Complete firing/operational mass used by `UseRealisticVehicleHealth`. |
+| `RealMassKg` / `MassKg` | float kilograms, greater than `0` | unset | Complete firing/operational mass used by `UseRealisticVehicleHealth`. |
 | `UseRealisticVehicleHealth` | bool | `false` | Derives the AA gun's single health pool as `realisticVehicleHealthScale * RealMassKg^(2/3)`, rounded to the nearest integer. Invalid mass retains authored `Health`. |
 | `CanShootHomingMissile` | bool | `false` | Allows homing missile behavior. |
 | `CountExplodeAfterShoot` | int | `-1` | Counter for explode-after-shoot behavior. |
@@ -659,6 +662,8 @@ Inherits `ShootableType` and `InfoType`.
 
 ### Throwing And Physics
 
+Grenades use the same per-tick simplified projectile drag as bullets: velocity is retained at `0.99` in air, `0.8` in water, and `0.6` in lava, followed by gravity (`9.81/400` blocks/tick squared times `FallSpeed`). Thrown guns use these same medium factors and standard gravity.
+
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `MeleeDamage` | int | `1` | Damage from melee-hitting with the grenade item. |
@@ -747,6 +752,7 @@ Inherits `PaintableType` and `InfoType`.
 | `AllowNumBulletsByBulletType` | bool | `true` | Allows ammo to override projectile count. |
 | `BulletSpeed` | float or `instant` | `5.0` | Bullet speed. `instant` sets speed to `0`. |
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
+| `ThrowSpeedMs` | float m/s | unset | With `SecondaryFunction Throw`, overrides `BulletSpeed` and `MuzzleVelocity` as the thrown weapon's launch speed. Converted to blocks/tick by dividing by `20`; always shown as Throw Speed in its tooltip. |
 | `Ammo` | resource line, repeatable | none | Allowed ammo short name. |
 | `UseAmmoGroup` | group name, repeatable | none | Allows every ammo item in the named [ammo group](#ammo-groups). Individual members can be restated with the [per-ammo overrides](#per-ammo-statistic-overrides). |
 | `Mode` | fire mode list | effective default `FULLAUTO` | One or more values: `SEMIAUTO`, `FULLAUTO`, `MINIGUN`, `BURST`. First value becomes the default allowed mode. If absent, `mode` is `SEMIAUTO` but allowed/default stack mode currently remains `FULLAUTO`. |
@@ -832,7 +838,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `UseCustomMeleeWhenShoot` | bool | `false` | Makes shooting use custom melee behavior. |
 | `UseCustomMelee` | optional bool | `false` | Enables custom melee. A key with no value counts as true. |
 | `PrimaryFunction` | enum | inferred, usually `SHOOT` | `shoot`, `fire`, `zoom`, `melee`, `custommelee`, `custom_melee`; otherwise defaults to `ADS_ZOOM`. `throw` is refused here with a content warning and falls back to `SHOOT`. |
-| `SecondaryFunction` | enum | inferred, usually `ADS_ZOOM` | Same accepted values as `PrimaryFunction`, plus `throw`: holding the use button draws the throwing arm back over the shoulder, like the vanilla spear pose, while the other arm keeps the pose it had (a shield stays raised, and a free arm that supported the raised weapon keeps pointing ahead), and releasing it after `ThrowChargeTime` throws the item itself, trident-style. The thrown item keeps its NBT, sticks where it lands and can be picked up again (it despawns after 5 minutes, like a dropped item; creative throws are not consumed and cannot be picked up). Its speed is the gun's `MuzzleVelocity` / `BulletSpeed`, its spread the gun's `Dispersion` / `Accuracy` including movement modifiers, and `RoundsPerMin` / `ShootDelay` becomes an item cooldown after each throw. `ShootSound` replaces the vanilla trident throw sound. In flight it is drawn with the item's flat icon, tip first, sized by `ModelScale`. |
+| `SecondaryFunction` | enum | inferred, usually `ADS_ZOOM` | Same accepted values as `PrimaryFunction`, plus `throw`: holding the use button draws the throwing arm back over the shoulder, like the vanilla spear pose, while the other arm keeps the pose it had (a shield stays raised, and a free arm that supported the raised weapon keeps pointing ahead), and releasing it after `ThrowChargeTime` throws the item itself, trident-style. The thrown item keeps its NBT, sticks where it lands and can be picked up again (it despawns after 5 minutes, like a dropped item; creative throws are not consumed and cannot be picked up). Its speed is `ThrowSpeedMs` when present, otherwise the gun's `MuzzleVelocity` / `BulletSpeed`, its spread the gun's `Dispersion` / `Accuracy` including movement modifiers, and `RoundsPerMin` / `ShootDelay` becomes an item cooldown after each throw. `ShootSound` replaces the vanilla trident throw sound. In flight it is drawn with the item's flat icon, tip first, sized by `ModelScale`. |
 | `ThrowMass` | float, grams | `0` | With `SecondaryFunction Throw`: a positive mass derives the hit damage kinetically from the mass and the throw speed, with the same formula as ammunition `Mass`; otherwise the gun's `Damage` is dealt. The result is rounded to the nearest half point. Hits use the shootable damage type, so armour `BulletDefence` applies. |
 | `ThrowChargeTime` | int, ticks | `10` | With `SecondaryFunction Throw`: how long the throw must be held before releasing it throws. Negative values become `0`. |
 
@@ -1212,6 +1218,8 @@ sight id for a per-sight override; texture size is global to the element.
 
 Positions in these rows use legacy model units and are divided by `16` unless stated otherwise. Seat id `0` is the driver; passengers start at `1`.
 
+For planes and helicopters, a running engine and its selected throttle remain active while any seat is occupied. If the driver seat becomes empty while player passengers remain, the first occupied player passenger seat in definition order receives throttle, yaw, pitch, and roll control. Pilot weapon banks and auxiliary pilot controls are not delegated; the passenger's own authored gun remains independent. When the last rider leaves, the engine request and throttle are cleared.
+
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `Driver` / `Pilot` | `<x> <y> <z> [minYaw maxYaw minPitch maxPitch]` | model origin | Defines the driver seat. The first valid driver/pilot line is used. |
@@ -1246,6 +1254,8 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `AddCollisionMeshRaw` / `AddTurretCollisionMeshRaw` | `<x y z> <w h d> [compat] <24 vertex values>`, repeatable | none | Raw numeric form of the collision mesh. |
 
 ### Weapons
+
+Bomb banks release their projectiles at zero velocity relative to the driveable. A dropped bomb inherits the driveable's world velocity at release, then its configured gravity changes its motion. The bank's `BulletSpeed` adds no launch speed to a dropped bomb. Other weapon-bank types continue to use their resolved muzzle velocity and firing direction.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
@@ -1326,8 +1336,10 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `VehicleGunModelScale` / `VehicleGunReloadTick` | float / int | `1.0` / `15214541` | Mounted-gun rendering scale and the legacy reload-sound sentinel/tick. |
 | `StartEngineSound` | sound | none | One-shot engine-start sound. Vehicles use only this key for startup; planes fall back to `StartSound`. It is not replayed when a running engine changes drivers. |
 | `IdleEngineSound` / `IdleSound` / `StartSound` | sound | none | `IdleEngineSound` and `IdleSound` are idle-loop aliases. Vehicles prefer that idle sound and fall back to looping legacy `StartSound`; planes never loop `StartSound`. |
-| `EngineSound` / `ExitSound` / `BackSound` | sound | none | Throttled engine, exit, and reverse sounds. Vehicles play `EngineSound` only at nonzero throttle; planes also use it at the lowest pitch as their idle fallback. |
-| `EngineSoundPitchRange` | float, at least `0` | `0.8` | Forward pitch span of the throttled `EngineSound`, starting at `0.6` and reaching `1.4` at full forward throttle by default. The reverse span is multiplied by maximum reverse speed divided by maximum forward speed. |
+| `EngineSound` / `ExitSound` / `BackSound` | sound | none | Throttled engine, exit, and reverse sounds. Vehicles play `EngineSound` only at nonzero throttle; planes also use it at the lowest pitch as their idle fallback. Running engine loops follow the driveable for every nearby player, including passengers and observers. |
+| `EngineSoundPitchBase` | float, at least `0` | client default | Pitch multiplier at 0% throttle. Client defaults: `0.5` for vehicles and planes. |
+| `EngineSoundPitchAt50` / `EngineSoundPitchAt100` | float, at least `0` | client defaults | Pitch multipliers at 50% and 100% forward throttle. Vehicle defaults are `0.8` / `1.2`; plane defaults are `1.0` / `1.5`. The curve interpolates linearly between 0%, 50%, and 100%. |
+| `EngineSoundPitchRange` | float, at least `0` | none | Alternative linear curve from `EngineSoundPitchBase` to base + range at full forward throttle. An explicitly authored 50% or 100% point overrides its corresponding point on that curve. Reverse traverses the forward curve by the reverse-to-forward maximum speed ratio. |
 | `StartEngineSoundLength` | int ticks | `20` | Time before the continuous loop begins after `StartEngineSound`; measured sound metadata may replace it. Planes use `StartSoundLength` when `StartSound` supplies the startup instead. |
 | `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Legacy sound timing. |
 | `IdleEngineSoundLength` / `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. `IdleEngineSoundLength` is an alias of `IdleSoundLength`. |
@@ -1341,6 +1353,19 @@ Positions in these rows use legacy model units and are divided by `16` unless st
 | `ReloadSound` | sound | none | Shared reload sound, used by a bank naming none of its own. A bank firing mounted guns never uses it: it plays the gun's own `ReloadSound`, else its bank-specific sound. `ShootReloadSound` is likewise skipped when the primary bank fires mounted guns. |
 | `LockedOnSound` / `LockOnSound` / `LockingOnSound` / `FlareSound` | sound | none | Lock-on and flare sounds. |
 | `LockedOnSoundRange` | int | `5` | Locked-on warning range. |
+
+For example, this definition line gives a linear engine pitch curve:
+
+```text
+EngineSoundPitchRange 1.0
+```
+
+With no `EngineSoundPitchBase` line, the default client base is **0.5**. The
+pitch is `0.5 + throttle × 1.0`: **0.5** at 0% forward throttle,
+**1.0** at 50%, and **1.5** at 100%. Here `Range` is the difference between
+the 0% and 100% pitches, not the 100% pitch itself. If you also set
+`EngineSoundPitchAt50 0.8`, only the 50% point changes; the 0% and 100%
+points remain 0.5 and 1.5.
 
 ### Engine Selection
 
@@ -1400,34 +1425,36 @@ Naval semantic armour is resolved as a set of per-part overrides before explicit
 
 All keys below are optional. A key present without a value counts as not specified. Invalid values are reported as content-pack errors and ignored; they never abort loading and never activate a subsystem. See [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics) for activation rules, precedence, and the speed scales.
 
+Every `Real…` key in the tables below also accepts the same name without `Real` (for example, `MassKg` for `RealMassKg`). The `Real…` spelling takes priority if both are declared, including when its value is blank or invalid. These aliases are separate from legacy keys such as `Mass`, `MaxSpeed`, and `WingArea`.
+
 Common, read on every driveable:
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `RealMassKg` | float kilograms, greater than `0` | ~ | Real vehicle mass. Required by both propulsion profiles and independently used by `UseRealisticVehicleHealth`. Unrelated to the legacy projectile/vehicle `Mass` key, which keeps its own meaning. |
-| `RealMaxSpeedKmh` | float km/h, greater than `0` | ~ | Real top speed. Authoritative terminal speed when a ground/aircraft profile is active, and independently the mecha chassis speed before engine/addon modifiers. Converts as `kmh / 72` blocks per tick. Ground and aircraft profiles then apply their class speed scale. Unrelated to the legacy `MaxSpeed` key. |
-| `RealEnginePowerKw` | float kilowatts, greater than `0` | ~ | Reference shaft power. Multiplied by the installed engine part's `EngineSpeed` at runtime. Unrelated to `PartType.EnginePower`. |
-| `RealEnginePowerHp` | float mechanical horsepower, greater than `0` | ~ | Same field as `RealEnginePowerKw`, in horsepower. Converted to kilowatts on read (`1 hp = 0.745699872 kW`). |
-| `RealEnginePowerPS` | float metric horsepower (Pferdestärke), greater than `0` | ~ | Same field as `RealEnginePowerKw`, in PS. Converted to kilowatts on read (`1 PS = 0.73549875 kW`). If more than one of `RealEnginePowerKw`/`RealEnginePowerHp`/`RealEnginePowerPS` is declared, priority follows that order, so `RealEnginePowerPS` wins over the other two. |
-| `RealEngineThrustKn` | float kilonewtons, greater than `0` | ~ | Reference jet thrust, used instead of power for jets. Unrelated to the legacy `MaxThrust` key. |
+| `RealMassKg` / `MassKg` | float kilograms, greater than `0` | ~ | Real vehicle mass. Required by both propulsion profiles and independently used by `UseRealisticVehicleHealth`. Unrelated to the legacy projectile/vehicle `Mass` key, which keeps its own meaning. |
+| `RealMaxSpeedKmh` / `MaxSpeedKmh` | float km/h, greater than `0` | ~ | Real top speed. Authoritative terminal speed when a ground/aircraft profile is active, and independently the mecha chassis speed before engine/addon modifiers. Converts as `kmh / 72` blocks per tick. Ground and aircraft profiles then apply their class speed scale. Unrelated to the legacy `MaxSpeed` key. |
+| `RealEnginePowerKw` / `EnginePowerKw` | float kilowatts, greater than `0` | ~ | Reference shaft power. Multiplied by the installed engine part's `EngineSpeed` at runtime. Unrelated to `PartType.EnginePower`. |
+| `RealEnginePowerHp` / `EnginePowerHp` | float mechanical horsepower, greater than `0` | ~ | Same field as `RealEnginePowerKw`, in horsepower. Converted to kilowatts on read (`1 hp = 0.745699872 kW`). |
+| `RealEnginePowerPS` / `EnginePowerPS` | float metric horsepower (Pferdestärke), greater than `0` | ~ | Same field as `RealEnginePowerKw`, in PS. Converted to kilowatts on read (`1 PS = 0.73549875 kW`). If more than one of `RealEnginePowerKw`/`RealEnginePowerHp`/`RealEnginePowerPS` is declared, priority follows that order, so `RealEnginePowerPS` wins over the other two. |
+| `RealEngineThrustKn` / `EngineThrustKn` | float kilonewtons, greater than `0` | ~ | Reference jet thrust, used instead of power for jets. Unrelated to the legacy `MaxThrust` key. |
 
 Aircraft, read on `PlaneType`:
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `RealWingSpanM` | float metres, greater than `0` | ~ | Wing span. Required by the aircraft profile; feeds the roll inertia heuristic. |
-| `RealWingAreaM2` | float square metres, greater than `0` | ~ | Wing area. Required by the aircraft profile; feeds wing loading and lift. Unrelated to the legacy `WingArea` key. |
-| `RealClimbRateMs` | float metres per second, greater than `0` | ~ | Climb rate. Not required. Used only to constrain how much excess lift becomes a sustained climb; never assigned directly as vertical velocity. |
-| `RealAirBrakeAreaM2` | float square metres, greater than `0` | ~ | Total frontal area presented by fully deployed air-brake panels. Used by both modern and legacy flight physics; when absent, the brake area is derived from `RealWingAreaM2`. |
-| `RealRotorDiameterM` | float metres, greater than `0` | ~ | Main rotor diameter of a rotorcraft. Stands in for `RealWingSpanM`, and supplies `RealWingAreaM2` as the swept rotor disc, so a helicopter can complete the aircraft profile without inventing a wing. An authored wing span or area always wins. |
-| `RealRotorCount` | whole number, at least `1` | `1` | Number of main rotors. `2` for a tandem or coaxial layout, which sweeps two discs. Only affects the derived area; the derived span stays one rotor wide. |
+| `RealWingSpanM` / `WingSpanM` | float metres, greater than `0` | ~ | Wing span. Required by the aircraft profile; feeds the roll inertia heuristic. |
+| `RealWingAreaM2` / `WingAreaM2` | float square metres, greater than `0` | ~ | Wing area. Required by the aircraft profile; feeds wing loading and lift. Unrelated to the legacy `WingArea` key. |
+| `RealClimbRateMs` / `ClimbRateMs` | float metres per second, greater than `0` | ~ | Climb rate. Not required. Used only to constrain how much excess lift becomes a sustained climb; never assigned directly as vertical velocity. |
+| `RealAirBrakeAreaM2` / `AirBrakeAreaM2` | float square metres, greater than `0` | ~ | Total frontal area presented by fully deployed air-brake panels. Used by both modern and legacy flight physics; when absent, the brake area is derived from `RealWingAreaM2`. |
+| `RealRotorDiameterM` / `RotorDiameterM` | float metres, greater than `0` | ~ | Main rotor diameter of a rotorcraft. Stands in for `RealWingSpanM`, and supplies `RealWingAreaM2` as the swept rotor disc, so a helicopter can complete the aircraft profile without inventing a wing. An authored wing span or area always wins. |
+| `RealRotorCount` / `RotorCount` | whole number, at least `1` | `1` | Number of main rotors. `2` for a tandem or coaxial layout, which sweeps two discs. Only affects the derived area; the derived span stays one rotor wide. |
 
 Ground vehicles, read on `VehicleType`. Each listed key applies independently, without needing a complete propulsion profile:
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `DriveType` | `RWD`, `FWD`, `AWD`, `TRACKED`, or `MARINE` | inferred | Drive layout. When absent it is inferred from `Tank` and `FourWheelDrive`, and traction selection stays exactly as before. Also contributes to the hill-climbing response derived for a complete ground profile. Accepts `2WD`, `4WD`, `Rear`, `Front`, `Track`, `Tracks`, `Tank`, `Ship`, `Boat`, `Naval`, `Screw`, `Propeller`, `Waterjet`, `Paddle`, and the spelled-out forms. `MARINE` is never inferred, because the `Boat` and `FloatOnWater` keywords are shared with amphibious wheeled and tracked vehicles. |
-| `RealMaxReverseSpeedKmh` | float km/h, greater than `0` | ~ | Caps reverse terminal speed. Does not scale it, so `MaxNegativeThrottle` is never applied twice. Has no effect when `MaxNegativeThrottle` is `0`, which still means the vehicle cannot reverse. |
+| `RealMaxReverseSpeedKmh` / `MaxReverseSpeedKmh` | float km/h, greater than `0` | ~ | Caps reverse terminal speed. Does not scale it, so `MaxNegativeThrottle` is never applied twice. Has no effect when `MaxNegativeThrottle` is `0`, which still means the vehicle cannot reverse. |
 
 Hill climbing has no separate configuration key. For complete ground profiles it
 is derived from power-to-weight ratio and `DriveType`, with a gradual falloff and
@@ -1437,7 +1464,7 @@ Marine, read on `VehicleType` and applied only when the hull floats:
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `RealDraftM` | float metres, greater than `0` | ~ | Settles the hull so its bottom sits this far below the waterline, replacing the constant `Buoyancy` lift. Requires `Boat` or `FloatOnWater True`. Absent keeps the legacy constant exactly. Does not affect `FloatOffset`, which remains a placement value. |
+| `RealDraftM` / `DraftM` | float metres, greater than `0` | ~ | Settles the hull so its bottom sits this far below the waterline, replacing the constant `Buoyancy` lift. Requires `Boat` or `FloatOnWater True`. Absent keeps the legacy constant exactly. Does not affect `FloatOffset`, which remains a placement value. |
 
 Naval unit aliases, read on any driveable. These are **not** separate physical
 quantities: each converts into the common key it duplicates and overrides it when
@@ -1446,10 +1473,10 @@ and never both spellings of one quantity.
 
 | Key | Format | Converts into | Purpose |
 | --- | --- | --- | --- |
-| `RealDisplacementT` | float metric tonnes, greater than `0` | `RealMassKg` (x 1000) | Displacement as continental and modern sources state it. Overrides `RealMassKg`. |
-| `RealDisplacementLongTons` | float long tons, greater than `0` | `RealMassKg` (x 1016.0469088) | Displacement as British and American records before metrication state it. Overrides both keys above. |
-| `RealMaxSpeedKn` | float knots, greater than `0` | `RealMaxSpeedKmh` (x 1.852) | Maximum speed in knots. Overrides `RealMaxSpeedKmh`. |
-| `RealMaxReverseSpeedKn` | float knots, greater than `0` | `RealMaxReverseSpeedKmh` (x 1.852) | Astern speed in knots. Overrides `RealMaxReverseSpeedKmh`. |
+| `RealDisplacementT` / `DisplacementT` | float metric tonnes, greater than `0` | `RealMassKg` (x 1000) | Displacement as continental and modern sources state it. Overrides `RealMassKg`. |
+| `RealDisplacementLongTons` / `DisplacementLongTons` | float long tons, greater than `0` | `RealMassKg` (x 1016.0469088) | Displacement as British and American records before metrication state it. Overrides both keys above. |
+| `RealMaxSpeedKn` / `MaxSpeedKn` | float knots, greater than `0` | `RealMaxSpeedKmh` (x 1.852) | Maximum speed in knots. Overrides `RealMaxSpeedKmh`. |
+| `RealMaxReverseSpeedKn` / `MaxReverseSpeedKn` | float knots, greater than `0` | `RealMaxReverseSpeedKmh` (x 1.852) | Astern speed in knots. Overrides `RealMaxReverseSpeedKmh`. |
 
 There are deliberately no keys for length, width, beam, wheelbase, or track width. Those are derived from the `SetupPart core` collision box and the declared `WheelPosition` lines.
 
@@ -1516,7 +1543,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `TurnLeftSpeed` / `TurnRightSpeed` | float | `1.0` | Legacy turning multipliers. |
-| `RealMaxSpeedKmh` | float km/h, greater than `0` | unset | Preferred chassis speed, converted as `kmh / 72` blocks per tick and then multiplied by installed-engine and addon speed modifiers. Takes precedence over `MoveSpeed` without activating ground/aircraft propulsion. |
+| `RealMaxSpeedKmh` / `MaxSpeedKmh` | float km/h, greater than `0` | unset | Preferred chassis speed, converted as `kmh / 72` blocks per tick and then multiplied by installed-engine and addon speed modifiers. Takes precedence over `MoveSpeed` without activating ground/aircraft propulsion. |
 | `MoveSpeed` | float, at least `0` | `1.0` | Legacy movement multiplier used only when `RealMaxSpeedKmh` is absent or invalid. Its baseline is `4.3 * MoveSpeed` blocks/second before engine/addon modifiers. |
 | `SquashMobs` | bool | `false` | Allows the mecha to squash mobs. |
 | `StepHeight` | int blocks, at least `0` | `0` | Maximum automatic step height, clamped to `0..8` blocks at runtime. |

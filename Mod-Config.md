@@ -208,7 +208,7 @@ These settings affect bullets, grenades, shells, rockets, and other shootable it
 | `newDamageSystemExplosiveDamageReference` | Decimal number | `80.0` | Baseline damage for explosive-mass calculations when a shootable has an explosive mass. |
 | `newDamageSystemExplosivePowerReference` | Decimal number | `4.0` | Baseline explosion power for explosive-mass calculations. |
 | `newDamageSystemExplosiveRadiusReference` | Decimal number | `10.0` | Baseline explosion radius for explosive-mass calculations. |
-| `maxExplosionRadius` | Decimal number, `1`-`4096` | `128.0` | Hard ceiling in blocks on the explosion, blast and fragmentation radii of any single detonation. It is a performance guard, not a balance setting: an authored explosive mass stays honest and only the radii the server has to iterate are clamped. Conventional ordnance is far below the default; the largest researched charge in the built-in categories reaches about 45 blocks. A nuclear weapon would otherwise ask for tens of thousands of blocks. Raise it if your hardware can process a larger detonation, lower it if it cannot. |
+| `maxExplosionRadius` | Decimal number, `1`-`4096` | `128.0` | Hard ceiling in blocks on the explosion, blast and derived practical fragment query radii of any single detonation. It is a server performance guard. The fragment model derives a query distance from count, spread and retained energy where expected unarmoured damage drops below 1 HP; the cap may shorten it further. Blast and crater radii still have their own scaling. |
 | `newDamageSystemBlastToExplosionRadiusRatio` | Decimal number, `0.0` to `10.0` | `2.5` | Ratio between blast damage radius and the visual/block-breaking explosion radius. |
 | `shootableProximityTriggerFriendlyFire` | `true` or `false` | `false` | Allows proximity-triggered shootables to trigger from allies and cause friendly fire. |
 | `shootableDefaultRespawnTime` | Integer ticks, `0` or higher | `0` | Default maximum despawn time for shootables. `0` means no default despawn time. |
@@ -287,6 +287,15 @@ digitalAmmoSupplyAmount = 250
 ```
 
 Use namespaced block IDs such as `minecraft:barrel` or `yourmod:ammo_crate`.
+
+### World Physics Settings
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `gravityFactor` | decimal from `0` to `10` | `1` | Multiplies gravity in Flan's projectiles, thrown guns, AA guns, parachutes, mechas, driveables and the mod's own falling particles. `0` removes their gravity. |
+| `dragFactor` | decimal from `0` to `10` | `1` | Multiplies drag in Flan's projectile, AA-gun, parachute, driveable and particle motion. `0` removes their drag. |
+
+These are global, server-owned multipliers. They preserve content-pack gravity and drag values at `1`. Per-tick velocity retention `r` becomes `r^dragFactor`; derived drag forces are multiplied directly. They do not change vanilla entities or terrain friction. The options sliders use 0.001 steps. Changes in the options screen take effect immediately and sync to clients. An operator can inspect or change them without restarting with `/flansphysics`, `/flansphysics gravity <factor>`, and `/flansphysics drag <factor>`. The command saves the common config.
 
 ### Vehicle Physics Settings
 
@@ -432,6 +441,19 @@ capture hitches and distant crowds without adding settings or changing model cla
 
 `loadAllModelsInCache` can use a lot of RAM and make resource reloads much slower
 when many content packs are installed.
+
+### Engine Sound Pitch Defaults
+
+These local pitch multipliers apply when a vehicle or plane definition does not specify its own engine pitch values. The loop interpolates between the 0%, 50%, and 100% throttle points. A definition's `EngineSoundPitchRange` instead gives a linear curve from its pitch base to base plus range.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `vehiclePitchBase` | Float `0` or greater | `0.5` | Vehicle engine pitch at 0% throttle. |
+| `vehiclePitchAt50` | Float `0` or greater | `0.8` | Vehicle engine pitch at 50% throttle. |
+| `vehiclePitchAt100` | Float `0` or greater | `1.2` | Vehicle engine pitch at 100% throttle. |
+| `planePitchBase` | Float `0` or greater | `0.5` | Plane engine pitch at 0% throttle. |
+| `planePitchAt50` | Float `0` or greater | `1.0` | Plane engine pitch at 50% throttle. |
+| `planePitchAt100` | Float `0` or greater | `1.5` | Plane engine pitch at 100% throttle. |
 
 ### Ammo HUD Settings
 

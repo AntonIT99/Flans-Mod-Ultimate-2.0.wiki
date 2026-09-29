@@ -144,6 +144,8 @@ block is listed there, and from the block's own destroy speed otherwise. With th
 default `blockPenetrationModifier` of `0.0` the multiplier term is `1`, so a
 block costs twice its hardness: `3.0` for stone, `1.0` for dirt, `0.6` for glass.
 No small-arms round penetrates stone at default settings.
+Blocks whose effective hardness is negative, such as bedrock by default, stop
+projectiles regardless of their remaining penetration budget.
 
 The raytracer spends block hardness to decide how far ahead to look for targets
 even when `enableBlockPenetration` is off. Only the projectile's real budget is

@@ -317,23 +317,60 @@ projectile that fails direct penetration still detonates and runs both explosion
 channels.
 
 For each explosion, the driveable, wheel, and seat entities are grouped as one
-vehicle. The nearest active, damageable collision surface is selected, so one
-explosion cannot multiply its full damage by the number of proxies or hitboxes.
+vehicle. Each active part inside the blast or fragmentation radius is evaluated
+from the detonation to its nearest collision surface. Block cover is measured
+with several nearby rays to that part's exposed face, so partial cover reduces
+damage gradually. This matters for large aircraft whose wings and tail can be
+far from the entity origin.
+
+The nearest part receives its full resolved damage. Other exposed parts receive
+half their resolved damage, sharing a vehicle-wide budget capped at twice the
+strongest single-part hit. The cap prevents a vehicle with many hitboxes from
+multiplying one explosion into unbounded HP damage.
+
+Destroyed parts are excluded from target selection and do not block the cover
+rays, which trace terrain blocks only. If a part is destroyed while the same
+explosion is being applied, its unused share of the damage budget is available
+to the surviving exposed parts. Repairing it makes its hitbox eligible again.
 
 ### Fragmentation
 
+Fragment damage uses the [fragmentation model](Fragmentation-Damage): casing
+mass and fragment size determine effective count, and spread and distance
+determine expected hits. Charge-to-metal ratio and projectile speed determine
+how quickly fragments lose wounding energy. Directional patterns are checked
+from the actual detonation point to each part's nearest surface.
+
 | Nominal armour | Fragmentation result |
 | --- | --- |
-| `0 mm` | Existing fragmentation damage is preserved. |
+| `0 mm` | Expected fragment damage after cover, direction, distance and energy loss. |
 | Greater than `0 mm` | Fragmentation HP damage is zero. |
 
 Slope and effective ballistic armour are not used for this check.
 
 ### Blast and Overpressure
 
-Unarmoured parts preserve existing blast damage. Armoured parts require a valid
-positive explosive mass, authored as `ExplosiveMassTNTg` in grams or `ExplosiveMassTNTKg` in
-kilograms of TNT equivalent.
+Vehicle parts receive an additional structural blast effect when a large charge
+bursts close to an exposed part. It multiplies only blast HP damage, after cover
+and distance falloff; fragmentation, other entities and the blast radius are
+unchanged. The charge is the authored TNT equivalent (`ExplosiveMassTNTg` in
+grams or `ExplosiveMassTNTKg` in kilograms), or the equivalent recovered from a
+legacy crater radius and explosion power. With charge `m`, distance `d` from
+the detonation to the part, and blast radius `R`:
+
+```text
+chargeGain = clamp(sqrt(m / 5), 1, 5)
+proximity  = clamp(1 - d / R, 0, 1)
+vehicleBlastDamage = existingBlastDamage
+                   * (1 + (chargeGain - 1) * proximity^4)
+```
+
+Charges of at most 5 kg TNT equivalent receive no boost, and the multiplier
+reaches one at the blast radius. This is a gameplay calibration for close-range
+structural damage, not a universal blast-physics law.
+
+Unarmoured parts take this adjusted blast damage. Armoured parts require a valid
+positive explosive mass and still pass the pressure gate below.
 
 The simplified scaled-distance model is:
 
@@ -353,7 +390,7 @@ If pressure does not exceed the threshold, blast HP damage is zero. Above it:
 ```text
 ratio      = pressureKPa / requiredPressureKPa
 multiplier = clamp((ratio - 1) / 2, 0, 1)
-blastDamage = existingBlastDamage * multiplier
+blastDamage = vehicleBlastDamage * multiplier
 ```
 
 This threshold is a gameplay calibration, not a universal armour-physics law.

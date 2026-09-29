@@ -155,7 +155,9 @@ Debug mode also outlines hitboxes:
 - **AA guns:** a yellow wireframe outlines the single collision box. It follows
   gun yaw and shows the shape used for hits, walking into it, and standing on it.
 - **Players:** red head, orange body, yellow arms, green legs, blue held items.
-  Your own hitboxes are hidden in first person.
+  Riders in plane seats follow the plane's pitch and roll, matching their
+  rendered pose and the hitboxes used for bullet hits. Your own hitboxes are
+  hidden in first person.
 
 ## Driveable HUD readout
 

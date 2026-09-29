@@ -10,7 +10,7 @@ The API is published as its own artifact, separate from the mod:
 
 | | |
 |---|---|
-| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.1` for Forge or `1.21.1-0.1` for NeoForge |
+| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.2` for Forge or `1.21.1-0.2` for NeoForge |
 | Classifiers | none (classes), `sources`, `javadoc`. The Forge 1.20.1 classes are reobfuscated; the NeoForge 1.21.1 classes use Mojang names. |
 
 It is served from the Maven repository `https://antonit99.github.io/flansmodultimate-maven`, which also lets you download the jars directly.
@@ -23,7 +23,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.1')
+    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.2')
     // To run Flan's Mod Ultimate in your development client, also add the mod itself:
     // runtimeOnly fg.deobf(<the Flan's Mod Ultimate mod jar>)
 }
@@ -32,6 +32,14 @@ dependencies {
 The API version is independent of the mod version: the minor version grows with additions, the major version with breaking changes.
 
 To try unreleased API changes, build the jars from the repository with `gradlew apiJar apiSourcesJar apiJavadocJar`; they are written to `build/libs`.
+
+## Runtime physics factors
+
+`FlansModApi.getGravityFactor()` and `getDragFactor()` return the server's global factors (or the locally configured defaults before joining). At `1`, authored physics is unchanged; `0` removes that force from Flan's simulated entities. These factors do not affect vanilla entities or other mods' physics. They apply globally across dimensions.
+
+Call `FlansModApi.setGravityFactor(double)` or `setDragFactor(double)` on the server thread to change a factor from `0` to `10`. Each returns `true` if the value changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. Mods that change these values for a planet should restore the intended global value when that environment ends.
+
+API `0.2` is in this source tree; publish the API artifact before depending on the `0.2` coordinates shown above.
 
 ## Looking up definitions
 

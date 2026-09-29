@@ -552,6 +552,12 @@ File: `config/flansmodultimate/grenade_categories.json`
 `Fuse` is measured in ticks. Minecraft runs 20 ticks per second, so `80` ticks is
 about 4 seconds.
 
+`FragType` describes casing construction, while `FragPattern` describes the
+directions fragments leave the burst. The engine derives useful reach from
+effective fragment count, charge-to-metal ratio and distance; individual
+`FragRadius` values are no longer used. See [Fragmentation Damage](Fragmentation-Damage)
+for the model and the S-Mine, Claymore and AHEAD examples.
+
 ## Recommended Workflow
 
 1. Start the game or server once so the category files are generated.

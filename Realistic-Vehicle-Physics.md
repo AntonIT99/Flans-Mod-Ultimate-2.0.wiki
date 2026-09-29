@@ -58,17 +58,20 @@ stored value never changes.
 
 All keys are case-insensitive, like every other content-pack key. A key that is
 present without a value counts as *not specified*, not as zero.
+Each `Real…` key also accepts an unprefixed alias with the same unit suffix
+(for example, `MassKg` for `RealMassKg`). If both spellings are declared, the
+`Real…` spelling takes priority, even if its value is blank or invalid.
 
 ### Common
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `RealMassKg` | kilograms | yes | no | ground profile, aircraft profile, optional driveable/AA-gun normalized health | greater than `0`, finite | Legacy physics/health. The legacy `Mass` key is **not** used as a substitute. |
-| `RealMaxSpeedKmh` | km/h | yes | yes for mechas | ground profile, aircraft profile, independent mecha movement | greater than `0`, finite | Legacy ground/aircraft speed, or mecha `MoveSpeed`. |
-| `RealEnginePowerKw` | kilowatts | yes | no | ground profile, aircraft profile | greater than `0`, finite | Legacy propulsion. Unrelated to `PartType.EnginePower`. |
-| `RealEnginePowerHp` | mechanical horsepower | yes | no | ground profile, aircraft profile | greater than `0`, finite | Same as `RealEnginePowerKw`. |
-| `RealEnginePowerPS` | metric horsepower (Pferdestärke) | yes | no | ground profile, aircraft profile | greater than `0`, finite | Same as `RealEnginePowerKw`. |
-| `RealEngineThrustKn` | kilonewtons | yes | no | aircraft profile | greater than `0`, finite | Shaft power is used instead, if declared. |
+| `RealMassKg` / `MassKg` | kilograms | yes | no | ground profile, aircraft profile, optional driveable/AA-gun normalized health | greater than `0`, finite | Legacy physics/health. The legacy `Mass` key is **not** used as a substitute. |
+| `RealMaxSpeedKmh` / `MaxSpeedKmh` | km/h | yes | yes for mechas | ground profile, aircraft profile, independent mecha movement | greater than `0`, finite | Legacy ground/aircraft speed, or mecha `MoveSpeed`. |
+| `RealEnginePowerKw` / `EnginePowerKw` | kilowatts | yes | no | ground profile, aircraft profile | greater than `0`, finite | Legacy propulsion. Unrelated to `PartType.EnginePower`. |
+| `RealEnginePowerHp` / `EnginePowerHp` | mechanical horsepower | yes | no | ground profile, aircraft profile | greater than `0`, finite | Same as `RealEnginePowerKw`. |
+| `RealEnginePowerPS` / `EnginePowerPS` | metric horsepower (Pferdestärke) | yes | no | ground profile, aircraft profile | greater than `0`, finite | Same as `RealEnginePowerKw`. |
+| `RealEngineThrustKn` / `EngineThrustKn` | kilonewtons | yes | no | aircraft profile | greater than `0`, finite | Shaft power is used instead, if declared. |
 
 `RealEnginePowerKw` and `RealEngineThrustKn` are alternatives, not a pair. Use
 power for piston and turboprop aircraft, combustion and electric ground vehicles,
@@ -96,9 +99,10 @@ this mod: `RealEnginePowerKw` < `RealEnginePowerHp` < `RealEnginePowerPS`.
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `RealWingSpanM` | metres | yes | no | aircraft profile, induced drag | greater than `0`, finite | Legacy roll response from `RollLeftSpeed` / `RollRightSpeed`, and drag without an induced term. |
-| `RealWingAreaM2` | square metres | yes | no | aircraft profile | greater than `0`, finite | Legacy lift. The legacy `WingArea` key is **not** used as a substitute. |
-| `RealClimbRateMs` | metres per second | yes | no | aircraft profile (calibration only) | greater than `0`, finite | A permissive default excess-lift allowance. |
+| `RealWingSpanM` / `WingSpanM` | metres | yes | no | aircraft profile, induced drag | greater than `0`, finite | Legacy roll response from `RollLeftSpeed` / `RollRightSpeed`, and drag without an induced term. |
+| `RealWingAreaM2` / `WingAreaM2` | square metres | yes | no | aircraft profile | greater than `0`, finite | Legacy lift. The legacy `WingArea` key is **not** used as a substitute. |
+| `RealClimbRateMs` / `ClimbRateMs` | metres per second | yes | no | aircraft profile (calibration only) | greater than `0`, finite | A permissive default excess-lift allowance. |
+| `RealAirBrakeAreaM2` / `AirBrakeAreaM2` | square metres | yes | **yes** | deployed air-brake drag | greater than `0`, finite | Derived from `RealWingAreaM2` when absent. |
 
 `RealClimbRateMs` is deliberately **not** required for the aircraft profile. It is
 a calibration input, not a vertical velocity: the aircraft still climbs because
@@ -113,8 +117,8 @@ invented wing it is a published figure for every real rotorcraft.
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `RealRotorDiameterM` | metres | yes | no | aircraft profile, span and disc area | greater than `0`, finite | No derived lifting surface, so a wingless craft cannot complete the profile. |
-| `RealRotorCount` | rotors | yes | no | derived disc area | whole number, at least `1` | A single main rotor. |
+| `RealRotorDiameterM` / `RotorDiameterM` | metres | yes | no | aircraft profile, span and disc area | greater than `0`, finite | No derived lifting surface, so a wingless craft cannot complete the profile. |
+| `RealRotorCount` / `RotorCount` | rotors | yes | no | derived disc area | whole number, at least `1` | A single main rotor. |
 
 The derivation is:
 
@@ -144,7 +148,7 @@ hover mode; the fixed-wing lift and stall rules apply in plane mode.
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
 | `DriveType` | enum | yes | **yes** | traction, launch grip, hill climbing | `RWD`, `FWD`, `AWD`, `TRACKED`, `MARINE` | Inferred from `Tank` and `FourWheelDrive`. `MARINE` is never inferred. |
-| `RealMaxReverseSpeedKmh` | km/h | yes | **yes** | reverse terminal speed | greater than `0`, finite | Legacy `MaxNegativeThrottle` behavior. |
+| `RealMaxReverseSpeedKmh` / `MaxReverseSpeedKmh` | km/h | yes | **yes** | reverse terminal speed | greater than `0`, finite | Legacy `MaxNegativeThrottle` behavior. |
 
 `DriveType` also accepts the spellings long-lived packs already use:
 `2WD`, `Rear`, `RearWheelDrive`, `Front`, `FrontWheelDrive`, `4WD`,
@@ -162,7 +166,7 @@ change the traction of every amphibian. A hull that wants it declares it.
 
 | Key | Unit | Optional | Independent | Contributes to | Valid range | Fallback when absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| `RealDraftM` | metres | yes | **yes** | flotation height | greater than `0`, finite | Legacy constant `Buoyancy` lift. |
+| `RealDraftM` / `DraftM` | metres | yes | **yes** | flotation height | greater than `0`, finite | Legacy constant `Buoyancy` lift. |
 
 `RealDraftM` only takes effect on a hull that actually floats, meaning
 `FloatOnWater true` or the `Boat` keyword.
@@ -194,10 +198,10 @@ duplicates and overrides it when both are present.
 
 | Key | Unit | Converts into | Factor |
 | --- | --- | --- | --- |
-| `RealDisplacementT` | metric tonnes | `RealMassKg` | 1000 |
-| `RealDisplacementLongTons` | imperial long tons | `RealMassKg` | 1016.0469088 |
-| `RealMaxSpeedKn` | knots | `RealMaxSpeedKmh` | 1.852 |
-| `RealMaxReverseSpeedKn` | knots | `RealMaxReverseSpeedKmh` | 1.852 |
+| `RealDisplacementT` / `DisplacementT` | metric tonnes | `RealMassKg` | 1000 |
+| `RealDisplacementLongTons` / `DisplacementLongTons` | imperial long tons | `RealMassKg` | 1016.0469088 |
+| `RealMaxSpeedKn` / `MaxSpeedKn` | knots | `RealMaxSpeedKmh` | 1.852 |
+| `RealMaxReverseSpeedKn` / `MaxReverseSpeedKn` | knots | `RealMaxReverseSpeedKmh` | 1.852 |
 
 Priority within the mass group is `RealMassKg` < `RealDisplacementT` <
 `RealDisplacementLongTons`, matching how the engine power aliases already resolve.
@@ -681,7 +685,9 @@ surfaces load up without ever reaching zero.
 The three axes are scaled separately, because a real aircraft rolls fastest,
 pitches more slowly, and yaws slowest of all on the smallest surface. At full
 deflection and full authority a fighter with default handling modifiers rolls at
-about 100 degrees per second. The authored `RollLeftSpeed`, `LookUpSpeed`,
+about 100 degrees per second. Fixed-wing rudder yaw uses 80% of its former rate
+in both the derived and legacy flight models; helicopter yaw is unchanged.
+The authored `RollLeftSpeed`, `LookUpSpeed`,
 `TurnLeftSpeed` and their counterparts are retained unchanged as trims on top,
 and the slew rate is scaled by the roll inertia factor derived from
 `RealWingSpanM` and `RealMassKg`, so a heavy long-winged aircraft responds more
