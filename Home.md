@@ -1,4 +1,4 @@
-Updated for version beta-6.
+Updated for version 2.1.
 
 ## Gameplay
 
