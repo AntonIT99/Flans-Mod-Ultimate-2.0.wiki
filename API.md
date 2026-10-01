@@ -35,9 +35,9 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 ## Runtime physics factors
 
-`FlansModApi.getGravityFactor()` and `getDragFactor()` return the server's global factors (or the locally configured defaults before joining). At `1`, authored physics is unchanged; `0` removes that force from Flan's simulated entities. These factors do not affect vanilla entities or other mods' physics. They apply globally across dimensions.
+`FlansModApi.getGravityFactor(Level)` and `getDragFactor(Level)` return the effective factors for that level. Every dimension defaults to `1`, including the Overworld, Nether and End. At `1`, authored physics is unchanged; `0` removes the relevant force from Flan's simulated entities. These factors do not affect vanilla entities or other mods' physics. Client calls use the server's synchronized settings.
 
-Call `FlansModApi.setGravityFactor(double)` or `setDragFactor(double)` on the server thread to change a factor from `0` to `10`. Each returns `true` if the value changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. Mods that change these values for a planet should restore the intended global value when that environment ends.
+Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
 API `0.2` is in this source tree; publish the API artifact before depending on the `0.2` coordinates shown above.
 

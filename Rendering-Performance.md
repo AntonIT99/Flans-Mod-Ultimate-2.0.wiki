@@ -30,6 +30,23 @@ roughly one half or three quarters for those track sections. The real animation
 state still advances for every link; nearby and locally controlled tracks retain
 their detailed geometry. This is a workload reduction, not an FPS measurement.
 
+The official Modern Warfare Leopard 2A6 and M1A2 Abrams use the painted first
+tread tile bank: their supplied skins have transparent second and third banks,
+including in the 1.12.2 reference pack. Their three frame slots scroll the painted
+pattern by zero, one and two pixels along each belt segment. Faces split at the
+UV wrap so they stay inside the painted tile and keep their full geometry and
+winding. These phases are prepared once when the model is constructed; normal
+frame selection handles forward, reverse and independent left/right steering.
+Projected-size detail culling is unchanged.
+
+Tank track travel follows actual horizontal speed along the vehicle's forward
+axis, including coasting and reverse motion, with differential steering added
+for pivot turns. Texture-swap tracks complete four pattern cycles per shared
+track loop, making their animation four times faster than the previous frame
+selection. Fancy links use the same motion-derived loop phase; their corner
+direction fixes also follow actual travel rather than throttle. Walker leg
+animation retains its existing throttle-based timing.
+
 The successful warmed-up batch path no longer allocates `Batch`, `ArrayList`,
 `Draw`, `PoseStack`, `Pose`, `Matrix4f`, float arrays, stream pipelines or temporary
 geometry-key lists per submission. Vehicle and gun call sites also avoid capturing

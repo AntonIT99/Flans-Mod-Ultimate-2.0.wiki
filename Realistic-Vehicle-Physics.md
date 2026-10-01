@@ -149,6 +149,7 @@ hover mode; the fixed-wing lift and stall rules apply in plane mode.
 | --- | --- | --- | --- | --- | --- | --- |
 | `DriveType` | enum | yes | **yes** | traction, launch grip, hill climbing | `RWD`, `FWD`, `AWD`, `TRACKED`, `MARINE` | Inferred from `Tank` and `FourWheelDrive`. `MARINE` is never inferred. |
 | `RealMaxReverseSpeedKmh` / `MaxReverseSpeedKmh` | km/h | yes | **yes** | reverse terminal speed | greater than `0`, finite | Legacy `MaxNegativeThrottle` behavior. |
+| `RealTurnRateDegPerSec` / `TurnRateDegPerSec` | hull degrees/second | yes | **yes** for tracks; rolling vehicles need `RealMaxSpeedKmh` | full-input hull steering | greater than `0`, finite | Existing steering formula and engine multiplier. |
 
 `DriveType` also accepts the spellings long-lived packs already use:
 `2WD`, `Rear`, `RearWheelDrive`, `Front`, `FrontWheelDrive`, `4WD`,
@@ -161,6 +162,72 @@ limited the way a wheel is, and keeps the grade response neutral. It is never
 inferred: the `Boat` and `FloatOnWater` keywords are also carried by amphibious
 wheeled and tracked vehicles, so inferring a marine layout from them would silently
 change the traction of every amphibian. A hull that wants it declares it.
+
+### Hull Steering
+
+`RealTurnRateDegPerSec` defines the sustained hull yaw rate at full steering input,
+not turret traverse or steering-wheel speed. For example:
+
+```text
+RealTurnRateDegPerSec 12
+```
+
+This gives a tracked vehicle a sustained 180-degree turn in 15 seconds at 20 TPS.
+Starting with centred controls adds the existing steering buildup time. Convert a
+measured turn with `angleDegrees / seconds`; a full revolution uses `360 / seconds`.
+Use level firm ground and record steering system, gear, load, surface, and whether
+the timing includes startup. This is a yaw-rate approximation, not a model of the
+difference between neutral and braked-track steering systems.
+
+A valid value takes precedence over `TurnLeftSpeed`, `TurnRightSpeed`, the legacy
+throttle scaling and installed-engine `EngineSpeed`, independently of whether a
+complete propulsion profile is present. Tracks still require a running engine and
+intact steering; one surviving track retains half turning authority. Both tracks
+destroyed disables turning. Ordinary left/right input remains the same when reversing.
+
+Rolling vehicles require a positive `RealMaxSpeedKmh` as the reference speed.
+Yaw scales with signed forward speed divided by the scaled reference speed, capped
+at the authored rate. They cannot pivot at rest and reverse steering direction
+when rolling backward; coasting with the engine off remains steerable. To convert
+a measured rate at speed `v`, multiply by `RealMaxSpeedKmh / v`. A centre-path
+radius `R` in metres gives `degrees((RealMaxSpeedKmh / 3.6) / R)`; verify the
+reference point and diameter/radius convention before using a published turning circle.
+This approximation does not simulate high-speed grip limits or rollover.
+
+The angular rate itself is not changed by the global speed scale. For rolling
+vehicles the reference speed follows the class scale. Missing, non-positive or
+non-finite rates retain existing steering. `forceLegacyVehiclePhysics` bypasses
+the override, and `PushSpeedKmh` crew-pushed vehicles retain their existing controls.
+Both spellings are case-insensitive; the `Real` spelling wins even when invalid.
+
+### Aircraft Ground Steering
+
+`PlaneType` also reads `RealTurnRateDegPerSec` / `TurnRateDegPerSec`, but its
+reference is **10 km/h ground taxi speed**, rather than maximum flight speed.
+The value is the aircraft's heading rate at sustained full steering input. It
+scales with signed forward rolling speed and caps at the authored rate; a parked
+aircraft with the override active clears residual yaw rather than pivoting.
+
+The override applies only with deployed gear, authored wheel positions and actual
+ground support. Engine-off coasting remains steerable, reverse taxi reverses the
+turn direction, and a destroyed steering part prevents controlled turning.
+Airborne rudder, bank, helicopter hover yaw and their legacy control modifiers
+retain their existing behavior. `forceLegacyPlanePhysics` bypasses the override.
+It is independent of a complete real-world propulsion/flight profile and is not
+multiplied by global aircraft speed scales or engine part speed.
+
+Research taxi turn geometry, not a flight-turn-time statistic. A measured
+centre-path radius gives `degrees((10 / 3.6) / radiusMetres)` per second. A timed
+turn at a known ground speed converts as `measuredRate * 10 / measuredSpeedKmh`.
+Airport-planning nose, wingtip and outside-tire turning radii are different paths
+and need a documented conversion before use as an aircraft-centre radius.
+
+The built-in category turn-rate inventory includes disclosed estimates where
+measurements are unavailable. Values of `0` for fixed mounts and non-taxiing craft
+mean **no override**, not immobilization. See the repository's
+`docs/reports/driveable-turn-rate-research.md` and CSV manifests for provenance.
+The plane-filed Admiral Hipper entry retains its vehicle counterpart's marine
+rate for compatibility, but this ground-only plane override does not control it afloat.
 
 ### Marine
 
@@ -349,7 +416,7 @@ express authoring intent the source data cannot:
 
 | Retained | Why |
 | --- | --- |
-| `TurnLeftSpeed` / `TurnRightSpeed` | Asymmetric steering and handling trim |
+| `TurnLeftSpeed` / `TurnRightSpeed` | Aircraft handling trim; vehicle steering fallback when no valid `RealTurnRateDegPerSec` override applies |
 | `LookUpSpeed` / `LookDownSpeed` / `RollLeftSpeed` / `RollRightSpeed` | Aircraft control feel |
 | `MaxNegativeThrottle` as a gate | `0` still means the vehicle cannot reverse at all |
 | `EmptyDrag` | Extra drag on an unoccupied airframe |
@@ -431,7 +498,7 @@ all other movement settings for their respective classes. When enabled, the
 runtime ignores the selected class's `Real*` movement profile, independent speed
 scale and hard speed cap, and restores the legacy movement clamp, wheel
 look-ahead and flotation behaviour. The vehicle switch also bypasses real-world
-drive type, reverse speed, slope, draft and cornering loss; the plane switch
+drive type, reverse speed, hull turn rate, slope, draft and cornering loss; the plane switch
 bypasses derived fixed-wing propulsion, lift, control authority, manoeuvre drag
 and stall behaviour. Damage and health features are outside movement physics and
 are not disabled.
@@ -866,6 +933,17 @@ to inject `Real*` keys into third-party definitions without editing their `.txt`
 files. Category properties are merged into the definition before parsing, so they
 behave exactly as if the pack had declared them.
 
+## Official Modern Warfare MIM-23 carrier
+
+The tracked MIM-23 launcher uses an M727 HAWK carrier propulsion profile in both
+its source definition and the built-in vehicle category: 12,900 kg combat mass,
+202 hp, and a 64 km/h road maximum. These figures come from the
+[M727 specialist reference](https://afvdatabase.com/usa/m727.html), which cites
+the vehicle's Army technical manuals. The unarmoured hull remains unarmoured.
+The 16 km/h reverse limit and 10 mm protection for each track are gameplay
+estimates, not verified historical specifications. Forward/reverse throttle and
+track steering are enabled; the existing model and weapon mounting are retained.
+
 ## Limitations
 
 These are known and deliberate for the current implementation.
@@ -873,9 +951,9 @@ These are known and deliberate for the current implementation.
 - **Only fixed-wing aircraft use the new flight model.** Helicopter, VTOL and
   six-degree-of-freedom craft keep their legacy behavior even with a complete
   profile, because their control models are not expressible in the same data.
-- **Steering is unchanged.** Yaw rate still comes from `TurnLeftSpeed` /
-  `TurnRightSpeed` and the legacy throttle curve. Derived wheelbase and track
-  width are exposed for tooling but do not yet drive a steering geometry model.
+- **Steering is an angular-rate approximation.** `RealTurnRateDegPerSec` can
+  override legacy steering and engine multipliers. Without it, existing steering
+  remains. Derived wheelbase and track width do not yet drive a steering geometry model.
 - **Mecha are always legacy.** They share the driveable type hierarchy but have
   no real-world profile.
 - **No gearbox.** Gear ratios, engine RPM and clutch behavior are not simulated.

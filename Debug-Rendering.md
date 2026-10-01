@@ -152,6 +152,15 @@ Debug mode also outlines hitboxes:
 
 - **Driveable parts:** yellow while projectiles can hit the part, red once
   projectiles pass through it.
+  When the crosshair points at a part face with configured armour, a gold
+  readout beneath the crosshair shows its part, facing, and nominal thickness
+  in millimetres. An explicitly configured `0 mm` is shown; faces without an
+  armour setting have no readout. The readout follows the nearest hitbox face
+  along the camera view, including destroyed parts outlined in red. If the
+  plate has a nonzero authored slope, a second line shows its angle and the
+  head-on effective thickness calculated by the projectile armour resolver,
+  including the configured impact-angle cap. A shot from another direction
+  can have a different effective thickness.
 - **AA guns:** a yellow wireframe outlines the single collision box. It follows
   gun yaw and shows the shape used for hits, walking into it, and standing on it.
 - **Players:** red head, orange body, yellow arms, green legs, blue held items.
@@ -163,3 +172,8 @@ Debug mode also outlines hitboxes:
 
 While you ride a driveable in debug mode, the HUD adds its entity id and short
 name, world position, yaw/pitch/roll and turret yaw/pitch.
+
+Live damageable driveable boxes can be moved, resized, added and removed with
+[`/flandebug htibox`](Commands#runtime-hitbox-editing) while debug rendering is on.
+Coordinates use `SetupPart` model pixels; edits are temporary and shared by all
+driveables of that type.

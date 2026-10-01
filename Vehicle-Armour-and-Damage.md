@@ -20,6 +20,7 @@ meaning and are never interpreted as millimetres; they belong to the separate
 - [Armour precedence](#armour-precedence)
 - [Projectile penetration](#projectile-penetration)
 - [Direct projectile damage](#direct-projectile-damage)
+- [HEAT ammunition](#heat-ammunition)
 - [Normalized vehicle health](#normalized-vehicle-health)
 - [Explosion damage](#explosion-damage)
 - [Destroyed tracked mobility](#destroyed-tracked-mobility)
@@ -63,6 +64,13 @@ armour-precedence fallback.
 Turret-facing follows the turret's current yaw. A turret front plate therefore
 rotates with the turret rather than remaining attached to the hull's forward
 direction. Damageable barrel collision boxes also follow barrel pitch.
+
+Warfare 44 tanks and turreted armoured vehicles define a separate `SetupPart turret`
+above the hull roof. Their turret armour keys therefore protect the
+rotating structure. Fixed casemates, including the Churchill Gun Carrier,
+SU-85, and SU-100, remain hull-facing and use the hull armour keys. Where a
+Warfare 44 turret has no authored turret thickness, the hull thickness is the
+fallback for that facing.
 
 ### Naval
 
@@ -125,6 +133,34 @@ unarmoured and does not fall back to turret or hull armour.
 Negative, non-finite, malformed, or out-of-range armour values are reported as
 content-definition warnings and ignored. Valid slope angles are `0` through
 `89` degrees.
+
+### Protection Against HEAT
+
+Composite and spaced arrays stop a shaped-charge jet far better than their
+equivalent against kinetic rounds. A face can therefore declare a second
+thickness that only [HEAT ammunition](#heat-ammunition) is tested against. Each
+key is the face's armour key with `Mm` replaced by `VsHeatMm`:
+
+```text
+ArmorFrontMm 600
+ArmorFrontVsHeatMm 950
+TurretArmorFrontMm 650 10
+TurretArmorFrontVsHeatMm 1100
+PartArmorMm rightSkirt 8
+PartArmorVsHeatMm rightSkirt 0
+```
+
+| Key | Refines |
+| --- | --- |
+| `ArmorFrontVsHeatMm`, `ArmorRearVsHeatMm`, `ArmorSideVsHeatMm`, `ArmorTopVsHeatMm`, `ArmorBottomVsHeatMm` | The hull face of the same name |
+| `TurretArmorFrontVsHeatMm`, `TurretArmorRearVsHeatMm`, `TurretArmorSideVsHeatMm`, `TurretArmorTopVsHeatMm`, `TurretArmorBottomVsHeatMm` | The turret face of the same name |
+| `PartArmorVsHeatMm <part> <thicknessMm>` | A part given a `PartArmorMm` or naval armour line |
+
+A HEAT key takes only a thickness. It shares the slope of the plate it refines
+and resolves through the same precedence, so the line-of-sight geometry is the
+same for both kinds of round. A HEAT key without a plate of its own level to
+refine is reported as a warning and ignored. A face with no HEAT key resists
+HEAT with its ordinary thickness, so existing definitions need no change.
 
 ## Slope Convention
 
@@ -259,6 +295,84 @@ If `Mass` is absent, the bullet's existing fixed `Damage` value is used unchange
 after a successful gate. No fake mass is inferred, and legacy ammunition does not
 become harmless against normalized-health vehicles.
 
+## HEAT Ammunition
+
+A shaped charge defeats armour with its jet, not with the speed of the round that
+carries it. Under the kinetic formula a slow rocket such as the Panzerfaust 60
+(2.9 kg at 45 m/s) would deal about 32 damage, 79 at most with overmatch, against
+a Panzer IV hull of about 1,200 HP. Mark such a round with the bullet key:
+
+```text
+HEAT true
+```
+
+It is the same key the Labjac edition uses, so its packs arrive with their HEAT
+rounds already marked. The built-in categories mark every HEAT round they cover.
+
+A HEAT round changes three things.
+
+**Its armour gate.** `PenetrationAt100m` is tested against each face's
+[protection against HEAT](#protection-against-heat), which defaults to the
+ordinary thickness.
+
+**Where it stops.** The jet forms at the first surface the round strikes, so a HEAT
+round never carries on past the first vehicle part it hits. A skirt, an ERA block
+or a track hit first takes the round in place of the hull behind it, and a
+destroyed skirt leaves the hull exposed to the next shot.
+
+**Its damage behind armour**, on vehicles using `UseRealisticVehicleHealth`. When
+the round defeats an armoured face, it deals damage from its explosive charge:
+
+```text
+residual    = clamp(0.6 + 0.4 * (overmatch - 1), 0.6, 1)
+heatDamage  = heatDamageReference * sqrt(chargeKgTnt) * residual
+damage      = max(heatDamage, kineticDamage)
+```
+
+The charge is the round's `ExplosiveMassTNTg` / `ExplosiveMassTNTKg`, including
+per-weapon overrides, or the equivalent recovered from a legacy explosion radius.
+The damage does not depend on velocity. A jet that only just penetrates delivers
+60% of it, rising to the full value at twice the needed penetration. Unlike the
+kinetic overmatch multiplier, surplus penetration never adds more than that. A
+fast HEAT tank shell keeps its kinetic damage when that is higher, so the direct
+hit never does less than the kinetic formula gives.
+
+With the default reference of `1100`, against a penetration with at least twice the needed margin:
+
+| Round | Charge | Damage on full penetration | Hits on a Panzer IV hull (1,211 HP) |
+| --- | ---: | ---: | ---: |
+| Panzerfaust 60 | 0.95 kg | 1,072 | 2 |
+| Panzerschreck | 0.86 kg | 1,020 | 2 |
+| Bazooka M6A3 | 0.42 kg | 713 | 2 |
+| PIAT | 0.40 kg | 696 | 2 |
+| FGM-148 Javelin | 6 kg | 2,694 | 1 |
+
+Across the official Second World War tanks this gives:
+
+- A Panzerfaust or Panzerschreck knocks out a Panzer IV, Sherman or T-34-85 in two
+  hits from any angle. The first takes at least two thirds of the hull. Light
+  vehicles go down in one.
+- Heavy tanks (Tiger I, IS-2 side, Churchill, Tiger II side) take two or three.
+- The Tiger II glacis stops both. A Bazooka or PIAT cannot get through the front
+  of a Tiger I, IS-2 or Churchill.
+- A Bazooka or PIAT barely penetrates a medium tank's front and needs three or
+  four hits there, against two or three on the flank.
+
+These targets are covered by the unit tests in `WorldWarTwoAntiTankBalanceTest`.
+
+On a penetration the jet also sprays spall through the part. Every occupant of a
+seat on that part takes `heatCrewSpallDamage`, scaled by the same residual. The
+warhead's own blast then skips the penetrated part, since the jet has already done
+the warhead's work there; other parts still take blast under the normal pressure
+gate.
+
+Soft parts with no armour, and vehicles on legacy health, keep their existing
+damage. Legacy `Damage` values already stand for the whole warhead. A HEAT round
+that fails to penetrate does no direct damage, and its blast faces the normal
+pressure gate.
+
+Only bullets read `HEAT`. Grenades and mines do not.
+
 ## Normalized Vehicle Health
 
 Enable the system explicitly on a driveable:
@@ -287,11 +401,19 @@ With the default scale of `5.0`:
 Existing positive hitbox HP values become relative weights. For example:
 
 ```text
-core       100  -> 50%
-turret      50  -> 25%
-leftTrack   25  -> 12.5%
-rightTrack  25  -> 12.5%
+core        70  -> 70%
+turret      14  -> 14%
+leftTrack    8  -> 8%
+rightTrack   8  -> 8%
 ```
+
+Warfare 44 vehicle definitions use the `core` as the main hull mass share.
+Separate nose armour boxes usually receive 10% of authored HP weight; armour
+thickness is handled by the armour values above rather than extra HP. Turreted
+vehicles allocate roughly 9–19% to the turret, varying with the vehicle and
+modeled gun. These are approximate part weights, informed by the
+[Soviet archival turret-mass comparison](https://www.tankarchives.com/2014/06/mass-breakdown.html),
+not a direct conversion from measured tonnes to hit points.
 
 Hitboxes with authored health less than or equal to zero remain zero and are not
 given normalized HP. If `RealMassKg` is absent or invalid, or no positive weights
@@ -314,7 +436,8 @@ warning and retains the legacy `Health` value.
 
 Direct impact, fragmentation, and blast are separate channels. An explosive
 projectile that fails direct penetration still detonates and runs both explosion
-channels.
+channels. A [HEAT round](#heat-ammunition) that penetrates is the exception for
+the part it went through: that part takes the jet instead of the blast.
 
 For each explosion, the driveable, wheel, and seat entities are grouped as one
 vehicle. Each active part inside the blast or fragmentation radius is evaluated
@@ -359,7 +482,7 @@ legacy crater radius and explosion power. With charge `m`, distance `d` from
 the detonation to the part, and blast radius `R`:
 
 ```text
-chargeGain = clamp(sqrt(m / 5), 1, 5)
+chargeGain = clamp((m / 5)^0.75, 1, 5)
 proximity  = clamp(1 - d / R, 0, 1)
 vehicleBlastDamage = existingBlastDamage
                    * (1 + (chargeGain - 1) * proximity^4)
@@ -406,6 +529,9 @@ the vehicle in place at reduced authority. The normal left/right controls keep
 their direction, while forward and reverse turn the vehicle in opposite directions
 according to which track survives. The destroyed track remains visually stationary.
 Destroying both tracks disables this emergency turning as well.
+The damaged track's own mesh or procedural links disappear when that track is
+destroyed. Part health and destroyed state are saved with the driveable and
+restored when the world is loaded again.
 
 This is resolved by the server and requires no additional definition parameter.
 
@@ -420,6 +546,8 @@ File: `config/flansmodultimate-common.toml`
     armoredBlastResistanceKPaPerMm = 150.0
     minimumBlastDistanceMeters = 0.5
     maxExplosionRadius = 128.0
+    heatDamageReference = 1100.0
+    heatCrewSpallDamage = 10.0
 ```
 
 `maxExplosionRadius` clamps the explosion, blast and fragmentation radii of every detonation. It is a
@@ -436,6 +564,8 @@ hardware can process a larger detonation, lower it if it cannot.
 | `maxArmorImpactAngleDeg` | `80.0` | Caps effective armour at grazing impact angles. |
 | `armoredBlastResistanceKPaPerMm` | `150.0` | Gameplay pressure threshold per nominal armour millimetre. |
 | `minimumBlastDistanceMeters` | `0.5` | Prevents singular or infinite pressure at zero distance. |
+| `heatDamageReference` | `1100.0` | Damage behind armour from a 1 kg TNT shaped charge that fully penetrates. |
+| `heatCrewSpallDamage` | `10.0` | Damage to each occupant of a part a HEAT jet penetrates. `0` disables it. |
 
 These settings are synchronized from the server to clients.
 
@@ -460,6 +590,11 @@ resolved definition. Explicit `PartArmorMm` overrides continue on separate lines
 The operator command `/vehiclephysics` reports the same resolved definition data
 for the ridden driveable or held driveable item, including whether normalized
 health was requested and successfully enabled.
+
+Faces with a separate [protection against HEAT](#protection-against-heat) show it
+beside the ordinary value in `/vehiclephysics`, the driveable inventory's part
+details and the armour debug overlay. A HEAT round's ammunition tooltip tags its
+penetration, for example `200mm HEAT`.
 
 ## Complete Examples
 
@@ -530,6 +665,20 @@ PenetrationAt100m 85
 Direct penetration, fragments, and armoured blast pressure are resolved
 independently.
 
+### HEAT Round
+
+```text
+Mass 2900
+MuzzleVelocity 45
+PenetrationAt100m 200
+ExplosiveMassTNTg 950
+ExplodeOnImpact True
+HEAT True
+```
+
+The Panzerfaust 60. Against a realistic-health vehicle its 950 g charge, not its
+45 m/s, sets the damage of a penetrating hit.
+
 ## Compatibility Summary
 
 | Definition combination | Behaviour |
@@ -541,6 +690,8 @@ independently.
 | Normalized vehicle + massless bullet | Mass-derived HP and existing fixed-damage fallback. |
 | Normalized-health opt-in without valid `RealMassKg` | Warning and authored HP retained. |
 | Armoured part + explosion without an explosive mass | Fragments blocked and armoured blast HP damage is zero. |
+| Normalized vehicle + `HEAT` round | Charge-based damage behind armour it penetrates, crew spall, and no blast on that part. |
+| Any vehicle + `HEAT` round | Tested against the face's protection against HEAT; stops at the first part it hits. |
 
 No existing legacy penetration or damage parameter changed meaning, and no new
 parameter is required on existing content.

@@ -141,6 +141,11 @@ key:
 it is the way to make deferring *unconditional*, so that a vehicle key added later
 cannot quietly shadow the gun category.
 
+With `ReadWeaponsFromGunTypes true`, a mounted gun bank also plays its gun
+type's shoot sound and uses that gun's sound range, even if the driveable
+defines a shoot sound for the bank. Crewed passenger seat guns use their own
+gun type's shoot and reload sounds independently of the driver's banks.
+
 The gun's own `ReloadSound` plays on every reload of such a bank, whoever owns the
 timings, including the reload that follows loading ammunition into its slot. A gun
 without one falls back only to that bank's `ReloadSoundPrimary` /

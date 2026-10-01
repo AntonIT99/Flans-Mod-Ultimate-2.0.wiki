@@ -502,6 +502,8 @@ Inherits `PaintableType` and `InfoType`.
 | `Flashlight` | bool | `false` | Enables flashlight behavior. |
 | `FlashlightRange` | float | `10.0` | Flashlight range. |
 | `FlashlightStrength` | int | `12` | Flashlight strength, usually `0..15`. |
+| `Toggleable` | bool | value of `Flashlight` | Lets the toggle key (default `G`) switch the attachment on and off. The state is stored on the gun and shared by all of its toggleable attachments. While off, a flashlight casts no light and the model's `toggleModel` parts (laser beams and the like) are hidden. Stat modifiers are unaffected. |
+| `ToggleOnSound` / `ToggleOffSound` | sound | `~` | Sounds played when the toggle key switches the attachment on or off. The gun's own toggle sounds take precedence, and the fallback is `switchfiringmode`. |
 | `ModeOverride` | fire mode | `~` | Overrides the gun fire mode. Values: `SEMIAUTO`, `FULLAUTO`, `MINIGUN`, `BURST`. |
 
 ### Gun Modifiers
@@ -561,6 +563,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
 | `BulletSpeedMultiplier` | float | `1.0` | Multiplies projectile speed. |
 | `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration rating used at every range. The historical key name is retained for pack compatibility. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
+| `HEAT` | bool | `false` | Marks a shaped-charge (HEAT) warhead. `PenetrationAt100m` is then tested against a face's protection against HEAT, the round stops at the first vehicle part it strikes, and on realistic-health vehicles a penetration deals damage from the explosive charge rather than the round's speed. Same key as the Labjac edition. See [HEAT ammunition](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage#heat-ammunition). |
 | `FlakParticles` | int | `0` | Number of flak particles on explosion. |
 | `FlakParticleType` | string | `largesmoke` | Flak particle type. |
 | `SetEntitiesOnFire` | bool | `false` | Sets hit entities on fire. |
@@ -811,6 +814,7 @@ Inherits `PaintableType` and `InfoType`.
 | `ForceAimPose` | bool | `false` | Keeps this gun's holding arm raised in the aiming pose even when the holder uses dynamic aiming. Applies to players and humanoid mobs; the other hand follows its normal pose rules. |
 | `MirrorInLeftHand` | bool | `false` | Mirrors the custom gun model across its side axis in first- and third-person left-hand views. Right-hand, inventory, and dropped-item views are unchanged. |
 | `UsableByPlayers` | bool | `true` | Allows player use. |
+| `Toggleable` | bool | `false` | Lets the toggle key (default `G`) power the weapon itself on and off, as with lightsabers. While off it cannot shoot or melee, its melee damage and idle and melee sounds are disabled, and the model's `toggleModel` parts are hidden. New stacks start switched on. Toggleable attachments make the key usable even when this is `false`. |
 | `UsableByMechas` | bool | `true` | Allows mecha use. |
 | `ItemUseAction` | enum | `BOW` | Minecraft `UseAnim` value. |
 | `HipFireWhileSprinting` | bool | unset | If absent, uses common config. If present, `true` force allows and `false` force denies. |
@@ -820,7 +824,7 @@ Inherits `PaintableType` and `InfoType`.
 
 ### Deployable And Melee
 
-Deployable guns keep the direction chosen at placement across world reloads. Their barrel can traverse within `SideViewLimit` while operated, then returns to the placed direction when unoccupied. They move an operator who mounts from the front to a clear position behind the gun. They cannot be mounted without room there. An obstruction to either side stops the operator from moving farther around the emplacement, while the weapon can continue traversing through its normal yaw range. A configured `FlashModel` is drawn for two ticks at the deployed model's automatically measured muzzle and follows its yaw and pitch. When that muzzle can be measured, projectiles start there and first-person view height follows the model with enough clearance to see over the weapon. Unmeasurable legacy models retain normal standing eye height and use `PivotHeight` for firing. The bundled conventional machine guns use consistent envelopes: bipod guns use 30 degrees up, 10 degrees down and at most 40 degrees to either side; tripod and heavy guns use 20 degrees vertically and at most 40 degrees to either side.
+Deployable guns keep the direction chosen at placement across world reloads. Their barrel can traverse within `SideViewLimit` while operated, then returns to the placed direction when unoccupied. They move an operator who mounts from the front to a clear position behind the gun. They cannot be mounted without room there. An obstruction to either side stops the operator from moving farther around the emplacement, while the weapon can continue traversing through its normal yaw range. A configured `FlashModel` or `MuzzleFlashModel` is drawn for two ticks at the deployed model's automatically measured muzzle and follows its yaw and pitch. The client's `muzzleFlashStyle` preference selects the model when both are declared. When that muzzle can be measured, projectiles start there and first-person view height follows the model with enough clearance to see over the weapon. Unmeasurable legacy models retain normal standing eye height and use `PivotHeight` for firing. The bundled conventional machine guns use consistent envelopes: bipod guns use 30 degrees up, 10 degrees down and at most 40 degrees to either side; tripod and heavy guns use 20 degrees vertically and at most 40 degrees to either side.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
@@ -876,7 +880,10 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `EmptyClickSoundRepeated` | sound | `~` | Repeated empty click sound. |
 | `ModeSwitchSound` | sound | `switchfiringmode` | Sound played when the fire mode is cycled (fire mode key). Use `None` or leave the value empty to disable it. |
 | `IdleSound` | sound | `~` | Idle/held sound. |
+| `ToggleOnSound` / `ToggleOffSound` | sound | `~` | Sounds played when the toggle key switches the weapon or its toggleable attachments on or off. Falls back to the attachment's toggle sounds, then to `switchfiringmode`. |
 | `MeleeSound` | sound | `~` | Melee swing sound. |
+| `MeleeHitSound` | sound | `~` | Played when a melee hit with this weapon damages its target. Applies to vanilla swings and custom melee paths alike, using `MeleeSoundRange`. |
+| `ShieldHitSound` | sound | `~` | Played when a melee hit with this weapon is stopped by a shield: a Flan's shield's `ShieldBlockChance`, a vanilla shield, or a held item's hitbox met by a custom melee path, which also ends that swing. Uses `MeleeSoundRange`. |
 | `WarmupSound` | string | `~` | Loop warmup sound. |
 | `LoopedSound` / `SpinSound` | string | `~` | Main looping sound. Enables looping sound behavior when set. |
 | `CooldownSound` | string | `~` | Loop cooldown sound. |
@@ -900,7 +907,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `CasingTexture` | resource | `""` | Casing texture. |
 | `FlashModel` | string | `""` | Three-frame flash model drawn at the muzzle for two ticks after each shot, including on `Deployable` guns whose `DeployedModel` has measurable gun geometry. `DefaultFlash` selects the built-in flash (Warfare 44 geometry), which needs no `FlashTexture`; its frames are centred on the origin, so `animMuzzleFlashPoint` is the hand-held muzzle position divided by the flash scale. Deployable placement is measured automatically. |
 | `FlashTexture` | resource | `""` | Flash texture. Optional with `FlashModel DefaultFlash`, which defaults to the built-in texture. |
-| `MuzzleFlashModel` | string | `""` | Alternative single-frame muzzle flash model. On deployable guns it is placed at the automatically measured `DeployedModel` muzzle. |
+| `MuzzleFlashModel` | string | `""` | Alternative single-frame muzzle flash model; `DefaultMuzzleFlash` selects the built-in 1.12.2 flash. A gun may declare both this and `FlashModel`: the client setting `muzzleFlashStyle` selects one, falling back to the available model for older packs. With both declared, the hand-held muzzle position follows the `FlashModel` flash-scaled coordinate convention for either style; a `MuzzleFlashModel`-only pack retains ordinary unscaled model coordinates. The 1.12.2 flash geometry retains its fixed model size. On deployable guns it is placed at the automatically measured `DeployedModel` muzzle. |
 | `HitTexture` | resource | `""` | Hit marker texture. |
 | `MuzzleFlashParticle` | string | `flansmod.muzzleflash` | Muzzle flash particle type. |
 | `MuzzleFlashParticleSize` | float | `1.0` | Muzzle flash particle size. |
@@ -1263,7 +1270,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `AddAmmo` | ammo short name, repeatable | none | Adds explicitly accepted ammo. |
 | `UseAmmoGroup` | group name, repeatable | none | Adds all bullet members of an [ammo group](#ammo-groups). |
 | `Primary` / `Secondary` | weapon type | `NONE` | Selects the primary and secondary weapon-bank types. |
-| `FlashModel` | `DefaultFlash` | none | Enables the three-frame default flash at each fired primary or secondary gun/shell barrel and passenger-gun muzzle. |
+| `FlashModel` | `DefaultFlash` | none | Enables a default flash at each fired primary or secondary gun/shell barrel and passenger-gun muzzle. The client's `muzzleFlashStyle` selects the FMU or 1.12.2 built-in model; an authored mounted gun model takes precedence, using that same preference. |
 | `DamageMultiplierPrimary` / `DamageModifierPrimary` / `DammageModifierPrimary` | float | `1.0` | Primary damage multiplier aliases, applied in the displayed order. |
 | `DamageMultiplierSecondary` / `DamageModifierSecondary` | float | `1.0` | Secondary damage multiplier aliases. |
 | `ShootDelayPrimarySeconds` / `ShootDelaySecondarySeconds` | float seconds | unset | Highest-priority bank cadence, converted to ticks. |
@@ -1283,6 +1290,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `RecoilTime` | float ticks, at least `0` | `5.0` | Driveable weapon recoil duration. |
 | `ShootPointPrimary` / `ShootPointSecondary` | `<x> <y> <z> [part] [gun] [offsetVector]`, repeatable | none | Authored firing points. Position comes first; `part` defaults to `core`, and naming a `gun` shortname mounts that gun here and adds it to the vehicle recipe, as `AddGun` does. The muzzle is position plus offset. Positions are divided by `16`. |
 | `ShootParticlesPrimary` / `ShootParticlesSecondary` / `ShootParticleSecondary` | particle definition, repeatable | none | Particles emitted when a bank fires. |
+| `ShootParticlesPassenger` | `<seatId> <particle> <x> <y> <z>`, repeatable | none | Per-seat muzzle particles for passenger guns on vehicles and planes. Positive passenger seat IDs only. Each successful shot emits the configured set once at its fired barrel, using the projectile muzzle origin and current seat aim. Vectors are velocity in the legacy model basis (+x forward), transformed by the gun aim and driveable rotation. Independent of primary/secondary particles and flash-model opt-in; omitted seats retain their existing visuals. |
 | `AddGun` | legacy gun mount, repeatable | none | Adds a mounted passenger or pilot gun. |
 | `BombPosition` / `BarrelPosition` | `<x> <y> <z> [offsetVector]`, repeatable | none | Legacy bomb and shell firing positions, added to the primary bank. `BombPosition` mounts on `core` and `BarrelPosition` on `turret`; neither takes a part. Declaring either also sets `Primary` to `Bomb` or `Shell` respectively. Positions are divided by `16`. |
 | `FixedPrimary` / `FixedSecondary` | bool | `false` | Fixes the firing direction to the configured angle. |
@@ -1335,15 +1343,15 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `FallDamageFactor` | float | `1.0` | Multiplier for fall/impact damage. |
 | `VehicleGunModelScale` / `VehicleGunReloadTick` | float / int | `1.0` / `15214541` | Mounted-gun rendering scale and the legacy reload-sound sentinel/tick. |
 | `StartEngineSound` | sound | none | One-shot engine-start sound. Vehicles use only this key for startup; planes fall back to `StartSound`. It is not replayed when a running engine changes drivers. |
-| `IdleEngineSound` / `IdleSound` / `StartSound` | sound | none | `IdleEngineSound` and `IdleSound` are idle-loop aliases. Vehicles prefer that idle sound and fall back to looping legacy `StartSound`; planes never loop `StartSound`. |
-| `EngineSound` / `ExitSound` / `BackSound` | sound | none | Throttled engine, exit, and reverse sounds. Vehicles play `EngineSound` only at nonzero throttle; planes also use it at the lowest pitch as their idle fallback. Running engine loops follow the driveable for every nearby player, including passengers and observers. |
+| `IdleEngineSound` / `IdleSound` / `StartSound` | sound | none | `IdleEngineSound` and `IdleSound` are idle-loop aliases. Vehicles prefer that idle sound, then looping legacy `StartSound`, then `EngineSound` at its configured base pitch; planes never loop `StartSound`. |
+| `EngineSound` / `ExitSound` / `BackSound` | sound | none | Throttled engine, exit, and reverse sounds. Vehicles also loop `EngineSound` at base pitch while the engine is on and throttle is neutral when no `IdleEngineSound`, `IdleSound`, or `StartSound` is configured; planes use it at base pitch as their idle fallback too. The loop waits for startup playback to finish. Running engine loops follow the driveable for every nearby player, including passengers and observers. |
 | `EngineSoundPitchBase` | float, at least `0` | client default | Pitch multiplier at 0% throttle. Client defaults: `0.5` for vehicles and planes. |
 | `EngineSoundPitchAt50` / `EngineSoundPitchAt100` | float, at least `0` | client defaults | Pitch multipliers at 50% and 100% forward throttle. Vehicle defaults are `0.8` / `1.2`; plane defaults are `1.0` / `1.5`. The curve interpolates linearly between 0%, 50%, and 100%. |
 | `EngineSoundPitchRange` | float, at least `0` | none | Alternative linear curve from `EngineSoundPitchBase` to base + range at full forward throttle. An explicitly authored 50% or 100% point overrides its corresponding point on that curve. Reverse traverses the forward curve by the reverse-to-forward maximum speed ratio. |
 | `StartEngineSoundLength` | int ticks | `20` | Time before the continuous loop begins after `StartEngineSound`; measured sound metadata may replace it. Planes use `StartSoundLength` when `StartSound` supplies the startup instead. |
 | `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Legacy sound timing. |
 | `IdleEngineSoundLength` / `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. `IdleEngineSoundLength` is an alias of `IdleSoundLength`. |
-| `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | `50` | Sound ranges; negative values use global defaults. |
+| `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | Mod config `vehicleSoundRange` (`50` by default) | Sound ranges; missing or nonpositive values use the mod config default. |
 | `YawSound` / `PitchSound` | sound | none | Driver traverse sounds. |
 | `YawSoundLength` / `PitchSoundLength` | int ticks | `0` | Driver traverse sound lengths. |
 | `ShootMainSound` / `ShootSoundPrimary` | sound | none | Primary firing sound aliases. |
@@ -1352,7 +1360,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `ShootReloadSound` / `PlaceSoundPrimary` / `PlaceSoundSecondary` / `ReloadSoundPrimary` / `ReloadSoundSecondary` | sound | none | Weapon action sounds. `ReloadSoundPrimary` / `ReloadSoundSecondary` play on every reload of their bank. |
 | `ReloadSound` | sound | none | Shared reload sound, used by a bank naming none of its own. A bank firing mounted guns never uses it: it plays the gun's own `ReloadSound`, else its bank-specific sound. `ShootReloadSound` is likewise skipped when the primary bank fires mounted guns. |
 | `LockedOnSound` / `LockOnSound` / `LockingOnSound` / `FlareSound` | sound | none | Lock-on and flare sounds. |
-| `LockedOnSoundRange` | int | `5` | Locked-on warning range. |
+| `LockedOnSoundRange` | int | Mod config `vehicleLockedOnSoundRange` (`5` by default) | Locked-on warning range; missing or nonpositive values use the mod config default. |
 
 For example, this definition line gives a linear engine pitch curve:
 
@@ -1406,6 +1414,9 @@ for angle conventions, precedence, penetration, damage, and explosion behavior.
 | `TurretArmorTopMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret top armour. |
 | `TurretArmorBottomMm` | `<thicknessMm> [slopeDeg]` | ~ | Turret bottom armour. |
 | `PartArmorMm` | `<part> <thicknessMm>` | none | Repeatable uniform per-part override. It outranks turret and hull semantic armour. |
+| `ArmorFrontVsHeatMm`, `ArmorRearVsHeatMm`, `ArmorSideVsHeatMm`, `ArmorTopVsHeatMm`, `ArmorBottomVsHeatMm` | `<thicknessMm>` | the face's kinetic value | Protection of the same hull face against HEAT rounds. Requires the matching `Armor...Mm` line and shares its slope. |
+| `TurretArmorFrontVsHeatMm`, `TurretArmorRearVsHeatMm`, `TurretArmorSideVsHeatMm`, `TurretArmorTopVsHeatMm`, `TurretArmorBottomVsHeatMm` | `<thicknessMm>` | the face's kinetic value | Protection of the same turret face against HEAT rounds. Requires the matching `TurretArmor...Mm` line and shares its slope. |
+| `PartArmorVsHeatMm` | `<part> <thicknessMm>` | the part's kinetic value | Repeatable. Protection of a part against HEAT rounds. Requires a `PartArmorMm` or naval armour line for the same part. |
 | `ArmorBeltMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to belt, port/starboard, left/right, and side-armour parts. |
 | `ArmorDeckMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the deck part family. |
 | `ArmorCitadelMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the citadel part. |
@@ -1486,7 +1497,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `TurnLeftSpeed` / `TurnRightSpeed` | float | `1.0` | Left and right steering multipliers. An empty `TurnLeftSpeed` line enables the optional-value flag behavior. |
+| `TurnLeftSpeed` / `TurnRightSpeed` | float | `1.0` | Legacy left and right steering multipliers. Bypassed by a valid `RealTurnRateDegPerSec` in normal physics. An empty `TurnLeftSpeed` line enables the optional-value flag behavior. |
+| `RealTurnRateDegPerSec` / `TurnRateDegPerSec` | float hull degrees/second, finite and greater than `0` | unset (`0`) | Sustained full-input hull turn rate, independent of installed-engine speed and legacy steering/throttle multipliers. Tracks use this rate with the engine running; rolling vehicles scale by signed speed relative to `RealMaxSpeedKmh` and require that speed to be valid. Does not apply to crew-pushed vehicles or forced legacy physics. The `Real` spelling takes priority. See [Realistic Vehicle Physics](Realistic-Vehicle-Physics#hull-steering). |
 | `SquashMobs` / `FourWheelDrive` / `RotateWheels` | bool | `false` | Mob squashing, four-wheel drive, and wheel rendering behavior. |
 | `Tank` / `TankMode` | bool | `false` | Enables tank/tracked steering; `TankMode` is the later alias. |
 | `ThrottleDecay` | float, at least `0` | `0.0035` | Throttle decay per tick. |
@@ -1512,6 +1524,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `Mode` | `PLANE`, `HELI`, `VTOL`, or `SIXDOF` | `PLANE` | Aircraft control mode. |
 | `NewFlightControl` | bool | `false` | Enables the newer legacy flight-control model when no modern real-world profile is active. It keeps the 1.7.10 shoot-down sequence: once the `airframe`, `tail`, `leftWing`, or `rightWing` part is destroyed in plane mode, the aircraft sinks, pitches or rolls away (a lost airframe cuts the throttle and dives), wears its core down every tick, and burns and explodes until it is lost. It ends if every one of those parts is repaired. Planes flying on a real-world aircraft profile get the same sequence adapted to that model: the lost lift and control of a wing or tail are already simulated there, so the sequence only adds the core wear, fire and explosions; a lost airframe also removes all wing lift. On that profile the sequence pauses while the plane rests on the ground. On either legacy flight model a plane buffets with small random attitude kicks: above 2 blocks per tick normally, or between 1.9 and 2.05 blocks per tick with this key. There is no buffeting on the wheels. |
 | `TurnLeftSpeed` / `TurnRightSpeed` / `LookUpSpeed` / `LookDownSpeed` / `RollLeftSpeed` / `RollRightSpeed` | float | `1.0` | Control-axis multipliers. |
+| `RealTurnRateDegPerSec` / `TurnRateDegPerSec` | float ground degrees/second, finite and greater than `0` | unset (`0`) | Full-input ground taxi yaw at 10 km/h, scaling with signed forward rolling speed and capped at the authored rate. Requires deployed gear, wheel definitions and ground support. Overrides ground yaw independently of engine parts and legacy rudder modifiers, including engine-off coasting. Has no effect airborne, afloat without wheel support, or with forced legacy plane physics. The `Real` spelling takes priority. |
 | `Lift` / `TakeoffSpeed` | float | `1.0` / `0.5` | Legacy lift and takeoff threshold. |
 | `MaxSpeed` / `MaximumSpeed` | float | `2.0` | Legacy top-speed aliases. Separate from `RealMaxSpeedKmh`. |
 | `Supersonic` | bool | `false` | Marks a supersonic aircraft. |

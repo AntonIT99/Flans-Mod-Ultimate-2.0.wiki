@@ -92,7 +92,7 @@ SeatOpticsRangePosSight 1 2 -100 65
 SeatOpticsHUDEdit 1 true
 ```
 
-The HUD shows range in metres (one block per metre), horizontal speed in km/h, traverse, compass bearing and optional elevation. Range measurement stops at unloaded terrain and selects the nearest visible block or pickable entity, excluding the occupied vehicle and its occupants. With `HUDRequireRangeKey true`, Y stores a measurement; otherwise range updates live. H clears the stored measurement.
+The HUD shows range in metres (one block per metre), horizontal speed in km/h, traverse, compass bearing and optional elevation. Range measurement stops at unloaded terrain and selects the nearest visible block or pickable entity, excluding the occupied vehicle and its occupants. With [Distant Horizons](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration) installed, a measurement that finds nothing before unloaded terrain carries on over Distant Horizons' simplified terrain up to `HUDMaxRange`; such a range is approximate and shown with a leading `~`. With `HUDRequireRangeKey true`, Y stores a measurement; otherwise range updates live. H clears the stored measurement.
 
 All following keys start with `SeatOptics` and take the seat id first:
 

@@ -67,6 +67,29 @@ A vehicle with a destroyed steering, engine, wheel or track part may respond
 poorly or not at all. Tanks that lose one track use the remaining track for
 reduced pivot movement rather than driving normally.
 
+Wheeled vehicles steer according to their actual rolling speed and direction,
+including while coasting at zero throttle or with the engine off. Steering
+reverses while rolling backward and stops turning the chassis at a standstill.
+The steering part must still be intact.
+
+Vehicles can author `RealTurnRateDegPerSec` as a sustained hull turning rate in
+degrees per second. In normal physics it overrides legacy steering trims and the
+installed engine's steering multiplier. Tracked vehicles use that rate when the
+engine runs; rolling vehicles scale it with actual travel speed. Forced legacy
+physics and crew-pushed vehicles retain their existing steering. See
+[Hull Steering](Realistic-Vehicle-Physics#hull-steering) for units and research conditions.
+
+The official Modern Warfare tracked vehicles use symmetric left/right steering
+trims: Abrams `0.9`, Leopard 2A6 `0.75`, Challenger II `0.65`, T-90MS `0.8`,
+and MIM-23 carrier `0.5`. These replace the shared `0.3` trim for more responsive
+turning, while retaining the existing mass, power, forward and reverse speeds.
+They are gameplay handling values, not measured real-world pivot rates.
+
+Aircraft can also declare `RealTurnRateDegPerSec` for ground taxi steering. Their
+rate is measured at 10 km/h and applies with deployed landing gear and ground
+support; flight rudder and helicopter hover controls retain their existing rates.
+See [Aircraft Ground Steering](Realistic-Vehicle-Physics#aircraft-ground-steering).
+
 ## Mechas
 
 Mechas share the **Vehicles & Mechas** movement bindings, but interpret them as

@@ -198,6 +198,9 @@ Examples:
 
 ## Teams
 
+For a player-focused explanation of the modes, flag objectives, classes, loadouts,
+and arena setup, see [Teams](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams).
+
 `/teams` is the primary command. `/team` and `/flansteams` are exact aliases, so any
 syntax below can use any of the three roots.
 
@@ -961,6 +964,7 @@ Accepted forms:
 /flansmodultimate entities list dimension <dimension> [category]
 /flansmodultimate entities remove dimension <dimension> [category]
 /flansmodultimate entities list world [category]
+/flansmodultimate entities list <radius <blocks>|dimension <dimension>|world> include_unloaded [category]
 /flansmodultimate entities remove world [category]
 /flansmodultimate entities remove force <radius <blocks>|dimension <dimension>|world> [category]
 ```
@@ -980,6 +984,9 @@ Examples:
 # List planes in the Overworld
 /flansmodultimate entities list dimension minecraft:overworld planes
 
+# Include planes saved in unloaded Overworld chunks
+/flansmodultimate entities list dimension minecraft:overworld include_unloaded planes
+
 # Remove all AA guns in the Nether
 /flansmodultimate entities remove dimension minecraft:the_nether aa_guns
 
@@ -992,10 +999,15 @@ coordinates, and dimension. Detail output is limited to the first 100 matches to
 avoid flooding chat; the final summary still reports the complete number of matches
 and a category breakdown.
 
-Minecraft only keeps entities in loaded chunks active. Dimension and world scopes
-therefore operate on currently loaded entities; they do not scan entity data stored
-in unloaded chunks. The radius scope is unsuitable for the dedicated-server console
-unless the command source has an intentional position and dimension.
+Minecraft only keeps entities in loaded chunks active. By default, all three scopes
+report currently loaded entities. Add `include_unloaded` immediately after the scope
+to scan saved entity region files in the background and combine their unloaded entries
+with current loaded entities. This does not load chunks or change the world. The
+command reports the result when the scan finishes; large worlds may take longer, and
+it reports unreadable region data if the count may be incomplete. Unloaded entries
+show saved coordinates instead of a runtime entity ID. The radius scope is unsuitable
+for the dedicated-server console unless the command source has an intentional
+position and dimension.
 
 ## Console and Command Block Notes
 
@@ -1007,3 +1019,54 @@ unless the command source has an intentional position and dimension.
   for command blocks. Explicit coordinates are recommended from the server console.
 - Success messages for administrative mutations are broadcast to operators according
   to Minecraft's normal command-feedback rules.
+
+
+## Runtime hitbox editing
+
+`/flandebug htibox` edits the damageable part boxes of vehicles, planes and mechas.
+`/flandebug hitbox` is an alias. Requires operator permission level 2 and a player:
+ride the driveable (including a passenger seat), or hold its item in either hand.
+A ridden driveable takes priority. Press **F10** to see the debug hitboxes.
+
+| Command | Effect |
+| --- | --- |
+| `/flandebug htibox list` | Print current boxes as `SetupPart` lines; bare `htibox` also lists. |
+| `/flandebug htibox set <part> <x> <y> <z> <width> <height> <depth>` | Replace an existing box's position and dimensions, preserving HP, resistance and crew multiplier. |
+| `/flandebug htibox nudge <part> <dx> <dy> <dz>` | Move an existing box without resizing it. |
+| `/flandebug htibox add <part> <hp> <x> <y> <z> <width> <height> <depth>` | Create a box for an unused part; resistance defaults to 5 and crew multiplier to 0. |
+| `/flandebug htibox remove <part>` | Remove the part's damageable geometry. |
+| `/flandebug htibox reset` | Restore the boxes present before the first edit. |
+
+Part names have tab completion. There is one box per existing part name; use
+`generic0` through `generic9` for additional boxes. New arbitrary part names,
+rotated boxes and collision-mesh editing are not supported.
+
+Positions and dimensions are **model pixels**, exactly as in `SetupPart`, including
+plane-facing conversion. Positions are the box corner, not its centre. Dimensions
+must be positive and at most 1024 pixels; coordinates and accumulated nudges must
+stay within ±1024 pixels. Added HP must be positive and at most 1,000,000.
+
+Edits affect **every instance of the selected type**, including existing and newly
+spawned driveables. The server controls edits and synchronizes the geometry to
+connected clients and players joining later. They last until reset or the session
+ends. No content-pack files are written. Existing damage fractions and destroyed
+states are preserved; removing geometry does not destroy the structural part.
+Reset restores geometry, not damage sustained during testing. Armour configuration
+and realistic health scaling are not recalculated by these commands.
+
+For example, while holding the vehicle item:
+
+```text
+/flandebug htibox list
+/flandebug htibox set core -16 0 -32 32 24 64
+/flandebug htibox nudge core 0 2 0
+/flandebug htibox add generic0 100 -8 24 -8 16 8 16
+/flandebug htibox remove generic0
+/flandebug htibox reset
+```
+
+Copy the printed `SetupPart` geometry into the pack definition to keep the result.
+With realistic health scaling enabled, the listed HP is the runtime scaled value;
+retain the definition's original authored HP weight when copying geometry.
+These commands edit damageable part boxes; movement collision meshes and vanilla
+entity bounding boxes have separate behavior.

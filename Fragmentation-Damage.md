@@ -65,7 +65,7 @@ Moving bullets use their velocity direction; stopped explosives use their
 facing. A target outside a directional pattern receives no fragments from it,
 although blast can still hurt it. Fragment spark particles follow the same
 pattern. For a visible fragment envelope of at least 4 blocks, the client shows a
-brief, capped sample of sparks starting near the fireball edge; these are visual
+brief, capped sample of small sparks starting near the fireball edge; these are visual
 cues rather than individually simulated fragments. The S-Mine uses
 `FragBurstHeight 1`: when the space above it is clear, the complete detonation
 happens one block higher.

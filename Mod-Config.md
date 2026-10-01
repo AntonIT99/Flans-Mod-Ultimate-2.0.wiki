@@ -44,7 +44,7 @@ reachable from:
   it in both menus, or leave it out;
 - the **Config** button next to Flan's Mod Ultimate in the Mods list.
 
-The menu button opens the quick screen: the HUD, crosshair and gameplay settings
+The menu button opens the quick screen: the HUD, crosshair, rendering and gameplay settings
 worth changing mid-game, plus a few server toggles. Its **All Settings...** button,
 and the Config button of the Mods list, open a chooser between the two config files:
 
@@ -233,9 +233,15 @@ values can increase network and client particle load on busy servers.
 | `soundRange` | Decimal number, blocks | `48.0` | Range for general sound packets. Also affects volume handling. |
 | `gunFireSoundRange` | Decimal number, blocks | `128.0` | Range for gunfire sounds. |
 | `explosionSoundRange` | Decimal number, blocks | `1024.0` | Maximum hearing range for explosions. Each explosion is heard at 6 blocks per block of blast radius (at least 48 blocks), up to this cap. |
+| `vehicleSoundRange` | Decimal number, blocks | `50.0` | Default for vehicle engine, reverse, movement, seat traversal and mecha footstep sounds. A positive range in a content-pack definition takes precedence for engine sounds. |
+| `vehicleUtilitySoundRange` | Decimal number, blocks | `64.0` | Mecha tool and rocket-pack sounds. |
+| `vehicleFlareSoundRange` | Decimal number, blocks | `96.0` | Vehicle flare sounds. |
+| `vehicleLockOnSoundRange` | Decimal number, blocks | `10.0` | Lock-on cue heard by the vehicle operator. |
+| `vehicleLockedOnSoundRange` | Decimal number, blocks | `5.0` | Default incoming lock warning range; a positive `LockedOnSoundRange` in a content pack takes precedence. |
 
 Larger values make sounds carry farther and may increase how much sound traffic is
 sent on busy servers.
+The configured range also sets the packet delivery radius, including values below 16 blocks.
 
 ### Penetration System Settings
 
@@ -292,10 +298,12 @@ Use namespaced block IDs such as `minecraft:barrel` or `yourmod:ammo_crate`.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `gravityFactor` | decimal from `0` to `10` | `1` | Multiplies gravity in Flan's projectiles, thrown guns, AA guns, parachutes, mechas, driveables and the mod's own falling particles. `0` removes their gravity. |
-| `dragFactor` | decimal from `0` to `10` | `1` | Multiplies drag in Flan's projectile, AA-gun, parachute, driveable and particle motion. `0` removes their drag. |
+| `dimensionGravityFactors` | list of `namespace:dimension=factor` entries, factor from `0` to `10` | `[]` | Gravity multipliers for Flan's projectiles, thrown guns, AA guns, parachutes, mechas, driveables and falling particles. |
+| `dimensionDragFactors` | list of `namespace:dimension=factor` entries, factor from `0` to `10` | `[]` | Drag multipliers for Flan's projectiles, AA guns, parachutes, driveables and particles. |
 
-These are global, server-owned multipliers. They preserve content-pack gravity and drag values at `1`. Per-tick velocity retention `r` becomes `r^dragFactor`; derived drag forces are multiplied directly. They do not change vanilla entities or terrain friction. The options sliders use 0.001 steps. Changes in the options screen take effect immediately and sync to clients. An operator can inspect or change them without restarting with `/flansphysics`, `/flansphysics gravity <factor>`, and `/flansphysics drag <factor>`. The command saves the common config.
+Each dimension has its own gravity and drag factor. An unlisted dimension uses `1`, including the Overworld, Nether and End. For example, set `dimensionGravityFactors = ["space:moon=0.17"]` and `dimensionDragFactors = ["space:moon=0.05"]` in the common TOML. At `1`, authored physics is unchanged; `0` removes the relevant force. Per-tick velocity retention `r` becomes `r^dragFactor`; derived drag forces are multiplied directly. These settings affect Flan's physics, not vanilla entities or terrain friction.
+
+Operators can inspect the current dimension with `/flansphysics`, or inspect a named dimension with `/flansphysics gravity <dimension>` and `/flansphysics drag <dimension>`. Set an override with `/flansphysics gravity <dimension> <factor>` or `/flansphysics drag <dimension> <factor>`. Replace the factor with `reset` to remove its override. Command changes are saved to the common TOML and synced to clients immediately.
 
 ### Vehicle Physics Settings
 
@@ -392,11 +400,28 @@ Vehicles that do not opt into those definition features remain unaffected.
 | `maxArmorImpactAngleDeg` | decimal from `0.0` to `89.9` | `80.0` | Caps the angle used for line-of-sight armour at grazing impact angles. |
 | `armoredBlastResistanceKPaPerMm` | decimal from `0.1` to `100000.0` | `150.0` | Gameplay blast-pressure threshold per millimetre of nominal armour. |
 | `minimumBlastDistanceMeters` | decimal from `0.01` to `100.0` | `0.5` | Minimum distance used by armoured overpressure calculations, preventing singular pressure at zero distance. |
+| `heatDamageReference` | decimal from `0.0` to `100000.0` | `1100.0` | Damage a HEAT round deals behind armour it penetrates, for a 1 kg TNT charge, on realistic-health vehicles. Grows with the square root of the charge. The default makes a Panzerfaust 60 take about nine tenths of a Panzer IV hull per penetrating hit. |
+| `heatCrewSpallDamage` | decimal from `0.0` to `1000.0` | `10.0` | Damage dealt to each occupant of a realistic-health vehicle part a HEAT jet penetrates. `0` disables crew spall. |
 
-All four values are server-authoritative and synchronized to clients. The blast
+All of these values are server-authoritative and synchronized to clients. The blast
 resistance is a gameplay calibration rather than a material-science constant.
 See [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage)
 for the content-pack parameters and calculation flow.
+
+### Distant Horizons Settings
+
+These settings decide what is sent to players whose client draws far terrain with
+Distant Horizons and asks for it. Players without it are sent nothing. See
+[Distant Horizons Integration](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration).
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `distantContactsEnabled` | `true` or `false` | `true` | Sends those players the driveables beyond their entity tracking range, so they can see them as simplified shapes. The positions could be read by a modified client as a radar; disable this where that matters. |
+| `distantContactRange` | decimal from `0.0` to `16384.0` | `3072.0` | Farthest such a driveable is sent, in blocks. Driveables only exist in loaded chunks, so this mostly shows the vehicles of other players. |
+| `distantContactUpdateInterval` | integer from `1` to `40` | `5` | Ticks between two updates; clients extrapolate the movement in between. |
+| `distantContactMaxCount` | integer from `0` to `256` | `48` | Most distant driveables sent to one player at a time; the nearest are kept. |
+| `distantExplosionRange` | decimal from `0.0` to `16384.0` | `4096.0` | Farthest a large explosion beyond the particle range is shown, as a flash, fireball and smoke column. `0` disables them. |
+| `distantExplosionMinRadius` | decimal from `0.0` to `64.0` | `1.5` | Smallest explosion radius shown at a distance, in blocks. |
 
 ### Enchantment Module
 
@@ -603,7 +628,9 @@ not settings; `particleDistanceScale` scales all of them together.
 | `particleDistanceScale` | Number, `0.125` to `4` | `1.0` | Multiplies every effect's natural drawing distance. `0.5` halves them all; `2` doubles them. Effects are still limited by how far the server sends them. |
 | `fullParticleDensityShare` | Number, `0` to `1` | `0.25` | Share of each effect's drawing distance within which it keeps full density. Beyond it, particles are gradually dropped until only `distantParticleDensity` remain at the edge. Large explosion layers are never thinned, because gaps in a few big puffs are visible. |
 | `distantParticleDensity` | Number, `0` to `1` | `0.25` | Fraction of particles kept at the edge of an effect's drawing distance. |
-| `maxFlansParticlesPerTick` | Integer, `16` to `100000` | `512` | Maximum particles Flan's Mod creates in one client tick, whatever their distance. This is the hard performance ceiling during heavy barrages. |
+| `maxFlansParticlesPerTick` | Integer, `16` to `100000` | `2048` | Maximum particles Flan's Mod creates in one client tick, whatever their distance. This is the hard performance ceiling during heavy barrages. |
+| `maxFragSparks` | Integer, `0` to `100000` | `512` | Maximum fragmentation sparks from one explosion. Spark count also never exceeds the burst's effective fragment count. `0` disables sparks. The per-tick particle limit may reduce the visible count further. |
+| `fragSparkMultiplier` | Number, `0` to `4` | `0.25` | Multiplies the spark count after it is limited to the effective fragment count. The final count remains capped by effective fragments and `maxFragSparks`. `0` disables sparks. |
 
 `particleDistanceScale` and `fullParticleDensityShare` replace the older
 `particleRenderDistance` and `fullParticleDensityDistance` block values. An old
@@ -648,6 +675,7 @@ settings decide for them.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `enableArms` | `true` or `false` | `true` | Renders player arms with guns. |
+| `muzzleFlashStyle` | `"FMU_1_7_10"` or `"MC_1_12_2"` | `"FMU_1_7_10"` | Preferred muzzle flash: **FMU 1.7.10 Style** uses `FlashModel`; **1.12.2 Style** uses `MuzzleFlashModel`. Available under **Rendering** in Quick Options and applies immediately to held, deployed and mounted guns. If a pack supplies only one model, that model remains visible under either preference. The official firearm definitions declare both; switching preserves the muzzle position. |
 | `aimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"DYNAMIC"` | How your arms hold a gun, as other players see you. Also on the quick options screen, and switched while playing with the **Toggle Aim Pose** key (default **N**). A server whose `playerAimPose` is not `FREE_CHOICE` overrides it. See [Aim Pose](#aim-pose). |
 | `enableGunAnimationsInThirdPerson` | `true` or `false` | `true` | Shows reload, melee, and other gun animations in third person, including on other players. |
 | `enableWeaponSprintStance` | `true` or `false` | `true` | Lowers weapons while sprinting. |
@@ -706,6 +734,20 @@ with `DisableCulling true` force culling off regardless of these defaults.
 | `alwaysEnableBulletsCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for bullets. |
 | `alwaysEnableAttachmentsCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for attachments. |
 | `alwaysEnableAAGunsCullingByDefault` | `true` or `false` | `true` | Uses face culling by default for AA guns. |
+
+### Distant Horizons Integration
+
+These options only do anything while Distant Horizons is installed. The quick options
+screen shows them in its **Distant Horizons** section in that case. See
+[Distant Horizons Integration](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration).
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `distantHorizonsIntegration` | `true` or `false` | `true` | Uses Distant Horizons to show and measure what lies beyond the vanilla render distance. The options below only apply while this is on. |
+| `distantHorizonsRangefinder` | `true` or `false` | `true` | Lets vehicle rangefinders measure the far terrain beyond the loaded chunks. Such ranges are approximate and shown with a `~`. |
+| `distantHorizonsContacts` | `true` or `false` | `true` | Shows driveables beyond the entity render distance as simplified shapes on the far terrain, including those the server reports from beyond the tracking range, when it allows it. |
+| `distantHorizonsExplosions` | `true` or `false` | `true` | Shows large explosions beyond the particle range as a flash, a fireball and a smoke column, when the server allows it. |
+| `distantHorizonsDriveableRendering` | `true` or `false` | `true` | Keeps drawing driveables as entities up to the edge of the vanilla chunks, where their far-terrain shapes take over. |
 
 ## Content Loading Config
 
