@@ -97,13 +97,20 @@ At most 24 distant explosions are shown at once; the oldest makes way for a new 
 
 ## Driveables Drawn to the Chunk Edge
 
-Vanilla stops drawing an entity at a distance that depends on its collision box, which
-for most driveables is well under 200 blocks. With Distant Horizons drawing shapes,
-that would leave a band between the two in which a driveable is not drawn at all. With
-`distantHorizonsDriveableRendering` on, a driveable is instead drawn as an entity up to
-16 blocks short of the vanilla render distance, where its far-terrain shape takes over.
-[Impostors](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Rendering-Performance)
-keep that cheap. This applies only while Distant Horizons is drawing shapes.
+Driveables use the configured size-based entity render cutoff. Beyond that cutoff,
+contact shapes are drawn by Flan's Mod inside the vanilla chunks and by Distant
+Horizons on the far terrain. This preserves coverage when the render multiplier is
+reduced, provided contact rendering is enabled.
+
+`distantHorizonsDriveableRendering` is an explicit optional extension: when on, full
+entities stay drawn to at least 16 blocks short of the effective chunk render
+distance (with a minimum of 64 blocks), even if their configured cutoff is shorter.
+It applies only while Distant Horizons is drawing shapes. New configurations default
+this option to **off**, so the render multiplier remains effective. Existing saved
+values remain in force. Server tracking and loaded chunks still limit full entities.
+
+The Flan NPC distance controls work normally with Distant Horizons installed, but
+NPCs currently have no distant-contact proxy rendering.
 
 ## Settings
 
@@ -116,7 +123,7 @@ only while Distant Horizons is installed) and in `flansmodultimate-client.toml`:
 | `distantHorizonsRangefinder` | `true` | Far-terrain rangefinding. |
 | `distantHorizonsContacts` | `true` | Distant driveables. |
 | `distantHorizonsExplosions` | `true` | Distant explosions. |
-| `distantHorizonsDriveableRendering` | `true` | Draws driveables as entities up to the chunk edge. |
+| `distantHorizonsDriveableRendering` | `false` | Explicitly extends the configured cutoff to the chunk edge; existing saved values are preserved. |
 
 Server settings, in the **Distant Horizons Settings** section of
 `flansmodultimate-common.toml`:

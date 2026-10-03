@@ -10,7 +10,7 @@ The API is published as its own artifact, separate from the mod:
 
 | | |
 |---|---|
-| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.3` for Forge or `1.21.1-0.3` for NeoForge |
+| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.4` for Forge or `1.21.1-0.4` for NeoForge |
 | Classifiers | none (classes), `sources`, `javadoc`. The Forge 1.20.1 classes are reobfuscated; the NeoForge 1.21.1 classes use Mojang names. |
 
 It is served from the Maven repository `https://antonit99.github.io/flansmodultimate-maven`, which also lets you download the jars directly.
@@ -23,7 +23,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.3')
+    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.4')
     // To run Flan's Mod Ultimate in your development client, also add the mod itself:
     // runtimeOnly fg.deobf(<the Flan's Mod Ultimate mod jar>)
 }
@@ -39,7 +39,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-API `0.3` is in the Forge 1.20.1 and NeoForge 1.21.1 source trees; publish each branch's API artifact before depending on its `0.3` coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+API `0.4` is in the Forge 1.20.1 and NeoForge 1.21.1 source trees; publish each branch's API artifact before depending on its `0.4` coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Looking up definitions
 
@@ -133,3 +133,19 @@ Every API type carries a JetBrains `@ApiStatus` annotation, which IDEs such as I
 Every API interface is currently non-extendable: Flan's Mod Ultimate implements them, other mods use them.
 
 The API only grows by addition. Members are deprecated before they are removed, and stay at least until the next major version.
+
+## NPC distance integration (API 0.4)
+
+`IFlanNpcDistance` is an experimental common API contract for NPC adapters. It exposes
+whether an NPC uses the Flan NPC distance settings, its saved explicit opt-in, and a
+server-thread setter for that opt-in. Implementations must persist and synchronize
+the explicit flag. Flan model recognition may independently enable the settings.
+
+`FlansModApi.refreshEntityTracking(ServerLevel)` requests a reevaluation of player
+tracking on the next server tick after an addon changes distance classification.
+Both methods belong on the server thread; distance queries are safe on either
+entity-owning thread. Custom NPCs classes remain entirely in the NPC module.
+
+The source API version is now `0.4` on Forge 1.20.1 and NeoForge 1.21.1 after this
+port. API artifacts still require an explicit separate publication before depending
+on their new Maven coordinates.

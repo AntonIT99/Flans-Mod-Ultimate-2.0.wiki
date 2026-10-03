@@ -152,6 +152,24 @@ Operators can also change both in game with `/teams bltss <min> <divisor>`; see
 
 ### Entity Tracking Settings
 
+Driveable and Flan NPC tracking settings below apply live, including existing entities.
+They are available in the quick menu to the single-player owner or server operators;
+other players can view the server values. Ranges are **blocks**, not chunk counts.
+Minecraft still applies server view distance and tracking scaling; passengers can
+raise their vehicle's effective tracking range under Minecraft's normal passenger rule.
+
+| Setting | Allowed values | Default | Meaning |
+| --- | --- | --- | --- |
+| `driveableTrackingRange` | Integer blocks, `16` to `512` | `512` | Tracking for vehicles, planes, mechas, and their seats/wheels. |
+| `flanNpcTrackingRange` | Integer blocks, `16` to `512` | `256` | Tracking for Flan-model NPCs and soldiers explicitly opted in through the NPC module. |
+
+Flan vehicle and AA-gun NPC models automatically use the NPC settings. Operators can
+opt ordinary Custom NPC soldiers in with `/flansnpcdistance <targets> true`, and
+remove that explicit opt-in with `/flansnpcdistance <targets> false`. The flag is saved
+with the NPC and synchronized to clients. Removing it does not exclude a Flan model.
+Ordinary Custom NPCs retain their original settings unless opted in.
+
+
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `deployedGunTrackingRange` | Integer blocks, `1` to `4096` | `64` | Server-side tracking range for deployed guns. |
@@ -521,6 +539,23 @@ These place the two blocks of the vehicle HUD, which AA guns and deployed guns s
 
 ### Entity Rendering Settings
 
+The quick menu offers separate `driveableRenderDistanceMultiplier` and
+`flanNpcRenderDistanceMultiplier` controls. Both default to `1.0` and accept `0.25`
+to `4.0`. The NPC control requires the NPC module.
+
+The distance is the average of the entity collision bounding box's width, height
+and depth, multiplied by `64`, Minecraft's view scale, and the selected multiplier.
+Minecraft's view scale still includes its Entity Distance setting and effective
+chunk render distance. Larger collision boxes therefore keep proportionally larger
+distances. These controls do not change collision geometry or frustum bounds.
+Malformed numeric values are rejected or corrected to defaults.
+
+Full entities remain limited by server tracking and loaded chunks. The multiplier
+tooltip shows the server tracking setting; an increased multiplier cannot bypass
+server limits. NPCs have no Distant Horizons contact proxies. The separate controls
+for bullets, grenades, deployed guns and AA guns remain independent.
+
+
 The main options screen's **Rendering** section has separate **Model LOD**
 and **Impostors** sliders. Their handles snap to marked stops: **Off**, **Quality**,
 **Balanced**, **Performance**, **Aggressive**, **Extreme**, and **Max FPS**.
@@ -777,7 +812,7 @@ screen shows them in its **Distant Horizons** section in that case. See
 | `distantHorizonsRangefinder` | `true` or `false` | `true` | Lets vehicle rangefinders measure the far terrain beyond the loaded chunks. Such ranges are approximate and shown with a `~`. |
 | `distantHorizonsContacts` | `true` or `false` | `true` | Shows driveables beyond the entity render distance as simplified shapes on the far terrain, including those the server reports from beyond the tracking range, when it allows it. |
 | `distantHorizonsExplosions` | `true` or `false` | `true` | Shows large explosions beyond the particle range as a flash, a fireball and a smoke column, when the server allows it. |
-| `distantHorizonsDriveableRendering` | `true` or `false` | `true` | Keeps drawing driveables as entities up to the edge of the vanilla chunks, where their far-terrain shapes take over. |
+| `distantHorizonsDriveableRendering` | `true` or `false` | `false` | Explicitly extends the configured driveable render cutoff to the chunk edge. Off respects the cutoff and uses contact shapes beyond it. Existing saved values are preserved. |
 
 ## Content Loading Config
 
