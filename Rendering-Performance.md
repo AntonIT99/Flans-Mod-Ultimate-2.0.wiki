@@ -55,6 +55,35 @@ flushes its parent's pending work before acquiring independent storage. Scopes d
 references to geometry and render buffers on completion. The retained context pool
 is bounded to 16 idle nesting levels.
 
+## Flan models used by Custom NPCs
+
+On Forge 1.20.1 and NeoForge 1.21.1, NPC Vehicles & Soldiers routes the ordinary body of a Flan-based
+NPC through the shared world-model renderer. Vehicle and plane models can use GPU
+mesh batching, cached static transforms, projected-size part culling, distance detail
+reduction, fancy-track envelopes/grouping and distant impostors. Mechas use the
+geometry optimizations but keep geometry instead of impostors. The module requires
+Flan's Mod Ultimate 2.2 or later for this API. AA-gun models use
+GPU batching and part detail reduction; the driveable impostor atlas does not cover
+AA guns. The existing client settings control this work, with no separate NPC settings.
+
+The module carries the Custom NPCs render context through a tagged body buffer and
+calls `FlansModelPreviews.renderWorld`. This covers renderer subclasses, including
+the legacy 64x32 renderer, without replacing Custom NPCs' renderer registrations.
+NPC skins, size, position/rotation, tint and damage flashes are preserved. Atlas
+images are shared by model and skin; tint and damage overlays are applied per draw.
+History belongs to the NPC instance, uses weak keys and clears on model reload.
+
+Extra NPC glow/texture layers, invisible-body passes and outlines keep their original
+consumer. Menu previews keep full geometry detail. Mirrored, nonuniformly scaled or
+sheared parents keep geometry rather than using an incorrectly shaped impostor.
+GPU compatibility fallbacks for shader packs, OptiFine, Fabulous and sorted
+transparency still apply. Shader shadow passes reuse the ordinary view's track and
+impostor choices and conservatively size geometry from the camera. NPC work contributes
+to `/flansrenderstats`; these counters describe workload, not measured FPS.
+
+Ordinary humanoid NPC bodies use Custom NPCs' own renderer. This optimization applies
+to their borrowed Flan vehicle, plane, mecha and AA-gun body models.
+
 ## Invalidation and ordering
 
 Projected-size culling of eligible rigid parts updates reusable index ranges rather

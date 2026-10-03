@@ -10,7 +10,7 @@ The API is published as its own artifact, separate from the mod:
 
 | | |
 |---|---|
-| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.2` for Forge or `1.21.1-0.2` for NeoForge |
+| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.3` for Forge or `1.21.1-0.3` for NeoForge |
 | Classifiers | none (classes), `sources`, `javadoc`. The Forge 1.20.1 classes are reobfuscated; the NeoForge 1.21.1 classes use Mojang names. |
 
 It is served from the Maven repository `https://antonit99.github.io/flansmodultimate-maven`, which also lets you download the jars directly.
@@ -23,7 +23,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.2')
+    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.3')
     // To run Flan's Mod Ultimate in your development client, also add the mod itself:
     // runtimeOnly fg.deobf(<the Flan's Mod Ultimate mod jar>)
 }
@@ -39,7 +39,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-API `0.2` is in this source tree; publish the API artifact before depending on the `0.2` coordinates shown above.
+API `0.3` is in the Forge 1.20.1 and NeoForge 1.21.1 source trees; publish each branch's API artifact before depending on its `0.3` coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Looking up definitions
 
@@ -84,6 +84,12 @@ Projectiles fired by Flan's weapons implement `IBullet`, which gives who fired t
 
 - `render(type, poseStack, vertexConsumer, light, overlay, red, green, blue, alpha)` draws the model with its origin at the pose origin, facing -Z like a vanilla entity model, with Y up. The model is at rest: turrets face forward, doors are closed and gear is down. Lift a driveable by its resting height to stand it on the ground. The tint is multiplied with the definition's own colour. All render passes go to the one buffer given, so glowing parts are drawn like the others. It returns false when the definition has no model to preview.
 - `getRenderType(type, texture)` returns the render type the model should be drawn with, honouring the client's rendering options.
+
+API `0.3` on Forge 1.20.1 and NeoForge 1.21.1 also provides `renderWorld(type, entity, partialTick, entityPose, renderOffset, texture, poseStack, buffers, light, overlay, red, green, blue, alpha)` for a static model used as an entity's ordinary body. It uses the shared GPU cache, projected-size detail reduction, supported fancy-track envelopes and eligible distant driveable impostors. The model origin and facing match `render`.
+
+Pass the actual body skin, including custom skins, and preserve the packed overlay for damage flashes. `entityPose` is a snapshot taken on entry to the renderer, before living-model rotation, scale and offsets; `renderOffset` is the renderer's displacement from the interpolated entity position, in world blocks. `poseStack` holds the restored model origin, with Y up and facing -Z. History uses weak entity keys and is cleared on model reload.
+
+Call this only for the ordinary body pass. Outlines, glint, invisible bodies and extra texture layers must keep their original consumer. The GPU cache retains its normal compatibility checks. Orthographic menu previews keep full detail; nonstandard buffer sources keep geometry. Mechas, partially transparent models, mirrored/nonuniform scales and sheared transforms keep exact geometry instead of impostors. NPC size, tilt, tint and damage overlays are retained, and tint does not create a separate atlas entry. The existing single-consumer `render` method remains available.
 
 ## Depending on Flan's Mod Ultimate
 
