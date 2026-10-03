@@ -1,4 +1,4 @@
-Updated for version 2.1.
+Updated for version 2.2.
 
 ## Gameplay
 
