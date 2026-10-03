@@ -17,9 +17,9 @@ an independent setting.
 | Compose a leaf pose | Per part | Local transforms are rebuilt only when public angles, pivots, offsets, scale or rotation order change. Quaternion scratch storage is reused, including animated parts. |
 | Projected-size culling | Per eligible part | Squared comparisons avoid four square roots. The threshold factor is calculated once per model culling scope. A conservative scale bound handles nonuniform scale followed by rotation; near-camera and non-finite cases remain visible. |
 | Submit a rigid part | Per part | Consecutive parts with equal transforms, tint, light and overlay share one palette entry. Distinct entries copy into reusable primitive arrays. No per-frame pose snapshots or draw records. |
-| Find a mesh | Per batch | A reusable identity-sequence probe looks up an immutable stored key in a bounded LRU; no stream or temporary key list on hits. |
+| Find a mesh | Per batch | A reusable identity-sequence probe looks up an immutable stored key in a bounded LRU; no stream or temporary key list on hits. Eligible size-culled rigid parts retain their slots so changing visibility does not change the mesh key. |
 | Build/upload vertices | Cache miss, subject to upload budget | Existing polygon expansion and normal behavior are reused. Additional large flattened heap meshes are not retained. |
-| Draw | Up to 192 geometries sharing at most 24 transform entries | Cached uniform references, reused arrays, one VBO draw. Consecutive GPU batches avoid redundant global buffer flushes. Batches split at the upload size limit. |
+| Draw | Up to 192 geometries sharing at most 24 transform entries | Fully visible batches use one VBO draw; partially visible batches use one `glMultiDrawElements` call with adjacent visible ranges coalesced. Entirely size-culled batches skip upload and draw. Consecutive GPU batches avoid redundant global buffer flushes. Batches split at the upload size limit. |
 | CPU fallback | Per unsupported polygon/vertex | Existing legacy vertex expansion and bone/transform-group behavior are retained. |
 
 For supported fancy tank tracks, the distance LOD also reduces the number of
@@ -56,6 +56,20 @@ references to geometry and render buffers on completion. The retained context po
 is bounded to 16 idle nesting levels.
 
 ## Invalidation and ordering
+
+Projected-size culling of eligible rigid parts updates reusable index ranges rather
+than removing geometry from the cached layout. Hidden ranges submit no GPU vertices
+and are also omitted from upload-throttled or failed-draw CPU fallback. A partially
+visible batch retains geometry for both visible and size-culled parts in its VBO;
+this trades some resident geometry for reuse as the camera crosses part thresholds.
+The existing 64 MiB cache budget still applies. Structural changes such as damage,
+track grouping, animation-frame geometry swaps and model mutations can still change
+the layout. Unsupported geometry retains its original culling path.
+
+Range drawing uses GL 3.2-compatible multi-draw with the current type of Minecraft's
+shared quad index buffer, including growth from 16-bit to 32-bit indices. Visible
+ranges retain submission order, including fast unsorted translucent rendering.
+No additional shader uniforms or higher OpenGL baseline are needed.
 
 Static TMT leaves automatically bake their local pivots, offsets, rotations and
 positive scale into cached vertices at upload time. After two unchanged render
@@ -127,6 +141,10 @@ transform math, conservative culling, identity keys, LRU disposal, partial/full
 batches, nested scopes, upload-throttle fallback and injected draw failures.
 Additional checks cover shared palette identities, upload-size splitting, parent
 motion, local-transform edits, and baked versus original vertex/normal output.
+Size-culling regressions cover stable mesh keys, adjacent and separated visible
+ranges, completely hidden batches, and visible-only fallback after upload deferral
+or injected failure. The optional driver test checks rendered pixels before and
+after shared-index-buffer growth.
 
 Set `FLANS_GPU_TEST=true` while running Gradle tests to enable the hidden-window
 OpenGL shader test. It checks the actual shader JSON, matrix-array upload through
@@ -139,6 +157,11 @@ measured **0 allocated bytes over 800,000 animated part submissions** (40 parts,
 64 boxes per part). It excludes OpenGL calls, uniform uploads and the rest of a
 Minecraft frame. No expensive instrumentation runs in production.
 
+The culling benchmark moves a 120-part static model repeatedly between 10 and 30
+blocks from the camera, crossing projected-size thresholds. It checks that the
+warmed mesh stays cached and that submission remains free of per-part allocations.
+This harness excludes actual GPU draw costs.
+
 The static-hull case uses 120 parts with eight boxes each and a moving parent.
 After warming, it submits one batch per frame instead of five with the previous
 24-parts-per-batch path, with no additional mesh-cache misses. The local harness
@@ -150,6 +173,30 @@ Compare actual frame times in the same in-game scene with the option on and off,
 after warming the cache. GPU fill rate, transparent overdraw, texture changes,
 bone animation, exposed mutable geometry validation, and Minecraft's shader
 uniform/driver submission can still dominate. No universal FPS gain is claimed.
+
+### In-game cache diagnostics
+
+Use these client-local commands; no server permissions are required:
+
+- `/flansrenderstats start`: reset counters and begin recording.
+- `/flansrenderstats`: show accumulated counters and current cache status.
+- `/flansrenderstats stop`: stop recording and show the result.
+- `/flansrenderstats reset`: reset counters without changing whether recording is active.
+
+The report includes mesh hits/misses, uploads and uploaded bytes, LRU evictions,
+upload-budget deferrals, GPU draw calls and visible ranges, visible vertices,
+submitted and size-culled parts, rigid CPU fallback vertices, and excluded GPU
+scopes. It also shows resident mesh count/bytes and why the cache is globally
+disabled or unavailable. These are cumulative workload counters, not frame times;
+CPU fallback counts cover eligible rigid batches, not every vanilla renderer.
+Excluded scopes count requests rejected by GPU eligibility checks.
+
+Warm a fixed scene, run `start`, observe it for a fixed duration, then run `stop`.
+Repeat with the same settings and camera movement. Use Minecraft's frame-time
+display alongside the counters: a high hit rate does not by itself establish an
+FPS gain. Recording is disabled by default and adds only primitive counter updates
+when enabled; reports allocate text only when requested. Reloads can release
+resident meshes without resetting the accumulated counters.
 
 ## Further architectural work
 

@@ -474,6 +474,7 @@ capture hitches and distant crowds without adding settings or changing model cla
 | `showHitMarker` | `true` or `false` | `true` | Shows a hit marker when one of your shots hits. |
 | `hitMarkerRed`, `hitMarkerGreen`, `hitMarkerBlue` | Decimal number, `0.0` to `1.0` | `1.0` | Colour of the hit marker whenever `fancyHitMarker` does not colour it by the kind of hit. |
 | `hitMarkerAlpha` | Decimal number, `0.0` to `1.0` | `1.0` | Opacity of the hit marker in every style. |
+| `vehicleScreenShake` | `true` or `false` | `true` | Kicks your camera when a nearby driveable that opts into `FancyScreenShake` fires its main or coaxial gun. The kick only changes the view, never your aim. |
 | `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. |
 | `optionsButtonPlacement` | `OPTIONS_SCREEN`, `PAUSE_MENU`, `BOTH`, or `NONE` | `OPTIONS_SCREEN` | Where the button opening the Flan's Mod options screen is added. With `NONE` the screen stays reachable from the Config button of the Mods list. |
 | `showFlansHud` | `true` or `false` | `true` | Master switch for Flan's Mod's own HUD: ammunition, AA and deployed gun readouts, team information and the kill feed. |
@@ -557,6 +558,13 @@ The toggle saves and applies immediately. It caches rigid vehicle and gun model 
 GPU. Up to 192 geometries sharing at most 24 transform entries fit in each draw, while animation, tint, overlay and lighting
 are updated every frame. This retains the selected geometry's detail; existing
 distance LOD settings continue to apply independently.
+
+Eligible rigid parts hidden by projected-size culling keep their cached mesh slots;
+the renderer draws only the visible index ranges. This avoids new mesh uploads
+when only part visibility changes. Entirely hidden batches skip upload and draw.
+Use `/flansrenderstats start` and `/flansrenderstats stop` to inspect cache hits,
+uploads, evictions, draws and culling; [Rendering Performance](Rendering-Performance)
+explains the counters and measurement limits.
 
 The cache uses at most 64 MiB of vertex buffers, with a 2 MiB upload budget per
 client tick. Resource reload, disconnect and toggling the option release cached
