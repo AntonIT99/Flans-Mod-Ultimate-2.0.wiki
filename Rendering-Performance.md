@@ -246,6 +246,48 @@ Flan's Mod looks for their public bulk vertex writer at runtime; neither is a de
 
 `/flansrenderstats` reports the bulk writes and vertices, and which renderer took them.
 
+## EntityCulling
+
+EntityCulling is optional; Flan's Mod looks for it at runtime and does not depend on it.
+EntityCulling hides entities that blocks hide from the camera. By default it also
+skips the client tick of any entity that is hidden or outside the view, which it calls
+tick culling. Flan's Mod adds its own entity types to EntityCulling's whitelists during
+client setup:
+
+| Entity types | Hidden behind blocks | Client tick while unseen |
+|---|---|---|
+| Vehicles, mechas, seats, wheels, grenades | Yes | Always runs |
+| Planes and helicopters, bullets | No | Always runs |
+| AA guns, deployed guns | No (culling box too large) | Runs while manned or within their render distance |
+| Parachutes | No (never culled) | Always runs |
+| Thrown weapons, dropped guns, team items, flags | Yes | EntityCulling default |
+
+- Driveables use their client tick to follow the server, to predict the driver's own
+  movement and to play engine sounds. Without it, an unseen vehicle would freeze, go
+  quiet and jump when it came back into view. A vehicle frozen behind a wall could even
+  stay hidden after driving into the open. Riders sit on separate seat entities, not
+  on the driveable, so EntityCulling's exemption for vehicles with passengers does not
+  apply.
+- Seats and wheels follow their driveable only in their own tick, so their interaction
+  and hit boxes would be left behind.
+- Bullets play flyby sounds, leave trails and steer manually guided missiles in their
+  client tick. Grenades emit their trail and smoke there, so smoke behind cover still
+  rises above it.
+- EntityCulling reads culling boxes only every few ticks by default (`captureRate`).
+  Bullets and aircraft can outrun those boxes and would appear late, so they are never
+  hidden. Aircraft are mostly in open sky, where hiding them would rarely save anything.
+- Ground vehicles and mechas are still hidden behind buildings and terrain, where
+  EntityCulling saves the most drawing.
+
+These entries are added in memory at startup, not to EntityCulling's config file, so
+its config screen shows them as off. EntityCulling releases before June 2025 have no
+working tick whitelist. With those, every type above that always ticks is also never
+hidden.
+
+EntityCulling draws the name tags of players it hides. Flan's Mod applies its
+[Teams](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams) name tag rules
+there too, so enemy tags do not show through walls.
+
 ## Validation and measuring
 
 Regression tests cover geometry/UV/normal mutation, group order and replacement,

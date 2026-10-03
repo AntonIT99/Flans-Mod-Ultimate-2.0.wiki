@@ -88,7 +88,8 @@ them on the smaller side. The server controls the interval.
 Choose **Spectators** to observe instead of fight. Spectators cannot take or score
 flags, and cannot pick up items while a round is running. During an active round, playing clients hide spectator models; enemy name
 tags are hidden in team modes, and all other active players' name tags are hidden
-in Deathmatch.
+in Deathmatch. These tags stay hidden when another mod draws name tags itself, such
+as EntityCulling for players behind walls.
 
 Servers that force Adventure mode put combatants in Adventure and spectators in
 Minecraft Spectator mode on spawn. This limits normal block editing during play.
