@@ -116,6 +116,9 @@ server.
 | `bonusRegenAmount` | Integer, `0` to `1000` | `0` | Adds extra player health regeneration. Use with increased max health setups. |
 | `bonusRegenTickDelay` | Integer ticks, `0` to `1000` | `80` | Delay between bonus regeneration heals. Minecraft runs 20 ticks per second; vanilla natural regen uses `80`. |
 | `bonusRegenFoodLimit` | Integer, `0` to `20` | `18` | Food level required before bonus regeneration can happen. |
+| `maxPlayerHealth` | Decimal number, `0.5` to `100.0` | `20.0` | Base maximum health of every player, set when they log in and when they respawn after dying. `20` is vanilla's 10 hearts. Pair higher values with the bonus regeneration settings. |
+| `enableKillMessages` | `true` or `false` | `true` | Announces kills with Flan's weapons in the kill feed and adds the distance to Flan's death messages. When disabled the kill feed stays empty and deaths use the plain death messages. |
+| `showDistanceInKillMessage` | `true` or `false` | `true` | Adds how far away the killer was to Flan's death messages, for example `Steve was shot by Alex from 42.3 m away`. |
 
 ### Default Engine Selection
 
@@ -136,6 +139,16 @@ in this order:
 Empty, missing, invalid, or incompatible values fall through to the next rule. An
 eligible default engine must be an `ENGINE` part, set `CanBeDefaultEngine true`, not
 use RF power, and include the relevant driveable kind in `WorksWith`.
+
+### Teams Settings
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `bulletSnapshotMin` | Integer ticks, `0` to `100` | `0` | Lag compensation: how many ticks back every bullet checks players' positions before the shooter's ping is considered. |
+| `bulletSnapshotDivisor` | Integer milliseconds, `0` to `1000` | `50` | Lag compensation: milliseconds of shooter ping per extra tick of rewind. A bullet uses the player positions from `bulletSnapshotMin + ping / bulletSnapshotDivisor` ticks ago. `0` ignores the ping. |
+
+Operators can also change both in game with `/teams bltss <min> <divisor>`; see
+[Commands](Commands#operator-shortcuts-and-compatibility-commands).
 
 ### Entity Tracking Settings
 
@@ -180,6 +193,7 @@ when `forceDefenseAsModernArmor` is enabled.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `gunsAlwaysUsableByPlayersInCreativeMode` | `true` or `false` | `true` | Allows creative-mode players to use guns even if the gun content file says `UsableByPlayers false`. |
+| `gunDevMode` | `true` or `false` | `false` | Gun development mode for testing content packs: every player, in any game mode, reloads guns with their default ammunition without carrying any. |
 | `gunDamageModifier` | Decimal number, `0.0` to `100.0` | `1.0` | Global multiplier for gun damage. |
 | `gunRecoilModifier` | Decimal number, `0.0` to `100.0` | `1.0` | Global multiplier for gun recoil. |
 | `gunDispersionModifier` | Decimal number, `0.0` to `100.0` | `1.0` | Global multiplier for gun `Dispersion` values. |
@@ -456,6 +470,10 @@ capture hitches and distant crowds without adding settings or changing model cla
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `showPackNameInItemDescriptions` | `true` or `false` | `true` | Shows the content pack name in item tooltips. |
+| `showDetailedItemDescriptions` | `true` or `false` | `true` | Shows the detailed tooltips of guns, ammunition, grenades, attachments, armour, AA guns and driveables, including the full statistics shown while sneaking. When disabled, only the item's own description is listed. |
+| `showHitMarker` | `true` or `false` | `true` | Shows a hit marker when one of your shots hits. |
+| `hitMarkerRed`, `hitMarkerGreen`, `hitMarkerBlue` | Decimal number, `0.0` to `1.0` | `1.0` | Colour of the hit marker whenever `fancyHitMarker` does not colour it by the kind of hit. |
+| `hitMarkerAlpha` | Decimal number, `0.0` to `1.0` | `1.0` | Opacity of the hit marker in every style. |
 | `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. |
 | `optionsButtonPlacement` | `OPTIONS_SCREEN`, `PAUSE_MENU`, `BOTH`, or `NONE` | `OPTIONS_SCREEN` | Where the button opening the Flan's Mod options screen is added. With `NONE` the screen stays reachable from the Config button of the Mods list. |
 | `showFlansHud` | `true` or `false` | `true` | Master switch for Flan's Mod's own HUD: ammunition, AA and deployed gun readouts, team information and the kill feed. |

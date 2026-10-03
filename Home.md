@@ -32,6 +32,7 @@ Updated for version 2.1.
 
 ## Content Pack Creation and Development
 
+- [CurseForge Releases](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/CurseForge-Releases): independent, opt-in Gradle uploads for the main mod and every module on Minecraft 1.20.1 and 1.21.1, with destination configuration and previews.
 - [Creating a Content Pack Mod](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Creating-a-Content-Pack-Mod): step-by-step beginner guide to setting up the repository, creating a separate content pack mod, adding definitions and assets, building a JAR, testing, and distributing it.
 - [Category System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Category-System): how to use JSON category files to apply or override content-pack settings for groups of items.
 - [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference): legacy content-pack `.txt` type parameters, inherited type behavior, expected formats, defaults, and parser notes.

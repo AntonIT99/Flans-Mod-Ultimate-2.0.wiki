@@ -257,9 +257,27 @@ All commands in this section require **Operator** permission.
 | `/teams forceAdventureMode <true\|false>` | Alias of `forceAdventure`. |
 | `/teams fuelNeeded <true\|false>` | Controls whether vehicles require fuel. |
 | `/teams vehiclesCanZoom <true\|false>` | Allows or prevents fallback 7x driver zoom on ground vehicles without configured optics. Explicit content-pack scopes work independently; see [Vehicle Optics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Optics). |
+| `/teams overrideHunger <true\|false>` | When true, players do not get hungry during rounds. `/teams noHunger` is an alias. |
+| `/teams bombs <true\|false>` | Allows or forbids dropping bombs. `/teams allowBombs` is an alias. |
+| `/teams shells <true\|false>` | Allows or forbids firing vehicle shells. |
+| `/teams bullets <true\|false>` | Allows or forbids firing bullets. `/teams bulletsEnabled` is an alias. |
+| `/teams canBreakGuns <true\|false>` | Controls whether deployed guns and AA guns can be broken. |
+| `/teams canBreakGlass <true\|false>` | Controls whether shots break glass. |
+| `/teams survivalCanBreakVehicles <true\|false>` | Controls whether survival players can break vehicles. |
+| `/teams survivalCanPlaceVehicles <true\|false>` | Controls whether survival players can place vehicles. |
+| `/teams armourDrops <true\|false>` | Controls whether Flan's armour drops when a player dies. `/teams armorDrops` is an alias. |
+| `/teams weaponDrops <on\|off\|smart>` | What a dying player drops of their weapons. `on` drops everything normally. `off` removes guns, planes, vehicles, AA guns and bullets from the drops. `smart` drops each gun type once, as a bundle that carries the dead player's matching ammunition; the other weapon items are removed. |
+| `/teams vehiclesBreakBlocks <true\|false>` | Controls whether driveables break blocks. |
+| `/teams <mgLife\|planeLife\|vehicleLife\|mechaLife\|aaLife> <seconds>` | How long an unused deployed gun, plane, vehicle, mecha or AA gun stays before despawning. `0` keeps it forever. |
+| `/teams useRotation <true\|false>` | `true` plays the configured rotation in order; `false` lets players vote for the next round. |
+| `/teams autobalance <true\|false>` | Turns automatic team balancing on or off for the current game type (TDM and CTF). |
+| `/teams setRound <index>` | Makes the round at the given index the next one played, whether the current round ends on its own, is skipped, or a vote would pick another. |
+| `/teams goToMap <index>` | Starts the round at the given index straight away. |
+| `/teams ping` | Lists every player's ping and the average. |
+| `/teams bltss [<min> <divisor>]` | Shows, or sets and saves, the lag compensation described below. `/teams showbltss` only shows it. |
 | `/teams start` | Starts the next configured round. |
 | `/teams nextRound` | Advances to the next configured round. |
-| `/teams getOpKit` | Gives the executing player the teams operator kit. |
+| `/teams getOpKit` | Gives the executing player the teams operator kit. `/teams getSticks` and `/teams getOpSticks` are aliases. |
 | `/teams setloadoutpool <id>` | Selects a ranked loadout pool; use `none` to clear it. |
 | `/teams xpmultiplier <value>` | Sets the teams XP multiplier from `0` to `100`. |
 | `/teams xp <player> <amount>` | Grants a positive amount of teams XP to one online player. |
@@ -269,6 +287,17 @@ All commands in this section require **Operator** permission.
 `getOpKit` is player-only. It gives one operator stick and 16 each of flagpoles,
 player spawners, item spawners, and vehicle spawners; overflow is dropped at the
 player's position.
+
+The individual rules are the same ones the `arena` and `survival` presets set all at
+once; each command changes one of them and keeps the others. They are saved with the
+world.
+
+**Lag compensation.** A bullet checks players where they were a few ticks earlier, to
+make up for the shooter's ping: it uses the player position from
+`min + ping / divisor` ticks ago, with the ping in milliseconds. A `divisor` of `0`
+ignores the ping. `min` is `0..100` and `divisor` `0..1000`; the defaults are `0` and
+`50`. The values are stored as `bulletSnapshotMin` and `bulletSnapshotDivisor` in the
+common config, so they also survive restarts.
 
 ### Preferred administration commands
 
@@ -283,6 +312,9 @@ are preferred for server administration.
 | `/teams admin voting <true\|false>` | Enables or disables round voting. |
 | `/teams admin start [index]` | With no index, starts the next round. With a zero-based index, starts that configured round. |
 | `/teams admin next` | Advances to the next configured round. |
+| `/teams admin setnext <index>` | Makes the round at the given index the next one played, as `/teams setRound`. |
+| `/teams admin ping` | Lists every player's ping and the average. |
+| `/teams admin bltss [<min> <divisor>]` | Shows, or sets and saves, the lag compensation. |
 | `/teams admin stop` | Stops the current round. |
 | `/teams admin arena` | Applies the built-in arena preset. |
 | `/teams admin survival` | Applies the built-in survival preset. |
@@ -332,7 +364,7 @@ The greeting appears as the header of the ranked loadout screen.
 | `/teams admin map remove <id>` | Removes a configured map. |
 | `/teams admin round add <map> <gametype> <teams> <minutes> <score>` | Adds a round. `teams` is a comma-separated list of team IDs with no spaces. `minutes` is `1..1440`; `score` is a positive integer. |
 | `/teams admin round remove <index>` | Removes the round at the given zero-based index. Use `/teams list rounds` to find indices. |
-| `/teams admin setvariable <name> <value>` | Sets a supported variable on the current game type. Both arguments are single words. |
+| `/teams admin setvariable <name> <value>` | Sets a supported variable on the current game type. Both arguments are single words. `scorelimit` works with every game type and changes the score limit of the round being played. |
 
 Examples:
 

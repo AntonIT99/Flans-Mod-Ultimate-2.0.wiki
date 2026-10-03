@@ -35,7 +35,7 @@ and change to another available seat.
 | **Right mouse** | Fire Secondary Weapon | Fires the secondary weapon available to the current seat. Hold for an automatic weapon. |
 | Unbound | Fire Primary Weapon (Alternative) | Optional keyboard alternative to left mouse. |
 | Unbound | Fire Secondary Weapon (Alternative) | Optional keyboard alternative to right mouse. |
-| **K** | Toggle Doors | Opens or closes doors when the driveable supplies them. Some aircraft can also manage doors automatically while parking or taking off. |
+| **K** | Toggle Doors | Opens or closes doors when the driveable supplies them. Some aircraft can also manage doors automatically while parking or taking off. On a vehicle whose weapons fire only with its door open, such as an open-hatch tank, this also arms and disarms the weapons; the HUD shows **Weapon: READY** or **DISABLED**. |
 | **Semicolon (;)** | Toggle Engine | Starts or stops the engine of a vehicle or aircraft. Stopping it also returns the throttle to zero. |
 | **X** | Deploy Flares / Smoke | Deploys an aircraft flare or a ground vehicle's smoke countermeasure when fitted and not on cooldown. |
 | **Left bracket ([)** | Select Preferred Ammo | Selects the next usable shell, bomb or missile type. Changing a chambered shell starts its reload again; bombs and missiles switch immediately. |
@@ -66,6 +66,13 @@ on a vehicle whose content-pack definition disables negative throttle.
 A vehicle with a destroyed steering, engine, wheel or track part may respond
 poorly or not at all. Tanks that lose one track use the remaining track for
 reduced pivot movement rather than driving normally.
+
+A vehicle stops at walls along its whole length, not just at its middle: its
+wheels and every occupied seat are kept out of solid blocks, and it slides along
+a wall it meets at an angle. Ledges up to the vehicle's step height are still
+climbed. Turning in place is refused when it would swing a wheel or a crewed seat
+into a wall, so back away from the wall to turn. Aircraft behave the same while
+taxiing or parked.
 
 Wheeled vehicles steer according to their actual rolling speed and direction,
 including while coasting at zero throttle or with the engine off. Steering

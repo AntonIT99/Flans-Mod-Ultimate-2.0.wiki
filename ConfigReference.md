@@ -665,7 +665,7 @@ Inherits `ShootableType` and `InfoType`.
 
 ### Throwing And Physics
 
-Grenades use the same per-tick simplified projectile drag as bullets: velocity is retained at `0.99` in air, `0.8` in water, and `0.6` in lava, followed by gravity (`9.81/400` blocks/tick squared times `FallSpeed`). Thrown guns use these same medium factors and standard gravity.
+Grenades use the same per-tick simplified projectile drag as bullets: velocity is retained at `0.99` in air, `0.8` in water, and `0.6` in lava, followed by gravity (`9.81/400` blocks/tick squared times `FallSpeed`). Thrown guns use these same medium factors and the same `9.81/400` gravity.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
@@ -1506,7 +1506,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `Mass` | float, at least `1` | `1000` | Legacy vehicle mass. This is separate from `RealMassKg`. |
 | `UseRealisticAcceleration` | bool | `false` | Enables the legacy realistic-acceleration hint when the modern real-world profile is not active. |
 | `Gravity` / `MaxFallSpeed` / `BrakingModifier` | float | `0.175` / `0.85` / `1.0` | Falling and braking parameters; the last two are clamped to at least `0`. |
-| `HasDoor` / `ShootWithOpenDoor` | bool | `false` | Door availability and firing permission while open. |
+| `HasDoor` / `ShootWithOpenDoor` | bool | `false` | `HasDoor` enables the door key. `ShootWithOpenDoor` makes the door arm the vehicle's weapons: they fire only while the door is open, and the HUD shows whether they are ready. Without it the door never affects firing. |
 | `ShootDelay` / `ShellDelay` | float ticks, rounded to int | `0` | Vehicle-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `ShootSound` / `ShellSound` | sound | none | Vehicle-specific generic and shell fallback sounds. For a shell bank, an explicit bank sound wins, followed by `ShellSound`, then `ShootSound`. Gun banks ignore `ShellSound`. |
 | `DoorPosition1` / `DoorPosition2` / `DoorRotation1` / `DoorRotation2` / `DoorRate` / `DoorRotRate` | vector | `0 0 0` | First door's closed/open transforms and animation rates. |

@@ -60,6 +60,10 @@ selected custom loadout supplies the carried equipment instead of the class's
 normal starting items. Do not bring survival possessions into an arena expecting
 to keep them through its spawns.
 
+After each spawn you hold the first hotbar slot, and the gun in it is reloaded for
+you a moment later. Your first reload after a spawn is instant, so you never start
+a fight with an empty weapon.
+
 Player spawner plates linked to your team's bases provide spawn locations. If
 there are several eligible plates, one is chosen at random. Without an eligible
 player plate, the game tries one of your team's flagpoles. The round can also move
@@ -82,7 +86,7 @@ them on the smaller side. The server controls the interval.
 ### Spectators and building
 
 Choose **Spectators** to observe instead of fight. Spectators cannot take or score
-flags. During an active round, playing clients hide spectator models; enemy name
+flags, and cannot pick up items while a round is running. During an active round, playing clients hide spectator models; enemy name
 tags are hidden in team modes, and all other active players' name tags are hidden
 in Deathmatch.
 
@@ -292,6 +296,11 @@ waits while an earlier output from that same plate is nearby, so move the vehicl
 away or collect the items before expecting a replacement. Item and vehicle
 spawners can continue operating outside a running round.
 
+Items from an item spawner float in a small circle above the plate instead of
+falling. They cannot be destroyed and never despawn. While the plate's base is
+owned by a team in the current round, only players of that team can take them;
+an unowned plate's items are free for anyone.
+
 ### Choosing server rules
 
 Use `/teams admin arena` for the arena preset or `/teams admin survival` for the
@@ -301,6 +310,23 @@ and changes equipment drop and cleanup rules. The survival preset restores fuel
 use and terrain damage, allows ordinary hunger, and stops forcing Adventure mode.
 Neither preset builds a map or creates a round for you.
 
+Each rule the presets set can also be changed on its own, keeping the others:
+
+```text
+/teams overrideHunger false
+/teams weaponDrops smart
+/teams armourDrops false
+/teams vehicleLife 300
+```
+
+`weaponDrops` decides what a dying player leaves behind: `on` drops everything,
+`off` drops no guns, vehicles, AA guns or bullets, and `smart` drops one bundle per
+gun type that carries the dead player's matching ammunition. Walking over a bundle
+with a compatible gun collects the ammunition; right-clicking it with a gun swaps
+your gun and ammunition for the bundle's. `armourDrops false` keeps Flan's armour
+from dropping. See [Commands](Commands#operator-shortcuts-and-compatibility-commands)
+for every rule.
+
 Examples of individual settings:
 
 ```text
@@ -308,11 +334,15 @@ Examples of individual settings:
 /teams admin setvariable friendlyfire false
 /teams admin setvariable autobalance true
 /teams admin setvariable flagtime 30
+/teams admin setvariable scorelimit 50
 ```
 
 Game-type variables apply to the current game type: `autobalance` is available in
 TDM and CTF, `flagtime` in CTF, and `humanpreptime` in Zombies. The last two are
 measured in seconds. `friendlyfire` is available in TDM, CTF, and Zombies.
+`scorelimit` works with every game type and changes the limit of the round being
+played. To choose which round comes next without starting it now, use
+`/teams setRound <index>`.
 For Zombies, place humans first and zombies second when adding the round.
 
 To use ranked custom loadouts, find a pool with `/teams list loadouts` and select

@@ -20,7 +20,8 @@ players without it, and servers do not need it installed.
 
 ## Requirements
 
-- Distant Horizons for Forge 1.20.1 providing API 5.1 or newer. Every 3.x release does.
+- Distant Horizons for your Flan's Mod Ultimate version (Forge 1.20.1 or NeoForge 1.21.1)
+  providing API 5.1 or newer. Every 3.x release does.
   An older one is detected and logged, and the integration stays off.
 - For distant shapes: Distant Horizons rendering enabled, with its **Generic Rendering**
   option on (the default). Distant shapes are drawn through Distant Horizons' generic
