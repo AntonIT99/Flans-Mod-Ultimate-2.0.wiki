@@ -459,7 +459,9 @@ order. These optimizations reduce CPU work and vertex traffic, but the FPS benef
 depends on the scene and hardware.
 
 Distant driveable impostor views are copied directly into their texture atlas on
-the GPU. Captures reuse a vertex buffer and share measured bounds between cached
+the GPU. A view is generated at the start of the frame after it is first needed,
+before the world is drawn, so fog, the camera's lighting and shader packs cannot
+affect it. Captures reuse a vertex buffer and share measured bounds between cached
 paint variants of the same model and vehicle type. Vehicles already displayed as
 impostors skip detailed per-frame render-state preparation; their animation
 history continues updating for the return to exact geometry. These changes target
@@ -551,8 +553,8 @@ effective). They leave the impostor cache-size limit unchanged. Actual transitio
 still depend on model size, screen size, whether a view has been captured, and the
 image-quality limit; Max FPS is an aggressive preset, not a guaranteed FPS gain.
 
-`enableGpuModelCache` is an experimental client option, disabled by default. Set it
-to `true` in this section of `config/flansmodultimate-client.toml`, or use the
+`enableGpuModelCache` is an experimental client option, enabled by default. Set it
+to `false` in this section of `config/flansmodultimate-client.toml`, or use the
 **GPU Model Cache** toggle under **Rendering** on the main Flan's options screen.
 The toggle saves and applies immediately. It caches rigid vehicle and gun model geometry on the
 GPU. Up to 192 geometries sharing at most 24 transform entries fit in each draw, while animation, tint, overlay and lighting
@@ -569,8 +571,10 @@ explains the counters and measurement limits.
 The cache uses at most 64 MiB of vertex buffers, with a 2 MiB upload budget per
 client tick. Resource reload, disconnect and toggling the option release cached
 buffers. Glowing or bone-deformed geometry, GUI previews, glint, thermal masks,
-sorted transparency, Fabulous graphics and known Iris/Oculus/OptiFine integrations
-use the standard path. Translucent models need `enableFastTranslucentRendering`
+sorted transparency, Fabulous graphics, OptiFine and an active Oculus or Iris shader
+pack use the standard path. With Oculus or Iris installed but shaders turned off, the
+cache stays available. See [Rendering Performance](Rendering-Performance#shader-packs-oculus-and-iris)
+for how shader packs are handled. Translucent models need `enableFastTranslucentRendering`
 enabled to use the cache. Armor and other renderers are currently unchanged.
 
 Compare frame times after looking around to warm the cache. This is intended to
@@ -587,7 +591,7 @@ implementation details, compatibility limits and the development benchmark.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `enableGpuModelCache` | `true` or `false` | `false` | Experimental GPU cache for rigid vehicle and gun geometry; see compatibility notes above. |
+| `enableGpuModelCache` | `true` or `false` | `true` | Experimental GPU cache for rigid vehicle and gun geometry; see compatibility notes above. |
 | `deployedGunRenderDistance` | Integer blocks, `1` to `4096` | `64` | Client-side visual render distance for deployed guns. |
 | `aaGunRenderDistance` | Integer blocks, `1` to `4096` | `128` | Client-side visual render distance for AA guns. |
 | `enableDriveableLod` | `true` or `false` | `true` | Enables distance-dependent detail reduction and generated impostors in world rendering. |

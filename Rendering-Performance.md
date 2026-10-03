@@ -2,7 +2,7 @@
 
 The experimental GPU model cache is controlled by **Rendering -> GPU Model Cache**
 on the main Flan's options screen, or `enableGpuModelCache` in the client config.
-It remains disabled by default. Its purpose is to avoid transforming and uploading
+It is enabled by default. Its purpose is to avoid transforming and uploading
 every vertex of detailed rigid models on the CPU every frame. Distance LOD remains
 an independent setting.
 
@@ -128,10 +128,44 @@ This is a draw-count calculation, not a measured FPS improvement.
 
 Glow, deforming/custom geometry, legacy compiler flags, outlines and other buffer
 wrappers, glint, GUI previews, thermal rendering, sorted transparency, Fabulous,
-Iris/Oculus and OptiFine retain their conservative fallback behavior. Parent/child
-inheritance, old rotation order and negative, zero and non-finite scale handling
-remain supported. Public transform fields must still be compared because direct
-assignments cannot increment a revision counter.
+OptiFine and an active Oculus or Iris shader pack retain their conservative fallback
+behavior. Parent/child inheritance, old rotation order and negative, zero and
+non-finite scale handling remain supported. Public transform fields must still be
+compared because direct assignments cannot increment a revision counter.
+
+## Shader packs (Oculus and Iris)
+
+Oculus on Forge 1.20.1 and Iris on NeoForge 1.21.1 are optional. Flan's Mod uses
+their public API to check, while rendering, whether a shader pack is active and
+whether its shadow map is being drawn. With Oculus or Iris installed but shaders
+turned off, Minecraft's normal pipeline is used, so the GPU model cache stays
+available.
+
+While a shader pack is active:
+
+- The GPU model cache falls back to the standard path, including in the shadow pass.
+  The pack replaces Minecraft's programs and vertex formats and blocks the output of
+  shaders it does not know, so the cache's own shader cannot draw there.
+- Glowing model parts, muzzle flashes and instant-hit bullet trails use the pack's
+  glowing-entity program (`gbuffers_spidereyes`), like vanilla spider eyes. They stay
+  full-bright at night and can receive the pack's bloom. Without a pack they look
+  as before.
+- Muzzle flashes cast no shadows. A driveable shown as a distant impostor also casts
+  none, because a billboard turned towards the camera would cast an edge-on shadow.
+- The shadow pass reuses the main view's level of detail for each driveable:
+  whether it is shown as an impostor and how far its track links are simplified.
+  Without this, the shadow view's distance from the sun would replace those
+  decisions and make the main view flicker between detail levels.
+
+Impostor views are always generated at the start of a frame, before the world is
+drawn, still at most one view per client tick. This keeps the shader pack's world and
+shadow programs out of the impostor atlas. With or without shaders, it also keeps
+fog (including underwater and blindness fog) and the camera's current lighting out
+of the atlas: every view is lit from above, as in the world.
+
+Inventory and other screen previews are not drawn by the shader pack. While a pack is
+active, glowing parts there use Minecraft's emissive entity shader and may show slight
+directional shading.
 
 ## Validation and measuring
 
