@@ -191,6 +191,32 @@ Inventory and other screen previews are not drawn by the shader pack. While a pa
 active, glowing parts there use Minecraft's emissive entity shader and may show slight
 directional shading.
 
+## Sodium and Embeddium
+
+Embeddium on Forge 1.20.1, and Sodium or Embeddium on NeoForge 1.21.1, are optional.
+Flan's Mod looks for their public bulk vertex writer at runtime; neither is a dependency.
+
+- Flan's model parts are normally drawn one vertex call at a time. With one of these
+  renderers, each part's vertices are collected in native memory and handed to the
+  renderer's bulk vertex writer a few hundred at a time, the same API they use for
+  vanilla entity models. The written data is byte for byte what the normal path writes.
+  This covers ordinary and glowing model passes, guns in hand, and the GPU model cache's
+  CPU fallback and mesh uploads.
+- With Iris and Sodium on NeoForge 1.21.1, a bulk write converts a whole batch to the
+  shader pack's extended vertex format in one pass, instead of extending every vertex
+  separately. This speeds up the path that models take while a shader pack keeps the
+  GPU model cache off.
+- Embeddium declines bulk writes into Oculus's extended shader-pack formats (Oculus also
+  turns off Embeddium's own entity fast path), so with Oculus and an active pack those
+  vertices keep the normal path. Without a pack, bulk writing applies.
+- Vanilla model cubes, such as the player's arms holding a gun, Flan's particles, and
+  enchantment glint and outline layers already go through these renderers' own fast paths.
+- Their occlusion culling hides an entity whose culling box lies in hidden chunk
+  sections. Driveables, AA guns and deployed guns report boxes that cover their whole
+  model, so they are not hidden while part of them is visible.
+
+`/flansrenderstats` reports the bulk writes and vertices, and which renderer took them.
+
 ## Validation and measuring
 
 Regression tests cover geometry/UV/normal mutation, group order and replacement,
