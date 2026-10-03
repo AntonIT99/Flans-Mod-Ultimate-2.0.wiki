@@ -595,7 +595,7 @@ implementation details, compatibility limits and the development benchmark.
 | `deployedGunRenderDistance` | Integer blocks, `1` to `4096` | `64` | Client-side visual render distance for deployed guns. |
 | `aaGunRenderDistance` | Integer blocks, `1` to `4096` | `128` | Client-side visual render distance for AA guns. |
 | `enableDriveableLod` | `true` or `false` | `true` | Enables distance-dependent detail reduction and generated impostors in world rendering. |
-| `minimumDriveablePartPixelSize` | Screen pixels, `0` to `16` | `0.75` | Near-detail threshold for omitting tiny model parts. `0` disables part-size culling, including its distance ramp. |
+| `minimumDriveablePartPixelSize` | Screen pixels, `0` to `16` | `0.75` | Near-detail threshold for omitting tiny model parts. `0` disables part-size culling, including its distance ramp. A shader pack's shadow pass leaves out the same parts. |
 | `maximumDriveableLodPartPixelSize` | Screen pixels, `0` to `32` | `2` | Base far-detail threshold; must exceed the near threshold. |
 | `driveableLodDetailMultiplier` | Number, `1` to `4` | `2` | Multiplies the far-detail threshold, giving a default maximum of 4 pixels across the whole model. |
 | `groundVehicleLodDistanceFactor` | Number, `0.25` to `1` | `0.5` | Shortens detail and impostor transition distances for small land vehicles. Boats and aircraft are excluded; the reduction fades out for very large ground models. |
@@ -603,7 +603,7 @@ implementation details, compatibility limits and the development benchmark.
 | `driveableImpostorMinimumDistance` | Integer blocks, `8` to `4096` | `64` | Base minimum distance, multiplied by model-size and ground-vehicle factors. |
 | `driveableImpostorMaximumDistance` | Integer blocks, `0` to `4096` | `128` | Base distance for preferring a ready impostor, subject to image quality. `0` keeps pixel-only selection. |
 | `driveableImpostorQualityMultiplier` | Integer, `1` or `2` | `2` | Multiplies configured capture resolution and yaw samples, capped at 256 pixels and 16 views. Existing defaults of 64 pixels/8 views become 128 pixels/16 views. Higher quality uses more memory. |
-| `driveableTrackLinkLodPixelSize` | Screen pixels, `0` to `32` | `8` | Simplifies supported multipart tank track links when their projected bounding diameter is this small. Requires `enableDriveableLod`; `0` disables this geometry LOD. |
+| `driveableTrackLinkLodPixelSize` | Screen pixels, `0` to `32` | `8` | Simplifies supported multipart tank track links when their projected bounding diameter is this small. Requires `enableDriveableLod`; `0` disables this geometry LOD. A shader pack's shadow pass otherwise always uses single-link envelopes, except for the player's own vehicle. |
 | `driveableTrackLinkGroupingPixelSize` | Screen pixels, `0` to `16` | `8` | Groups simplified links in pairs at this size and fours at half this size. Clamped by the single-link LOD threshold. `0` keeps the existing one-envelope-per-link LOD. |
 
 Track geometry LOD replaces each supported link with a textured six-face envelope.

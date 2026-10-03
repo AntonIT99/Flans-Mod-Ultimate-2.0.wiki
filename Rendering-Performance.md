@@ -150,12 +150,36 @@ While a shader pack is active:
   glowing-entity program (`gbuffers_spidereyes`), like vanilla spider eyes. They stay
   full-bright at night and can receive the pack's bloom. Without a pack they look
   as before.
-- Muzzle flashes cast no shadows. A driveable shown as a distant impostor also casts
-  none, because a billboard turned towards the camera would cast an edge-on shadow.
-- The shadow pass reuses the main view's level of detail for each driveable:
-  whether it is shown as an impostor and how far its track links are simplified.
-  Without this, the shadow view's distance from the sun would replace those
-  decisions and make the main view flicker between detail levels.
+
+### Shadow pass
+
+Most shader packs draw every entity a second time into their shadow map, from the
+sun's view and with the shadow map's projection instead of the camera's. Flan's
+vehicles are detailed, so this pass can cost as much as the normal view. It is kept
+cheap as follows:
+
+- Small driveable parts are sized as the camera sees the model's nearest point, not
+  as the shadow map sees them. A part is left out of the shadow only when the normal
+  view would also leave it out (`minimumDriveablePartPixelSize` and the distance LOD
+  settings), so the shadow keeps every part that is visible.
+- A driveable shown as a distant impostor casts no shadow: a billboard turned towards
+  the camera would cast an edge-on one. The shadow pass reuses the normal view's
+  impostor and track-link decisions instead of making its own, which would make the
+  normal view flicker between detail levels.
+- Supported fancy tank tracks always use single-link envelopes in the shadow pass,
+  or the normal view's coarser grouping where it uses one. A shadow shows only each
+  link's outline, which its envelope keeps, at a fraction of the detailed link's
+  geometry. With `driveableTrackLinkLodPixelSize = 0`, detailed links are kept there
+  too. The player's own vehicle keeps its normal detail.
+- Muzzle flashes, additive glow and glow drawn without depth writes cast no shadow,
+  since they add light rather than block it. Solid glowing parts still do.
+- Bullets, grenades, thrown weapons and the invisible seat and wheel entities of
+  driveables are left out before any rendering work.
+
+`/flansrenderstats` counts this work while a pack is active; see
+[In-game cache diagnostics](#in-game-cache-diagnostics).
+
+### Impostors and screen previews
 
 Impostor views are always generated at the start of a frame, before the world is
 drawn, still at most one view per client tick. This keeps the shader pack's world and
@@ -224,6 +248,12 @@ scopes. It also shows resident mesh count/bytes and why the cache is globally
 disabled or unavailable. These are cumulative workload counters, not frame times;
 CPU fallback counts cover eligible rigid batches, not every vanilla renderer.
 Excluded scopes count requests rejected by GPU eligibility checks.
+
+The shadow-pass counters only move while an Oculus or Iris shader pack draws its
+shadow map: driveables drawn and those left out as impostors, rigid driveable parts
+tested and size-culled there, and projectiles and seat or wheel entities left out.
+Compare the parts tested against the size-culled ones to see how much detail the
+shadow pass skips.
 
 Warm a fixed scene, run `start`, observe it for a fixed duration, then run `stop`.
 Repeat with the same settings and camera movement. Use Minecraft's frame-time
