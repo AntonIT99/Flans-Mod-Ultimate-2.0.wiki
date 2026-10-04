@@ -596,6 +596,18 @@ beside the ordinary value in `/vehiclephysics`, the driveable inventory's part
 details and the armour debug overlay. A HEAT round's ammunition tooltip tags its
 penetration, for example `200mm HEAT`.
 
+While debug rendering (**F10**) is on, an operator's bullet hits on a driveable are
+reported in chat. A hit on an armoured face names the penetration it brought, the
+effective armour, the struck face, the nominal thickness (the HEAT value for a HEAT
+round) and the impact angle against the face's sloped normal:
+
+```text
+[FMU Debug] Tiger I - Core: blocked (penetration 120.00 mm vs effective armor 139.47 mm: front face, 80.00 mm nominal at 55.0 deg)
+```
+
+A penetrating hit shows the same check after the damage it dealt; hits on
+unarmoured faces report only the damage.
+
 ## Complete Examples
 
 ### Armoured Vehicle Retaining Legacy HP

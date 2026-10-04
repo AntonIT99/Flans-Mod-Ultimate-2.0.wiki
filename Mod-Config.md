@@ -603,8 +603,19 @@ Use `/flansrenderstats start` and `/flansrenderstats stop` to inspect cache hits
 uploads, evictions, draws and culling; [Rendering Performance](Rendering-Performance)
 explains the counters and measurement limits.
 
-The cache uses at most 64 MiB of vertex buffers, with a 2 MiB upload budget per
-client tick. Resource reload, disconnect and toggling the option release cached
+`gpuModelCacheMegabytes` caps the video memory the cache keeps for vertex buffers.
+`0` (**Automatic** on the options screen) uses a sixteenth of the dedicated video
+memory reported by the driver, from 128 to 512 MiB, or 128 MiB when the driver does
+not report it. If meshes drawn in the last two frames keep being evicted for two
+consecutive 2-second windows, Automatic grows by a quarter, up to an eighth of video
+memory (at most 1 GiB) and only while 512 MiB of video memory stays free. It never
+shrinks on its own; resource reload, disconnect or toggling the cache return it to
+the starting value. A manual value is never grown. The option's tooltip shows the value Automatic selects on the current
+computer and the video memory it is based on. Buffers are created only as models are drawn, so the cap limits memory
+rather than reserving it. The cache must hold every distinct model drawn in a frame;
+raise the cap if `/flansrenderstats` reports evictions of meshes drawn in the last two
+frames. A changed value applies without a restart, evicting meshes beyond a lower cap.
+Uploads are limited to 2 MiB per client tick. Resource reload, disconnect and toggling the option release cached
 buffers. Glowing or bone-deformed geometry, GUI previews, glint, thermal masks,
 sorted transparency, Fabulous graphics, OptiFine and an active Oculus or Iris shader
 pack use the standard path. With Oculus or Iris installed but shaders turned off, the
@@ -627,6 +638,7 @@ implementation details, compatibility limits and the development benchmark.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `enableGpuModelCache` | `true` or `false` | `true` | Experimental GPU cache for rigid vehicle and gun geometry; see compatibility notes above. |
+| `gpuModelCacheMegabytes` | Integer MiB, `0` to `2048` | `0` | Video memory cap of the GPU model cache. `0` is automatic (a sixteenth of video memory, 128-512 MiB); `1` to `15` count as 16. |
 | `deployedGunRenderDistance` | Integer blocks, `1` to `4096` | `64` | Client-side visual render distance for deployed guns. |
 | `aaGunRenderDistance` | Integer blocks, `1` to `4096` | `128` | Client-side visual render distance for AA guns. |
 | `enableDriveableLod` | `true` or `false` | `true` | Enables distance-dependent detail reduction and generated impostors in world rendering. |

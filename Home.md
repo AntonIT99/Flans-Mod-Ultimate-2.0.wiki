@@ -20,6 +20,8 @@ Updated for version 2.2.
 
 ## Setup and Server Administration
 
+- [NPC Vehicles & Soldiers](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/NPC-Vehicles-and-Soldiers): selecting Flan NPC models by model kind and content pack.
+
 - [Packs Manager](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Packs-Manager): how the optional companion mod distributes and extracts bundled content packs, where files are installed, and how backups work.
 - [Mod Config](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config): user-facing guide to the generated TOML and properties files for gameplay, client options, content loading, and common setup choices.
 - [Commands](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands): complete in-game command syntax for ammo, particles, teams gameplay, shoot point debugging, and server administration.

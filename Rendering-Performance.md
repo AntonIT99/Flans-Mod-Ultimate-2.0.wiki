@@ -14,9 +14,9 @@ an independent setting.
 | Flatten texture groups | First use or membership/order change | Unchanged internally owned geometry returns its cached array in O(1). Exact group iteration and polygon order are retained. |
 | Validate rigid geometry | Primitive epoch comparison per part; polygon revisions after a mutation hint | No per-face scan in the normal unchanged path. Mutating another part triggers validation but does not unnecessarily discard this part's GPU geometry. |
 | Validate exposed geometry | Each render of an exposed part | Conservative scans observe direct field, array and arbitrary list mutations which cannot notify a generation counter. This is a compatibility cost. |
-| Compose a leaf pose | Per part | Local transforms are rebuilt only when public angles, pivots, offsets, scale or rotation order change. Quaternion scratch storage is reused, including animated parts. |
-| Projected-size culling | Per eligible part | Squared comparisons avoid four square roots. The threshold factor is calculated once per model culling scope. A conservative scale bound handles nonuniform scale followed by rotation; near-camera and non-finite cases remain visible. |
-| Submit a rigid part | Per part | Consecutive parts with equal transforms, tint, light and overlay share one palette entry. Distinct entries copy into reusable primitive arrays. No per-frame pose snapshots or draw records. |
+| Compose a leaf pose | Per animated part | Local transforms are rebuilt only when public angles, pivots, offsets, scale or rotation order change. Baked static parts compose no pose at all: they are drawn and size-tested against their parent pose. Quaternion scratch storage is reused, including animated parts. |
+| Projected-size culling | Per eligible part | Squared comparisons avoid four square roots. The threshold factor is calculated once per model culling scope. Baked parts test a bounding sphere moved into their parent's space once, bounding parent and local scale separately; under nonuniform parent scale that bound is tighter but still never below the true size. The culling state is kept with its thread instead of a ThreadLocal lookup per part. A conservative scale bound handles nonuniform scale followed by rotation; near-camera and non-finite cases remain visible. |
+| Submit a rigid part | Per part | Consecutive parts with equal transforms, tint, light and overlay share one palette entry when the transform comes from the same pose-stack entry, or when both are animated parts' own composed poses. A new pose is compared in place against the previous entry's uploaded arrays, translation first; distinct entries copy into reusable primitive arrays. No per-frame pose snapshots or draw records. |
 | Find a mesh | Per batch | A reusable identity-sequence probe looks up an immutable stored key in a bounded LRU; no stream or temporary key list on hits. Eligible size-culled rigid parts retain their slots so changing visibility does not change the mesh key. |
 | Build/upload vertices | Cache miss, subject to upload budget | Existing polygon expansion and normal behavior are reused. Additional large flattened heap meshes are not retained. |
 | Draw | Up to 192 geometries sharing at most 24 transform entries | Fully visible batches use one VBO draw; partially visible batches use one `glMultiDrawElements` call with adjacent visible ranges coalesced. Entirely size-culled batches skip upload and draw. Consecutive GPU batches avoid redundant global buffer flushes. Batches split at the upload size limit. |
@@ -91,7 +91,7 @@ than removing geometry from the cached layout. Hidden ranges submit no GPU verti
 and are also omitted from upload-throttled or failed-draw CPU fallback. A partially
 visible batch retains geometry for both visible and size-culled parts in its VBO;
 this trades some resident geometry for reuse as the camera crosses part thresholds.
-The existing 64 MiB cache budget still applies. Structural changes such as damage,
+The cache's memory budget still applies. Structural changes such as damage,
 track grouping, animation-frame geometry swaps and model mutations can still change
 the layout. Unsupported geometry retains its original culling path.
 
@@ -107,6 +107,23 @@ No individual model source changes are required. Screen-size culling and visibil
 still run per part, and submission order is preserved. The cache key includes the
 geometry-to-palette mapping so changing which parts share a transform cannot reuse
 an incompatible mesh.
+
+That mapping depends on where a transform comes from, not on coincidentally equal
+values. A turret at exactly zero yaw, or a barrel or wheel at exactly zero rotation,
+has the same matrix as its hull; sharing on equal values alone would give each
+vehicle one mesh at rest and another once it moves, doubling the memory of crewed
+vehicles. Transforms from different pose-stack entries therefore never share an
+entry. An animated leaf keeps its own composed pose even when its animation returns
+to zero, and keeps its slot while size-culled. Equal composed poses of animated
+parts, such as barrel pieces turned about one pivot, still share an entry.
+
+`addShape3D` shapes, which Toolbox exports use for wheels and other round or
+irregular parts, build bone-capable vertices. Attached to no bone, these always
+resolve to their neutral position, so parts whose geometry never reached outside
+code cache them like any other rigid geometry and size-cull them. Bound vertices,
+and parts whose polygons, vertices or texture groups were handed to outside code
+(which could bind a bone later), keep the CPU path. Internal readers such as the
+track-link envelopes use a read-only polygon accessor that does not hand them out.
 
 Any observed local-transform change permanently disables baking for that part
 instance, retaining the original animated path and preventing continuous VBO
@@ -136,8 +153,17 @@ draws, so custom renderers that queue work outside the supplied consumer also ca
 a flush. If this accessor is unavailable, flushing remains conservative. GPU shader
 state is restored after each draw rather than left active across arbitrary model code.
 
-VBO storage remains limited to 64 MiB and 2,048 cached sequences, with at most 2 MiB
-uploaded per client tick. Eviction, replacement and clearing close owned resources.
+VBO storage is limited by `gpuModelCacheMegabytes`, at most 2 MiB is uploaded per
+client tick, and the number of cached sequences is capped at the budget divided by
+32 KiB, but at least 2,048. The budget has to hold the working set: the meshes of every
+distinct model drawn in a frame. Models are shared by all entities of a type, so the
+working set grows with the number of different vehicle and gun types in view, not
+with entity count; one test scene of parked tanks filled 64 MiB with 700 meshes. A smaller budget makes the least recently used eviction discard meshes that
+the next frame needs again, which shows as misses, then upload deferrals, then CPU
+fallback vertices. Video memory sets the ceiling, so the automatic budget takes a
+sixteenth of what NVIDIA (`GL_NVX_gpu_memory_info`) or AMD and Mesa
+(`GL_ATI_meminfo`, which reports free memory) drivers report, within 128-512 MiB.
+Other drivers get 128 MiB. Eviction, replacement and clearing close owned resources.
 Shader registration resolves new uniform references and clears old bindings before
 reload; failed shader registration disables the GPU path. Runtime submission errors
 fall back to CPU rendering until reload. Clearing only the mesh cache retains the
@@ -341,10 +367,28 @@ Use these client-local commands; no server permissions are required:
 The report includes mesh hits/misses, uploads and uploaded bytes, LRU evictions,
 upload-budget deferrals, GPU draw calls and visible ranges, visible vertices,
 submitted and size-culled parts, rigid CPU fallback vertices, and excluded GPU
-scopes. It also shows resident mesh count/bytes and why the cache is globally
-disabled or unavailable. These are cumulative workload counters, not frame times;
-CPU fallback counts cover eligible rigid batches, not every vanilla renderer.
-Excluded scopes count requests rejected by GPU eligibility checks.
+scopes. It also shows resident meshes and bytes against their limits with the
+percentage of the budget in use, the peak reached by uploads while recording, how the
+budget was chosen, and why the cache is globally disabled or unavailable. These are
+cumulative workload counters, not frame times; CPU fallback counts cover eligible
+rigid batches, not every vanilla renderer. Excluded scopes count requests rejected
+by GPU eligibility checks.
+
+The report opens with the recorded frames, elapsed time, average FPS and frame time,
+then the driveables rendered per frame and the CPU time their render calls took,
+including how much of it (and of held guns) went to GPU model draw submission:
+mesh lookup, uploads, buffer flushes, state setup and the GL calls. Clocks are read
+only while recording, twice per driveable and per GPU draw. GPU execution time is
+not measured. Per frame it also lists the parts offered the GPU path that still
+drew on the CPU, by reason (custom part or polygon class, glow, legacy compiler, bone
+transform vertices, inverted or per-vertex normals) with the vertices they wrote, the
+geometry epoch changes (each makes every part re-validate its polygons once; the first
+three callers per recording are logged), and the part re-validations, including those
+scanning every vertex for outside edits. Then come the draw calls, ranges, vertices, parts, CPU fallback vertices and uploads per frame.
+Evictions are followed by how many evicted meshes had been drawn in the current or
+previous frame. Those are the working-set evictions: any steady count means the
+budget is smaller than the scene needs. Evictions of older meshes are normal once
+the cache is full.
 
 The shadow-pass counters only move while an Oculus or Iris shader pack draws its
 shadow map: driveables drawn and those left out as impostors, rigid driveable parts
