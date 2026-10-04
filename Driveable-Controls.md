@@ -63,6 +63,14 @@ holding a steady road speed, cruising a boat, or making a precise throttle
 setting. Pedal input takes priority while it is held. Reverse may be unavailable
 on a vehicle whose content-pack definition disables negative throttle.
 
+After releasing the **W/S** pedals, automatic throttle decay retains its
+10-tick delay and returns toward neutral at the pack's `ThrottleDecay` rate
+scaled by `vehicleThrottleDecayMultiplier` in the common config (default `4`).
+With the default values, full throttle reaches neutral in
+about 3.6 seconds after that delay. Persistent **Q/E** throttle still holds its
+setting, and a pack with `ThrottleDecay 0` still disables automatic decay.
+Set the multiplier to `1` for the original decay speed, or `0` to disable it globally.
+
 A vehicle with a destroyed steering, engine, wheel or track part may respond
 poorly or not at all. Tanks that lose one track use the remaining track for
 reduced pivot movement rather than driving normally.

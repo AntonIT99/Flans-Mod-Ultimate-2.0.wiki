@@ -14,12 +14,12 @@ an independent setting.
 | Flatten texture groups | First use or membership/order change | Unchanged internally owned geometry returns its cached array in O(1). Exact group iteration and polygon order are retained. |
 | Validate rigid geometry | Primitive epoch comparison per part; polygon revisions after a mutation hint | No per-face scan in the normal unchanged path. Mutating another part triggers validation but does not unnecessarily discard this part's GPU geometry. |
 | Validate exposed geometry | Each render of an exposed part | Conservative scans observe direct field, array and arbitrary list mutations which cannot notify a generation counter. This is a compatibility cost. |
-| Compose a leaf pose | Per animated part | Local transforms are rebuilt only when public angles, pivots, offsets, scale or rotation order change. Baked static parts compose no pose at all: they are drawn and size-tested against their parent pose. Quaternion scratch storage is reused, including animated parts. |
+| Compose a leaf pose | Per animated part | Local transforms are rebuilt only when public angles, pivots, offsets, scale or rotation order change. A rebuild sets the offset and pivot translation directly and reuses the rotation of the previous part when the angles are the same, as for every part of a wheel, barrel or leg array under one animation; that rotation repeats the per-axis rotate calls, so results match bit for bit. Baked static parts compose no pose at all: they are drawn and size-tested against their parent pose. Quaternion scratch storage is reused, including animated parts. |
 | Projected-size culling | Per eligible part | Squared comparisons avoid four square roots. The threshold factor is calculated once per model culling scope. Baked parts test a bounding sphere moved into their parent's space once, bounding parent and local scale separately; under nonuniform parent scale that bound is tighter but still never below the true size. The culling state is kept with its thread instead of a ThreadLocal lookup per part. A conservative scale bound handles nonuniform scale followed by rotation; near-camera and non-finite cases remain visible. |
 | Submit a rigid part | Per part | Consecutive parts with equal transforms, tint, light and overlay share one palette entry when the transform comes from the same pose-stack entry, or when both are animated parts' own composed poses. A new pose is compared in place against the previous entry's uploaded arrays, translation first; distinct entries copy into reusable primitive arrays. No per-frame pose snapshots or draw records. |
 | Find a mesh | Per batch | A reusable identity-sequence probe looks up an immutable stored key in a bounded LRU; no stream or temporary key list on hits. Eligible size-culled rigid parts retain their slots so changing visibility does not change the mesh key. |
 | Build/upload vertices | Cache miss, subject to upload budget | Existing polygon expansion and normal behavior are reused. Additional large flattened heap meshes are not retained. |
-| Draw | Up to 192 geometries sharing at most 24 transform entries | Fully visible batches use one VBO draw; partially visible batches use one `glMultiDrawElements` call with adjacent visible ranges coalesced. Entirely size-culled batches skip upload and draw. Consecutive GPU batches avoid redundant global buffer flushes. Batches split at the upload size limit. |
+| Draw | Up to 768 geometries sharing at most 96 transform entries | Fully visible batches use one VBO draw; partially visible batches use one `glMultiDrawElements` call with adjacent visible ranges coalesced. Entirely size-culled batches skip upload and draw. Consecutive GPU batches avoid redundant global buffer flushes. Batches split at the upload size limit. |
 | CPU fallback | Per unsupported polygon/vertex | Existing legacy vertex expansion and bone/transform-group behavior are retained. |
 
 For supported fancy tank tracks, the distance LOD also reduces the number of
@@ -83,6 +83,55 @@ to `/flansrenderstats`; these counters describe workload, not measured FPS.
 
 Ordinary humanoid NPC bodies use Custom NPCs' own renderer. This optimization applies
 to their borrowed Flan vehicle, plane, mecha and AA-gun body models.
+
+## Part arrays and draw state
+
+With tens of thousands of parts per frame, per-part cost is dominated by memory
+access rather than arithmetic: each static part used to touch its own object, face
+array, pose cache, matrices and baked geometry, scattered across the heap. Arrays
+of sibling parts rendered under one parent pose (`ModelDriveable.renderPart`, which
+covers hull, turret, barrel, gun and track-link arrays) therefore keep a compact
+cache in parallel arrays: each static baked part's transform snapshot, render-state
+revision, its bounding sphere already in the parent's space, its baked geometry and
+that geometry's hash and vertex count. Parts without any transform (boxes placed directly in
+model coordinates, common in Toolbox exports) are cached the same way with their own
+geometry and bounds. Each frame such a part costs one check of its own fields and
+sequential array reads. Consecutive cached parts share the parent's
+palette entry without comparing poses again.
+
+The cache is built after three normal renders, once parts have baked, and is
+invalidated by any geometry change, a different model scale or rotation order, or a
+replaced array element. A part whose fields or render state no longer match its
+snapshot (animated, hidden, given glow, re-posed through another path) is drawn by
+the normal path and stays on it; arrays with such parts retry them every 600
+frames. Output is identical to rendering each part: a test compares every draw's
+palette layout, geometry, visible ranges and uploaded data through all these changes.
+A local benchmark of 54 vehicles from 15 models, 1,100 parts each, measured 127.8
+nanoseconds per part before and 24.4 after, excluding OpenGL. `/flansrenderstats` reports the parts drawn
+from array caches and those drawn by the normal path, with the reasons.
+
+Consecutive GPU draws of one model also share their render state: the render type,
+samplers, matrices, fog and lights are set up once, and each further draw changes
+only the pose palette, the vertex buffer and the draw call. The state is restored
+before CPU fallback vertices, nested renderers and the end of the model. Any other
+draw in between sets its own shader, which the next draw detects to set up its state
+again. `/flansrenderstats` reports these setups next to the GPU calls.
+
+Size culling hides parts by drawing only the visible index ranges of a batch, and
+drivers process each range of a multi-draw much like a separate draw. With large
+batches the holes multiplied: about 47 ranges per draw, some 7,400 per frame in a
+76-vehicle scene. A hidden stretch of at most 600 indices (100 quads) between two
+visible ranges is therefore drawn too, merging the ranges. Those parts are already below
+the pixel threshold, so drawing them costs a few cheap GPU vertices instead of another
+range; hidden parts at either end of a batch, longer stretches and the CPU fallback
+path still skip them. `/flansrenderstats` counts bridged vertices as drawn.
+
+Building geometry for a part, by its own shape methods or derived meshes such as the
+track-link envelopes, adds polygons to that part's own texture groups without bumping
+the global geometry epoch: the part is marked to re-read its groups anyway, and no other
+part reads them. Bumping the epoch made every part of every model re-validate and every
+part-array cache rebuild, a hitch whenever a tracked vehicle model appeared. Changes
+through the public lists and polygon mutators still bump it.
 
 ## Invalidation and ordering
 
@@ -171,15 +220,18 @@ currently registered shader.
 
 ## Shader and compatibility
 
-Normal palettes use `mat3`; poses and metadata use `mat4`, with two parts sharing
-each metadata matrix. Twenty-four transform entries consume 792 vertex-uniform components
-before vanilla uniforms. Even accounting for padded
-matrix columns, the budget stays below GL 3.2's guaranteed 1,024 components (see the
-[OpenGL 3.2 core specification](https://registry.khronos.org/OpenGL/specs/gl/glspec32.core.pdf)). Raising
-the palette without considering this limit is unsafe. Long full sequences need about
-16.7% fewer draws than the previous 20-part palette; partial batches may see less benefit.
-Metadata storage is halved, reducing total palette data per part from 41 to 33 floats.
-This is a draw-count calculation, not a measured FPS improvement.
+The pose palette is a std140 uniform block (`PartPalette`) rather than plain uniforms.
+Each entry takes 144 bytes: the pose (`mat4`), the normal matrix (`mat3`, three columns
+padded to four floats), the tint, and the light and overlay coordinates. Ninety-six
+entries take 13,824 bytes, inside the 16 KiB block size OpenGL 3.1 guarantees (see the
+[OpenGL 3.2 core specification](https://registry.khronos.org/OpenGL/specs/gl/glspec32.core.pdf)),
+where plain uniforms limited the palette to 24 entries. Fancy track links each take an
+entry, so a track now shares one or two draws instead of six to eight. Each draw writes
+only its own entries at the next aligned offset of a 4 MiB ring buffer and binds the
+block's range there (binding point 7); the buffer gets a fresh data store only when the
+ring wraps, so writes never wait for draws still reading earlier palettes. The shader is
+applied once per render state; each further draw binds only its palette range and mesh.
+`/flansrenderstats` reports the average palette entries per separate call.
 
 Glow, deforming/custom geometry, legacy compiler flags, outlines and other buffer
 wrappers, glint, GUI previews, thermal rendering, sorted transparency, Fabulous,
@@ -241,6 +293,22 @@ drawn, still at most one view per client tick. This keeps the shader pack's worl
 shadow programs out of the impostor atlas. With or without shaders, it also keeps
 fog (including underwater and blindness fog) and the camera's current lighting out
 of the atlas: every view is lit from above, as in the world.
+
+At default quality, impostors provide 32 horizontal views and nine elevations at
+22.5-degree intervals from directly below to directly above. The horizontal count
+can rise to 64 through `driveableImpostorYawAngles`; the quality multiplier scales
+resolution linearly and horizontal samples by its square, with caps of 256 pixels
+and 64 views. Billboards face the camera position and keep the model's bank angle,
+so rolled aircraft retain their orientation. The requested view must be captured
+before it replaces geometry.
+
+Each model/paintjob entry allocates atlas pages of four horizontal views and three
+elevations as needed, rather than reserving all views at once. A page costs 0.75 MiB
+of GPU storage at the default 128-pixel resolution, plus the same native image
+storage. Visiting many directions grows this usage; one fully populated default
+entry costs 18 MiB of each. Changing capture quality or reloading resources
+releases the pages. See [Mod Config](Mod-Config#entity-rendering-settings)
+for the controls and cache-size limit.
 
 Inventory and other screen previews are not drawn by the shader pack. While a pack is
 active, glowing parts there use Minecraft's emissive entity shader and may show slight
@@ -363,6 +431,9 @@ Use these client-local commands; no server permissions are required:
 - `/flansrenderstats`: show accumulated counters and current cache status.
 - `/flansrenderstats stop`: stop recording and show the result.
 - `/flansrenderstats reset`: reset counters without changing whether recording is active.
+- `/flansrenderstats bridge [indices]`: show or set the size-culling gap bridged between
+  visible ranges (0 turns bridging off, default 600), to compare frame times from one spot.
+  It is not saved.
 
 The report includes mesh hits/misses, uploads and uploaded bytes, LRU evictions,
 upload-budget deferrals, GPU draw calls and visible ranges, visible vertices,
@@ -376,7 +447,8 @@ by GPU eligibility checks.
 
 The report opens with the recorded frames, elapsed time, average FPS and frame time,
 then the driveables rendered per frame and the CPU time their render calls took,
-including how much of it (and of held guns) went to GPU model draw submission:
+including how much of it (and of held guns) went to GPU model draw submission: split into
+mesh lookup (including uploads), palette packing and upload, and the GL draw calls;
 mesh lookup, uploads, buffer flushes, state setup and the GL calls. Clocks are read
 only while recording, twice per driveable and per GPU draw. GPU execution time is
 not measured. Per frame it also lists the parts offered the GPU path that still
@@ -405,12 +477,14 @@ resident meshes without resetting the accumulated counters.
 
 ## Further architectural work
 
-True instancing is most promising for many identical opaque vehicles or repeated
-assemblies. It requires collecting compatible draws across entities and preserving
-the ordering of transparent and glow passes. Instanced vertex attributes also need
-GL 3.3 or the relevant extension (see the [OpenGL vertex-attrib-divisor reference](https://wikis.khronos.org/opengl/GLAPI/glVertexAttribDivisor));
-they are not guaranteed by the GL 3.2 baseline.
-Uniform-driven instancing within one palette can reduce duplicated mesh storage but
-does not eliminate that palette's transform uploads or draw boundaries. The current
-implementation therefore retains mixed-geometry palettes. A future instance-buffer
-path should be capability-gated and justified by in-game submission profiling.
+Cross-vehicle instancing was implemented and measured, then removed. It queued batches
+during the entity pass and drew each mesh's copies with one `glDrawElementsInstanced`
+call, reading per-vehicle palettes from a texture buffer by `gl_InstanceID` (no vertex
+attribute divisors, so it fit the GL 3.2 baseline). In a mixed 76-vehicle scene a mesh
+had about two copies per frame, so it saved few draws while the per-instance palette
+upload cost about as much: frame time was within noise of drawing separately. After the
+palette moved to a 96-entry uniform block, most batches exceeded its 24-entry instance
+layout, and draw calls had already fallen from about 567 to 158 without it. It would
+only pay off for many identical vehicles, at about 13.8 KB of palette per instance.
+Track links, a link mesh repeated with different poses, remain the most duplicated
+geometry should draw submission become the limit again.

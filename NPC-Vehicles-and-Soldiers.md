@@ -30,6 +30,12 @@ collision boxes. The rotation slider remains available. Large ships, wide wings
 and tall mechas no longer share the fixed zoom of ordinary NPC previews. Preview
 framing does not change the NPC's saved size or world collision.
 
+Flan NPC name holograms are raised above the estimated model top, using the same
+geometry and collision bounds, plus the NPC's entity height. NPC size and renderer
+offsets are included; simple rendering uses the model's own scale. The usual name
+visibility, faction colour, title layout and text size remain controlled by Custom
+NPCs. This changes the label's rendering position, not the NPC's hitbox.
+
 Search applies to the current list and clears when navigating between folders.
 Other Custom NPCs entity models remain available in the top-level list.
 

@@ -44,7 +44,7 @@ reachable from:
   it in both menus, or leave it out;
 - the **Config** button next to Flan's Mod Ultimate in the Mods list.
 
-The menu button opens the quick screen: the HUD, crosshair, rendering and gameplay settings
+The menu button opens the quick screen: the HUD, weapon visuals, rendering and gameplay settings
 worth changing mid-game, plus a few server toggles. Its **All Settings...** button,
 and the Config button of the Mods list, open a chooser between the two config files:
 
@@ -341,6 +341,7 @@ Operators can inspect the current dimension with `/flansphysics`, or inspect a n
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
+| `vehicleThrottleDecayMultiplier` | decimal from `0` to `100` | `4.0` | Multiplies each ground or water vehicle's pack-authored `ThrottleDecay` in every physics mode. `4` retains the faster decay, `1` restores the original speed, and `0` disables automatic decay globally. The delay, decay conditions, braking and persistent throttle behavior stay unchanged; `ThrottleDecay 0` in a pack still disables decay. |
 | `forceLegacyPlanePhysics` | `true` / `false` | `false` | Forces every aircraft to ignore all `Real*` movement parameters and global movement tuning, including derived propulsion, lift, controls, manoeuvre drag, draft, speed scaling, speed caps, and expanded movement look-ahead/clamps. |
 | `forceLegacyVehiclePhysics` | `true` / `false` | `false` | The same legacy movement override for every ground and water vehicle; derived propulsion, cornering loss, drive type, reverse/slope/draft overrides, scaling, caps, and expanded movement look-ahead/clamps are bypassed. |
 | `enableAircraftRollSelfLeveling` | `true` / `false` | `true` | Enables the weak airborne roll force that slowly returns planes, helicopters, and VTOL hover mode toward horizontal while roll input is neutral. Set to `false` to disable it globally. |
@@ -557,9 +558,9 @@ for bullets, grenades, deployed guns and AA guns remain independent.
 
 
 The main options screen's **Rendering** section has separate **Model LOD**
-and **Impostors** sliders. Their handles snap to marked stops: **Off**, **Quality**,
+and **Impostors** sliders. GPU Model Caching occupies the first row, Model LOD and Impostors the second, and the driveable and Flan NPC render distance sliders the third. Their handles snap to marked stops: **Off**, **Ultra Quality**, **Quality**,
 **Balanced**, **Performance**, **Aggressive**, **Extreme**, and **Max FPS**.
-Balanced matches the default config. Hovering over either slider shows the exact
+Quality matches the default config. Existing saved settings are preserved. Hovering over either slider shows the exact
 client config values for its selected stop. Choosing a preset writes those values when the screen
 closes; no new preset field is added to the file. On opening the screen,
 **Custom** indicates that advanced values do not match any preset. This last
@@ -568,6 +569,7 @@ stop leaves the current config values unchanged.
 | Preset | Model near/far part cutoff (pixels) | Far detail multiplier | Track simplification/grouping (pixels) | Impostor pixel threshold | Impostor minimum/preferred distance (blocks) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Off | 0 / 0 | 1 | 0 / 0 | 0 | unchanged / 0 |
+| Ultra Quality | 0.25 / 0.5 | 1 | 0 / 0 | 8 | 128 / 256 |
 | Quality | 0.5 / 1 | 1 | 4 / 0 | 16 | 96 / 192 |
 | Balanced | 0.75 / 2 | 2 | 8 / 8 | 32 | 64 / 128 |
 | Performance | 1.5 / 4 | 2 | 12 / 12 | 64 | 48 / 96 |
@@ -583,7 +585,7 @@ available. Both sliders enable the shared `enableDriveableLod` master switch whe
 changed. If it was previously off, the other feature stays off until its own slider
 is changed. The advanced `groundVehicleLodDistanceFactor` is shared by both features,
 so neither slider changes it. Impostor presets other than Off use the default
-64-pixel resolution, 8 yaw views and quality multiplier of 2 (128 pixels/16 views
+64-pixel resolution, 8 base yaw views and quality multiplier of 2 (128 pixels/32 yaw views
 effective). They leave the impostor cache-size limit unchanged. Actual transitions
 still depend on model size, screen size, whether a view has been captured, and the
 image-quality limit; Max FPS is an aggressive preset, not a guaranteed FPS gain.
@@ -592,7 +594,7 @@ image-quality limit; Max FPS is an aggressive preset, not a guaranteed FPS gain.
 to `false` in this section of `config/flansmodultimate-client.toml`, or use the
 **GPU Model Cache** toggle under **Rendering** on the main Flan's options screen.
 The toggle saves and applies immediately. It caches rigid vehicle and gun model geometry on the
-GPU. Up to 192 geometries sharing at most 24 transform entries fit in each draw, while animation, tint, overlay and lighting
+GPU. Up to 768 geometries sharing at most 96 transform entries fit in each draw, while animation, tint, overlay and lighting
 are updated every frame. This retains the selected geometry's detail; existing
 distance LOD settings continue to apply independently.
 
@@ -642,16 +644,19 @@ implementation details, compatibility limits and the development benchmark.
 | `deployedGunRenderDistance` | Integer blocks, `1` to `4096` | `64` | Client-side visual render distance for deployed guns. |
 | `aaGunRenderDistance` | Integer blocks, `1` to `4096` | `128` | Client-side visual render distance for AA guns. |
 | `enableDriveableLod` | `true` or `false` | `true` | Enables distance-dependent detail reduction and generated impostors in world rendering. |
-| `minimumDriveablePartPixelSize` | Screen pixels, `0` to `16` | `0.75` | Near-detail threshold for omitting tiny model parts. `0` disables part-size culling, including its distance ramp. A shader pack's shadow pass leaves out the same parts. |
-| `maximumDriveableLodPartPixelSize` | Screen pixels, `0` to `32` | `2` | Base far-detail threshold; must exceed the near threshold. |
-| `driveableLodDetailMultiplier` | Number, `1` to `4` | `2` | Multiplies the far-detail threshold, giving a default maximum of 4 pixels across the whole model. |
+| `minimumDriveablePartPixelSize` | Screen pixels, `0` to `16` | `0.5` | Near-detail threshold for omitting tiny model parts. `0` disables part-size culling, including its distance ramp. A shader pack's shadow pass leaves out the same parts. |
+| `maximumDriveableLodPartPixelSize` | Screen pixels, `0` to `32` | `1` | Base far-detail threshold; must exceed the near threshold. |
+| `driveableLodDetailMultiplier` | Number, `1` to `4` | `1` | Multiplies the far-detail threshold, giving a default maximum of 1 pixel across the whole model. |
 | `groundVehicleLodDistanceFactor` | Number, `0.25` to `1` | `0.5` | Shortens detail and impostor transition distances for small land vehicles. Boats and aircraft are excluded; the reduction fades out for very large ground models. |
-| `driveableImpostorPixelSize` | Screen pixels, `0` to `256` | `32` | Base impostor threshold. Small land vehicles gradually increase this allowance as the maximum distance approaches. Set this and maximum distance to `0` to disable impostors. |
-| `driveableImpostorMinimumDistance` | Integer blocks, `8` to `4096` | `64` | Base minimum distance, multiplied by model-size and ground-vehicle factors. |
-| `driveableImpostorMaximumDistance` | Integer blocks, `0` to `4096` | `128` | Base distance for preferring a ready impostor, subject to image quality. `0` keeps pixel-only selection. |
-| `driveableImpostorQualityMultiplier` | Integer, `1` or `2` | `2` | Multiplies configured capture resolution and yaw samples, capped at 256 pixels and 16 views. Existing defaults of 64 pixels/8 views become 128 pixels/16 views. Higher quality uses more memory. |
-| `driveableTrackLinkLodPixelSize` | Screen pixels, `0` to `32` | `8` | Simplifies supported multipart tank track links when their projected bounding diameter is this small. Requires `enableDriveableLod`; `0` disables this geometry LOD. A shader pack's shadow pass otherwise always uses single-link envelopes, except for the player's own vehicle. |
-| `driveableTrackLinkGroupingPixelSize` | Screen pixels, `0` to `16` | `8` | Groups simplified links in pairs at this size and fours at half this size. Clamped by the single-link LOD threshold. `0` keeps the existing one-envelope-per-link LOD. |
+| `driveableImpostorPixelSize` | Screen pixels, `0` to `256` | `16` | Base impostor threshold. Small land vehicles gradually increase this allowance as the maximum distance approaches. Set this and maximum distance to `0` to disable impostors. |
+| `driveableImpostorMinimumDistance` | Integer blocks, `8` to `4096` | `96` | Base minimum distance, multiplied by model-size and ground-vehicle factors. |
+| `driveableImpostorMaximumDistance` | Integer blocks, `0` to `4096` | `192` | Base distance for preferring a ready impostor, subject to image quality. `0` keeps pixel-only selection. |
+| `driveableImpostorQualityMultiplier` | Integer, `1` or `2` | `2` | Multiplies capture resolution by this factor and yaw samples by its square, capped at 256 pixels and 64 yaw views. Existing defaults of 64 pixels/8 views become 128 pixels/32 yaw views. Atlas pages are allocated on demand. |
+| `driveableImpostorResolution` | Integer pixels, `32` to `256` | `64` | Base resolution of each captured view, scaled by the quality multiplier up to 256 pixels. Changing it clears the generated cache. |
+| `driveableImpostorYawAngles` | Integer, `4` to `64` | `8` | Base horizontal view count, scaled by the square of the quality multiplier up to 64 views. Nine elevations cover -90 to +90 degrees at 22.5-degree intervals. |
+| `driveableImpostorCacheEntries` | Integer, `1` to `128` | `32` | Maximum retained model/paintjob entries. Each entry allocates small atlas pages as views are requested. |
+| `driveableTrackLinkLodPixelSize` | Screen pixels, `0` to `32` | `4` | Simplifies supported multipart tank track links when their projected bounding diameter is this small. Requires `enableDriveableLod`; `0` disables this geometry LOD. A shader pack's shadow pass otherwise always uses single-link envelopes, except for the player's own vehicle. |
+| `driveableTrackLinkGroupingPixelSize` | Screen pixels, `0` to `16` | `0` | Groups simplified links in pairs at this size and fours at half this size. Clamped by the single-link LOD threshold. `0` keeps the existing one-envelope-per-link LOD. |
 
 Track geometry LOD replaces each supported link with a textured six-face envelope.
 At up to eight screen pixels per link by default, one longer envelope represents
@@ -679,14 +684,26 @@ projected size must fit the quality limit. At the effective default resolution o
 128 pixels, a new impostor is limited to about 143 pixels across, with hysteresis
 on the return transition. Zooming in can therefore restore geometry.
 
-Default impostor captures now use 128�128 pixels and 16 yaw angles (three pitch
-angles). Captures remain limited to one view per client tick and always use full
-geometry. A fully populated default 32-entry cache needs approximately 96 MiB of
-GPU atlas storage, plus similar native image storage, compared with 12 MiB each
-at the former effective quality. Set `driveableImpostorQualityMultiplier` to `1`
-to use the configured resolution/view counts directly; the smaller image-quality
-limit may delay impostor transitions. Mechas, damaged vehicles and the locally
-controlled vehicle still do not use neutral-pose impostors.
+Default impostor captures use 128 x 128 pixels, 32 yaw angles and nine pitch
+angles spanning -90 to +90 degrees, including directly above and below. The
+closest horizontal view is at most 5.625 degrees away; the closest elevation is
+at most 11.25 degrees away. Billboard orientation follows the direction from the
+model center to the camera and retains the model's bank angle, including pitched
+and rolled aircraft. Turning the camera without moving it does not select a
+different side of the model.
+
+Captures remain limited to one view per client tick and always use full geometry.
+Until the requested view is ready, the exact model remains visible. Atlas pages
+hold four yaw views and three elevations each and are allocated only when needed.
+At default quality, each page uses 0.75 MiB of GPU storage plus similar native
+image storage. One entry starts with one page; visiting every direction can grow
+it to 24 pages (18 MiB each for GPU and native storage). Filling all views in all
+32 default entries would use 576 MiB of each, so higher angular coverage can still
+increase memory use after extensive viewing. Resource reload or changes to capture
+quality clear these pages. Set `driveableImpostorQualityMultiplier` to `1` to use
+the configured resolution/view counts directly; the smaller image-quality limit
+may delay impostor transitions. Mechas, damaged vehicles and the locally controlled
+vehicle still do not use neutral-pose impostors.
 
 These settings only affect client-side rendering. On multiplayer, the server still
 controls whether the entity is tracked and synced through the common tracking range.
@@ -752,7 +769,7 @@ settings decide for them.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `enableArms` | `true` or `false` | `true` | Renders player arms with guns. |
-| `muzzleFlashStyle` | `"FMU_1_7_10"` or `"MC_1_12_2"` | `"FMU_1_7_10"` | Preferred muzzle flash: **FMU 1.7.10 Style** uses `FlashModel`; **1.12.2 Style** uses `MuzzleFlashModel`. Available under **Rendering** in Quick Options and applies immediately to held, deployed and mounted guns. If a pack supplies only one model, that model remains visible under either preference. The official firearm definitions declare both; switching preserves the muzzle position. |
+| `muzzleFlashStyle` | `"FMU_1_7_10"` or `"MC_1_12_2"` | `"FMU_1_7_10"` | Preferred muzzle flash: **FMU 1.7.10 Style** uses `FlashModel`; **1.12.2 Style** uses `MuzzleFlashModel`. Available under **Weapon Visuals** in Quick Options and applies immediately to held, deployed and mounted guns. If a pack supplies only one model, that model remains visible under either preference. The official firearm definitions declare both; switching preserves the muzzle position. |
 | `aimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"DYNAMIC"` | How your arms hold a gun, as other players see you. Also on the quick options screen, and switched while playing with the **Toggle Aim Pose** key (default **N**). A server whose `playerAimPose` is not `FREE_CHOICE` overrides it. See [Aim Pose](#aim-pose). |
 | `enableGunAnimationsInThirdPerson` | `true` or `false` | `true` | Shows reload, melee, and other gun animations in third person, including on other players. |
 | `enableWeaponSprintStance` | `true` or `false` | `true` | Lowers weapons while sprinting. |
