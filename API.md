@@ -10,7 +10,7 @@ The API is published as its own artifact, separate from the mod:
 
 | | |
 |---|---|
-| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.5` for Forge or `1.21.1-0.4` for NeoForge |
+| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.5` for Forge or `1.21.1-0.5` for NeoForge |
 | Classifiers | none (classes), `sources`, `javadoc`. The Forge 1.20.1 classes are reobfuscated; the NeoForge 1.21.1 classes use Mojang names. |
 
 It is served from the Maven repository `https://antonit99.github.io/flansmodultimate-maven`, which also lets you download the jars directly.
@@ -39,7 +39,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 now has source API `0.5`; NeoForge 1.21.1 retains `0.4` until the new additions are ported. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.5`. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -162,6 +162,6 @@ tracking on the next server tick after an addon changes distance classification.
 Both methods belong on the server thread; distance queries are safe on either
 entity-owning thread. Custom NPCs classes remain entirely in the NPC module.
 
-These distance contracts were introduced in API `0.4`. Forge 1.20.1 now has source
-API `0.5`, while NeoForge 1.21.1 retains `0.4`. API artifacts still require an
-explicit separate publication before depending on their new Maven coordinates.
+These distance contracts were introduced in API `0.4`. Forge 1.20.1 and NeoForge
+1.21.1 now both have source API `0.5`. API artifacts still require an explicit
+separate publication before depending on their new Maven coordinates.

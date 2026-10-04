@@ -6,8 +6,8 @@ available as Custom NPC models.
 
 ## Choosing a model
 
-On Forge 1.20.1, the Custom NPCs entity model picker groups Flan models into four
-folders at the top of the list:
+On Forge 1.20.1 and NeoForge 1.21.1, the Custom NPCs entity model picker groups
+Flan models into four folders at the top of the list:
 
 - Flan AA Gun
 - Flan Mecha
@@ -42,7 +42,9 @@ Other Custom NPCs entity models remain available in the top-level list.
 This changes how models are listed; existing NPCs and presets keep their model
 IDs. Skin selection, model settings and saving continue to use Custom NPCs.
 
-For repository development runs in IntelliJ, regenerate the launch configurations
-with `gradlew genIntellijRuns` after updating the NPC module. The launch arguments
-must include `--mixin.config wolffsmodnpcs.mixins.json` as well as the main mod's
-mixin configuration; otherwise the picker shows the original flat model list.
+For Forge 1.20.1 repository development runs in IntelliJ, regenerate the launch
+configurations with `gradlew genIntellijRuns` after updating the NPC module. The
+launch arguments must include `--mixin.config wolffsmodnpcs.mixins.json` as well as
+the main mod's mixin configuration; otherwise the picker shows the original flat
+model list. NeoForge 1.21.1 loads the NPC mixin configuration from the module's
+`neoforge.mods.toml`, so its development runs need no extra launch argument.
