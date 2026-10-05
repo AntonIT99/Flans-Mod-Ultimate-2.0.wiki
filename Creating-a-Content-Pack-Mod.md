@@ -488,7 +488,7 @@ when no English legacy language file is supplied. Authored modern English
 translations take precedence over this fallback.
 
 Later startups reuse successful preprocessing and asset indexes stored in
-`.flansmod-content-cache/` beside the content-pack folder. Archive validation
+`.flansmod-cache/content/` inside the game directory. Archive validation
 checks the outer archive metadata; directory validation checks file names,
 sizes, modification times, and file identities. Type definitions are still
 loaded, and their effective values after category application and current ID
@@ -506,6 +506,14 @@ that now need comparison. Debug logs show the name-reservation time per pack.
 Unchanged pack sets reuse their signatures without decoding any PNGs for conflict
 detection. Packaged modules have separate cache identities based on their source
 location, even when the loader presents identical virtual asset paths.
+
+The shared `.flansmod-cache/` directory also holds `muzzle-measurements.json`
+and `pack-locations.json`. Startup migrates only the cache files
+used by version 2.1: `.flancache/muzzle-measurements.json` and the game-directory
+`.flansmod-pack-locations-cache.json`, renamed to `pack-locations.json`. Contents and timestamps are preserved. Existing entries in
+the new layout take precedence; conflicting old entries are retained. The later
+development-only `.flansmod-content-cache/` is not migrated; content indexes
+rebuild in the new `content/` subfolder.
 
 Added, removed, or normally edited files, changes to effective definitions, and
 changed aliases trigger processing. Client assets and server data have separate
