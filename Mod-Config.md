@@ -845,29 +845,33 @@ screen shows them in its **Distant Horizons** section in that case. See
 
 ## Content Loading Config
 
-File: `config/flansmodultimate-content-loading.properties`
+File: `config/flansmodultimate-content-loading.toml`
 
 This file controls where the mod looks for content packs and how it prepares
 generated content assets.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `contentPacksRelativePath` | Folder path relative to `.minecraft` | `flan` | Folder where external content packs are loaded from. The default means `.minecraft/flan`. |
-| `forceRegenContentPacksAssetsAndIds` | `true` or `false` | `false` | Forces content-pack asset and ID regeneration on startup. This can significantly increase startup time. |
-| `contentLoadingSystemVersion` | Integer | `3` | Internal content-loading version. Normally do not edit this. |
+| `contentPacksRelativePath` | Folder path relative to `.minecraft` | `"flan"` | Folder where external content packs are loaded from. The default means `.minecraft/flan`. |
+| `forceRegenContentPacksAssetsAndIds` | `true` or `false` | `false` | Forces content-pack asset and ID regeneration on startup. This can significantly increase startup time, and the log warns on every start while it is on. |
+| `contentLoadingSystemVersion` | Integer | `7` | Internal content-loading version. Normally do not edit this. |
 | `useDefaultCategories` | `true` or `false` | `true` | Loads the mod's built-in default categories from `config/flansmodultimate/default`. |
+| `overrideConfiguredSoundLengths` | `true` or `false` | `true` | Replaces configured sound lengths with the measured length of the sound file. |
+| `overrideConfiguredShootPoints` | `true` or `false` | `true` | Moves the muzzles of flan-folder driveables and AA guns onto the barrels measured from their models. |
+| `contentLoadingThreads` | Integer, `0` or more | `0` | Threads that read and index the content packs during startup. `0` chooses from the processor count (one less than the processors, at most 8). Packs are still registered in the same order, so this never changes what is loaded. `1` does everything on the loading thread. |
+| `soundPackPriority` | List of sound source IDs | All discovered sources | Sound source order, highest priority first. See [Sound source priority](Creating-a-Content-Pack-Mod#sound-source-priority). |
 
-Use `forceRegenContentPacksAssetsAndIds=true` when you have changed content packs in
+Use `forceRegenContentPacksAssetsAndIds = true` when you have changed content packs in
 a way that adds or changes generated assets or IDs. After one successful startup,
 set it back to `false` so every launch does not repeat the expensive regeneration.
 
 Example:
 
-```properties
-contentPacksRelativePath=flan
-useDefaultCategories=true
-forceRegenContentPacksAssetsAndIds=false
-contentLoadingSystemVersion=3
+```toml
+contentPacksRelativePath = "flan"
+useDefaultCategories = true
+forceRegenContentPacksAssetsAndIds = false
+contentLoadingThreads = 0
 ```
 
 ## Common Setups

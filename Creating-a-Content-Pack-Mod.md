@@ -488,7 +488,17 @@ when no English legacy language file is supplied. Authored modern English
 translations take precedence over this fallback.
 
 Later startups reuse successful preprocessing and asset indexes stored in
-`.flansmod-cache/content/` inside the game directory. Archive validation
+`.flansmod-cache/content-packs/` inside the game directory, one subfolder per
+kind of entry:
+
+| Folder | Contents |
+| --- | --- |
+| `generation/` | Whether each standalone pack's generated assets and data are up to date. |
+| `asset-index/` | Legacy texture names and pixel signatures, and modern asset digests, used to detect texture conflicts between packs. |
+| `sound-index/` | Sound events and measured `.ogg` lengths of each sound source. |
+
+Every file is disposable. Deleting one costs a rebuild on the next start; deleting
+`generation/` makes every standalone pack regenerate once. Archive validation
 checks the outer archive metadata; directory validation checks file names,
 sizes, modification times, and file identities. Type definitions are still
 loaded, and their effective values after category application and current ID
@@ -496,6 +506,15 @@ aliases participate in the preprocessing fingerprint. Unchanged packs avoid
 PNG decoding, resource hashing, parsing source model JSON, sound-index scans,
 recipe validation, extraction, and repacking. Cache and alias files are not
 rewritten on an unchanged load.
+
+Each entry stores a fingerprint of the file stamps it was built from, not the
+stamps themselves, so entries stay small however many files a folder pack holds.
+A folder pack is walked once per startup, on a worker thread; its asset and sound
+checks reuse that walk until something writes to the pack. Each entry also names
+the pack, archive or mod it describes. At most once a week, startup removes the
+entries whose source no longer exists, such as those of an older version of a
+renamed pack, along with temporary files left by a crash. A pack that comes back
+after its entries were removed is processed again once.
 
 On a cold client load, legacy armor, GUI, and skin texture names are reserved
 before aliases are assigned. Only names shared by multiple packs need pixel
@@ -512,8 +531,8 @@ and `pack-locations.json`. Startup migrates only the cache files
 used by version 2.1: `.flancache/muzzle-measurements.json` and the game-directory
 `.flansmod-pack-locations-cache.json`, renamed to `pack-locations.json`. Contents and timestamps are preserved. Existing entries in
 the new layout take precedence; conflicting old entries are retained. The later
-development-only `.flansmod-content-cache/` is not migrated; content indexes
-rebuild in the new `content/` subfolder.
+development-only `.flansmod-content-cache/` and `.flansmod-cache/content/` are not
+migrated; content indexes rebuild in `content-packs/`.
 
 Added, removed, or normally edited files, changes to effective definitions, and
 changed aliases trigger processing. Client assets and server data have separate
@@ -539,6 +558,36 @@ match its recorded output; identical authored files and edited outputs are
 preserved. Old manifests without reliable ownership are handled conservatively.
 Armor aliases compare both layer files together, so a shared first layer cannot
 hide a different second layer.
+
+### Parallel loading
+
+Startup reads the definition files of the packs on worker threads: the files of
+each pack in parallel, and the next two packs ahead of the one being registered.
+Texture-name and sound indexes are built for all packs in parallel as well.
+Registration itself stays on the loading thread, one pack after the other in the
+usual order, so items, ID aliases and texture aliases come out exactly as on one
+thread. `contentLoadingThreads` in `config/flansmodultimate-content-loading.toml`
+sets the number of workers; `1` does everything on the loading thread.
+
+The log reports the total, for example
+`Loaded 12 content pack(s) in 2140.512 ms using 7 thread(s)`. Debug logging adds
+per-pack read, registration and cache-check timings.
+
+### Creative and recipe book search
+
+The game indexes the tooltip of every item for the creative search tab, for each
+creative tab with a search bar (every Flan's Mod tab has one) and, through recipe
+results, for the recipe book. It rebuilds these indexes on opening the creative
+inventory, joining a world, every tag sync and every resource reload. With
+thousands of guns, vehicles and paintjobs, that work grows with every pack.
+
+The mod builds each index the first time something is typed into its search box
+instead, and again only after a resource reload. Search results are unchanged;
+the first search in a tab can pause briefly while its index is built. Flan's
+items are indexed with the tooltip shown at rest even when Shift is held while
+typing. Debug logging reports each build and its duration. Launching with
+`-Dflansmodultimate.eagerSearchTrees=true` restores the game's eager indexing,
+for example if another mod expects the indexes to exist before any search.
 
 ### Sound source priority
 
