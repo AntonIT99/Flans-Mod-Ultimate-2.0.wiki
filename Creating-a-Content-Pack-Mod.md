@@ -589,6 +589,10 @@ typing. Debug logging reports each build and its duration. Launching with
 `-Dflansmodultimate.eagerSearchTrees=true` restores the game's eager indexing,
 for example if another mod expects the indexes to exist before any search.
 
+This applies to Minecraft 1.20.1. From 1.21.1 the game builds these indexes on
+background threads itself, so the mod leaves them as they are; Flan's items are
+still indexed with the tooltip shown at rest.
+
 ### Sound source priority
 
 `config/flansmodultimate-content-loading.toml` contains `soundPackPriority`.
