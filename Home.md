@@ -29,6 +29,7 @@ Updated for version 2.2.
 
 ## Rendering and Troubleshooting
 
+- [Logging](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Logging): main and debug log files and the shared logger used by the main module.
 - [Distant Horizons Integration](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration): what the optional Distant Horizons support adds: far-terrain rangefinding, distant driveables and explosions drawn on the far terrain, and its client and server settings.
 - [Debug Rendering](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Debug-Rendering): what each coloured dot, vector and hitbox outline drawn in debug mode (F10) means, for driveables, AA guns, shots, impacts and melee.
 

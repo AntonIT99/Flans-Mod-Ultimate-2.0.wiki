@@ -165,3 +165,20 @@ entity-owning thread. Custom NPCs classes remain entirely in the NPC module.
 These distance contracts were introduced in API `0.4`. Forge 1.20.1 and NeoForge
 1.21.1 now both have source API `0.5`. API artifacts still require an explicit
 separate publication before depending on their new Maven coordinates.
+
+## Internal registry source migration (Forge 1.20.1 and NeoForge 1.21.1)
+
+The mod entry point delegates registry definitions and startup helpers to smaller
+classes. Internal entity suppliers formerly accessed as `FlansMod.bulletEntity`
+(and the other entity fields) now live in `com.flansmodultimate.FlansModEntities`.
+Block and block-entity suppliers now live in `com.flansmodultimate.FlansModBlocks`,
+item suppliers in `com.flansmodultimate.FlansModItems`, and particle suppliers in
+`com.flansmodultimate.FlansModParticles`; use these owners directly.
+Built-in `SOUND_*` name constants now live in `com.flansmodultimate.FlansModSounds`.
+Texture constants (`DEFAULT_BULLET_TEXTURE`, `DEFAULT_BULLET_TRAIL_TEXTURE`,
+`FALLBACK_TEXTURE`, and `TEXTURE_*`) now live in `com.flansmodultimate.FlansModTextures`.
+Menu suppliers such as `FlansMod.gunWorkbenchMenu` now live in
+`com.flansmodultimate.FlansModMenus`. Source integrations using these internal fields
+must update their imports and field owners. Registry IDs, saved-world identities,
+content-pack formats, and the supported `com.flansmodultimate.api` contracts are
+unchanged.

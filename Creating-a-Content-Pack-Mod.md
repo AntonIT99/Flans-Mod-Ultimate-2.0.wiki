@@ -171,6 +171,13 @@ Keep client rendering code out of this constructor. The same mod must load on a 
 
 This registration helper is the repository's packaged-content integration. It is separate from the independently published `com.flansmodultimate.api` artifact described on the [API](API) page. You do not need that artifact when building this module inside the repository.
 
+The loader implementation lives in `com.flansmodultimate.content`. The registration
+entry point remains `com.flansmodultimate.PackagedContentPackApi` with its existing
+overloads, so existing packaged content mods keep the same imports and calls.
+Internally, `ContentManager` coordinates discovery and type loading; separate
+helpers handle models and blockstates, translations, generated textures, sounds,
+and texture aliases.
+
 ## 8. Add the mod and pack metadata
 
 ### Forge mod metadata
@@ -429,6 +436,153 @@ Keep shared assets in your module's `resources/assets/flansmod/` folder:
 | `sounds.json` | Maps sound event names to sound files |
 
 Follow the existing source packs for the asset structure of the specific content type. Guns and driveables usually need more than the simple flat item model used above. Confirm references in the client log and test rendering and sounds in game.
+
+### Modern asset conflicts in standalone packs
+
+For standalone packs loaded from the content-pack folder, the client resolves
+conflicts in `textures/item/` and `textures/block/` through a resource-pack view.
+The modern PNG files and their animation `.png.mcmeta` files keep their original
+names on disk. Legacy `textures/items/` and `textures/blocks/` sources are not
+indexed or renamed by this conflict resolver; their existing conversion into
+modern texture copies still runs as before.
+
+The main mod and packaged content assets keep their resource names. Standalone
+packs follow the content loader's alphabetical order. A conflicting texture
+with different bytes or animation metadata receives a suffix such as `_2` in
+the client resource view. Identical textures and metadata may share a resource.
+Names already present anywhere in the loaded assets are reserved, including
+subdirectories, before choosing suffixes.
+
+References are rewritten within the owning pack: model texture slots (including
+`particle`), model parents, item/paintjob override models, and blockstate models
+in both `variants` and `multipart`. Colliding helper models are isolated even
+when their JSON is identical, because their textures or parents can differ
+between packs. Item and block entry models keep the names required by their
+registered shortnames; colliding helper or paintjob models receive aliases
+instead. Supplied custom geometry and blockstate variants survive regeneration,
+and retain their original filenames when a registry shortname receives an alias.
+The resource view exposes them under the current registered ID, so removing a
+conflicting pack also restores the original resource names. Packs previously
+processed by the destructive model migration recover missing originals from
+their old ID alias mapping where the aliased files are still available.
+
+Texture variables such as `#side`, other namespaces, and references with no
+matching local asset keep their existing behavior. The resolver handles the
+standard model/blockstate JSON fields; custom loader-specific reference fields
+are not rewritten. Custom block models using only the mod's basic
+`minecraft:block/cube_bottom_top` shape and its standard texture slots are treated
+as generated models, as are simple generated item models.
+
+Aliases are deterministic for the same loaded assets and pack order and are
+rebuilt on resource discovery/reload; no additional alias files are written.
+An unrelated external resource pack can still override these resources through
+Minecraft's normal pack priority. Authors of immutable packaged content should
+continue prefixing resource names to avoid conflicts between packaged modules.
+
+### Content preprocessing and startup cache
+
+The first load of a standalone pack may generate modern copies, models,
+translations, recipes, and sound indexes, then convert a JAR pack to ZIP.
+An English `en_us.json` fallback is generated from registered definition names
+when no English legacy language file is supplied. Authored modern English
+translations take precedence over this fallback.
+
+Later startups reuse successful preprocessing and asset indexes stored in
+`.flansmod-content-cache/` beside the content-pack folder. Archive validation
+checks the outer archive metadata; directory validation checks file names,
+sizes, modification times, and file identities. Type definitions are still
+loaded, and their effective values after category application and current ID
+aliases participate in the preprocessing fingerprint. Unchanged packs avoid
+PNG decoding, resource hashing, parsing source model JSON, sound-index scans,
+recipe validation, extraction, and repacking. Cache and alias files are not
+rewritten on an unchanged load.
+
+On a cold client load, legacy armor, GUI, and skin texture names are reserved
+before aliases are assigned. Only names shared by multiple packs need pixel
+signatures; unique textures are not decoded for conflict detection. Both armor
+layers still participate, and equal pixels share a name even when their PNG
+encoding differs. Adding a pack upgrades any previously name-only cache entries
+that now need comparison. Debug logs show the name-reservation time per pack.
+Unchanged pack sets reuse their signatures without decoding any PNGs for conflict
+detection. Packaged modules have separate cache identities based on their source
+location, even when the loader presents identical virtual asset paths.
+
+Added, removed, or normally edited files, changes to effective definitions, and
+changed aliases trigger processing. Client assets and server data have separate
+completion flags; loading a pack on a server first does not skip its first
+client asset generation. Missing or invalid caches are rebuilt. Output checks
+run after regeneration before a successful result is remembered.
+
+Metadata validation deliberately does not hash unchanged file contents. An
+edit that preserves size, modification time, and file identity can therefore
+require `forceRegenContentPacksAssetsAndIds` or removing the external cache
+before restarting. The force option reruns asset indexing as well as generation;
+disable it again after the required regeneration.
+
+Standalone duplicates with the same basename are selected deterministically:
+a directory takes precedence over ZIP, then JAR, with filename order breaking
+ties. Resource discovery uses that same selection. A JAR conversion never
+replaces an existing same-basename ZIP.
+
+Legacy `textures/items/` and `textures/blocks/` remain untouched. Texture-copy
+ownership manifests distinguish created files from authored destinations.
+Cleanup removes only copies created by the generator whose contents still
+match its recorded output; identical authored files and edited outputs are
+preserved. Old manifests without reliable ownership are handled conservatively.
+Armor aliases compare both layer files together, so a shared first layer cannot
+hide a different second layer.
+
+### Sound source priority
+
+`config/flansmodultimate-content-loading.toml` contains `soundPackPriority`.
+The full discovered list is written automatically. Move entries to choose your
+order: **the first entry has the highest priority**. For example, the beginning
+of a list could be:
+
+```toml
+soundPackPriority = [
+    "pack:my_sound_overrides",
+    "mod:flansmodultimate_officialpacks",
+    "mod:flansmodultimate"
+]
+```
+
+Keep the other generated entries in your actual list. New sources are appended
+at the end without changing your existing order. Removed or disabled sources
+stay listed and are ignored while absent, so reinstalling restores their old
+position. A standalone `pack:` entry uses the lowercase directory or archive
+basename; converting a JAR to ZIP keeps that identity. A `mod:` entry represents
+a packaged module, whose logical packs share one asset tree. The main mod's
+built-in sounds also have a `mod:flansmodultimate` entry.
+
+Restart after editing this order, and use the same order on server and clients.
+This setting controls Flan sounds independently of type registration, item IDs,
+textures, models, and recipes. A required sound-only resource overlay enforces
+the order, so moving ordinary Minecraft resource packs does not override these
+selected sounds. Put replacement audio in a standalone content pack and move
+its entry to the top when you want to override it.
+
+For each event name in `sounds.json`, the first source defining that event wins.
+Its definition replaces lower-priority definitions instead of merging their
+variant lists. For each `sounds/...ogg` resource path, the first source supplying
+that file wins independently. An event selected from one pack can therefore play
+an audio file supplied by another, higher-priority pack.
+
+When `overrideConfiguredSoundLengths` is enabled, timers follow that selected
+event's actual audio files. Event aliases, nested sound events, subdirectories,
+and declared JSON pitch are taken into account. For multiple variants, the
+longest known duration is used. If a selected variant is missing, unreadable,
+references an unsupported namespace, or is cyclic, the configured timer is kept;
+a lower-priority file's measurement is never substituted for the selected file.
+Disabled or unset timers retain their existing behavior.
+
+Sound inventories, definitions, and durations are stored in the external startup
+cache. Unchanged startups validate metadata and reuse these results; they do not
+reread source `sounds.json`, measure audio again, or rewrite the priority list.
+Reordering only this list reuses the inventories and does not reprocess packs.
+The loader version advances to 7 for this change, causing one preprocessing
+pass so dedicated servers also receive normalized legacy sounds. No client-only
+sound engine classes are needed for duration resolution on a server.
 
 ### 3D models
 
