@@ -94,6 +94,97 @@ A rider's seat is the entity it rides: `player.getVehicle() instanceof ISeat sea
 
 Projectiles fired by Flan's weapons implement `IBullet`, which gives who fired them, their ammunition definition and, when known, the definition of the weapon that fired them. In a damage handler, check `source.getDirectEntity() instanceof IBullet bullet` to tell Flan's shots apart from other projectiles.
 
+### Addon projectile launches (API 0.6, Forge 1.20.1)
+
+`FlansProjectiles` lets another mod launch real Flan bullets and grenades without
+depending on internal weapon, type or entity classes. All mutations require the
+owning server thread; unsupported ammunition or invalid launch input returns an
+empty result. The API does not consume inventory or choose attack timing.
+
+- `isProjectile(stack)` and `isGrenade(stack)` recognize ammunition on either side.
+- `getSources(...)` inspects an ammunition template, held/mounted weapon, platform,
+  selected bank and weapon-statistics switch without spawning anything. Its
+  `ProjectileSources` reports whether damage, spread and velocity come from the
+  caller, weapon or ammunition, including kinetic damage and platform overrides,
+  and whether content reserves firing audio. Mixed belts report `CALLER` when any
+  round still needs that fallback. Readable on either side after content loading,
+  this supports editors that retain inactive caller values in read-only form.
+- `prepare(...)` resolves a shooter, ammunition template, held gun, optional mounted
+  weapon and platform definitions, bank and `ProjectileParameters` (belt position,
+  the weapon-statistics switch and fallback weapon statistics).
+  It returns a `ProjectileShot` with velocity in blocks/tick, gravity in
+  blocks/tick squared and air velocity retention, including dimension factors.
+- `ProjectileShot.launch(origin, direction, throwSound)` returns an immutable list
+  of spawned entities. It includes weapon pellet counts and launches entity bullets
+  even when the original gun uses hitscan. Positions and directions use world coordinates.
+- `getMuzzles(model, secondary, sequence, alternate)` selects an immutable list of
+  `WeaponMuzzle` records for AA guns and driveables, including alternating banks and
+  measured individual barrels. Offsets use the static model-preview frame: blocks,
+  Y up, forward -Z, before resting height, caller scale and body rotation. A muzzle
+  can identify its mounted gun and supplies immutable shooting-particle descriptors.
+- `playShootSound(...)` selects the content firing sound, including held-gun
+  attachments, and returns whether it sent one. `shootParticles(...)` broadcasts
+  authored particles from the supplied world muzzle position, with a small flame
+  fallback. Callers choose whether to invoke these presentation functions.
+
+The NPC module is the first consumer. Its switches, Custom NPCs mixins, editor,
+attack timing and targeting remain module-specific. The reusable projectile
+construction and content presentation live behind this API. The API remains
+experimental; this addition is present on Forge 1.20.1 and must be ported before
+use on another maintained branch. It has not been published automatically.
+
+### AA and driveable property inspection (API 0.6, Forge 1.20.1)
+
+`FlansEntityTypes.getProperties(type, secondary)` returns an optional immutable
+`EntityTypeProperties` snapshot after content loading, on either logical side.
+It does not create a live vehicle or mutate gameplay. An overload accepts
+`mountedWeapons`: false inspects platform weapon defaults directly, for consumers
+that disable model muzzle/gun resolution.
+
+The snapshot exposes optional total hull HP, AA target radius, unloaded mecha
+walking speed in blocks/tick with a unit-speed engine, mecha reach, submerged
+operation, fall-damage enablement and selected bank cadence in ticks. It includes
+declared idle/step sound IDs and the bank's distinct `Weapon` definitions, with
+damage, spread, optional velocity, pellets and firing sound. Mounted gun defaults
+include platform damage multipliers; ammunition and held attachments are not folded
+into these type readouts. Empty values deliberately leave consumer defaults available.
+
+The NPC consumer converts these properties into Custom NPCs units, applies a
+reversible server-owned overlay, and retains stored NPC defaults in save/menu
+data. Widget IDs, switch precedence, numeric limits and NPC cadence adaptation
+remain in the NPC module because they are specific to Custom NPCs.
+
+## Equipped-item actions and inspection (API 0.6, Forge 1.20.1)
+
+`FlansEquipment` inspects Flan item stacks through `EquippedWeaponProperties` and
+`EquippedArmorProperties`. Weapon inspection uses a detached preview, honors stack
+attachments, and prefers usable loaded ammunition over supplied preview ammunition.
+It reports native times in ticks, speed in blocks/tick (zero denotes hitscan),
+Flan spread units, pellet count and generic damage estimates. Actual impacts retain
+target and belt-round rules. It also reports automatic fire and minigun spin
+thresholds. `getLoadedAmmunition` returns a detached magazine copy;
+`getLoadedRoundIndex` reads its next belt position without consuming ammunition.
+
+Server-thread callers can use `loadMagazine` after their reload timer, and `fire`
+to execute a held gun or throwable gun. Successful actions consume real ammunition
+or remove one thrown weapon; projectile ownership and damage credit stay with the
+living holder. Native gun fire retains hitscan when no velocity is declared.
+These actions do not create a player proxy. The caller owns targeting, charge,
+reload and trigger cadence; `hasLoadedRound` provides a nonconsuming availability check.
+`loadMagazine` fills available empty/spent slots from the supplied spare stack
+and honors spent-magazine drops. `playReloadSound` broadcasts the native reload
+sound. Firing honors muzzle-flash settings and suppressed/last-round/distant audio.
+
+Living entities may implement `IEquipmentPolicy` to gate Flan armor effects,
+held-shield behavior, weapon poses and armor limb animation separately. All four
+policies default to enabled. Entities without the policy retain normal behavior.
+The client-only `FlansEquipmentRender.applyWeaponPose` lets a custom humanoid
+animation pipeline apply equipment poses after its own animation.
+
+NPC widget mappings, armor protection previews, vanilla weapon dispatch and the
+Custom NPCs-specific `NpcWeaponAdapter` stay in the NPC module. The main mod and
+public API have no Custom NPCs dependency.
+
 ## Client: model previews
 
 `com.flansmodultimate.api.client.FlansModelPreviews` draws static previews of AA gun and driveable models, for a GUI, a custom entity or a block entity. Call it on the client render thread only.

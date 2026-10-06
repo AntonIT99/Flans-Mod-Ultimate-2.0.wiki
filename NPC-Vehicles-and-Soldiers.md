@@ -4,6 +4,213 @@ The separate NPC Vehicles & Soldiers mod requires Flan's Mod Ultimate and Custom
 NPCs. It makes AA guns, mechas, planes and vehicles from loaded content packs
 available as Custom NPC models.
 
+## NPC editor tab
+
+On Forge 1.20.1, the NPC editor includes a `Wolff's Mod` tab with per-NPC ranged
+weapon options. Switching to it saves
+the previous editor page in the same way as the standard tabs. The standard
+tabs, Delete and Close remain available. If the tab labels fill the top row,
+the new tab appears on a separate row above it.
+
+## Equipped armor and weapons (Forge 1.20.1)
+
+The **Wolff's Mod** tab enables **Use equipped armor**, **Use equipped weapons**,
+**Armor animations** and **Weapon animations** by default. These four switches are
+independent. Existing saves with missing switches receive those defaults.
+
+Equipment is authoritative. The NPC executes item attacks and the native armor
+damage pipeline; editor readouts are display only and never become copied combat
+settings. Saved NPC fields remain intact. Disabling an equipment switch exposes
+the saved NPC behavior again. Equipped weapons take precedence over model weapon
+inheritance; model health, movement and other unrelated properties still apply.
+
+Equip armor in the four armor slots. Vanilla and modded equipment contributes
+its slot attribute modifiers, armor points, toughness, knockback resistance,
+enchantment protection and durability. Flan armor also contributes its defined
+normal/bullet defense, movement and jump modifiers, fall protection, water
+breathing, fire protection, water walking and other native equipment effects.
+The Custom NPCs linear resistance multipliers are bypassed while armor authority
+is enabled, including when the armor slots are empty. The resistance menu shows
+read-only protection previews at **ten incoming HP**; actual reduction varies
+with hit strength, damage tags, toughness and enchantments. Flan bullet defense
+is resolved separately by the native shootable damage path. Defined fire, water
+and fall protections also show read-only values in Stats.
+
+The primary weapon slot supplies the attack. Melee weapons use all three item
+attribute operations against vanilla combat bases, their attack speed and reach
+modifiers, enchantment damage/knockback/fire aspect, post-hit hooks and durability.
+Custom NPCs' configured melee damage and potion effects do not drive these attacks.
+Shields in either hand use native blocking and wear; weapons honoring Forge's
+shield-disable hook can disable an NPC's raised shield. Held Flan shields use
+their defined front-facing block chance, maximum blockable hit strength and
+damage absorption, including against Flan rounds.
+
+Flan guns fire their **loaded magazines**, consuming rounds and preserving
+attachments, mixed-belt position, native hitscan/projectile selection, recoil,
+drop-on-shoot and consume-on-use behavior. Automatic weapons retain fractional
+cadence, including multiple rounds per tick, and miniguns spin up before firing.
+Authored muzzle flashes, suppressed/last-round/distant firing sounds and reload
+sounds follow the item. The **Projectile** slot supplies spare compatible
+magazines after the gun's reload delay; spent magazines honor drop-on-reload.
+A dry gun cannot synthesize
+free ammunition. Throwable Flan guns and tridents create their real recoverable
+weapon entities and remove the thrown stack from the hand. Bows use the Projectile
+slot's arrow item, including custom arrow creation, power/punch/flame/infinity;
+crossbows retain charged ammunition, arrow/firework velocity, piercing, multishot and durability. Snowballs,
+eggs, ender pearls, splash/lingering potions and held Flan grenades launch their
+native entities and consume the held item. Riptide tridents are not thrown.
+
+The existing NPC target selection and ranged distance still control whom the
+NPC engages. Native ranged equipment adds charge, reload and firing timing rather
+than using NPC burst or projectile-effect settings. Compatible subclasses of
+vanilla equipment use their native hooks. Modded ranged items whose use requires
+a player-specific controller can implement the NPC module's `NpcWeaponAdapter`;
+arbitrary player-only weapon controllers are not automatically emulated.
+
+Enforced melee, ranged, projectile and armor controls are grey and read-only with
+source tooltips. Weapon damage previews use a generic target and loaded ammunition;
+actual impacts can vary by target or belt round. Values without a reliable scalar
+equivalent show **Item behavior**. Turning animations off preserves protection,
+attacks and equipment rendering: armor uses its resting pose, and added weapon
+aiming, charging and blocking poses are suppressed.
+
+The reusable Flan inspection/action API is documented on [API](API).
+
+## Inherit the selected model's properties (Forge 1.20.1)
+
+**Wolff's Mod > Use model properties** is enabled by default, including for older
+NPC saves. When an AA gun, mecha, plane or vehicle model is selected, it reads the
+corresponding loaded content type and applies the properties with meaningful
+Custom NPCs equivalents. Changing model, weapon bank or the switches updates the
+inheritance. A normal NPC model has no inherited properties.
+
+| Type property | Custom NPCs control |
+| --- | --- |
+| AA health; driveable total HP, including resolved health scaling | Stats > Health |
+| AA TargetRange | Stats > Aggro range and Ranged properties > Range |
+| Selected weapon bank's damage, spread and velocity | Projectile properties > Strength/Speed; Ranged properties > Accuracy |
+| Selected bank's ShootDelay/RoundsPerMin, with mounted-gun timing resolution | Ranged properties > Minimum delay, Maximum delay and Burst delay |
+| Native Flan attack trigger | Ranged properties > Burst count and Shot count are one; Flan supplies the actual barrels and pellets |
+| Ordinary item projectile pellet count | Ranged properties > Shot count, when the selected bank has one common value |
+| Driveable WorksUnderWater | Stats > Can drown, inverted |
+| Driveable FallDamageFactor; mecha TakeFallDamage/FallDamageMultiplier | Stats > No fall damage |
+| Mecha MoveSpeed or resolved real maximum speed | AI > Movement > Walking speed, with a unit-speed engine and no addons |
+| Mecha Reach | Melee properties > Range |
+| Driveable IdleSound | Advanced > Sounds > Idle |
+| Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step |
+| Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
+
+Mapped controls display the converted type values in grey, read-only form. Hover
+them for the controlling option. Distinct native mount values are shown with
+` / ` separators. Weapon readouts are type defaults before ammunition,
+attachments and firing stance modify the shot, rather than a prediction of damage
+to a particular target. Empty sounds and missing velocity declarations keep NPC
+fallbacks available. **Flan weapon stats** and **Flan firing sounds** still gate
+their corresponding inherited fields; the latter also gates idle/step inheritance.
+
+Values are converted to Custom NPCs units and limits: accuracy is derived from
+spread, projectile speed is ten times blocks/tick, and walking speed is twenty
+times blocks/tick. Integer values are rounded up. Health respects the live maximum
+health attribute's bound (normally 1024 HP). The native firing loop carries
+fractional intervals between shots but can fire at most once per game tick.
+Magazine capacity and reload time do not become burst settings: ammunition remains
+a reusable template and no magazine consumption or reload simulation is added.
+
+The original NPC fields remain its saved defaults in normal saves, clones, presets
+and editor packets. Disabling inheritance or selecting a normal model restores
+them. A health change preserves the NPC's damaged fraction; repeated ticks do not
+heal it. Inherited saves record the effective maximum separately, so damaged hulls
+reload correctly and old healthy NPC saves remain healthy when first inheriting HP.
+Properties without a suitable type counterpart remain editable, including
+respawn, dialogue, factions, regeneration, hurt/death sounds, targeting policy and
+armor resistance controls when equipped-armor authority is disabled. Plane flight physics and vehicle drivetrain speed do
+not translate directly to a living NPC's walking speed. Inheritance does not turn
+the NPC into a live driveable or add its part armor, fuel, inventory or animation.
+
+## Flan ranged attacks (Forge 1.20.1)
+
+When **Use equipped weapons** is disabled (or the primary weapon slot is empty),
+place a Flan bullet, shell, missile, ammunition belt or grenade item in the NPC's
+**Inventory > Projectile** slot. For a soldier, equip a Flan gun in the main hand
+to use that gun's statistics, attachments, pellet count and sound. For a Flan
+vehicle, plane, mecha or AA model, the selected model supplies its weapon bank
+and muzzle positions. A point naming a mounted gun uses that gun's definition.
+Models without weapon positions launch from the NPC's eyes.
+
+The NPC launches Flan's real projectile entities on the server. Their content
+definitions control penetration, damage effects, homing, trails, bounce, fuses,
+smoke and explosions. Even a gun normally using hitscan launches an actual bullet
+with Flan's fallback velocity. NPC faction and target selection remain handled by
+Custom NPCs; the NPC receives damage credit for its shots.
+
+When model-property inheritance does not replace a field, **Stats > Ranged
+properties** controls range, delay, burst count, burst spacing and shot count.
+Editable shot count repeats the weapon's shot at each selected
+muzzle, including its configured pellets. Ammunition is a reusable template;
+this integration does not consume the projectile slot or simulate magazine reloads.
+Mixed ammunition belts advance their round selection as the NPC fires; the
+transient sequence restarts when the NPC is loaded.
+
+The `Wolff's Mod` tab provides these options:
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| Use equipped armor | Yes | Armor slots drive native armor, enchantment protection, wear, attributes and Flan equipment effects. Readouts never overwrite NPC resistance values. |
+| Use equipped weapons | Yes | Execute the primary item's attacks, using real magazines/arrows, durability, charge/reload and throw behavior. Takes precedence over model weapon properties. |
+| Armor animations | Yes | Animate equipped armor; No renders armor in its resting pose without changing protection. |
+| Weapon animations | Yes | Show added equipment aim, charge and block poses; No leaves attacks and protection active. |
+| Use model properties | Yes | Inherit supported properties from the selected AA gun, mecha, plane or vehicle type and display their converted values read-only. No restores saved NPC defaults. |
+| Flan projectiles | Yes | Use real Flan bullets and grenades. No restores Custom NPCs' ordinary item-projectile behavior. |
+| Flan grenades | Yes | Use real grenade physics, fuse and effects. No restores ordinary behavior for grenade items alone. |
+| Model muzzles | Yes | Use the selected model's weapon positions, resting height, NPC size and body rotation. No fires from eye height. |
+| Alternate barrels | Yes | Honor alternating banks and AA guns; cycle the barrels of twin/quad mounts. No fires all barrels together. |
+| Flan weapon stats | Yes | Use the held or mounted weapon's damage, spread, velocity and pellet count. No uses NPC damage, accuracy and speed as weapon defaults. |
+| Flan firing sounds | Yes | Use content firing or throw audio. No uses the configured NPC firing sound. |
+| Shooting particles | Yes | Emit the selected bank's authored particles at the fired muzzles, or a small muzzle flame when none are defined. |
+| Lead moving targets | Yes | Aim ahead using current target velocity and projectile flight time. |
+| Gravity compensation | Yes | Account for Flan gravity, air drag and dimension physics. Indirect attacks prefer a higher arc. |
+| Secondary weapon | No | Select the secondary bank instead of the primary bank. Only the selected bank fires. |
+
+Weapon defaults do not override ammunition-defined muzzle velocity, mass or
+explosive behavior. Grenades retain their configured throw speed. Firing-audio
+and shooting-particle switches affect the launch presentation; impact sounds,
+projectile trails and explosions continue to use the ammunition definition.
+
+Options are saved with the NPC, clones and presets through the existing Custom
+NPCs stats transport, with the same wand and editing permissions. Old NPCs that
+have no saved options receive the defaults above. The editor waits for current
+server settings before allowing changes.
+
+The ordinary **Ranged properties** and **Projectile properties** dialogs keep
+overridden settings visible in grey, read-only form. Hover the value or its label
+to see whether **Flan weapon stats**, **Flan firing sounds**, or the ammunition
+controls it. Model inheritance shows type values as described above. Other
+overridden fields show the saved Custom NPCs fallback values. They are retained
+and become editable again when the
+corresponding option is disabled or ordinary ammunition is selected.
+
+Locks apply only to the current Flan attack: weapon damage and accuracy lock when
+weapon statistics replace them; kinetic ammunition and grenades always supply
+their own damage, and ammunition-defined velocity takes precedence. AA or
+unarmed speed fallbacks remain editable when needed. Mixed belts and weapon banks
+keep a setting editable if any round or mount still uses the NPC fallback.
+Firing sound remains editable when content has no replacement; hit/ground sounds,
+projectile appearance, gravity, acceleration, knockback, trails, explosions and
+effects belong to the native Flan projectile. Fields without model inheritance,
+including aim animation and targeting policy, remain editable. Idle and step
+sounds can inherit model properties; hurt and death sounds remain editable.
+
+Muzzle positions currently follow the module's static model pose. This does not
+add vehicle turret animation or AA recoil animation. Equipped handheld weapons
+have independent aiming, charging and block poses as described above.
+Projectile aim is calculated separately from that static pose. Interception uses
+air physics and current target velocity; it does not predict future target turns,
+obstacles or water entry. Unreachable trajectories fall back to direct aim.
+
+The Custom NPCs `rangedLaunched` event is still emitted once per attack. Its
+`projectiles` list is empty for native Flan entities, which do not implement
+Custom NPCs' item-projectile wrapper. Flan handles their impacts and explosions.
+
 ## Choosing a model
 
 On Forge 1.20.1 and NeoForge 1.21.1, the Custom NPCs entity model picker groups
@@ -17,6 +224,9 @@ Flan models into four folders at the top of the list:
 Click a folder to see the content packs containing that kind of model, then click
 a pack to see its models. Click a model to select it and update the preview. The
 first row, `..`, goes back one level without changing the selected model.
+Models within each pack are sorted by their translated full names, ignoring case
+and using natural numeric order (for example, 2 before 10). Selecting a model or
+paintjob preserves the list's scroll position; entering a folder starts at the top.
 
 Models with additional paintjobs open one more level containing `Default` first,
 followed by all paintjobs in ID order. Opening that level previews the

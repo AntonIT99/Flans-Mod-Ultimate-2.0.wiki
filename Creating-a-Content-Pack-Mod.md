@@ -213,7 +213,7 @@ side="BOTH"
 [[dependencies.flansmodultimate_mypack]]
 modId="flansmodultimate"
 mandatory=true
-versionRange="[2.1,2.2)"
+versionRange="*"
 ordering="BEFORE"
 side="BOTH"
 ```

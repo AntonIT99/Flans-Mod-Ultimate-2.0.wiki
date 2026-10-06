@@ -105,6 +105,7 @@ Inherited by every concrete type.
 | `TranslucentRendering` | bool | `false` | Enables translucent rendering mode. |
 | `AdditiveBlending` | bool | `false` | Enables additive blending for rendering. |
 | `DisableCulling` | bool | `false` | Forces face culling off for this type, overriding client culling defaults. |
+| `DisableFrustumCulling` | bool | `false` | Entities holding this item in either hand are not frustum culled, so oversized parts such as long laser beams stay visible when the holder is off-screen. The normal render distance still applies. On guns it applies only while powered on; on attachments only while the attachment is active on the held gun. |
 | `Colour` / `Color` | `int int int` | `255 255 255` | RGB color packed into the internal color field. |
 
 ### Loot, Recipes, And Drops
@@ -858,7 +859,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `ShowShootDelay` | bool | `true` | Shows shoot delay stat. |
 | `ShowBulletSpeed` | bool | `true` | Shows bullet speed stat. |
 | `ShowMode` | bool | `true` | Shows fire mode. |
-| `DistortSound` | bool | `true` | Enables sound pitch distortion. |
+| `DistortSound` | bool | `true` | Randomizes pitch for shots, reloads, and melee swings. Set to `false` to preserve the sound's original pitch. |
 | `SoundLength` | int | `0` | Shoot sound length. |
 | `IdleSoundLength` | int | `0` | Idle loop length. |
 | `WarmupSoundLength` | int | `20` | Warmup sound length. |
@@ -879,7 +880,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `EmptyClickSound` | sound | `~` | One-shot empty click sound. |
 | `EmptyClickSoundRepeated` | sound | `~` | Repeated empty click sound. |
 | `ModeSwitchSound` | sound | `switchfiringmode` | Sound played when the fire mode is cycled (fire mode key). Use `None` or leave the value empty to disable it. |
-| `IdleSound` | sound | `~` | Idle/held sound. |
+| `IdleSound` | sound | `~` | Idle/held sound. Playback follows the entity emitting it in world space, with direction and distance attenuation for all listeners, including the holder. Use mono audio for positional sound. Switching a toggleable weapon off immediately stops active idle playback for nearby listeners; switching it on restarts playback. |
 | `ToggleOnSound` / `ToggleOffSound` | sound | `~` | Sounds played when the toggle key switches the weapon or its toggleable attachments on or off. Falls back to the attachment's toggle sounds, then to `switchfiringmode`. |
 | `MeleeSound` | sound | `~` | Melee swing sound. |
 | `MeleeHitSound` | sound | `~` | Played when a melee hit with this weapon damages its target. Applies to vanilla swings and custom melee paths alike, using `MeleeSoundRange`. |
