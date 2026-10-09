@@ -10,7 +10,7 @@ The API is published as its own artifact, separate from the mod:
 
 | | |
 |---|---|
-| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.5` for Forge or `1.21.1-0.5` for NeoForge |
+| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.6` for Forge or `1.21.1-0.6` for NeoForge |
 | Classifiers | none (classes), `sources`, `javadoc`. The Forge 1.20.1 classes are reobfuscated; the NeoForge 1.21.1 classes use Mojang names. |
 
 It is served from the Maven repository `https://antonit99.github.io/flansmodultimate-maven`, which also lets you download the jars directly.
@@ -23,7 +23,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.5')
+    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.6')
     // To run Flan's Mod Ultimate in your development client, also add the mod itself:
     // runtimeOnly fg.deobf(<the Flan's Mod Ultimate mod jar>)
 }
@@ -39,7 +39,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.5`. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.6`. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -94,7 +94,7 @@ A rider's seat is the entity it rides: `player.getVehicle() instanceof ISeat sea
 
 Projectiles fired by Flan's weapons implement `IBullet`, which gives who fired them, their ammunition definition and, when known, the definition of the weapon that fired them. In a damage handler, check `source.getDirectEntity() instanceof IBullet bullet` to tell Flan's shots apart from other projectiles.
 
-### Addon projectile launches (API 0.6, Forge 1.20.1)
+### Addon projectile launches (API 0.6, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansProjectiles` lets another mod launch real Flan bullets and grenades without
 depending on internal weapon, type or entity classes. All mutations require the
@@ -130,10 +130,10 @@ empty result. The API does not consume inventory or choose attack timing.
 The NPC module is the first consumer. Its switches, Custom NPCs mixins, editor,
 attack timing and targeting remain module-specific. The reusable projectile
 construction and content presentation live behind this API. The API remains
-experimental; this addition is present on Forge 1.20.1 and must be ported before
-use on another maintained branch. It has not been published automatically.
+experimental; these additions are present on Forge 1.20.1 and NeoForge 1.21.1.
+Each branch's API artifact requires a separate publication before use.
 
-### AA and driveable property inspection (API 0.6, Forge 1.20.1)
+### AA and driveable property inspection (API 0.6, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansEntityTypes.getProperties(type, secondary)` returns an optional immutable
 `EntityTypeProperties` snapshot after content loading, on either logical side.
@@ -154,7 +154,7 @@ reversible server-owned overlay, and retains stored NPC defaults in save/menu
 data. Widget IDs, switch precedence, numeric limits and NPC cadence adaptation
 remain in the NPC module because they are specific to Custom NPCs.
 
-## Equipped-item actions and inspection (API 0.6, Forge 1.20.1)
+## Equipped-item actions and inspection (API 0.6, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansEquipment` inspects Flan item stacks through `EquippedWeaponProperties` and
 `EquippedArmorProperties`. Weapon inspection uses a detached preview, honors stack
@@ -254,7 +254,7 @@ Both methods belong on the server thread; distance queries are safe on either
 entity-owning thread. Custom NPCs classes remain entirely in the NPC module.
 
 These distance contracts were introduced in API `0.4`. Forge 1.20.1 and NeoForge
-1.21.1 now both have source API `0.5`. API artifacts still require an explicit
+1.21.1 now both have source API `0.6`. API artifacts still require an explicit
 separate publication before depending on their new Maven coordinates.
 
 ## Internal registry source migration (Forge 1.20.1 and NeoForge 1.21.1)

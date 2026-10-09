@@ -6,13 +6,13 @@ available as Custom NPC models.
 
 ## NPC editor tab
 
-On Forge 1.20.1, the NPC editor includes a `Wolff's Mod` tab with per-NPC ranged
+On Forge 1.20.1 and NeoForge 1.21.1, the NPC editor includes a `Wolff's Mod` tab with per-NPC ranged
 weapon options. Switching to it saves
 the previous editor page in the same way as the standard tabs. The standard
 tabs, Delete and Close remain available. If the tab labels fill the top row,
 the new tab appears on a separate row above it.
 
-## Equipped armor and weapons (Forge 1.20.1)
+## Equipped armor and weapons (Forge 1.20.1 and NeoForge 1.21.1)
 
 The **Wolff's Mod** tab enables **Use equipped armor**, **Use equipped weapons**,
 **Armor animations** and **Weapon animations** by default. These four switches are
@@ -70,13 +70,15 @@ arbitrary player-only weapon controllers are not automatically emulated.
 Enforced melee, ranged, projectile and armor controls are grey and read-only with
 source tooltips. Weapon damage previews use a generic target and loaded ammunition;
 actual impacts can vary by target or belt round. Values without a reliable scalar
-equivalent show **Item behavior**. Turning animations off preserves protection,
+equivalent show **Item behavior**. On NeoForge 1.21.1, conditional enchantment
+damage, knockback and armor protection also show **Item behavior**, because their
+effects require the actual server target and damage source. Turning animations off preserves protection,
 attacks and equipment rendering: armor uses its resting pose, and added weapon
 aiming, charging and blocking poses are suppressed.
 
 The reusable Flan inspection/action API is documented on [API](API).
 
-## Inherit the selected model's properties (Forge 1.20.1)
+## Inherit the selected model's properties (Forge 1.20.1 and NeoForge 1.21.1)
 
 **Wolff's Mod > Use model properties** is enabled by default, including for older
 NPC saves. When an AA gun, mecha, plane or vehicle model is selected, it reads the
@@ -110,7 +112,8 @@ their corresponding inherited fields; the latter also gates idle/step inheritanc
 
 Values are converted to Custom NPCs units and limits: accuracy is derived from
 spread, projectile speed is ten times blocks/tick, and walking speed is twenty
-times blocks/tick. Integer values are rounded up. Health respects the live maximum
+times blocks/tick. Integer values are rounded up, except NeoForge 1.21.1 melee
+range, which rounds to the nearest whole block. Health respects the live maximum
 health attribute's bound (normally 1024 HP). The native firing loop carries
 fractional intervals between shots but can fire at most once per game tick.
 Magazine capacity and reload time do not become burst settings: ammunition remains
@@ -127,7 +130,7 @@ armor resistance controls when equipped-armor authority is disabled. Plane fligh
 not translate directly to a living NPC's walking speed. Inheritance does not turn
 the NPC into a live driveable or add its part armor, fuel, inventory or animation.
 
-## Flan ranged attacks (Forge 1.20.1)
+## Flan ranged attacks (Forge 1.20.1 and NeoForge 1.21.1)
 
 When **Use equipped weapons** is disabled (or the primary weapon slot is empty),
 place a Flan bullet, shell, missile, ammunition belt or grenade item in the NPC's
