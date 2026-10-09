@@ -38,6 +38,8 @@ Texture names refer to GUI textures in the content pack, using the same resoluti
 | `GunsightZoom` / `gunsightZoom <float...>` | Magnification for each sight; default 1. If shorter than the overlay list, later sights reuse the last zoom. |
 | `ThermalGuis` / `ThermalGUIs <index...>` | One-based thermal sight indices. |
 | `thermalSight <bool>` | Allow the cycle key to toggle thermal mode for a single driver sight. |
+| `ThermalVisionColor <white\|green\|red>` | Labjac Edition palette of every thermal sight on the driveable. Default white-hot. |
+| `ThermalVisionGeneration` / `thermalVisionGen <n>` | Labjac Edition image generation of every thermal sight on the driveable: `1` is the roughest, with jittering rows and heavy scanlines; `2` is in between; `3` is the clearest, with light grain and slight motion. Values of 1 or less select 1, values of 3 or more select 3. Without the key, sights keep the clean original image. |
 | `NightSight` / `nightScope <bool>` | Optical night vision while scoped. Applies to passenger optics too. |
 | `ShowCrosshair <bool>` | Retain the vanilla crosshair while viewing the driver scope. |
 | `HasGunsightPos <bool>` | Enable the custom driver camera anchor. |
@@ -76,7 +78,7 @@ SeatOpticsCamera 1 16 32 0
 
 Passenger sight count follows the longest overlay/zoom list or highest thermal index. Missing overlay or zoom entries reuse the last configured entry. A single thermal channel can be toggled between thermal and TV with the cycle key. Passenger seats start unscoped, and the gunner can raise or lower the sight with **Toggle Vehicle Scope**. `SeatAutoScope true` starts scoped and keeps the scope up until the occupant leaves the seat.
 
-The modern camera uses the project's common attachment transforms, so camera anchors follow model orientation, aircraft banking, and turret-mounted parts. Night vision is local to the optics and never adds or removes the player's potion effects. Thermal mode draws visible living entities and vehicles white against a grayscale scene; scene depth occludes heat behind terrain. It uses its own post-processing chain and releases its buffers when no longer needed or when resources reload.
+The modern camera uses the project's common attachment transforms, so camera anchors follow model orientation, aircraft banking, and turret-mounted parts. Night vision is local to the optics and never adds or removes the player's potion effects. Thermal mode draws visible living entities, vehicles, flying rounds and grenades hot against a darker scene; scene depth occludes heat behind terrain. Explosions, fire, muzzle flashes, sparks, tracers, exhaust and Flan's blast and debris smoke are hot as well, as in the Labjac Edition; ordinary smoke, including smoke grenades, stays cold so it still screens. Other mods' particle types can be added with the `additionalThermalHotParticles` client setting. During a Teams round, team-mates and the vehicles they crew blink hot twice a second (Labjac Edition IFF strobe), so they stand out from enemies, which stay steadily hot. It uses its own post-processing chain and releases its buffers when no longer needed or when resources reload.
 
 ## Optics HUD
 

@@ -254,7 +254,10 @@ IDs. Skin selection, model settings and saving continue to use Custom NPCs.
 
 For Forge 1.20.1 repository development runs in IntelliJ, regenerate the launch
 configurations with `gradlew genIntellijRuns` after updating the NPC module. The
-launch arguments must include `--mixin.config wolffsmodnpcs.mixins.json` as well as
+generated runs build all IntelliJ modules before launch, including the separate
+NPC module. A main-module-only build can leave stale NPC classes alongside an
+updated mixin configuration and fail with a missing mixin class.
+The launch arguments must include `--mixin.config wolffsmodnpcs.mixins.json` as well as
 the main mod's mixin configuration; otherwise the picker shows the original flat
 model list. NeoForge 1.21.1 loads the NPC mixin configuration from the module's
 `neoforge.mods.toml`, so its development runs need no extra launch argument.

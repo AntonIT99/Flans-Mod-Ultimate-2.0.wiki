@@ -55,13 +55,18 @@ driver seat.
 | **W** | Accelerate | Presses the forward pedal. Hold it to increase forward throttle. |
 | **S** | Reverse / Brake | Reduces forward throttle, then applies reverse throttle once the vehicle has slowed sufficiently. |
 | **A / D** | Steer Left / Right | Turns the vehicle. A tracked vehicle can pivot or clutch-steer when its definition allows it. |
-| **Space** | Brake | Progressively returns the throttle toward neutral and applies wheel or track braking. |
+| **Space** | Brake | Immediately suppresses propulsion and pivot steering, progressively returns the throttle toward neutral, and applies wheel or track braking. Overrides W/S and Q/E while held. |
 | **Q / E** | Decrease / Increase Persistent Throttle | Moves a throttle lever which stays at the selected setting after the key is released. A tap makes a fine adjustment; a longer hold moves it progressively faster. |
 
 The **W/S** pedals are convenient for ordinary driving. **Q/E** are useful for
 holding a steady road speed, cruising a boat, or making a precise throttle
 setting. Pedal input takes priority while it is held. Reverse may be unavailable
 on a vehicle whose content-pack definition disables negative throttle.
+
+**Space** takes priority over both the pedals and persistent throttle keys.
+Holding **W + Space** cannot keep increasing the throttle. The brake also clears
+persistent throttle mode; releasing it resumes normal pedal control or throttle
+decay rather than retaining a cruise setting.
 
 After releasing the **W/S** pedals, automatic throttle decay retains its
 10-tick delay and returns toward neutral at the pack's `ThrottleDecay` rate
@@ -119,6 +124,11 @@ walking controls:
 | **Left / Right mouse** | Use the primary / secondary mecha weapon |
 
 The persistent vehicle throttle and engine toggle do not apply to mechas.
+
+Guns equipped in either hand fire along the torso's aim, with the pilot's
+vertical aim controlling shot pitch. Their shot origins follow the configured
+arm positions and weapon extension in the rendered mecha's coordinate frame.
+Melee and mining tools use the same aim direction.
 
 ## Planes and Helicopters
 

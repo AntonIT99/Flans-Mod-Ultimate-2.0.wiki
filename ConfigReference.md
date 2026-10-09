@@ -195,7 +195,7 @@ Damage fallback after reading:
 | --- | --- | --- |---------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Fuse` | int | `0` | Detonation delay. `0` means no fuse condition.                                                                                                    |
 | `DespawnTime` | int | `0` | Quiet despawn time. `0` means no despawn timeout.                                                                                                 |
-| `ExplodeOnImpact` / `DetonateOnImpact` | bool | `false` | Detonate on hit.                                                                                                                                  |
+| `ExplodeOnImpact` / `DetonateOnImpact` / `CringeExplodeOnImpact` / `CringeDetonateOnImpact` | bool | `false` | Detonate on hit. The `Cringe` spellings are the Labjac Edition names for the same flag.                                                                                                                                  |
 | `LivingProximityTrigger` | float | `-1.0` | Mine/proximity trigger radius for living entities.                                                                                                |
 | `VehicleProximityTrigger` | float | `-1.0` | Mine/proximity trigger radius for driveables.                                                                                                     |
 | `DamageToTriggerer` | float | `0.0` | Damage dealt to the triggering entity.                                                                                                            |
@@ -551,6 +551,7 @@ Inherits `PaintableType` and `InfoType`.
 | `FOVZoomLevel` | float | `1.0` | FOV zoom level. |
 | `ZoomOverlay` | resource | inherited `Overlay` | Scope overlay texture. Value `none` clears it. |
 | `HasNightVision` | bool | `false` | Gives night vision while scoped. |
+| `HasThermalVision` / `HasThermal` | bool | `false` | Shows the white-hot generation 3 thermal image while fully zoomed through this scope, and lights the view like night vision so the image stays readable at night. Night vision alone does not enable it. |
 
 ## `BulletType`
 
@@ -578,6 +579,29 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `FancyDescription` | bool | `true` | When `false`, the ammo tooltip shows only the pack name and description, without the hold-for-details statistics. |
 | `BlockHitFXScale` | float | computed | Block-hit particle velocity scale. If absent, computed from explosion radius. |
 | `AddPotionEffect` / `PotionEffect` | effect line | none | Potion effects applied on hit. Ambient defaults to `false`, visible defaults to `false`. |
+
+### Tracer Beams And Mixed Belts
+
+A round with a tracer beam leaves a glowing 3D beam behind it every tick, drawn at full brightness and fading over 3 ticks, so the beams blend into one streak. Above 15 blocks per tick the beam grows with the square root of the speed, up to three times its length. Colours and alpha are fractions from `0` to `1`. Beams are drawn by every client from the round's own state, so other players see them too.
+
+A mixed belt makes every `AlternateBulletLoad`-th round fired from one ammunition item an alternate round, counted from the first round of the item, for guns, driveable weapons, AA guns and mechas alike. As in the Labjac Edition, alternate rounds exist only with `HasAlternateModel true`. They can use their own model, texture, beam and trail particles, and fall back to the ordinary ones for anything they do not set.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `TracerBeam` | bool | `false` | Draws a tracer beam behind every round. |
+| `TracerBeamColor` | `<r> <g> <b>` | `0.1 1.0 0.15` | Beam colour. |
+| `TracerBeamLength` | float blocks | `4.0` | Beam length behind the round. |
+| `TracerBeamWidth` | float blocks | `0.04` | Beam core half-width; a wider, fainter halo is drawn around it. |
+| `TracerBeamAlpha` | float | `0.9` | Beam opacity. |
+| `HasAlternateModel` | bool | `false` | Enables alternate rounds. |
+| `AlternateBulletLoad` | int | `0` | Every n-th round is an alternate round. `1` or less disables them. |
+| `AlternateModel` | model | none | Model of alternate rounds. Without it they keep the ordinary model. |
+| `AlternateTexture` | resource | none | Texture of alternate rounds. Without it they keep the ordinary texture. |
+| `AlternateTracerBeam` | bool | `false` | Alternate rounds draw this beam instead of `TracerBeam`. |
+| `AlternateTracerBeamColor` / `Length` / `Width` / `Alpha` | as for `TracerBeam` | as for `TracerBeam` | Settings of the alternate beam. |
+| `AlternateTrailParticles` | bool | `false` | Alternate rounds leave trail particles even when `TrailParticles` is off. |
+| `AlternateTrailParticleType` | particle | `smoke` | Trail particle of alternate rounds. |
+| `AlternateTrailParticleCount` | int | `10` | Trail particles per tick of alternate rounds. |
 
 ### Penetration
 
@@ -678,6 +702,12 @@ Grenades use the same per-tick simplified projectile drag as bullets: velocity i
 | `PenetratesBlocks` | bool | `false` | Whether thrown grenade penetrates blocks. |
 | `BounceSound` | sound | `""` | Sound played on bounce. |
 | `Bounciness` | float | `0.9` if absent | Overrides inherited bounciness. If the key is absent or has no value, grenade bounciness becomes `0.9`. |
+| `HoldToThrow` | bool | `false` | Labjac Edition hold-to-throw. Hold and release attack to throw overhand, hold and release use to toss underhand. The grenade is spent only on release, which the server validates, so its fuse starts then. Switching items, opening a screen or entering a vehicle puts it away without throwing. Right-click does not throw these grenades. |
+| `OverhandThrowSpeedMultiplier` | float | `1.0` | Speed multiplier of an overhand throw, which also lobs half again as high as an ordinary throw. |
+| `UnderhandThrowSpeedMultiplier` | float | `0.45` | Speed multiplier of an underhand toss, which climbs at 0.6 times the rate plus `0.08 x ThrowSpeed`. |
+| `GrenadeGroundFriction` | float | `1.0` | Horizontal speed kept after bouncing off a floor or ceiling. |
+| `GrenadeAirDrag` | float | `1.0` | Extra speed kept per tick in flight and after bouncing off a wall, on top of the normal drag. |
+| `GrenadeStopSpeed` | float | `0.03` with `HoldToThrow`, else `0` | A grenade slower than this after a bounce comes to rest. |
 
 ### Sticky, Remote, And Flash
 
@@ -786,6 +816,11 @@ Inherits `PaintableType` and `InfoType`.
 | `RecoilSneakingMultiplier` | float | `-1.0` | Sneaking recoil pitch multiplier. `-1` preserves legacy behavior. |
 | `RecoilSneakingMultiplierYaw` | float | `0.8` | Sneaking recoil yaw multiplier. |
 | `FancyRecoil` | `<vertical> [horizontal] [recovery] [recoveryScope] [fall] [increase] [sneak] [speed]` | off | Enables extended recoil. Tokens may also be written as `name=value`; only the value after `=` is used. |
+| `HasScreenShake` | bool | `false` | Labjac Edition infantry screen shake: every shot narrows the shooter's field of view by up to 10 degrees, recovering over the next ticks, and optionally kicks the camera up. It only changes the view, never the aim. Players can turn it off with the `gunScreenShake` client setting. |
+| `ScreenShakeStyle` | `Sustained` or `Clean` | `Sustained` | `Sustained` makes the punch grow with sustained fire, up to about 2.4 times during long bursts; `Clean` keeps it constant. |
+| `ScreenShakeIntensity` | float | `1.0` | Punch per shot, and a multiplier on the camera kick. |
+| `CameraRecoil` | float | vertical `FancyRecoil`, else `0` | Camera kick strength, about 2.8 degrees per unit, fading to a fifth every tick. Drawn only with view bobbing on, as in 1.7.10. |
+| `ScreenShakeCameraKick` | bool | `true` | Whether a screen-shaking gun also kicks the camera. |
 
 ### Targeting, Movement, And Use Rules
 
@@ -900,6 +935,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `ZoomLevel` | float | `1.0` | Default scope zoom. |
 | `FOVZoomLevel` | float | `1.5` | Default FOV zoom. |
 | `AllowNightVision` | bool | `false` | Allows night vision while scoped. |
+| `HasThermalVision` / `HasThermal` | bool | `false` | Shows the white-hot generation 3 thermal image while fully zoomed through the gun's own scope. A scope attachment uses its own setting instead. |
 | `HasVariableZoom` | bool | `false` | Enables variable zoom. |
 | `MinZoom` | float | `1.0` | Minimum variable zoom. |
 | `MaxZoom` | float | `4.0` | Maximum variable zoom. |
@@ -1317,7 +1353,8 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `Boat` | presence flag | absent | Makes the driveable water-placeable, floating, and not land-placeable before explicit placement keys are applied. |
 | `PlaceableOnLand` / `PlaceableOnWater` / `PlaceableOnSponge` | bool | `true` / `false` / `false` | Placement surfaces. |
 | `WorksUnderwater` / `WorksUnderWater` | bool | `false` | Allows underwater operation. |
-| `FloatOnWater` / `Buoyancy` / `FloatOffset` | bool / float / float | `false` / `0.0165` / `0.0` | Floating behavior, lift, and placement offset. |
+| `FloatOnWater` / `Buoyancy` / `FloatOffset` | bool / float / float | `false` / `0.0165` / `0.0` | Floating behavior, lift, and placement offset. Vehicles also subtract `FloatOffset` from wheel anchors when checking flotation; planes check their unshifted anchors and receive lift per submerged anchor. |
+| `EpicShip` / `epicShip` | bool | `false` | Opt-in Labjac naval damage rules for vehicles and planes. Requires floating behavior (`Boat` or `FloatOnWater true`). `buoyancy` health reduces lift and throttle; destroyed defined `bow`, `stern`, `left`/`port`, `right`/`starboard`, or `midsection` parts cause sinking and directional listing. Missing parts are treated as healthy. Driver and passenger guns require three deep, widely spaced water samples; otherwise throttle is capped at ±0.3. See [EpicShip naval damage](Realistic-Vehicle-Physics#epicship-naval-damage). |
 | `WheelRadius` / `WheelStepHeight` | float | `1.0` | Wheel step height aliases. |
 | `WheelSpringStrength` / `SpringStrength` | float | `0.5` | Suspension strength aliases. |
 | `TrackFrames` / `TrackLinkLength` | int / float | `2` / `0.0` | Track animation frame count and link length. |
@@ -1481,7 +1518,7 @@ Marine, read on `VehicleType` and applied only when the hull floats:
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `RealDraftM` / `DraftM` | float metres, greater than `0` | ~ | Settles the hull so its bottom sits this far below the waterline, replacing the constant `Buoyancy` lift. Requires `Boat` or `FloatOnWater True`. Absent keeps the legacy constant exactly. Does not affect `FloatOffset`, which remains a placement value. |
+| `RealDraftM` / `DraftM` | float metres, greater than `0` | ~ | Settles the lowest corner of the authored core box this far below the waterline, accounting for model scale and pose and replacing constant `Buoyancy` lift. Requires `Boat` or `FloatOnWater True` and a core box. Without either a draft or a core box, keeps wheel-based flotation. `FloatOffset` still controls placement and vehicle wheel flotation checks. |
 
 Naval unit aliases, read on any driveable. These are **not** separate physical
 quantities: each converts into the common key it duplicates and overrides it when

@@ -496,6 +496,8 @@ capture hitches and distant crowds without adding settings or changing model cla
 | `hitMarkerRed`, `hitMarkerGreen`, `hitMarkerBlue` | Decimal number, `0.0` to `1.0` | `1.0` | Colour of the hit marker whenever `fancyHitMarker` does not colour it by the kind of hit. |
 | `hitMarkerAlpha` | Decimal number, `0.0` to `1.0` | `1.0` | Opacity of the hit marker in every style. |
 | `vehicleScreenShake` | `true` or `false` | `true` | Kicks your camera when a nearby driveable that opts into `FancyScreenShake` fires its main or coaxial gun. The kick only changes the view, never your aim. |
+| `gunScreenShake` | `true` or `false` | `true` | Punches your field of view in, and kicks your camera, when you fire a gun that opts into `HasScreenShake`. Only the view changes, never your aim. |
+| `additionalThermalHotParticles` | list of particle type ids | empty | Extra particle types, such as `somemod:plasma`, that thermal sights show hot. An id without a namespace matches that name in any mod. Explosions, fire, muzzle flashes, sparks, tracers and Flan's own blast and smoke particles are hot already. |
 | `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. |
 | `optionsButtonPlacement` | `OPTIONS_SCREEN`, `PAUSE_MENU`, `BOTH`, or `NONE` | `OPTIONS_SCREEN` | Where the button opening the Flan's Mod options screen is added. With `NONE` the screen stays reachable from the Config button of the Mods list. |
 | `showFlansHud` | `true` or `false` | `true` | Master switch for Flan's Mod's own HUD: ammunition, AA and deployed gun readouts, team information and the kill feed. |

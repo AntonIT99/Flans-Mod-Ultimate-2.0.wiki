@@ -610,8 +610,10 @@ The ground-vehicle lever travels on its own fine step rather than the momentary
 **W** / **S** pedal rate, so every setting in the range is reachable. This
 applies to all driveables, including those on legacy physics.
 
-Holding **Space** applies the ground-vehicle brake progressively. The throttle
-lever uses the same accelerating step as holding its decrease-toward-zero key,
+Holding **Space** immediately suppresses propulsion and pivot steering and
+overrides the **W/S** pedals and **Q/E** throttle keys in both realistic and legacy
+physics. The throttle lever still returns to neutral progressively, using the
+same accelerating step as holding its decrease-toward-zero key,
 stopping at neutral, while wheel-braking deceleration is applied as a physical
 speed limit instead of the former one-tick velocity cut.
 
@@ -923,8 +925,60 @@ Buoyancy 0.08
 RealDraftM 1.5
 ```
 
-Without `RealDraftM` the hull uses the legacy constant `Buoyancy` lift exactly as
-before. With it, the hull settles so its bottom sits 1.5 m below the waterline.
+Without `RealDraftM` flotation checks the configured wheel anchors, including
+`FloatOffset` on vehicles. Floating planes receive `Buoyancy` for each submerged
+anchor, including ships authored as planes and using marine propulsion.
+With `RealDraftM` and an authored core box, the hull settles so the lowest corner
+of that box sits 1.5 m below the waterline, accounting for model scale and pose.
+The compact entity collision box is not a keel. Packs without a core box keep
+their wheel-based flotation even when a category supplies a historical draft.
+
+### EpicShip naval damage
+
+`EpicShip true` (including the legacy spelling `epicShip`) enables naval damage
+rules on both vehicle-based and plane-based ships. It is off by default and
+requires `Boat` or `FloatOnWater true`. Ordinary ships retain wheel-based
+flotation, or draft-based flotation when they have a usable core box.
+
+```text
+Boat
+EpicShip true
+Buoyancy 0.05
+```
+
+Declare damageable compartments with the normal `SetupPart` definitions:
+
+- `buoyancy`: its remaining health fraction reduces upward lift and caps
+  forward and reverse throttle. With less than 10% health, sinking starts and
+  propulsion stops once the origin is more than one block below the surface.
+- `bow`, `stern`, `midsection`: destroying any defined compartment causes sinking.
+- `left` and `right`: destroying a side causes sinking and listing toward that
+  side. `port` and `starboard` are supported when the corresponding legacy side
+  is not defined.
+
+Undefined and zero-maximum-health compartments count as healthy. An older pack
+does not need to define every compartment, and existing part-health saves and
+server damage snapshots remain the source of truth.
+
+The Labjac deep-water recovery formula is `0.3 × (1.1 × buoyancy fraction − 0.5)`.
+Partial buoyancy loss can therefore cause downward movement when deeply submerged.
+Destroyed hull compartments use a slow deep sinking target of `−0.009` blocks
+per tick; near the waterline a doomed hull targets `−0.5` blocks per tick. The
+modern response approaches those velocities smoothly and overrides healthy
+draft lift. Listing rates and limits preserve the fork's radians after conversion
+to degrees: roll grows by about 0.0286° per tick up to 85.94°, and pitch by about
+0.0143° per tick up to 34.38°. Repairs allow the ship to level again.
+
+Weapons, including passenger guns, require water at offsets `(6, −4, 6)`,
+`(−6, −4, −6)`, and `(0, −6, 0)` from the origin. These samples must be loaded;
+the check never loads chunks. Outside such a deep body of water, throttle is
+capped at ±0.3 and weapons are disabled. The buoyancy health cap also applies.
+
+A critically damaged sinking ship is destroyed by the server once its origin
+is more than 15 blocks below the measured local water surface. This uses the
+normal configured destruction effects and passenger release. Shallow-water
+wrecks can remain on the bottom. Depth is measured locally, rather than against
+Labjac's global sea-level constant, and no repeated depth explosions are emitted.
 
 ### Adding real data to a pack you do not control
 

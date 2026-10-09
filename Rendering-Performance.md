@@ -39,9 +39,15 @@ winding. These phases are prepared once when the model is constructed; normal
 frame selection handles forward, reverse and independent left/right steering.
 Projected-size detail culling is unchanged.
 
-Tank track travel follows actual horizontal speed along the vehicle's forward
-axis, including coasting and reverse motion, with differential steering added
-for pivot turns. Texture-swap tracks complete four pattern cycles per shared
+Tank track travel follows completed horizontal displacement along the vehicle's
+forward axis, including coasting and reverse motion. Differential belt travel
+comes from actual hull rotation and the track width derived from wheel positions
+(falling back to hull width). A stationary hull therefore has stationary tracks,
+even with residual throttle, steering or network velocity, and a turn blocked by
+terrain does not move the belts. The predicting driver and observing clients
+use their completed movement for the same animation. A destroyed belt stays
+still; a single surviving belt covers the full pivot width.
+Texture-swap tracks complete four pattern cycles per shared
 track loop, making their animation four times faster than the previous frame
 selection. Fancy links use the same motion-derived loop phase; their corner
 direction fixes also follow actual travel rather than throttle. Walker leg
