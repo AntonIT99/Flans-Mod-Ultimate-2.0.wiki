@@ -1,5 +1,40 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Living presentation and engine audio (API 0.8, Forge 1.20.1)
+
+`ILivingVisualEffects` is an optional living-entity rendering policy. Implement
+`flansmodultimateHurtFlash()` and `flansmodultimateDeathRotation()` to control the
+red hurt/death overlay and death tipping. Both default to true. They are read on
+the render thread and do not change entity damage/death timers or gameplay.
+Renderers that override vanilla death transforms may need their own integration.
+
+`FlansEntityTypes.getEngineSound(type)` and `getEngineIdleSound(type)` return
+optional `EngineSound` records containing the sound event ID, effective audible
+range in blocks and authored interval in ticks. Mecha stomps are excluded.
+Movement timing prefers EngineSoundLength, then StartSoundLength, then 20 ticks.
+Idle falls back through IdleSound, StartSound and EngineSound with the corresponding
+length or 20 ticks. Range incorporates server pack-range policy.
+`getEnginePitch(type, movement)` evaluates authored pitch from normalized speed,
+clamped to 0.5-2. Read these on either side after content loading.
+
+`FlansEntitySounds.getSoundLength(eventId)` returns measured Flan asset duration
+at pitch 1, independent of type timer overrides, or empty for unknown/non-Flan
+events. `getDefaultEngineRange()` reads the synchronized server vehicle radius.
+
+`FlansEntitySounds.playEngineSound(source, sound, instanceId)` sends one following,
+cancellable clip on the server thread and returns whether audio was sent.
+Namespaced events from other mods/resource packs work; unqualified paths use
+`flansmod`. Clients ignore unavailable audio events. The overload with
+`variablePitch = true` reads optional
+`IEngineSoundSource.flansmodultimateEnginePitch()` each client tick; absent or
+invalid values use normal pitch. Callers own repeat timing and pitch-duration
+adjustment and use a fresh UUID per clip. `stopEngineSound(source, instanceId)`
+cancels throughout the source's dimension, including listeners it moved away from.
+Invalid IDs, nonpositive/nonfinite ranges and silent/dead sources do not play.
+Tracked clients follow the source; other listeners hear a positional clip at
+normal pitch. These methods load no client classes on the server. NPC editor and
+persisted channel settings remain internal to the NPC module.
+
 ## License
 
 Unlike the rest of Flan's Mod Ultimate (CC BY-NC-SA 3.0), the API is licensed under the [MIT License](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/blob/master/LICENSE-API). You may compile against it, implement it where allowed, copy from it and distribute addons built on it, including commercially, as long as you keep its copyright notice where you copy its code. Your addon can use any license.
@@ -162,7 +197,9 @@ attachments, and prefers usable loaded ammunition over supplied preview ammuniti
 It reports native times in ticks, speed in blocks/tick (zero denotes hitscan),
 Flan spread units, pellet count and generic damage estimates. Actual impacts retain
 target and belt-round rules. It also reports automatic fire and minigun spin
-thresholds. `getLoadedAmmunition` returns a detached magazine copy;
+thresholds, and an `Impact` record for the selected ammunition: knockback share,
+hitbox size, gravity, explosion radius, and entity/block hit sounds (with a flag
+when block impacts use the struck material's sound). `getLoadedAmmunition` returns a detached magazine copy;
 `getLoadedRoundIndex` reads its next belt position without consuming ammunition.
 
 Server-thread callers can use `loadMagazine` after their reload timer, and `fire`

@@ -441,8 +441,8 @@ Inherits `InfoType`.
 | `ShootSound` | sound | `""` | Shooting sound. |
 | `ReloadSound` | sound | `""` | Reload sound. |
 | `SoundLength` / `ShootSoundLength` | int | `0` | Shoot sound length. |
-| `GunSoundRange` | int | `-1` | Gunshot sound range. `-1` uses common config. |
-| `ReloadSoundRange` | int | `-1` | Reload sound range. `-1` uses common config. |
+| `GunSoundRange` | int | `-1` | Gunshot sound range. `-1` uses the mod config `gunFireSoundRange`. Ignored while `overridePackSoundRanges` is enabled. |
+| `ReloadSoundRange` | int | `-1` | Reload sound range. `-1` uses the mod config `reloadSoundRange`. Ignored while `overridePackSoundRanges` is enabled. |
 
 ## `ArmorType`
 
@@ -572,7 +572,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `HitSoundEnable` | bool | `false` | Enables hit sound. |
 | `EntityHitSoundEnable` | bool | `false` | Enables entity-hit sound. |
 | `HitSound` | sound | `~` | Hit sound. Blank `HitSound` lines are ignored. |
-| `HitSoundRange` | float | `64.0` | Hit sound range. |
+| `HitSoundRange` | float | Mod config `bulletHitSoundRange` (`64` by default) | Hit sound range. Ignored while `overridePackSoundRanges` is enabled. |
 | `DragInAir` | float | `0.99` | Air drag, clamped to `0..1`. |
 | `DragInWater` | float | `0.8` | Water drag, clamped to `0..1`. |
 | `TrailTexture` | resource | `defaultbullettrail` if blank | Bullet trail texture. |
@@ -719,7 +719,7 @@ Grenades use the same per-tick simplified projectile drag as bullets: velocity i
 | `StickToDriveable` | bool | `false` | Sticks to driveables. |
 | `StickToEntityAfter` | bool | `false` | Delayed entity sticking behavior. |
 | `AllowStickSound` | bool | `false` | Allows stick sound playback. |
-| `StickSoundRange` | int | `10` | Stick sound range. |
+| `StickSoundRange` | int | Mod config `grenadeStickSoundRange` (`10` by default) | Stick sound range. Ignored while `overridePackSoundRanges` is enabled. |
 | `StickSound` | sound | `~` | Stick sound. |
 | `SpinWhenThrown` | bool | `true` | Whether the model spins when thrown. |
 | `Remote` | bool | `false` | Can be detonated by remote tools. |
@@ -728,7 +728,7 @@ Grenades use the same per-tick simplified projectile drag as bullets: velocity i
 | `FlashTime` | int | `200` | Flash duration. |
 | `FlashRange` | int | `8` | Flash radius/range. |
 | `FlashSoundEnable` | bool | `false` | Enables flash sound. |
-| `FlashSoundRange` | int | `16` | Flash sound range. |
+| `FlashSoundRange` | int | Mod config `grenadeFlashSoundRange` (`16` by default) | Flash sound range. Ignored while `overridePackSoundRanges` is enabled. |
 | `FlashSound` | sound | `~` | Flash sound. |
 | `FlashDamageEnable` | bool | `false` | Enables flash damage. |
 | `FlashDamage` | float | `0.0` | Flash damage. |
@@ -899,11 +899,11 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `IdleSoundLength` | int | `0` | Idle loop length. |
 | `WarmupSoundLength` | int | `20` | Warmup sound length. |
 | `LoopedSoundLength` / `SpinSoundLength` | int | `20` | Looped/spin sound length. |
-| `IdleSoundRange` | int | `-1` | Idle sound range. `-1` uses common config. |
-| `MeleeSoundRange` | int | `-1` | Melee sound range. `-1` uses common config. |
-| `ReloadSoundRange` | int | `-1` | Reload sound range. `-1` uses common config. |
-| `GunSoundRange` | int | `-1` | Gunshot sound range. `-1` uses common config. |
-| `DistantSoundRange` | int | `-1` | Distant shoot sound range. |
+| `IdleSoundRange` | int | `-1` | Idle sound range. `-1` uses the mod config `gunActionSoundRange`. Ignored while `overridePackSoundRanges` is enabled. |
+| `MeleeSoundRange` | int | `-1` | Melee sound range. `-1` uses the mod config `meleeSoundRange`. Ignored while `overridePackSoundRanges` is enabled. |
+| `ReloadSoundRange` | int | `-1` | Reload sound range. `-1` uses the mod config `reloadSoundRange`. Ignored while `overridePackSoundRanges` is enabled. |
+| `GunSoundRange` | int | `-1` | Gunshot sound range. `-1` uses the mod config `gunFireSoundRange`. Ignored while `overridePackSoundRanges` is enabled. |
+| `DistantSoundRange` | int | `-1` | Distant shoot sound range. `-1` uses 1.5 times the mod config `gunFireSoundRange`. Ignored while `overridePackSoundRanges` is enabled. |
 | `ShootSound` | sound | `~` | Shot sound. |
 | `BulletInsertSound` | sound | `defaultshellinsert` | Shell insert/reload sound. |
 | `ActionSound` | sound | `~` | Pump/action sound. |
@@ -1394,7 +1394,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `StartEngineSoundLength` | int ticks | `20` | Time before the continuous loop begins after `StartEngineSound`; measured sound metadata may replace it. Planes use `StartSoundLength` when `StartSound` supplies the startup instead. |
 | `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Legacy sound timing. |
 | `IdleEngineSoundLength` / `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. `IdleEngineSoundLength` is an alias of `IdleSoundLength`. |
-| `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | Mod config `vehicleSoundRange` (`50` by default) | Sound ranges; missing or nonpositive values use the mod config default. |
+| `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | Mod config `vehicleSoundRange` (`50` by default) | Sound ranges; missing or nonpositive values use the mod config default. Ignored while `overridePackSoundRanges` is enabled. |
 | `YawSound` / `PitchSound` | sound | none | Driver traverse sounds. |
 | `YawSoundLength` / `PitchSoundLength` | int ticks | `0` | Driver traverse sound lengths. |
 | `ShootMainSound` / `ShootSoundPrimary` | sound | none | Primary firing sound aliases. |
@@ -1403,7 +1403,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `ShootReloadSound` / `PlaceSoundPrimary` / `PlaceSoundSecondary` / `ReloadSoundPrimary` / `ReloadSoundSecondary` | sound | none | Weapon action sounds. `ReloadSoundPrimary` / `ReloadSoundSecondary` play on every reload of their bank. |
 | `ReloadSound` | sound | none | Shared reload sound, used by a bank naming none of its own. A bank firing mounted guns never uses it: it plays the gun's own `ReloadSound`, else its bank-specific sound. `ShootReloadSound` is likewise skipped when the primary bank fires mounted guns. |
 | `LockedOnSound` / `LockOnSound` / `LockingOnSound` / `FlareSound` | sound | none | Lock-on and flare sounds. |
-| `LockedOnSoundRange` | int | Mod config `vehicleLockedOnSoundRange` (`5` by default) | Locked-on warning range; missing or nonpositive values use the mod config default. |
+| `LockedOnSoundRange` | int | Mod config `vehicleLockedOnSoundRange` (`5` by default) | Locked-on warning range; missing or nonpositive values use the mod config default. Ignored while `overridePackSoundRanges` is enabled. |
 
 For example, this definition line gives a linear engine pitch curve:
 

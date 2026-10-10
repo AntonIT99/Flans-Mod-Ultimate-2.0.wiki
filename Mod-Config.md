@@ -86,10 +86,16 @@ at the same time, snaps the row back instead of leaving a value the server never
 accepted on screen. Settings whose comment says a restart is required still need one
 to take effect, however they were changed.
 
-The quick screen keeps seven of these within reach without opening the full list:
+The quick screen keeps these within reach without opening the full list:
 `disableCrosshairForGuns`, `explosionBreakBlocks`, `flanExplosionsDropBlocks`,
-`driveableCollisionsBreakBlocks`, `shootablesCanBreakGlass`, `playerAimPose` and
-`entityAimPose`.
+`driveableCollisionsBreakBlocks`, `shootablesCanBreakGlass`, `playerAimPose`,
+`entityAimPose`, `driveableTrackingRange` and `flanNpcTrackingRange` (with Wolff's NPCs
+installed). A separate Server Sound Ranges section lists every setting of the Sound Settings
+below, `overridePackSoundRanges` included. Its range sliders move by one block up to
+1024 blocks; larger values can still be set in the config file.
+
+Hovering a row shows the setting's name and current value above its description; server
+settings a player may not change are greyed out, and their tooltip says so.
 
 
 ## Common Config
@@ -262,14 +268,27 @@ values can increase network and client particle load on busy servers.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `soundRange` | Decimal number, blocks | `48.0` | Range for general sound packets. Also affects volume handling. |
+| `reloadSoundRange` | Decimal number, blocks | `64.0` | Reload sounds of guns, AA guns, NPC weapons and vehicle weapons, shell inserts and `ShootReloadSound` included. |
+| `gunActionSoundRange` | Decimal number, blocks | `48.0` | Bolt and pump action sounds, idle sounds, and minigun warm-up, loop and cool-down sounds. |
+| `meleeSoundRange` | Decimal number, blocks | `48.0` | Melee swing, hit and shield block sounds. |
+| `grenadeThrowSoundRange` | Decimal number, blocks | `48.0` | Grenade throw sounds. |
+| `gunLockOnSoundRange` | Decimal number, blocks | `10.0` | Lock-on sound of a hand-held launcher locking onto a target. |
 | `gunFireSoundRange` | Decimal number, blocks | `128.0` | Range for gunfire sounds. |
 | `explosionSoundRange` | Decimal number, blocks | `1024.0` | Maximum hearing range for explosions. Each explosion is heard at 6 blocks per block of blast radius (at least 48 blocks), up to this cap. |
-| `vehicleSoundRange` | Decimal number, blocks | `50.0` | Default for vehicle engine, reverse, movement, seat traversal and mecha footstep sounds. A positive range in a content-pack definition takes precedence for engine sounds. |
-| `vehicleUtilitySoundRange` | Decimal number, blocks | `64.0` | Mecha tool and rocket-pack sounds. |
+| `vehicleSoundRange` | Decimal number, blocks | `50.0` | Default for vehicle engine, reverse, movement, seat traversal and mecha footstep sounds, and vehicle placement sounds. |
+| `vehicleUtilitySoundRange` | Decimal number, blocks | `64.0` | Mecha tool, ore detector and rocket-pack sounds. |
 | `vehicleFlareSoundRange` | Decimal number, blocks | `96.0` | Vehicle flare sounds. |
 | `vehicleLockOnSoundRange` | Decimal number, blocks | `10.0` | Lock-on cue heard by the vehicle operator. |
-| `vehicleLockedOnSoundRange` | Decimal number, blocks | `5.0` | Default incoming lock warning range; a positive `LockedOnSoundRange` in a content pack takes precedence. |
+| `vehicleLockedOnSoundRange` | Decimal number, blocks | `5.0` | Incoming lock warning heard in a targeted vehicle. |
+| `bulletHitSoundRange` | Decimal number, blocks | `64.0` | Bullet hit sounds. |
+| `grenadeStickSoundRange` | Decimal number, blocks | `10.0` | Sound of a grenade sticking to a surface. |
+| `grenadeFlashSoundRange` | Decimal number, blocks | `16.0` | Sound of a flash grenade going off. |
+| `overridePackSoundRanges` | Boolean | `true` | When enabled, the ranges above replace every content-pack `*SoundRange` line (`GunSoundRange`, `ReloadSoundRange`, `IdleSoundRange`, `MeleeSoundRange`, `DistantSoundRange`, `HitSoundRange`, `StickSoundRange`, `FlashSoundRange`, `StartSoundRange`, `EngineSoundRange`, `BackSoundRange`, `LockedOnSoundRange`), so sounds are consistent across packs. Disable it to let packs set their own ranges. `DistantSoundRange` falls back to 1.5 times `gunFireSoundRange`. |
+
+Every range of 16 blocks or more also sets loudness: the sound fades out linearly at that
+range. Shorter ranges play at full volume nearby and only limit who hears the sound, as in
+1.7.10. The single `soundRange` setting of earlier versions was split into the reload, gun
+action, melee and grenade throw ranges; an old `soundRange` line is ignored.
 
 Larger values make sounds carry farther and may increase how much sound traffic is
 sent on busy servers.

@@ -12,6 +12,18 @@ the previous editor page in the same way as the standard tabs. The standard
 tabs, Delete and Close remain available. If the tab labels fill the top row,
 the new tab appears on a separate row above it.
 
+On Forge 1.20.1, the tab groups settings into subinterfaces:
+
+- **Equipment**: equipped weapons/armor, model properties and weapon statistics
+- **Firing**: projectiles, grenades, muzzles, barrels and secondary bank
+- **Aiming**: target leading and gravity compensation
+- **Animations**: weapon and armor animations
+- **Sounds and Particles**: model idle/step sounds, shooting particles, **Weapon Sounds** and **Vehicle Sounds**
+- **Display**: hurt flash, death rotation and hide killed body
+
+Use **Back** to return to the containing interface. All presentation controls
+remain inside the Wolff's Mod tab.
+
 ## Equipped armor and weapons (Forge 1.20.1 and NeoForge 1.21.1)
 
 The **Wolff's Mod** tab enables **Use equipped armor**, **Use equipped weapons**,
@@ -98,9 +110,12 @@ inheritance. A normal NPC model has no inherited properties.
 | Driveable FallDamageFactor; mecha TakeFallDamage/FallDamageMultiplier | Stats > No fall damage |
 | Mecha MoveSpeed or resolved real maximum speed | AI > Movement > Walking speed, with a unit-speed engine and no addons |
 | Mecha Reach | Melee properties > Range |
-| Driveable IdleSound | Advanced > Sounds > Idle |
-| Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step |
+| Driveable IdleSound | Advanced > Sounds > Idle (mechas; vehicle/plane audio uses Vehicle Sounds on Forge 1.20.1) |
+| Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Vehicle Sounds on Forge 1.20.1) |
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
+
+On Forge 1.20.1, the main Stats menu keeps its standard labels without an added
+read-only notice banner. Inherited values and their source tooltips remain visible.
 
 Mapped controls display the converted type values in grey, read-only form. Hover
 them for the controlling option. Distinct native mount values are shown with
@@ -108,7 +123,8 @@ them for the controlling option. Distinct native mount values are shown with
 attachments and firing stance modify the shot, rather than a prediction of damage
 to a particular target. Empty sounds and missing velocity declarations keep NPC
 fallbacks available. **Flan weapon stats** and **Flan firing sounds** still gate
-their corresponding inherited fields; the latter also gates idle/step inheritance.
+their corresponding inherited fields. On Forge 1.20.1, **Model idle and step sounds**
+separately gates idle/step inheritance; NeoForge 1.21.1 retains the combined switch.
 
 Values are converted to Custom NPCs units and limits: accuracy is derived from
 spread, projectile speed is ten times blocks/tick, and walking speed is twenty
@@ -168,11 +184,22 @@ The `Wolff's Mod` tab provides these options:
 | Model muzzles | Yes | Use the selected model's weapon positions, resting height, NPC size and body rotation. No fires from eye height. |
 | Alternate barrels | Yes | Honor alternating banks and AA guns; cycle the barrels of twin/quad mounts. No fires all barrels together. |
 | Flan weapon stats | Yes | Use the held or mounted weapon's damage, spread, velocity and pellet count. No uses NPC damage, accuracy and speed as weapon defaults. |
-| Flan firing sounds | Yes | Use content firing or throw audio. No uses the configured NPC firing sound. |
+| Flan firing sounds | Yes | Use content shooting audio. No mutes equipped Flan gunfire; model/template shots use the configured NPC firing sound. |
+| Flan reload sounds (Forge 1.20.1) | Yes | Play equipped Flan gun reload audio independently of firing sounds. |
+| Flan throw sounds (Forge 1.20.1) | Yes | Play Flan grenade and throwable-gun launch audio. No mutes equipped Flan throws; template grenades use the configured NPC firing sound. |
+| Model idle and step sounds (Forge 1.20.1) | Yes | Inherit model idle/footstep sounds independently of weapon audio. Requires Use model properties; vehicle/plane engines use Vehicle Sounds. |
 | Shooting particles | Yes | Emit the selected bank's authored particles at the fired muzzles, or a small muzzle flame when none are defined. |
 | Lead moving targets | Yes | Aim ahead using current target velocity and projectile flight time. |
 | Gravity compensation | Yes | Account for Flan gravity, air drag and dimension physics. Indirect attacks prefer a higher arc. |
 | Secondary weapon | No | Select the secondary bank instead of the primary bank. Only the selected bank fires. |
+
+On Forge 1.20.1, **Sounds and Particles > Weapon Sounds** contains the independent
+**Flan firing sounds**, **Flan reload sounds** and **Flan throw sounds** toggles.
+All default to Yes for new NPCs. Older saved **Flan firing sounds** preferences
+migrate to each new sound toggle, including **Model idle and step sounds** in the
+parent menu. Explicit individual settings take precedence and survive saves,
+clones and presets. Vanilla weapon audio is unchanged. Template grenade launches
+play their throw clip without also playing a model gunfire clip.
 
 Weapon defaults do not override ammunition-defined muzzle velocity, mass or
 explosive behavior. Grenades retain their configured throw speed. Firing-audio
@@ -213,6 +240,77 @@ obstacles or water entry. Unreachable trajectories fall back to direct aim.
 The Custom NPCs `rangedLaunched` event is still emitted once per attack. Its
 `projectiles` list is empty for native Flan entities, which do not implement
 Custom NPCs' item-projectile wrapper. Flan handles their impacts and explosions.
+
+## Hurt effects and vehicle audio (Forge 1.20.1)
+
+All new controls are inside **Wolff's Mod**, saved with NPCs, clones and presets
+through the existing permission-checked stats menu and synced with spawn/update
+data. Selecting a Flan AA gun, mecha, plane or vehicle model resets **Hurt flash**
+and **Death rotation** to No. This also applies to older Flan NPC saves without
+model-specific display defaults. Later manual choices persist for that model
+across updates and reloads. Selecting a different Flan model resets both to No;
+switching to an ordinary model restores normal Yes defaults. Existing ordinary
+NPC saves retain their display choices.
+
+**Display** provides **Hurt flash**, **Death rotation** and **Hide killed body**.
+Hurt flash disables the red hurt/death overlay while preserving skin tint. Death
+rotation independently controls tipping over. With rotation disabled and Hide
+killed body enabled, the body disappears immediately; otherwise it remains
+upright. Hide killed body edits Custom NPCs' existing setting. Damage, timers,
+invulnerability, knockback, hurt/death sounds, scripts, drops and respawn remain
+unchanged. Flan models support ordinary and simple rendering; the 64x32 skin
+renderer also honors hurt flash.
+
+**Sounds and Particles > Vehicle Sounds** controls engine audio independently of
+**Use model properties** and the weapon sound toggles. Defaults come from the
+selected Flan vehicle or plane definition. Mecha stomps retain footstep timing;
+AA models supply no default engine audio. Custom audio also works with other NPC
+models. Vehicle/plane engine and idle audio no longer inherit Custom NPCs' step
+and ambient fields, preventing those from bypassing these switches. Saved NPC
+footsteps remain available when movement audio is disabled or unavailable.
+
+| Control | Default | Behavior |
+| --- | --- | --- |
+| Enable Engine Idle Sound | No | Play stationary engine clips. |
+| Enable Engine Movement Sound | Yes | Play during movement, including reverse, flight and swimming. |
+| Engine Movement Sound Variable Pitch | Yes | Visible when movement is enabled; follow actual speed and the vehicle pitch curve, normalized against NPC walking speed. |
+| Use Vehicle's Defaults | Yes | Follow current vehicle sound definitions and effective ranges. Switching to Yes resets both custom editors and clears repeat overrides. |
+
+**Edit Engine Idle Sound** and **Edit Engine Movement Sound** are always visible,
+including when their channel is disabled. With **Use Vehicle's Defaults = Yes**,
+their parameters show the current vehicle defaults and are read-only; range and
+repeat values remain visible in gray fields. With No,
+the editors allow changing:
+
+- **Sound**: a field displays the selected sound event ID, with **Select** and
+  **Clear** buttons alongside it. Select opens the native Custom NPCs Fire Sound
+  selector, including preview and
+  namespace selection. It starts with the vehicle sound, or the `flansmod`
+  namespace when none is defined. Other mod and resource-pack events work too.
+  **Clear** explicitly silences the custom channel.
+- **Range (blocks)**: initially the synchronized server vehicle sound range,
+  editable from 1 to 4096. Resetting defaults restores the vehicle's effective
+  range, including server pack-range policy.
+- **Override Repeat Interval**: defaults to No; visible only for sounds in the
+  `flansmod` namespace. Other namespaces have no known asset length, so their
+  interval is manually configured.
+- **Repeat Interval (ticks)**: 1 to 12000 ticks; 20 ticks equals one second. With
+  no override, a Flan sound displays its measured asset length in gray. Unknown
+  lengths fall back to the authored channel timer or 20 ticks. Non-Flan sounds
+  always allow editing this interval.
+
+Idle and movement replace each other. Both stop for killed, silent or removed
+NPCs. Sound, interval, channel and pitch-mode changes cancel the preceding clip;
+short intervals cannot stack clips. Automatic Flan timing accounts for changing
+pitch; overridden and non-Flan intervals stay fixed in game ticks. Idle uses
+IdleSound, then StartSound, then EngineSound. Movement uses EngineSound, with
+EngineSoundLength, legacy StartSoundLength or 20 ticks as an unknown-length fallback.
+
+The server schedules clips independently of footsteps. Tracked emitters carry
+the sound as they move. Sub-centimetre jitter and jumps of 16 blocks or more per
+tick do not trigger movement audio. Listeners outside tracking hear positional
+clips at normal pitch. Entering the radius mid-clip waits for the next start.
+Tracking and simulation distances remain unchanged.
 
 ## Choosing a model
 
