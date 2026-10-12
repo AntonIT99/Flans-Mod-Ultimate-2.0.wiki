@@ -704,6 +704,9 @@ The Panzerfaust 60. Against a realistic-health vehicle its 950 g charge, not its
 | Armoured part + explosion without an explosive mass | Fragments blocked and armoured blast HP damage is zero. |
 | Normalized vehicle + `HEAT` round | Charge-based damage behind armour it penetrates, crew spall, and no blast on that part. |
 | Any vehicle + `HEAT` round | Tested against the face's protection against HEAT; stops at the first part it hits. |
+| Any vehicle + `HESH` round | Stops at the first part it hits, using kinetic protection and existing direct damage. Its configured explosion remains separate; no HEAT jet is generated. |
+
+See [Special ammunition](Special-Ammunition) for depth-charge and HESH definitions.
 
 No existing legacy penetration or damage parameter changed meaning, and no new
 parameter is required on existing content.

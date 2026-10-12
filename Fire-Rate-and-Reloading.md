@@ -3,7 +3,7 @@
 Every weapon in Flan's Mod Ultimate 2.0 answers two questions after each shot:
 how long until the next round, and whether that round needs a reload first. This
 page documents both, for handheld guns, deployed guns, AA guns, driveable weapon
-banks, seat guns and mecha hand guns.
+banks, seat guns, mecha hand guns and Apocalypse shooters.
 
 Two ideas run through all of it:
 
@@ -16,6 +16,7 @@ Two ideas run through all of it:
 ## Contents
 
 - [Ticks, rounds per minute and sub-tick rates](#ticks-rounds-per-minute-and-sub-tick-rates)
+- [Apocalypse shooters](#apocalypse-shooters)
 - [Handheld and deployed guns](#handheld-and-deployed-guns)
 - [AA guns](#aa-guns)
 - [Driveable weapon banks](#driveable-weapon-banks)
@@ -53,6 +54,26 @@ declaring no rate at all — cannot make a firing loop spin forever.
 A weapon that has not fired for a while does not bank shots. Its cooldown settles
 just below zero and stays there, so opening fire after a long pause releases one
 round, not a minute's worth.
+
+## Apocalypse Shooters
+
+Survivors and skull drones carry the fractional remainder between shots using the
+same cooldown rule as other guns. Full-auto and minigun modes may fire several
+rounds in one tick; semi-auto and burst modes fire at most one round per tick.
+Each round checks the loaded ammunition again, so an empty gun stops the firing
+loop and starts its usual reload rather than firing through it.
+
+Survivors aim for 20 ticks at a visible target within 15 blocks, then attempt fire
+every tick while those conditions hold. Losing sight, leaving range or changing
+targets starts a new aim period. The old additional 10/20-tick difficulty wait
+between trigger pulls no longer applies. Survivor semi-auto uses twice the gun's
+delay, and every third burst round uses three times the delay. Drones use the
+gun's delay with a minimum of five ticks for semi-auto.
+
+Survivors reload from their consumable reserves in the gun's reload time. Drones
+keep their reusable reserve magazine and wait three times the gun's reload time.
+Reloads replace the cooldown with the full reload delay; fractional carry applies
+between shots, not across a reload.
 
 ## Handheld And Deployed Guns
 
@@ -358,3 +379,15 @@ shell bank counting down its magazine, and its coaxial machine gun by name.
   keys. Omitting them keeps the previous behaviour exactly.
 - An AA gun declaring neither `RoundsPerMin` nor `ShootDelay` keeps its one-round-
   per-tick cadence.
+
+## Tactical Reloads and Secondary Switching
+
+A gun with one ammo slot containing live multi-round ammunition uses a tactical reload duration. By default this is 80% of the ordinary `ReloadTime`; `TacticalReloadMultiplier` configures the factor. This is a gameplay default, not a claim about historical reload speeds. Set the multiplier to `1`, or `TacticalReloadTime 0`, to retain ordinary timing. A positive `TacticalReloadTime` gives an explicit duration instead; attachment, ammunition and enchantment multipliers still apply. Empty guns use their ordinary reload duration.
+
+Internal/multiple-slot and single-round loads receive no automatic bonus. An explicit positive tactical time enables it when they contain live ammunition; the existing proportional slot-reload calculation still applies. The secondary grip uses its own `SecondaryReloadTime`. NPCs and other integrations querying equipped weapon properties receive the same ammunition-aware duration.
+
+The reviewed belt-fed Vickers, M240, M2, M60, M249, M1919, MG 34, MG 42 and Maxim categories set `TacticalReloadMultiplier 1` to preserve their current belt service cycle. Category settings remain editable through the [Category System](Category-System).
+
+`SecondarySwitchTime` and `SecondaryUnSwitchTime` independently control entering and leaving secondary mode (defaults: eight ticks, or 0.4 seconds; zero disables a delay). The server selects the duration and rejects switching while the weapon is busy or a reload is pending. Shots and reload requests stay blocked until the switch finishes, and the previous burst queue is cleared. The client displays a brief dip; `SecondarySwitchMovement false` removes that movement without removing the delay.
+
+A grip attachment using `RenderOnlyOnMode true` hides its model and ammunition in primary mode, except during a switch. This is intended for mode-dependent or deployed components; a physically mounted launcher should normally remain visible. These controls do not load glTF animation clips or refund ammunition when changing modes.

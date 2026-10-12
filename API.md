@@ -1,5 +1,119 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Ship classification (API 0.12, Forge 1.20.1)
+
+`IDriveableType.isShip()` exposes the classification shared by the Ships creative
+tab and NPC model browser. It recognizes water-only hulls, legacy plane-based ships
+with disabled pitch and roll controls, and definitions marked `EpicShip`. Amphibious
+ground vehicles and seaplanes with flight controls remain in their usual groups.
+This read-only query is safe on either side and leaves `getDriveableKind()` unchanged.
+
+## Tracked driveables (API 0.11, Forge 1.20.1)
+
+`IDriveableType.isTracked()` tells whether a driveable runs on tracks and can
+turn on the spot, as a tank does. It is false for wheeled vehicles, planes and
+mechas. The NPC module uses it to pick how a vehicle NPC steers.
+
+## Mounts, aimed muzzles and models in motion (API 0.10, Forge 1.20.1)
+
+These additions let an entity that is not a Flan vehicle aim, fire from and be
+drawn as one in motion. The NPC module is their first consumer; none of them
+depends on Custom NPCs.
+
+**Aim convention.** `MountAim(yaw, pitch)` says where a turret, a seat gun or an
+AA gun points relative to the hull it stands on, in degrees and in Minecraft's
+conventions: yaw positive to the right, pitch positive downwards.
+`MountAim.REST` points straight ahead and level.
+
+**Mounts.** `FlansEntityTypes.getMounts(type)` lists what a definition can aim,
+ordered by seat index: every seat of a driveable, the driver first, or the single
+gun of an AA gun. A `WeaponMount` gives the seat index, whether it is the
+driver's and whether it sits on the main turret, its `minimum` and `maximum`
+aim, its traverse and elevation speed in degrees per tick, where its occupant
+sits and the point a turret seat is carried round, both in the static model
+preview frame, and the gun definition it mans. `turnsFreely()`, `restYaw()`,
+`clamp(aim)` and `positionAt(turretYaw)` do the arithmetic; `clamp` keeps a
+limited traverse contiguous even when its arc straddles the rear. Readable on
+either side.
+
+**Aimed muzzles.** `FlansProjectiles.getMuzzles(model, secondary, sequence,
+alternate, aim)` returns the same muzzles as the four-argument form, with those
+on the turret carried round `TurretOrigin` and elevated with the gun, and an AA
+gun's barrels turned and elevated round the gun. Muzzles on the hull do not
+move. The result matches where the driveable entity itself puts them, except
+that the gun elevates round `TurretOrigin`: the barrel pivot of the loaded model
+is only known to clients.
+
+**Models in motion.** `FlansModelPreviews.renderWorld(..., pose)` draws a world
+model from a `ModelPose`: turret aim, one aim per seat, throttle, blocks
+travelled along the hull this tick, degrees the hull turned this tick, doors,
+gear, wings, engine, and a running shot count with the barrel that fired. Pass
+the pose of the entity's current tick; it may be passed again on every frame of
+that tick. The renderer keeps the history per entity, derives wheel, steering,
+track, propeller, rotor, leg and recoil motion from successive poses, and
+interpolates between ticks. `ModelPose.REST` is the model at rest with its
+engine running. Level of detail, the GPU cache and impostors work as for the
+static form; an impostor shows the model at rest. Client render thread only.
+
+**Armour pose steps.** `FlansEquipmentRender.addArmorPoseStep(step)` registers an
+`ArmorPoseStep`, run on every Flan armour model just before each piece is drawn,
+after the wearer's own model pose has been copied to it. A step may scale and
+move the parts freely: they are reset before the next piece. Register once,
+during client setup.
+
+**NPC tracking range.** `FlansModApi.getNpcTrackingRange()` returns the range,
+set by the server and synchronised to clients, within which NPCs using the Flan
+distance settings are sent to clients. Addons use it as the upper limit of NPC
+combat ranges.
+
+## Damage stand-ins, reload cycles and holder animations (API 0.9, Forge 1.20.1)
+
+These additions let an entity that is not a Flan vehicle be damaged, reload and
+animate like one. The NPC module is their first consumer; none of them depends on
+Custom NPCs.
+
+**Damage stand-ins.** An entity implementing `IFlanDamageModel` returns the AA gun
+or driveable it stands in for from `flansmodultimateDamageModel()`, or empty for ordinary
+living-entity damage. Flan ammunition and explosions then pick their damage
+accordingly: against planes for a plane definition, against vehicles for any
+other driveable, and the base damage for an AA gun, as a placed AA gun takes.
+While `flansmodultimateModelArmour()` returns true (the default), kinetic rounds and shaped
+charges are also resolved against the driveable's core armour with the same
+penetration rules as a hit on the real hull. The stand-in has no part boxes, so
+the struck face is chosen from the round's direction relative to the entity's
+body yaw. Armour that stops a round deals no damage and ends its penetration.
+Both methods are read wherever Flan resolves a hit: on the server thread, and on
+a client following a round, so they must answer on both sides.
+
+**Reload cycles.** `FlansEntityTypes.getReloadCycle(type, secondary, ammunition)`
+returns an optional `ReloadCycle`: how many triggers the definition fires before
+it reloads with that ammunition, the delay between triggers and the reload time,
+both in ticks, and the tick at which a main gun plays its chambering sound, when
+it declares one. It follows the rules of the placed entity. An AA gun empties
+every ammunition slot, counting one trigger per volley or per barrel when it
+alternates. A driveable bank reloads after the smaller of its declared reload
+rounds and the rounds one item holds. Reload time includes the ammunition's
+reload multiplier where the real bank applies it, and is never shorter than the
+trigger delay. Readable on either side after content loading; it is empty for
+unsupported definitions and for banks without a weapon. The caller keeps its own
+timers. `FlansProjectiles.playReloadSound(source, platform, secondary)` and
+`playChamberSound(source, platform)` send the matching content sounds on the
+server thread and return whether one was declared.
+`FlansProjectiles.getRoundsPerItem(stack)` reads how many rounds one item of Flan
+ammunition holds, or zero for another item.
+
+**Holder animations.** `FlansEquipment.animateShot(holder, hand)` raises a held
+gun's aim pose and plays its shot animation and muzzle flash model for clients
+that see the holder, for callers that launch their own projectile on the gun's
+behalf; `FlansEquipment.fire` already does this. `animateReload(holder, hand,
+reloadTicks)` and `animateMelee(holder, hand)` play the gun's reload and melee
+animations for a non-player holder. `playMeleeSound(holder, hand)` sends the
+gun's melee sound with its authored range and returns whether it declares one.
+All four act on the server thread and do nothing when the hand holds no Flan gun.
+`IEquipmentPolicy.flansGunShotAnimations()`, default true, lets an entity suppress
+the shot animation while keeping its aim pose, which stays governed by
+`flansWeaponAnimations()`.
+
 ## Living presentation and engine audio (API 0.8, Forge 1.20.1)
 
 `ILivingVisualEffects` is an optional living-entity rendering policy. Implement
@@ -214,7 +328,8 @@ sound. Firing honors muzzle-flash settings and suppressed/last-round/distant aud
 
 Living entities may implement `IEquipmentPolicy` to gate Flan armor effects,
 held-shield behavior, weapon poses and armor limb animation separately. All four
-policies default to enabled. Entities without the policy retain normal behavior.
+policies default to enabled. API 0.9 on Forge 1.20.1 adds a fifth,
+`flansGunShotAnimations()`, described above. Entities without the policy retain normal behavior.
 The client-only `FlansEquipmentRender.applyWeaponPose` lets a custom humanoid
 animation pipeline apply equipment poses after its own animation.
 

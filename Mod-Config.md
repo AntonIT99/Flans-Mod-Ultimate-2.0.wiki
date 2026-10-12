@@ -950,3 +950,33 @@ category tuning supplied by the mod.
 | Startup becomes much slower | Check `loadAllModelsInCache` and `forceRegenContentPacksAssetsAndIds`. |
 | Content pack changes do not show | Try `forceRegenContentPacksAssetsAndIds=true` for one launch, then set it back to `false`. |
 | Default categories are still affecting items | Set `useDefaultCategories=false`, or override the same properties in your user category files. |
+
+## Explosion and Near-Miss Feedback
+
+The quick options screen exposes these controls in **HUD**. All client settings below are in `General Settings`. Operators can change the server suppression options under **Server Settings**; the common TOML section is `Shootable Settings`.
+
+| Common setting | Default | Meaning |
+| --- | --- | --- |
+| `bulletFlybySounds` | `true` | Allows the server to send near-miss sounds. Disable to skip sound-only near-miss work globally. |
+| `bulletFlybyRangeMultiplier` | `1` | Multiplies ammunition `FlyBySoundRange` (effective radius capped at 32 blocks). Zero disables near-miss sounds. |
+| `nearMissSuppression` | `true` | Enables visual suppression from flying bullets and hitscan rounds, including existing ammunition. |
+| `suppressionRangeMultiplier` | `1` | Multiplies ammunition `SuppressionRange` (effective radius capped at 32 blocks). Zero disables suppression. |
+| `suppressionIntensity` | `1` | Multiplies server impulses, combined with ammunition `Suppression / 16`. Zero disables impulses. |
+| `suppressionAffectsRiders` | `false` | Allows suppression for players riding entities. |
+
+| Client setting | Default | Meaning |
+| --- | --- | --- |
+| `explosionScreenShake` | `true` | Allows shake from explosive ammunition and grenades. Defaults are strength 10 and radius 32 blocks; pack authors can override or disable either value. |
+| `explosionShakeIntensity` | `1` | Explosion movement multiplier (0–5); zero removes movement. |
+| `explosionShakeDuration` | `0.5` | Explosion recovery time in seconds (0.05–5). |
+| `nearMissSuppression` | `true` | Displays server-authored suppression. Disable to remove the effect locally. |
+| `suppressionIntensity` | `1` | Local visual multiplier (0–5); zero removes the effect. |
+| `suppressionDuration` | `2` | Recovery time for a full suppression impulse in seconds (0.1–10). Repeated near misses accumulate up to a fixed ceiling. |
+| `suppressionCameraRoll` | `3.5` | Camera-roll scale in degrees (0–10); zero removes camera movement while retaining the vignette. |
+| `suppressionVignette` | `0.82` | Maximum darkening opacity (0–1); zero removes the vignette while retaining camera movement. |
+| `bulletFlybySounds` | `true` | Allows generic and per-ammunition near-miss sounds. |
+| `bulletFlybyVolume` | `10` | Near-miss sound volume (0–10); zero mutes it. |
+
+Pack authors can choose `FlyBySound` (alias `missNoise`), `FlyBySoundRange`, `Suppression`, and `SuppressionRange` for each ammunition type. An omitted fly-by sound retains the generic sound; an empty value or `None` silences it. Both ammunition and grenades accept the explosion shake keys; omitted values enable strength 10 within 32 blocks, and an explicit zero disables shake. No bundled definitions are changed by this port. These effects are independent of the source entity: players, NPCs, mounted weapons and ownerless mod projectiles use the same feedback paths.
+
+The server checks the actual travelled segment and sends each round's sound and suppression impulse at most once per player. The shooter, its owner entities, direct-hit players, spectators and players behind intervening solid cover are excluded. Near misses beyond a terminal impact are excluded. Effects are cosmetic: they never change player aim, damage, accuracy, turret orientation or apply potion effects. Suppression darkness respects the hidden-HUD setting; camera effects remain independently configurable.

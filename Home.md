@@ -7,6 +7,8 @@ Updated for version 2.2.
 
 ## Vehicles and Aircraft
 
+The **FMU: Ships** creative tab follows **FMU: Vehicles**. Water-only boats and ships appear there instead of Vehicles, including legacy ships stored as planes with disabled pitch and roll controls. Amphibious ground vehicles remain in Vehicles, and seaplanes remain in Planes. Definitions marked `EpicShip` also qualify. Ship paintjobs follow the usual creative inventory setting.
+
 - [Driveable Controls](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Driveable-Controls): detailed player controls for seats, weapons, ground vehicles, mechas, aircraft, optics, inventories, ammunition, and standing on moving driveables.
 - [Vehicle Optics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Optics): vehicle and seat scopes, middle-mouse controls, thermal/night sights, camera anchors, rangefinding and optics HUD configuration.
 - [Helicopter Flight](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Helicopter-Flight): collective, rotorcraft physics, historical performance inputs, legacy fallbacks, and rotor animation.
@@ -28,6 +30,8 @@ Updated for version 2.2.
 - [Entity Permissions](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Entity-Permissions): Forge permission nodes for entering, attacking, and picking up driveables and placed guns.
 
 ## Rendering and Troubleshooting
+
+- [Crafting](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Crafting): ingredient matching, vehicle crafting requirements, engine selection, and troubleshooting missing ingredients.
 
 - [Logging](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Logging): main and debug log files and the shared logger used by the main module.
 - [Distant Horizons Integration](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration): what the optional Distant Horizons support adds: far-terrain rangefinding, distant driveables and explosions drawn on the far terrain, and its client and server settings.

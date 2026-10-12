@@ -503,6 +503,12 @@ bypasses derived fixed-wing propulsion, lift, control authority, manoeuvre drag
 and stall behaviour. Damage and health features are outside movement physics and
 are not disabled.
 
+For fixed-wing aircraft using the ordinary legacy fallback, propulsion and
+powered motion correction decrease with the fraction of intact propellers.
+Losing every propeller stops propulsion; an aircraft with intact wings can
+continue gliding while it has airspeed. `NewFlightControl` already accounts for
+propeller damage in its acceleration path.
+
 ### Enforced Speed Ceilings
 
 `maxPlaneSpeedKmh` and `maxVehicleSpeedKmh` are a different mechanism from the

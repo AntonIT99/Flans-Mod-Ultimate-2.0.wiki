@@ -22,6 +22,11 @@ Right-click a driveable or one of its seats to board it.
 | **R** | Open Driveable Inventory | Drivers open the vehicle's fuel, ammunition, repair and cargo inventory. Passengers with a mounted gun open its ammunition slot only. |
 | **Z** | Open Player Inventory | Opens the ordinary player inventory while mounted. The normal inventory key is reserved by the driveable controls. |
 
+On Forge 1.20.1, exiting a ship places you on top of its collision hull, preferably
+above the seat you left. If that position is obstructed, another hull section is
+tried. Ships use the same classification as the **FMU: Ships** tab, including
+legacy plane-based ships. Other driveables retain their usual side exits.
+
 Changing seats closes an active scope. Vehicle movement and vehicle-wide
 systems can only be controlled from the driver or pilot seat. Passengers can
 still aim and fire a weapon assigned to their own seat, use that seat's optics,

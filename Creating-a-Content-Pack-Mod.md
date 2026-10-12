@@ -562,7 +562,8 @@ hide a different second layer.
 ### Parallel loading
 
 Startup reads the definition files of the packs on worker threads: the files of
-each pack in parallel, and the next two packs ahead of the one being registered.
+each pack in parallel, and the next eight packs ahead of the one being registered.
+Reading starts before the first registration, alongside the texture-name index.
 Texture-name and sound indexes are built for all packs in parallel as well.
 Registration itself stays on the loading thread, one pack after the other in the
 usual order, so items, ID aliases and texture aliases come out exactly as on one
@@ -656,6 +657,8 @@ resources/flans_models/com/flansmod/client/model/mypack/ModelTrainingRifle.class
 ```
 
 The Java registration call's `flans_models` argument selects that root. `.java` files go in `java/`; `.class` files intended for legacy model loading go in `resources/flans_models/`. Do not bundle copies of the entire old mod or its shared model framework.
+
+Legacy TMT Java models can also call `addObj(...)`. Put the referenced geometry under `assets/flansmod/models/` in the pack or module. OBJ resources load directly from directories, ZIPs, and JARs; extracting a pack by hand is unnecessary. A hardcoded old path such as `/Old Pack/assets/flansmod/models/Body.obj` resolves against the pack supplying the Java model class, even after the pack archive is renamed. Filename matching accepts legacy case differences, and the `.obj` extension is optional. Relative `models/Body.obj` and `Body.obj` references also work. The original loose `resources/models`, `resources/mod/models`, and `Flan`/`flan` locations remain fallbacks. Parsed OBJ geometry is isolated by resource source and cleared on client resource reload.
 
 Model creation and adapting old Java sources are more advanced than defining an item. Use the current source models as references for supported classes and constructors, preserve the model's matching texture, and test held, dropped, inventory, and placed appearances where relevant. A successful compilation alone does not prove that an old model renders correctly.
 

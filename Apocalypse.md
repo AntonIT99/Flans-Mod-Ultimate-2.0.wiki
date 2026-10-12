@@ -37,8 +37,10 @@ coming home and putting your own shape down.
 ## The wasteland
 
 The dimension is a red-sand waste under a permanently high sun. It is built from six
-biomes, laid out so the terrain matches them: canyons where the ground is lowest,
-plateaus where it rises.
+biomes, laid out so the terrain matches them: dry canyons where the ground is lowest,
+flat plateau bands where it rises. Ordinary water does not fill the basins or underground
+caves. Away from transition slopes, the main terrain bands sit near y=33, 47, 64, 81
+and 106; sulphur basins sit near y=33. Modern caves still cut through those bands.
 
 | Biome | Where it sits | Surface |
 | --- | --- | --- |
@@ -79,8 +81,10 @@ plateaus where it rises.
   monster-spawner dungeons, ravines and abandoned mineshafts.
 - **Sulphuric acid lakes**, in the Sulphur Pits only. They are lined with sulphur and
   mostly buried around y=30–40.
-- **Abandoned portals** stand on a stepped lab-stone foundation next to a cache of
-  weapons, obsidian and a spare power cube.
+- **Abandoned portals** in the wasteland stand on a stepped lab-stone foundation next
+  to a cache of weapons, obsidian and a spare power cube. Only one or two corners are
+  powered: supply the missing cubes to activate the frame. Generated overworld entrances
+  and automatic return portals remain ready to use.
 - **Dead trees, buried skeleton displays** and **abandoned vehicles** from your
   installed content packs — damaged, out of fuel, and repairable.
 
@@ -90,7 +94,16 @@ plateaus where it rises.
   packs, plus two to five spare magazines they reload from when it runs dry. They hunt
   players, iron golems, animals and skull drones, strafing once in range, and leave the
   Skull Boss alone. More of them wander in after dark, about 50 blocks from a player.
-  They drop their gun, spare ammunition, food and tools.
+  They wear either a random armor piece or a content-pack team's uniform, with class
+  armor overrides. Some scavenge dropped equipment, with the chance increasing with local
+  difficulty. They drop their gun, spare ammunition, food and tools; ammunition definitions
+  can also supply spent-magazine items when they reload. Factory armor stands use the same
+  team/class outfit selection.
+  Survivors aim for one second at a visible target within 15 blocks, then keep pulling
+  the trigger at the gun's cadence until sight or range is lost. Changing targets also
+  starts a new aim period. Their semi-automatic interval is twice the gun's delay;
+  burst fire pauses for three delays after every third round. Automatic guns preserve
+  fractional delays and can fire several rounds per tick.
 - **Rogue mechas** guard research labs and some abandoned portals. They have nobody
   inside, run on their own power, pick the nearest player within 20 blocks, and fire
   the guns in their hands when the shot is clear, closing the distance when it is not.
@@ -100,9 +113,12 @@ plateaus where it rises.
   Shoot one down and it breaks up like any other plane.
 - **Skull drones** are flying guns. Now and then one picks the nearest player within 100
   blocks, and it always turns on whoever hurts it. It hovers five to ten blocks above its
-  target at a drifting offset and fires at its gun's own rate, reloading once from a
-  spare magazine. Explosions, fire, the boss and other drones cannot hurt it. Drones
+  target at a drifting offset and fires at its gun's own rate. Its spare magazine is
+  reusable, so a drone keeps firing across repeated reloads. Explosions, fire, the boss and other drones cannot hurt it. Drones
   never despawn.
+  Drone gunfire also preserves fractional delays and allows several automatic rounds
+  per tick. Semi-automatic drones wait at least five ticks between shots, and their
+  reloads take three times the gun's reload time.
 - The **Skull Boss**. To summon it, place a power cube on the inner corner of each of
   the four boss pillars, at x and z of ±13. It appears above the crossroads at the
   origin and never leaves that arena. It sways around the origin and drifts between
@@ -111,7 +127,11 @@ plateaus where it rises.
   player if its target is gone. Explosions, fire, its drones and Flan's weapons with no
   player behind them cannot hurt it. Other damage is capped at 99, then halved on Normal
   and quartered on Hard. Bedrock altars left by older versions of the wasteland still
-  work.
+  work. Its head turns toward its target, the jaw laughs during attack phases, and it
+  spins twice while releasing a drone; the boss bar darkens the sky. Defeating it awards
+  a guaranteed totem, 1–4 golden apples, three rolls of gunpowder and three rolls of
+  gunpowder blocks. If your packs supply `nukranium_gauntlet`, it also drops one, sometimes
+  enchanted. Nine gunpowder craft into a block, and a block crafts back into nine powder.
 
 ## Configuration
 
@@ -157,3 +177,6 @@ Rarity values are "one in N" chances: larger numbers mean rarer.
   Destroying the mecha cancels it.
 - `apocalypseNukeExplosionPower` defaults to `0` so the bombardment does not damage
   terrain. Raise it only if you want the wasteland's arrival to be destructive.
+
+World-generation changes affect newly generated chunks. Previously explored terrain and
+already activated ruins stay as saved; crossing into new chunks can expose terrain seams.

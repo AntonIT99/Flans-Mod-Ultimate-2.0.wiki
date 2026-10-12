@@ -18,6 +18,16 @@ Syntax notation:
   the `ShortName` a pack wrote; see [Shortnames shared by two content
   packs](#shortnames-shared-by-two-content-packs).
 
+## Command Overview
+
+### `/flansmodultimate help`
+
+Available to everyone, including the server console. Lists every main-mod command
+root and alias, with descriptions and operator requirements. Click a yellow help
+command to fill the chat input. Teams commands refer to `/teams help`; other
+server commands refer to Minecraft's `/help <root>` for syntax. Also lists the
+client-only `/flansrenderstats` command and its subcommands.
+
 ## Default Ammo
 
 ### `/defaultammo [amount]`
@@ -1102,3 +1112,23 @@ With realistic health scaling enabled, the listed HP is the runtime scaled value
 retain the definition's original authored HP weight when copying geometry.
 These commands edit damageable part boxes; movement collision meshes and vanilla
 entity bounding boxes have separate behavior.
+
+## Crafting Ingredients
+
+### `/craftingparts`
+
+**Permission:** Operator; **executor:** Player
+
+Gives the direct ingredients for one recipe operation of the held Flan item.
+The main hand takes priority; the off hand is used when the main hand holds no
+Flan item. Supports guns, ammunition, armour, parts, vehicles, planes, mechas,
+and other content-pack items with crafting or cooking recipes. Full inventories
+drop the remaining ingredients at the player's position.
+
+Vehicle assembly includes the required number of compatible default engines.
+Part-box and gun/armour-box recipes take priority over crafting-table recipes;
+boxes from the item's own pack are preferred, then sorted by short name. Loaded
+crafting-table recipes are preferred over cooking recipes and sorted by recipe ID.
+For ingredient alternatives or tags, one matching item is given per occupied
+recipe slot. Quantities cover one operation, even if it produces multiple items.
+Ingredients are not recursively broken down into raw materials.

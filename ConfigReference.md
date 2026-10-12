@@ -213,6 +213,8 @@ Damage fallback after reading:
 | `FragBurstHeight` | float blocks | `0` | For grenade entities such as bounding mines: move the detonation point this far upward if the space is clear. Blast, fragments, sound, fire and visual effects all use that actual raised point. A ceiling leaves the burst at the grenade position. |
 | `DropItemOnDetonate` | resource | `~` | Item to drop when detonating.                                                                                                                     |
 | `DetonateSound` | string | `""` | Detonation sound name.                                                                                                                            |
+| `powerShake` | float | `10` | Explosion camera-shake strength (0–100). Applied only when this shootable produces an explosion; clients independently control intensity and duration. No effect on aim. |
+| `rangeShake` | float | `32` | Explosion-shake recipient radius in blocks (0–4096). All recipients receive the authored strength, matching Labjac. Both shake fields must be positive. |
 
 ### Explosion Damage
 
@@ -527,6 +529,7 @@ Inherits `PaintableType` and `InfoType`.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `SecondaryMode` | bool | `false` | Enables secondary/underbarrel fire. |
+| `RenderOnlyOnMode` | bool | `false` | Grip model and its ammunition mesh are visible only in secondary mode or during a switch. Does not change gameplay or hide the attachment as an inventory item. Other attachment slots ignore this flag, matching the fork. |
 | `SecondaryAmmo` | resource | `~` | Ammo short name for secondary fire. |
 | `SecondaryDamage` | float | `1.0` | Secondary fire damage. |
 | `SecondarySpread` / `SecondaryAccuracy` | float | `1.0` | Secondary fire spread. |
@@ -566,6 +569,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `BulletSpeedMultiplier` | float | `1.0` | Multiplies projectile speed. |
 | `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration rating used at every range. The historical key name is retained for pack compatibility. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
 | `HEAT` | bool | `false` | Marks a shaped-charge (HEAT) warhead. `PenetrationAt100m` is then tested against a face's protection against HEAT, the round stops at the first vehicle part it strikes, and on realistic-health vehicles a penetration deals damage from the explosive charge rather than the round's speed. Same key as the Labjac edition. See [HEAT ammunition](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage#heat-ammunition). |
+| `HESH` | bool | `false` | Squash-head explosive ammunition. Stops at the first driveable part or entity using driveable armour; uses kinetic protection and existing direct damage, without a HEAT jet. Existing explosion settings still apply. See [Special ammunition](Special-Ammunition). |
 | `FlakParticles` | int | `0` | Number of flak particles on explosion. |
 | `FlakParticleType` | string | `largesmoke` | Flak particle type. |
 | `SetEntitiesOnFire` | bool | `false` | Sets hit entities on fire. |
@@ -573,6 +577,10 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `EntityHitSoundEnable` | bool | `false` | Enables entity-hit sound. |
 | `HitSound` | sound | `~` | Hit sound. Blank `HitSound` lines are ignored. |
 | `HitSoundRange` | float | Mod config `bulletHitSoundRange` (`64` by default) | Hit sound range. Ignored while `overridePackSoundRanges` is enabled. |
+| `FlyBySound`, `missNoise` | string | unset | Per-ammunition near-miss sound. Unset keeps the generic bullet fly-by sound; blank or `None` disables it. If both aliases occur, `FlyBySound` wins. |
+| `FlyBySoundRange` | float | `5` | Maximum near-miss sound distance from the actual travelled segment, in blocks (0–32). Zero disables it. Applies to flying and hitscan rounds; each player hears at most one sound per round. |
+| `Suppression` | float | `16` | Near-miss impulse multiplier on the Labjac scale (16 = neutral; 0 = disabled; capped at 160). Enabled by default; the server can disable `nearMissSuppression`; no aim, accuracy or damage penalty is applied. |
+| `SuppressionRange` | float | `3` | Maximum near-miss suppression distance in blocks (0–32), before the server range multiplier. Zero disables it. Stopping impacts, cover, shooter/owner exclusions and direct hits are respected. |
 | `DragInAir` | float | `0.99` | Air drag, clamped to `0..1`. |
 | `DragInWater` | float | `0.8` | Water drag, clamped to `0..1`. |
 | `TrailTexture` | resource | `defaultbullettrail` if blank | Bullet trail texture. |
@@ -676,6 +684,10 @@ budget.
 | `GuidedPhaseTurnSpeed` | float | `0.1` | Boost/guided phase turn speed. |
 | `BoostParticle` | string | `~` | Boost phase particle type. |
 | `Torpedo` | bool | `false` | Enables torpedo behavior. |
+| `depthCharge` | bool | `false` | Enables depth-charge sinking and water-only server detonation. Forces a projectile entity even if no muzzle velocity is authored. Takes precedence over `Torpedo` motion. See [Special ammunition](Special-Ammunition). |
+| `activationDepth` | float | `20` | Depth in blocks below the sea-level reference; detonation requires water and depth strictly greater than this value. Clamped to 0–4096; nonfinite values revert to 20. Prime delay, fuse and lifetime still apply. |
+| `DepthChargeLifetime` | int | `2400` | Maximum depth-charge lifetime in ticks (120 seconds), replacing the normal 600-tick projectile limit only when `depthCharge` is enabled. Clamped to 1–72000. A positive `Fuse` may still detonate it earlier. |
+| `DepthChargeSeaLevel` | int | dimension sea level | Optional absolute Y coordinate used only for depth charges. Supports negative Y. Omitted values use the current dimension's sea level. |
 | `HasSubmunitions` | bool | `false` | Enables submunitions. |
 | `Submunition` | resource | `""` | Submunition bullet short name. |
 | `NumSubmunitions` | int | `0` | Number of submunitions. |
@@ -775,6 +787,10 @@ Inherits `PaintableType` and `InfoType`.
 | `MeleeDamageDriveableModifier` | float | `1.0` | Melee damage modifier against driveables. |
 | `CanForceReload` | bool | `true` | Allows reload key reloads. |
 | `ReloadTime` | int ticks | `0` | Whole-magazine reload, scaled by attachment multipliers and the loaded ammunition's `ReloadTimeMultiplier`, and divided across `NumAmmoSlots` so only the slots actually refilled are paid for. The wait after the round that empties the gun is this or the cadence, whichever is longer. See [Fire Rate and Reloading](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Fire-Rate-and-Reloading). |
+| `TacticalReloadTime` | float ticks | `-1` | Live-ammunition reload duration. Positive values override the base duration; `-1` derives it using `TacticalReloadMultiplier`; `0` disables the tactical bonus. Explicit positive values also enable tactical timing for internal/multiple-slot ammunition. Selection happens before reload scheduling. The existing attachment, ammunition and enchantment multipliers still apply. |
+| `TacticalReloadMultiplier` | float | `0.8` | Derived tactical-duration factor (0–2), used only when `TacticalReloadTime` is negative. Automatic selection requires one loaded ammo slot with live multi-round ammunition. Use `1` to preserve ordinary reload timing. Shipped reviewed belt-fed categories use `1`. Secondary attachment reloads keep `SecondaryReloadTime`. |
+| `SecondarySwitchTime` / `SecondaryUnSwitchTime` | float ticks | `8` each | Entering/leaving secondary mode blocks shots and reload attempts for this server-selected duration. Rounded up, bounded 0–1200; zero disables the delay in that direction. Requests during cooldown or reload are rejected. |
+| `SecondarySwitchMovement` | bool | `true` | Cosmetic first-person dip during secondary-mode changes. Disable this independently of the server delay. This does not load glTF switch clips. |
 | `ConsumeBulletType` | int | `1` | Digital ammo type consumed by reloads. |
 | `BulletsPerReload` | double | `30.0` | Digital ammo amount consumed per reload. |
 | `ShootDelay` | float ticks | `0.0` | Legacy delay between shots. Falls back to 2 ticks (600 RPM) when neither this nor `RoundsPerMin` is stated. |
@@ -915,7 +931,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `EmptyClickSound` | sound | `~` | One-shot empty click sound. |
 | `EmptyClickSoundRepeated` | sound | `~` | Repeated empty click sound. |
 | `ModeSwitchSound` | sound | `switchfiringmode` | Sound played when the fire mode is cycled (fire mode key). Use `None` or leave the value empty to disable it. |
-| `IdleSound` | sound | `~` | Idle/held sound. Playback follows the entity emitting it in world space, with direction and distance attenuation for all listeners, including the holder. Use mono audio for positional sound. Switching a toggleable weapon off immediately stops active idle playback for nearby listeners; switching it on restarts playback. |
+| `IdleSound` | sound | `~` | Idle/held sound. Playback follows the entity emitting it in world space, with direction and distance attenuation for all listeners, including the holder. Use mono audio for positional sound. Changing the held item immediately stops that hand's idle playback for nearby listeners; holding the weapon again starts playback immediately without waiting for the old loop timer. Switching a toggleable weapon off also stops playback; switching it on restarts playback. |
 | `ToggleOnSound` / `ToggleOffSound` | sound | `~` | Sounds played when the toggle key switches the weapon or its toggleable attachments on or off. Falls back to the attachment's toggle sounds, then to `switchfiringmode`. |
 | `MeleeSound` | sound | `~` | Melee swing sound. |
 | `MeleeHitSound` | sound | `~` | Played when a melee hit with this weapon damages its target. Applies to vanilla swings and custom melee paths alike, using `MeleeSoundRange`. |
