@@ -545,6 +545,10 @@ Inherits `PaintableType` and `InfoType`.
 
 ### Scope
 
+Variable-zoom scopes and a gun's built-in variable zoom start at maximum magnification
+when the gun has no saved zoom setting. **Increase Zoom** defaults to **Page Up**
+and **Decrease Zoom** to **Page Down**; existing custom keybindings remain saved.
+
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `MinZoom` | float | `1.0` | Minimum variable zoom. |
