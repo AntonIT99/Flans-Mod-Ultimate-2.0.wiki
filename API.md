@@ -1,6 +1,71 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
-## Ship classification (API 0.12, Forge 1.20.1)
+## Part hitboxes for other entities (API 0.14, Forge 1.20.1 and NeoForge 1.21.1)
+
+An entity that is not a driveable can be hit as one: by the part, with the box,
+hit points and armour each part of a driveable definition has, turned with the
+entity and its turret. The NPC module uses this for NPCs drawn as vehicles,
+planes and mechas; nothing in it depends on Custom NPCs.
+
+| Type | Gives |
+|---|---|
+| `FlansPartBodies.create(owner, type)` | The `IPartBody` of a vehicle, plane or mecha definition for an entity, or empty when the definition gives no part a box. Either side. |
+| `IFlanPartTarget` | Implemented by the entity, on top of `IFlanDamageModel`: `flansmodultimatePartBody()` hands out the body to hit, or empty to be hit as one bounding box, and `flansmodultimateHurtPart(part, source, amount)` receives each hit. |
+| `IPartBody` | The parts (`getParts()`, `getPart(name)`), their boxes (`setBox`, `setEnabled`), hit points (`damage`, `setHealth`, `restore`, `tickFire`, `getHealth`, `getMaxHealth`), the pose (`setPose`), `saveState`/`loadState` for saving, and `signature()` to notice changes. |
+| `PartBox` | One part's box in the static model preview frame (blocks, Y up, forward -Z, from the model origin), its hit points and its penetration resistance. |
+| `PartState` | A snapshot of one part: name as in type files, the box in use and the definition's, whether it is custom, enabled, turret-mounted, its hit points left and whether it is broken or burning. |
+| `PartBodyPose` | World position of the model origin, the vanilla yaw the model faces, its scale and the turret's `MountAim`. The body stays level. |
+
+While the entity hands out a body, Flan rounds and explosions ignore its own
+bounding box. A round is traced against the part boxes through the same hull and
+turret transforms a driveable uses, strikes the nearest part, and is resolved
+against the armour of that part and face when `flansmodultimateModelArmour()` is
+true and the damage model is a driveable. A blast is shared out between the
+parts it reaches, each behind its own plate, as on a driveable. The result
+reaches the entity through `flansmodultimateHurtPart`, in the hit points of the
+definition; the entity decides how to take it, usually by hurting itself and
+handing what gets through to `IPartBody.damage`. Breaking a part breaks the
+parts that hang on it, and a broken part lets rounds through unless
+`setBrokenPartsSolid(true)`. Melee, vanilla projectiles and everything else still
+use the entity's own box.
+
+Part boxes may reach far past the entity's bounding box, as a ship's do; the
+entities wearing a body are found without a box query, so nothing has to be
+enlarged. Set the pose once per tick on both sides, after the entity has moved.
+The server decides hit points: bring `saveState()` or your own summary across to
+clients, which need the broken parts to follow rounds faithfully.
+`setOutlined(true)` draws the boxes on clients outside debug mode.
+`setSolid(true)` makes other entities collide with the boxes as with a
+driveable's hull: they walk into them, stand on them and are carried along. The
+wearer, its riders and what it rides pass through.
+
+## Teams and player classes (API 0.13, Forge 1.20.1 and NeoForge 1.21.1)
+
+`FlansModApi.getTeams()` lists the teams the loaded content packs define, and
+`getTeam(String shortName)` looks one up. Both leave out the built-in spectators.
+The definitions are read-only content data, readable on either side; who plays
+for a team and its score belong to the running round and are not exposed.
+
+| Interface | Gives |
+|---|---|
+| `ITeam` | Everything `IContentType` gives (name, short name, content pack), `getTeamColour()` as `0xRRGGBB`, `getTextColour()`, `getClasses()` in definition order, and `getArmour(EquipmentSlot)`: the armour the team issues for a slot. |
+| `IPlayerClass` | `getArmour(EquipmentSlot)`: the class's own piece for a slot, `createStartingItems()`: new stacks in definition order, with guns carrying their attachments and default ammunition, and `getSkinOverrideTexture()`. |
+
+A member wears the class's armour piece for a slot, and the team's where the
+class names none. Armour and starting-item stacks are new each call; a slot or
+item that is not loaded yields an empty stack or is left out.
+`getSkinOverrideTexture()` is client only and returns null on a dedicated server.
+The texture is not validated: it may be missing, and may use the square skin
+layout or the old 2:1 one. The NPC module uses these types for the **Flan Soldier**
+folder of its model picker.
+
+`FlansEquipment.acceptsAmmunition(weapon, ammunition)` tells whether a gun can be
+reloaded with a stack: ammunition the gun takes in its current fire mode that still
+holds rounds. It consumes nothing and is safe on either side; `loadMagazine` accepts
+exactly the stacks it approves. `FlansEquipment.isDeployable(weapon)` tells whether a
+gun is a deployable one, placed in the world rather than fired from the hand.
+
+## Ship classification (API 0.12, Forge 1.20.1 and NeoForge 1.21.1)
 
 `IDriveableType.isShip()` exposes the classification shared by the Ships creative
 tab and NPC model browser. It recognizes water-only hulls, legacy plane-based ships
@@ -8,13 +73,13 @@ with disabled pitch and roll controls, and definitions marked `EpicShip`. Amphib
 ground vehicles and seaplanes with flight controls remain in their usual groups.
 This read-only query is safe on either side and leaves `getDriveableKind()` unchanged.
 
-## Tracked driveables (API 0.11, Forge 1.20.1)
+## Tracked driveables (API 0.11, Forge 1.20.1 and NeoForge 1.21.1)
 
 `IDriveableType.isTracked()` tells whether a driveable runs on tracks and can
 turn on the spot, as a tank does. It is false for wheeled vehicles, planes and
 mechas. The NPC module uses it to pick how a vehicle NPC steers.
 
-## Mounts, aimed muzzles and models in motion (API 0.10, Forge 1.20.1)
+## Mounts, aimed muzzles and models in motion (API 0.10, Forge 1.20.1 and NeoForge 1.21.1)
 
 These additions let an entity that is not a Flan vehicle aim, fire from and be
 drawn as one in motion. The NPC module is their first consumer; none of them
@@ -66,7 +131,7 @@ set by the server and synchronised to clients, within which NPCs using the Flan
 distance settings are sent to clients. Addons use it as the upper limit of NPC
 combat ranges.
 
-## Damage stand-ins, reload cycles and holder animations (API 0.9, Forge 1.20.1)
+## Damage stand-ins, reload cycles and holder animations (API 0.9, Forge 1.20.1 and NeoForge 1.21.1)
 
 These additions let an entity that is not a Flan vehicle be damaged, reload and
 animate like one. The NPC module is their first consumer; none of them depends on
@@ -79,9 +144,11 @@ accordingly: against planes for a plane definition, against vehicles for any
 other driveable, and the base damage for an AA gun, as a placed AA gun takes.
 While `flansmodultimateModelArmour()` returns true (the default), kinetic rounds and shaped
 charges are also resolved against the driveable's core armour with the same
-penetration rules as a hit on the real hull. The stand-in has no part boxes, so
-the struck face is chosen from the round's direction relative to the entity's
-body yaw. Armour that stops a round deals no damage and ends its penetration.
+penetration rules as a hit on the real hull. A stand-in without part boxes is
+struck on the face chosen from the round's direction relative to the entity's
+body yaw; one that hands out an `IPartBody` (API 0.14, above) is struck on the
+part and face the round actually met. Armour that stops a round deals no damage
+and ends its penetration.
 Both methods are read wherever Flan resolves a hit: on the server thread, and on
 a client following a round, so they must answer on both sides.
 
@@ -114,7 +181,7 @@ All four act on the server thread and do nothing when the hand holds no Flan gun
 the shot animation while keeping its aim pose, which stays governed by
 `flansWeaponAnimations()`.
 
-## Living presentation and engine audio (API 0.8, Forge 1.20.1)
+## Living presentation and engine audio (API 0.8, Forge 1.20.1 and NeoForge 1.21.1)
 
 `ILivingVisualEffects` is an optional living-entity rendering policy. Implement
 `flansmodultimateHurtFlash()` and `flansmodultimateDeathRotation()` to control the
@@ -188,7 +255,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.6`. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.15`. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -215,6 +282,8 @@ complete vehicle preview, combine this with the entity dimensions and
 | `getType(String shortName)` | The definition with that short name, which is also the path of its item id, if any. |
 | `getTypes()` | Every definition that has an item, unmodifiable and in no particular order. |
 | `getContentPacks()` | The loaded content packs (`IContentPack`): packaged ones first, then the user's in alphabetical order. |
+| `getTeams()` | The teams (`ITeam`) the content packs define, unmodifiable, without the built-in spectators. |
+| `getTeam(String shortName)` | The team with that short name, if any. |
 
 An `IContentPack` gives the pack's name, the path it is loaded from (read it, never modify it) and whether it is official content from the official-packs companion mod.
 
@@ -226,6 +295,8 @@ An `IContentPack` gives the pack's name, the path it is loaded from (read it, ne
 | `IAAGunType` | AA guns | Nothing yet: use it to recognise AA guns. |
 | `IDriveableType` | Vehicles, planes, mechas | Kind (`DriveableKind`), resting height, core and overall bounds. |
 | `IMechaType` | Mechas | Declared width and height. |
+| `ITeam` | Teams | Colours, classes and issued armour. |
+| `IPlayerClass` | Player classes | Armour, starting items and skin. |
 
 `IDriveableType` measures in blocks, in the driveable's local frame before rotation, with the origin at the entity position and Y up. X is the lateral axis and Z the fore-aft one; which end of Z is the front differs between planes and other driveables, so use extents rather than signs.
 
@@ -306,7 +377,9 @@ remain in the NPC module because they are specific to Custom NPCs.
 ## Equipped-item actions and inspection (API 0.6, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansEquipment` inspects Flan item stacks through `EquippedWeaponProperties` and
-`EquippedArmorProperties`. Weapon inspection uses a detached preview, honors stack
+`EquippedArmorProperties`. API 0.15 adds `invisibility` to the
+armor properties: whether the armor hides its wearer's body while staying visible
+itself. Weapon inspection uses a detached preview, honors stack
 attachments, and prefers usable loaded ammunition over supplied preview ammunition.
 It reports native times in ticks, speed in blocks/tick (zero denotes hitscan),
 Flan spread units, pellet count and generic damage estimates. Actual impacts retain
@@ -328,7 +401,7 @@ sound. Firing honors muzzle-flash settings and suppressed/last-round/distant aud
 
 Living entities may implement `IEquipmentPolicy` to gate Flan armor effects,
 held-shield behavior, weapon poses and armor limb animation separately. All four
-policies default to enabled. API 0.9 on Forge 1.20.1 adds a fifth,
+policies default to enabled. API 0.9 adds a fifth,
 `flansGunShotAnimations()`, described above. Entities without the policy retain normal behavior.
 The client-only `FlansEquipmentRender.applyWeaponPose` lets a custom humanoid
 animation pipeline apply equipment poses after its own animation.

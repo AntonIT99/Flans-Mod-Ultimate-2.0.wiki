@@ -480,7 +480,7 @@ Inherits `InfoType`.
 | `JumpModifier` | float | `1.0` | Jump modifier. |
 | `KnockbackReduction` / `KnockbackModifier` | float | `0.2` | Knockback modifier/resistance value. |
 | `NightVision` | bool | `false` | Applies night vision behavior. |
-| `Invisible` / `Playermodel` | bool | `false` | Invisibility/player-model visibility behavior. |
+| `Invisible` / `Playermodel` | bool | `false` | Makes the wearer invisible while the piece is worn: the wearer's body is not drawn, and the armor itself stays visible. Players and mobs get the invisibility effect; NPCs of the NPC module are drawn without their skin. |
 | `NegateFallDamage` | bool | `false` | Prevents fall damage. |
 | `FireResistance` | bool | `false` | Prevents fire damage. |
 | `WaterBreathing` / `Submarine` | bool | `false` | Allows breathing underwater. |
@@ -1154,12 +1154,15 @@ Inherits `InfoType`. Loaded from `classes` for the Teams system.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `UnlockLevel` | int, at least `0` | `0` | Level required to select the class. |
+| `RequiredPrestigeLevel` | int, at least `0` | `0` | Prestige level required to select the class, on top of `UnlockLevel`. |
+| `ClassLimit` | int | `-1` | Most players of one team who may use the class at once. Negative means no limit. |
+| `ClassLimitPercent` / `ClassLimitPercentage` | float, up to `100` | `-1` | Largest share of a team that may use the class at once, rounded up to whole players. Negative means no limit. When `ClassLimit` is also set, the smaller of the two applies. |
 | `SkinOverride` | resource/string | `""` | Optional player skin override. |
 | `Hat` / `Helmet` | item short name | none | Starting head armour; the second alias wins when both are present. `none` clears the slot. |
 | `Chest` / `Top` | item short name | none | Starting chest armour. |
 | `Legs` / `Bottom` | item short name | none | Starting leg armour. |
 | `Shoes` / `Boots` | item short name | none | Starting foot armour. |
-| `AddItem` | `<item[+attachment...]> [amount] [damage]`, repeatable | none | Adds a starting item. Amount defaults to `1` and damage to `0`; gun attachments use `+shortName`. |
+| `AddItem` | `<item[+attachment...]> [amount] [damage] [Paintjob=id]`, repeatable | none | Adds a starting item. Amount defaults to `1` and damage to `0`; gun attachments use `+shortName`. For paintable items, append `Paintjob=id` after amount and damage to select a paintjob (`0` is the default; additional paintjobs are numbered from `1` in definition order). Missing, malformed, negative, or unknown IDs use the default paintjob; non-paintable items ignore this option. Example: `AddItem romanScutumImperial 1 0 Paintjob=2` gives the first blue imperial scutum. |
 
 The `SkinOverride` texture is read from the pack's `skins` folder and is only applied when
 its size matches a player skin layout, otherwise it is ignored with a warning in the log:
@@ -1183,6 +1186,10 @@ Inherits `InfoType`. Loaded from `teams`.
 | `TeamColour` | `int int int` | `255 255 255` | RGB team colour. |
 | `TextColour` | formatting colour name | `white` | Chat/display colour. Also accepts `orange`, light-colour legacy spellings, and `Grey` spellings. |
 | `AllowedForRoundsGenerator` | bool | `false` | Allows automatic round generation to choose the team. |
+| `HasVictorySound` | bool | `true` | Whether a round this team wins is announced with victory and defeat sounds. |
+| `VictorySound` | sound name | `victory` | Sound the team's members hear when it wins. Where no pack provides a sound of that name, clients play a vanilla fanfare instead. |
+| `DefeatSound` | sound name | `defeat` | Sound the team's members hear when it loses. Silent unless a pack provides it. |
+| `VictoryFlagTexture` | skin texture name | `""` | Texture from the pack's `skins` folder shown beside the round result and flown on the capture points the team holds. Without one the flag is plain, in the team colour. |
 | `Hat` / `Helmet`, `Chest` / `Top`, `Legs` / `Bottom`, `Shoes` / `Boots` | item short name | none | Team armour overrides; the second alias in each pair wins. |
 | `AddDefaultClass` / `AddClass` | class short name, repeatable | none | Adds selectable player classes. Default classes are ordered before added classes. |
 

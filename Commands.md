@@ -229,6 +229,9 @@ Running `/teams` or `/teams help` prints a short in-game command summary.
 | `/teams stats <player>` | Operator | Shows persistent stats for another online player. |
 | `/teams leaderboard` | Anyone | Shows up to ten persistent player records, ordered by total XP. |
 | `/teams loadouts` | Player | Opens the ranked loadout screen when a loadout pool is active. |
+| `/teams prestige` | Player | Trades a maxed rank (rank 30, or the highest rank of the active loadout pool) for a prestige level, up to five times. Rank and XP start over. |
+| `/teams deploy` | Player | Opens the deployment map during a Conquest or Assault round. Operators can edit its layout there. |
+| `/ranks <stats [player]\|leaderboard\|prestige>` | Player | The rank commands of the Labjac fork; the same as the `/teams` commands of those names. |
 
 ### Listing content and configuration
 
@@ -236,7 +239,7 @@ These commands do not require operator permission.
 
 | Command | Output |
 | --- | --- |
-| `/teams list gametypes` | Loaded game type IDs, names, and required team counts. |
+| `/teams list gametypes` | Loaded game type IDs, names, and how many teams and sides each takes. |
 | `/teams list teams` | Loaded team IDs and names. |
 | `/teams list classes` | Loaded class IDs, names, and required ranks. |
 | `/teams list maps` | Configured map IDs, names, and dimensions. |
@@ -278,9 +281,10 @@ All commands in this section require **Operator** permission.
 | `/teams armourDrops <true\|false>` | Controls whether Flan's armour drops when a player dies. `/teams armorDrops` is an alias. |
 | `/teams weaponDrops <on\|off\|smart>` | What a dying player drops of their weapons. `on` drops everything normally. `off` removes guns, planes, vehicles, AA guns and bullets from the drops. `smart` drops each gun type once, as a bundle that carries the dead player's matching ammunition; the other weapon items are removed. |
 | `/teams vehiclesBreakBlocks <true\|false>` | Controls whether driveables break blocks. |
+| `/teams alliedSpawns <true\|false>` | Controls whether allied teams of a round come back at each other's bases. Off by default; a team with no base of its own on the map shares those of its allies either way. |
 | `/teams <mgLife\|planeLife\|vehicleLife\|mechaLife\|aaLife> <seconds>` | How long an unused deployed gun, plane, vehicle, mecha or AA gun stays before despawning. `0` keeps it forever. |
 | `/teams useRotation <true\|false>` | `true` plays the configured rotation in order; `false` lets players vote for the next round. |
-| `/teams autobalance <true\|false>` | Turns automatic team balancing on or off for the current game type (TDM and CTF). |
+| `/teams autobalance <true\|false>` | Turns automatic team balancing on or off for the current game type (TDM and CTF). Balancing compares sides, so allied teams count together. |
 | `/teams setRound <index>` | Makes the round at the given index the next one played, whether the current round ends on its own, is skipped, or a vote would pick another. |
 | `/teams goToMap <index>` | Starts the round at the given index straight away. |
 | `/teams ping` | Lists every player's ping and the average. |
@@ -293,10 +297,23 @@ All commands in this section require **Operator** permission.
 | `/teams xp <player> <amount>` | Grants a positive amount of teams XP to one online player. |
 | `/teams resetrank <player>` | Resets one online player's ranked progress. |
 | `/teams giverewardbox <player> <box>` | Grants a loaded reward box to one online player. |
+| `/teams setRank <rank> [player]` | Puts a player (yourself by default) at the start of a rank. `/teams admin setrank` is the same. |
+| `/teams addMap <id> <name>` | Creates a map in the current dimension, as `/teams admin map add`. |
+| `/teams addMapWithBounds <from> <to> <id> <name>` | Creates a map with a playing area between two block positions. Players of a round who stay outside it for 20 seconds are killed. |
+| `/teams removeMap <id>` | Removes a map and its rounds. |
+| `/teams renameMap <id> <name>` | Changes a map's display name. `/teams setMapName` is an alias. |
+| `/teams setMapImage <id> <image>` | Sets the deployment map background to `textures/gui/deploy/<image>.png`; `none` clears it. Names may only contain letters, digits, `_` and `-`. |
+| `/teams addRound <map> <gametype> <side> [vs <side>]... <minutes> <score>` | Adds a round, as `/teams admin round add`. `addToRotation`, `addMapToRotation` and `addRotation` are aliases. |
+| `/teams removeRound <index>` | Removes a round. `removeFromRotation`, `removeMapFromRotation` and `removeRotation` are aliases. |
+| `/teams listRotation` | Lists the configured rounds, as `/teams list rounds`. |
+| `/teams pacifism <true\|false>` | While on, nobody can fire a gun or vehicle weapon or throw a grenade, and driveables stand still. |
+| `/teams movieProp <true\|false>` | While on, every driveable runs at full throttle on its own and needs no fuel, for filming. |
+| `/teams seaLevel <y\|default>` | Overrides the sea level that depth charges measure their depth from; `default` restores each dimension's own. A bullet's `DepthChargeSeaLevel` still wins. |
+| `/teams shake <strength>` | Shakes your own screen like an explosion of that strength, to try out `powerShake` values. |
 
-`getOpKit` is player-only. It gives one operator stick and 16 each of flagpoles,
-player spawners, item spawners, and vehicle spawners; overflow is dropped at the
-player's position.
+`getOpKit` is player-only. It gives one operator stick, 16 each of flagpoles,
+player spawners, item spawners, and vehicle spawners, and five capture points; overflow
+is dropped at the player's position.
 
 The individual rules are the same ones the `arena` and `survival` presets set all at
 once; each command changes one of them and keeps the others. They are saved with the
@@ -372,7 +389,7 @@ The greeting appears as the header of the ranked loadout screen.
 | --- | --- |
 | `/teams admin map add <id> <name>` | Creates a map in the command source's current dimension. `id` is one word; `name` may contain spaces. |
 | `/teams admin map remove <id>` | Removes a configured map. |
-| `/teams admin round add <map> <gametype> <teams> <minutes> <score>` | Adds a round. `teams` is a comma-separated list of team IDs with no spaces. `minutes` is `1..1440`; `score` is a positive integer. |
+| `/teams admin round add <map> <gametype> <side> [vs <side>]... <minutes> <score>` | Adds a round. Each `side` is one team ID, or several allied ones joined by `+` with no spaces; up to four sides are separated by the word `vs`. One quoted comma-separated list such as `"red,blue"` is also accepted in place of the sides. How many teams and sides a game type takes is shown by `/teams list gametypes`. `minutes` is `1..1440`; `score` is a positive integer. |
 | `/teams admin round remove <index>` | Removes the round at the given zero-based index. Use `/teams list rounds` to find indices. |
 | `/teams admin setvariable <name> <value>` | Sets a supported variable on the current game type. Both arguments are single words. `scorelimit` works with every game type and changes the score limit of the round being played. |
 
@@ -380,7 +397,8 @@ Examples:
 
 ```text
 /teams admin map add desert_arena Desert Arena
-/teams admin round add desert_arena TDM red,blue 15 50
+/teams admin round add desert_arena TDM red vs blue 15 50
+/teams admin round add desert_arena con us+uk vs germany+italy 20 300
 /teams admin start 0
 /teams admin setvariable friendlyFire false
 ```
@@ -416,7 +434,8 @@ player spawns into a round:
   fill the gaps the class does not cover.
 - Every `AddItem` entry is given, with the requested amount and damage value. Guns are
   built with the attachments written after `+` in the entry and are loaded with their
-  default ammunition.
+  default ammunition. Paintable items also receive the optional `Paintjob=id` selected
+  after amount and damage, for example `AddItem romanScutumImperial 1 0 Paintjob=2`.
 - Items that do not fit are dropped at the player's position.
 - The class is recorded on the player, so a class with a `SkinOverride` is drawn on
   that skin for every client that has player class skin overrides enabled.
@@ -1086,7 +1105,7 @@ rotated boxes and collision-mesh editing are not supported.
 Positions and dimensions are **model pixels**, exactly as in `SetupPart`, including
 plane-facing conversion. Positions are the box corner, not its centre. Dimensions
 must be positive and at most 1024 pixels; coordinates and accumulated nudges must
-stay within ±1024 pixels. Added HP must be positive and at most 1,000,000.
+stay within ï¿½1024 pixels. Added HP must be positive and at most 1,000,000.
 
 Edits affect **every instance of the selected type**, including existing and newly
 spawned driveables. The server controls edits and synchronizes the geometry to

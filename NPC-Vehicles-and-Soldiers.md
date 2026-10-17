@@ -12,7 +12,7 @@ the previous editor page in the same way as the standard tabs. The standard
 tabs, Delete and Close remain available. If the tab labels fill the top row,
 the new tab appears on a separate row above it.
 
-On Forge 1.20.1, the tab opens on an overview that lists its pages under four
+The tab opens on an overview that lists its pages under four
 headings:
 
 **Combat**
@@ -22,7 +22,7 @@ headings:
 - **Firing**: projectiles, grenades, native throwables, secondary bank, barrels, reload cycle and muzzles
 - **Aiming**: target leading, target motion tracking, gravity compensation, firing only when aligned and eye height
 - **Turret**: traverse and elevation, the hull turning to aim, passenger guns and the turret lock
-- **Protection**: model damage profile and armour, Flan damage types, invulnerability, knockback and minimum hits
+- **Protection**: model damage profile and armour, Flan damage types, invulnerability, part hitboxes and part health with the **Edit part hitboxes** page, knockback and minimum hits
 
 **Movement & senses**
 
@@ -49,8 +49,8 @@ headings:
 Hover a page for what it holds. A page that holds more than fits shows named
 tabs below its title, and the title is the path to the page, for example
 `Combat > Model stats > Model properties`.
-See [Vehicle simulation](#vehicle-simulation-forge-1201) and
-[Movement and senses](#movement-and-senses-forge-1201) for the simulation pages.
+See [Vehicle simulation](#vehicle-simulation-forge-1201-and-neoforge-1211) and
+[Movement and senses](#movement-and-senses-forge-1201-and-neoforge-1211) for the simulation pages.
 
 Use **Back** to return to the containing interface. All presentation controls
 remain inside the Wolff's Mod tab.
@@ -79,6 +79,12 @@ with hit strength, damage tags, toughness and enchantments. Flan bullet defense
 is resolved separately by the native shootable damage path. Defined fire, water
 and fall protections also show read-only values in Stats.
 
+Flan armor defined with `Invisible true` hides the NPC's body
+while **Use equipped armor** is on: the skin and Custom NPCs body parts are not
+drawn, and the armor and held items stay visible. This is visual only; other
+mobs and NPCs detect the NPC as before. The model picker's class preview shows
+the same when the class or team armor is invisible.
+
 The primary weapon slot supplies the attack. Melee weapons use all three item
 attribute operations against vanilla combat bases, their attack speed and reach
 modifiers, enchantment damage/knockback/fire aspect, post-hit hooks and durability.
@@ -103,14 +109,14 @@ crossbows retain charged ammunition, arrow/firework velocity, piercing, multisho
 eggs, ender pearls, splash/lingering potions and held Flan grenades launch their
 native entities and consume the held item. Riptide tridents are not thrown.
 
-On Forge 1.20.1, **Dual wield** (default Yes) also fires a second Flan gun held in
+**Dual wield** (default Yes) also fires a second Flan gun held in
 the off hand. It keeps its own cadence, spin-up and reload, reloads from the
 Projectile slot, and starts half a beat behind the main hand so two guns
 alternate. The handling rules are those of players: a two-handed gun does not
 fire while the other hand is full. With No, the off hand is only used for
 shields. Throwable Flan weapons and non-Flan items fire from the main hand only.
 
-On Forge 1.20.1, held Flan guns also play their own model animations, each with
+Held Flan guns also play their own model animations, each with
 its own switch under **Animations**, all default Yes:
 
 - **Gun shot animation**: slide or pump, hammer, casing and muzzle flash model on each shot.
@@ -155,18 +161,18 @@ inheritance. A normal NPC model has no inherited properties.
 | AA TargetRange | Stats > Aggro range and Ranged properties > Range |
 | Selected weapon bank's damage, spread and velocity | Projectile properties > Strength/Speed; Ranged properties > Accuracy |
 | Selected bank's ShootDelay/RoundsPerMin, with mounted-gun timing resolution | Ranged properties > Minimum delay, Maximum delay and Burst delay |
-| Reload cycle (Forge 1.20.1, Flan ammunition): reload time and magazine | Ranged properties > Minimum and Maximum delay show the reload time, Burst count the triggers per magazine |
+| Reload cycle (Flan ammunition): reload time and magazine | Ranged properties > Minimum and Maximum delay show the reload time, Burst count the triggers per magazine |
 | Native Flan attack trigger | Ranged properties > Burst count and Shot count are one; Flan supplies the actual barrels and pellets |
 | Ordinary item projectile pellet count | Ranged properties > Shot count, when the selected bank has one common value |
 | Driveable WorksUnderWater | Stats > Can drown, inverted |
 | Driveable FallDamageFactor; mecha TakeFallDamage/FallDamageMultiplier | Stats > No fall damage |
 | Mecha MoveSpeed or resolved real maximum speed | AI > Movement > Walking speed, with a unit-speed engine and no addons |
 | Mecha Reach | Melee properties > Range |
-| Driveable IdleSound | Advanced > Sounds > Idle (mechas; vehicle/plane audio uses Sounds > Vehicle engine on Forge 1.20.1) |
-| Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Vehicle engine on Forge 1.20.1) |
+| Driveable IdleSound | Advanced > Sounds > Idle (mechas; vehicle/plane audio uses Sounds > Vehicle engine) |
+| Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Vehicle engine) |
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
 
-On Forge 1.20.1, the main Stats menu keeps its standard labels without an added
+The main Stats menu keeps its standard labels without an added
 read-only notice banner. Inherited values and their source tooltips remain visible.
 
 Mapped controls display the converted type values in grey, read-only form. Hover
@@ -175,8 +181,7 @@ them for the controlling option. Distinct native mount values are shown with
 attachments and firing stance modify the shot, rather than a prediction of damage
 to a particular target. Empty sounds and missing velocity declarations keep NPC
 fallbacks available. **Flan weapon stats** and **Flan firing sounds** still gate
-their corresponding inherited fields. On Forge 1.20.1, **Model idle and step sounds**
-separately gates idle/step inheritance; NeoForge 1.21.1 retains the combined switch.
+their corresponding inherited fields. **Model idle and step sounds** separately gates idle/step inheritance.
 
 Values are converted to Custom NPCs units and limits: accuracy is derived from
 spread, projectile speed is ten times blocks/tick, and walking speed is twenty
@@ -184,12 +189,12 @@ times blocks/tick. Integer values are rounded up, except NeoForge 1.21.1 melee
 range, which rounds to the nearest whole block. Health respects the live maximum
 health attribute's bound (normally 1024 HP). The native firing loop carries
 fractional intervals between shots but can fire at most once per game tick.
-On NeoForge 1.21.1, magazine capacity and reload time do not become burst
-settings. On Forge 1.20.1 they do while **Reload cycle** is enabled; see
-[Reload cycle](#reload-cycle-forge-1201). Ammunition remains a reusable template
+Magazine capacity and reload time become burst settings while **Reload cycle** is
+enabled; see
+[Reload cycle](#reload-cycle-forge-1201-and-neoforge-1211). Ammunition remains a reusable template
 either way: the projectile slot is never consumed.
 
-### Inherit, keep or import each property (Forge 1.20.1)
+### Inherit, keep or import each property (Forge 1.20.1 and NeoForge 1.21.1)
 
 **Wolff's Mod > Model stats > Model properties** lists every value the selected
 model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). Each
@@ -223,7 +228,45 @@ keeps its own. Properties the model does not offer show `-` and cannot be change
 Imports are carried out by the server when you leave the tab, so a button shows
 **Queued** until then. Modes are saved with the NPC, clones and presets.
 
-### Import equipment statistics (Forge 1.20.1)
+### Ammunition use and weapon switching (Forge 1.20.1 and NeoForge 1.21.1)
+
+By default an NPC's ammunition is infinite: an equipped Flan gun reloads from a
+copy of the item in the **Projectile** slot, which is never used up.
+
+**Wolff's Mod > Equipment > Use up ammunition** (default No) makes equipped Flan
+guns reload from the real items instead:
+
+- A reload takes one magazine from the Projectile slot for each empty magazine
+  slot of the gun.
+- When the Projectile slot is empty, or holds something the gun does not take,
+  the next ammunition the gun takes is moved there from the NPC's inventory
+  slots, the nine slots Custom NPCs lists as its drops. Whatever the slot held
+  moves to the inventory slot the ammunition came from.
+- A gun in the off hand reloads from the same supply.
+- An NPC with nothing left to reload with does not play a reload.
+
+Ammunition that is used up is gone: it is not restored when the NPC respawns, and
+it is no longer dropped. The setting applies to guns the NPC holds, with **Use
+equipped weapons** on. Model weapons of vehicle NPCs and ammunition fired
+directly from the Projectile slot stay infinite.
+
+While **Use up ammunition** is on, the page also shows **When out of
+ammunition**, which decides what happens once the main-hand gun has no
+ammunition left in the Projectile and inventory slots:
+
+| Value | Behaviour |
+| --- | --- |
+| Guns and melee (default) | Take the first gun in the inventory that is still loaded or that the NPC has ammunition for; deployable guns are skipped. Once no gun is usable, take a melee weapon. |
+| Melee only | Take a melee weapon. |
+| None | Keep the empty gun. |
+
+The melee weapon taken is the inventory item with the highest melee damage; an
+item that hits no harder than an empty hand does not count. The gun put away
+takes the inventory slot of the weapon taken. Only the main hand switches: an
+off-hand gun that runs dry stays where it is. The NPC does not switch back by
+itself when ammunition is added later.
+
+### Import equipment statistics (Forge 1.20.1 and NeoForge 1.21.1)
 
 **Wolff's Mod > Equipment > Equipment import** copies what the NPC's equipment
 does into the Custom NPCs statistics once. These are the values Custom NPCs uses
@@ -254,7 +297,7 @@ armor resistance controls when equipped-armor authority is disabled. Plane fligh
 not translate directly to a living NPC's walking speed. Inheritance does not turn
 the NPC into a live driveable or add its fuel, inventory or animation. On Forge
 1.20.1 the model's hull armour and damage profile do protect the NPC; see
-[Protection](#protection-forge-1201).
+[Protection](#protection-forge-1201-and-neoforge-1211).
 
 ## Flan ranged attacks (Forge 1.20.1 and NeoForge 1.21.1)
 
@@ -276,12 +319,11 @@ When model-property inheritance does not replace a field, **Stats > Ranged
 properties** controls range, delay, burst count, burst spacing and shot count.
 Editable shot count repeats the weapon's shot at each selected
 muzzle, including its configured pellets. Ammunition is a reusable template;
-this integration does not consume the projectile slot. On NeoForge 1.21.1 it does
-not simulate magazine reloads either.
+this integration does not consume the projectile slot.
 Mixed ammunition belts advance their round selection as the NPC fires; the
 transient sequence restarts when the NPC is loaded.
 
-### Reload cycle (Forge 1.20.1)
+### Reload cycle (Forge 1.20.1 and NeoForge 1.21.1)
 
 With **Reload cycle** (default Yes), a model weapon firing Flan ammunition keeps
 the rhythm of the placed AA gun or vehicle: it fires its magazine one trigger at a
@@ -302,11 +344,11 @@ mounted gun's own reload sound or the bank's. A main gun also plays
 `ShootReloadSound` at `VehicleGunReloadTick` before it is ready again. Both follow
 **Flan reload sounds**. Losing the target does not cut a reload short. The standard
 editor shows the reload time as the delay and the magazine as the burst count.
-With No, the weapon fires continuously at its firing interval, as on NeoForge 1.21.1.
+With No, the weapon fires continuously at its firing interval.
 
 Without a Flan model, Custom NPCs' own burst and delay settings apply as before.
 
-### Native throwables (Forge 1.20.1)
+### Native throwables (Forge 1.20.1 and NeoForge 1.21.1)
 
 With **Native throwables** (default Yes), these items in the Projectile slot fly
 as the real thing instead of as a Custom NPCs projectile showing their picture:
@@ -341,26 +383,33 @@ The `Wolff's Mod` tab provides these options:
 | Alternate barrels | Yes | Honor alternating banks and AA guns; cycle the barrels of twin/quad mounts. No fires all barrels together. |
 | Flan weapon stats | Yes | Use the held or mounted weapon's damage, spread, velocity and pellet count. No uses NPC damage, accuracy and speed as weapon defaults. |
 | Flan firing sounds | Yes | Use content shooting audio. No mutes equipped Flan gunfire; model/template shots use the configured NPC firing sound. |
-| Flan reload sounds (Forge 1.20.1) | Yes | Play equipped Flan gun reload audio independently of firing sounds. |
-| Flan throw sounds (Forge 1.20.1) | Yes | Play Flan grenade and throwable-gun launch audio. No mutes equipped Flan throws; template grenades use the configured NPC firing sound. |
-| Model idle and step sounds (Forge 1.20.1) | Yes | Inherit model idle/footstep sounds independently of weapon audio. Requires Use model properties; vehicle/plane engines use Sounds > Vehicle engine. |
-| Flan melee sounds (Forge 1.20.1) | Yes | Play a held Flan gun's melee sound when the NPC strikes with it. |
-| Dual wield (Forge 1.20.1) | Yes | Fire a second Flan gun held in the off hand, with its own cadence and reloads. |
-| Native throwables (Forge 1.20.1) | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges from the Projectile slot as their vanilla entities. |
-| Reload cycle (Forge 1.20.1) | Yes | Model weapons fire their magazine, then reload for the model's reload time. No fires continuously. |
-| Gun shot animation (Forge 1.20.1) | Yes | Play a held Flan gun's shot animation and muzzle flash model. |
-| Gun reload animation (Forge 1.20.1) | Yes | Play a held Flan gun's reload animation while it reloads. |
-| Gun melee animation (Forge 1.20.1) | Yes | Play a held Flan gun's melee animation when the NPC strikes with it. |
-| Model damage profile (Forge 1.20.1) | Yes | Take Flan damage as the selected model would. See Protection. |
-| Model armour (Forge 1.20.1) | Yes | Resolve kinetic rounds and shaped charges against the model's hull armour. |
-| Recognize Flan damage types (Forge 1.20.1) | Yes | Apply NPC resistances to Flan melee and to damage tagged as projectile or explosion. |
-| Invulnerable (Forge 1.20.1) | No | Ignore all damage except `/kill` and the void. |
+| Flan reload sounds | Yes | Play equipped Flan gun reload audio independently of firing sounds. |
+| Flan throw sounds | Yes | Play Flan grenade and throwable-gun launch audio. No mutes equipped Flan throws; template grenades use the configured NPC firing sound. |
+| Model idle and step sounds | Yes | Inherit model idle/footstep sounds independently of weapon audio. Requires Use model properties; vehicle/plane engines use Sounds > Vehicle engine. |
+| Flan melee sounds | Yes | Play a held Flan gun's melee sound when the NPC strikes with it. |
+| Dual wield | Yes | Fire a second Flan gun held in the off hand, with its own cadence and reloads. |
+| Native throwables | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges from the Projectile slot as their vanilla entities. |
+| Reload cycle | Yes | Model weapons fire their magazine, then reload for the model's reload time. No fires continuously. |
+| Gun shot animation | Yes | Play a held Flan gun's shot animation and muzzle flash model. |
+| Gun reload animation | Yes | Play a held Flan gun's reload animation while it reloads. |
+| Gun melee animation | Yes | Play a held Flan gun's melee animation when the NPC strikes with it. |
+| Model damage profile | Yes | Take Flan damage as the selected model would. See Protection. |
+| Model armour | Yes | Resolve kinetic rounds and shaped charges against the model's armour. |
+| Part hitboxes | Yes | Flan rounds and explosions hit the model's part boxes, as on the real driveable. See Protection. |
+| Part health | Yes | Each part holds its share of the NPC's health; the NPC dies with its core. |
+| Broken parts take effect | Yes | Broken turrets, tracks, wheels, engines and wings cost the NPC what they cost a driveable. |
+| Broken parts let rounds through | Yes | A broken part no longer stops rounds and blasts. |
+| Healing rebuilds parts | Yes | Regained health is shared out among damaged and broken parts. |
+| Solid hitboxes | No | Players and other entities collide with the part boxes and can stand on them. |
+| Outline hitboxes | No | Draw the NPC's part boxes. |
+| Recognize Flan damage types | Yes | Apply NPC resistances to Flan melee and to damage tagged as projectile or explosion. |
+| Invulnerable | No | Ignore all damage except `/kill` and the void. |
 | Shooting particles | Yes | Emit the selected bank's authored particles at the fired muzzles, or a small muzzle flame when none are defined. |
 | Lead moving targets | Yes | Aim ahead using current target velocity and projectile flight time. |
 | Gravity compensation | Yes | Account for Flan gravity, air drag and dimension physics. Indirect attacks prefer a higher arc. |
 | Secondary weapon | No | Select the secondary bank instead of the primary bank. Only the selected bank fires. |
 
-On Forge 1.20.1, **Sounds > Weapon** contains the independent
+**Sounds > Weapon** contains the independent
 **Flan firing sounds**, **Flan reload sounds**, **Flan throw sounds** and
 **Flan melee sounds** toggles.
 All default to Yes for new NPCs. Older saved **Flan firing sounds** preferences
@@ -409,7 +458,7 @@ The Custom NPCs `rangedLaunched` event is still emitted once per attack. Its
 `projectiles` list is empty for native Flan entities, which do not implement
 Custom NPCs' item-projectile wrapper. Flan handles their impacts and explosions.
 
-## Protection (Forge 1.20.1)
+## Protection (Forge 1.20.1 and NeoForge 1.21.1)
 
 **Wolff's Mod > Protection** decides how the NPC takes damage. The settings are
 saved with the NPC, clones and presets, and NPCs saved before them keep the
@@ -418,11 +467,22 @@ defaults below.
 | Control | Default | Behavior |
 | --- | --- | --- |
 | Model damage profile | Yes | Flan bullets, grenades and explosions damage the NPC as they would its model. |
-| Model armour | Yes | Kinetic rounds and shaped charges meet the model's hull armour. Needs Model damage profile. |
+| Model armour | Yes | Kinetic rounds and shaped charges meet the model's armour. Needs Model damage profile. |
 | Recognize Flan damage types | Yes | NPC resistances apply to Flan melee and to tagged projectile and explosion damage. |
 | Invulnerable | No | Ignore all damage. `/kill` and the void still apply. |
+| Part hitboxes | Yes | Flan rounds and explosions hit the part boxes of the selected vehicle, plane or mecha. |
+| Part health | Yes | Each part holds its share of the NPC's health; the NPC dies with its core. Needs Part hitboxes. |
+| Broken parts take effect | Yes | Broken parts cost the NPC its gun, its speed or its flight. Needs Part health. |
+| Broken parts let rounds through | Yes | A broken part no longer stops rounds and blasts. |
+| Healing rebuilds parts | Yes | Health the NPC regains is shared out among its damaged and broken parts. |
+| Solid hitboxes | No | Players and other entities collide with the part boxes and can stand on them. Needs Part hitboxes. |
+| Outline hitboxes | No | Draw the part boxes around the NPC. |
 | Knockback | By model | **By model** makes AA gun, mecha, plane and vehicle NPCs immune to knockback; **Immune** and **Normal** apply to any model. |
 | Minimum projectile, melee and explosion hit | 0 | Ignore weaker hits of that kind. 0 accepts every hit. |
+
+The page has three tabs: **Damage** for the first four switches, **Part
+hitboxes** for the next seven, with the **Edit part hitboxes** button beside
+**Back**, and **Knockback & minimum hits**.
 
 **Model damage profile.** Ammunition can declare different damage against living
 entities, vehicles and planes. An NPC that looks like a plane takes the damage
@@ -432,14 +492,110 @@ and Flan explosions. NPCs without a Flan model always take damage against living
 entities.
 
 **Model armour.** Rounds with a projectile mass, and HEAT rounds, are resolved
-against the selected vehicle's core armour with the same penetration rules as a
-real vehicle hit: armour that stops the round leaves the NPC unhurt, and a
-penetrating round deals the damage the real hull would take. The NPC has one
-hitbox rather than part boxes, so the side struck (front, rear, left, right, top
-or bottom) is taken from the round's direction relative to the way the NPC's body
-faces, and the impact angle counts. Turrets, tracks and other parts are not
-modelled; every hit meets the hull. Models without authored armour let rounds
-through. With No, kinetic rounds deal their full damage whatever the armour.
+against the selected vehicle's armour with the same penetration rules as a real
+vehicle hit: armour that stops the round leaves the NPC unhurt, and a
+penetrating round deals the damage the real part would take. With **Part
+hitboxes**, the round meets the armour of the part and face it actually struck,
+turret and skirts included, and blasts are weighed against the plate of each
+part they reach. Without them the NPC is one hitbox: every hit meets the core
+armour, and the side struck (front, rear, left, right, top or bottom) is taken
+from the round's direction relative to the way the NPC's body faces. The impact
+angle counts either way. Models without authored armour let rounds through. With
+No, kinetic rounds deal their full damage whatever the armour.
+
+### Part hitboxes and part health (Forge 1.20.1 and NeoForge 1.21.1)
+
+An NPC drawn as a vehicle, plane or mecha carries the part hitboxes of that
+model, as the real driveable does: the hull, the turret, each track, wheel, wing
+and armour plate the content pack defines. The boxes turn with the hull and with
+the turret, scale with the NPC's size, and may reach far past the NPC's own
+hitbox, as a ship's do.
+
+**Part hitboxes.** Flan bullets, shells, missiles and explosions are traced
+against these boxes instead of the NPC's hitbox. A round strikes the part its
+path crosses first, loses that part's penetration resistance, and carries on
+into the parts behind it while it has penetrating power left. An explosion
+damages every part it reaches, each by its own distance and cover. Melee,
+vanilla arrows, fire, falls and player clicks still use the NPC's own hitbox,
+and Custom NPCs still paths with it. AA guns and models without part boxes keep
+the single hitbox. With No, everything hits the NPC's hitbox, as before.
+
+**Part health.** The NPC keeps one pool of health, as any Custom NPC does, and
+its parts share it out: each part holds the share of the NPC's maximum health
+that its hit points are of all parts' hit points together. With the health
+inherited from the model, every part therefore holds exactly the hit points the
+content pack gives it. A hit takes the damage the NPC would have taken from the
+part it struck, after its resistances and minimum hits, and never more than that
+part has left: shooting off a track does not kill the tank. Breaking a part
+breaks the parts that hang on it, as a wing takes its wheel along. The NPC dies
+when its core breaks. Damage that names no part, such as melee, vanilla
+projectiles and fire, goes to the core, as on a driveable, and fire keeps
+burning the part for a second. The hit points of the parts are saved with the
+NPC. With No, the parts are only hitboxes: any part hit takes the NPC's health
+directly.
+
+**Broken parts take effect.** A broken turret or barrel silences the gun and
+stops the turret turning. One broken track halves a vehicle's speed and both
+stop it; each broken wheel takes its share of the speed; broken engine rooms,
+boilers, bow and stern slow it by what they cost a driveable's throttle. A mecha
+without hips stands still, and without either arm cannot fire. An aircraft that
+loses a wing, its tail, its rotor blades or its airframe is shot down.
+
+**Broken parts let rounds through.** A broken part has been shot off: rounds and
+blasts pass where it was until it is rebuilt. With No, broken parts stay in the
+way and soak up further hits without losing anything.
+
+**Healing rebuilds parts.** Health the NPC regains, through Custom NPCs health or
+combat regeneration, a script or a respawn, is shared out among its parts in
+proportion to what each is missing, and broken parts come back. With No, broken
+parts stay off until the NPC respawns, and the health they held cannot be
+regained.
+
+**Solid hitboxes.** With Yes, the part boxes are solid to players and other
+entities, with the collision a real driveable's hull has: they walk into the
+boxes, stand on them, and are carried along as the NPC moves and turns, so the
+deck of an NPC ship can be walked on. The NPC itself, its riders and its mount
+pass through; it still moves and finds its way by its own hitbox, so its boxes
+may pass through terrain its hitbox clears. Broken parts are solid only while
+they still stop rounds, and a killed NPC is not solid. The boxes that are solid
+are the part boxes as edited below, not the collision meshes some content packs
+give the real driveable. It is off by default: NPCs placed inside the model, such
+as a crew, would be pushed out of it.
+
+**Outline hitboxes** draws the boxes for this NPC: yellow while a part can be
+hit, red once it is broken. What is drawn is what rounds hit. Flan's
+[debug rendering](Debug-Rendering#hitboxes) shows them for every such NPC.
+
+#### Edit part hitboxes
+
+**Protection > Part hitboxes > Edit part hitboxes** changes the parts of this
+NPC without touching the content pack. It shows one part at a time; **<** and
+**>** step through the parts of the selected model.
+
+| Control | Behavior |
+| --- | --- |
+| Part in use | No takes the part out of this NPC: it is not hit, holds no health and cannot be broken. |
+| Box | **Model** uses the part as the model defines it. **Custom** gives the NPC its own values, starting from the model's. |
+| Hit points | Hit points of the part in the model's units. 0 makes a part that stops rounds but cannot be broken. |
+| Resistance | Penetrating power a round loses passing through the part. |
+| Corner X / Y / Z | The corner of the box with the smallest coordinates. |
+| Size X / Y / Z | Size of the box along the same axes. |
+| Reset part, Reset all | Return one part, or every part, to the model's. |
+
+Coordinates are in model pixels of a sixteenth of a block, from the model
+origin: X to the right, Y up, Z to the rear. A part on the turret is given with
+the turret at rest and turns with it. The page shows the model's own values for
+comparison, and how much of the NPC's health the part holds.
+
+Hit points decide how the NPC's health is *shared out*; the NPC's own health
+decides how much there is. To make the whole NPC tougher, raise its health (keep
+your own value for **Health** on the Model properties page). To make one part
+tougher than the rest, raise that part's hit points. Taking the core out leaves
+an NPC that only dies once all its health is gone.
+
+The changes are saved with the NPC, clones and presets, and apply when the tab
+is left. Changes to parts of another model are kept while that model is not
+selected.
 
 **Minimum hits** drop a hit entirely when it is weaker than the value: no damage,
 no knockback, no retaliation. A hit of exactly the value counts. They are compared
@@ -456,7 +612,7 @@ any damage type carrying the vanilla projectile or explosion tag.
 **Knockback** immunity uses the vanilla knockback-resistance attribute, as heavy
 vanilla mobs do. Hits no longer shove the NPC; explosions still push it.
 
-## Hurt effects and vehicle audio (Forge 1.20.1)
+## Hurt effects and vehicle audio (Forge 1.20.1 and NeoForge 1.21.1)
 
 All new controls are inside **Wolff's Mod**, saved with NPCs, clones and presets
 through the existing permission-checked stats menu and synced with spawn/update
@@ -527,7 +683,7 @@ tick do not trigger movement audio. Listeners outside tracking hear positional
 clips at normal pitch. Entering the radius mid-clip waits for the next start.
 Tracking and simulation distances remain unchanged.
 
-## Vehicle simulation (Forge 1.20.1)
+## Vehicle simulation (Forge 1.20.1 and NeoForge 1.21.1)
 
 An NPC drawn as a Flan AA gun, mecha, plane or vehicle behaves like the machine
 it looks like. Every control is in the **Wolff's Mod** tab, is saved with the
@@ -596,8 +752,8 @@ plain hull steering of the Steering tab remains.
 | --- | --- | --- |
 | Preset | Custom | Car, Truck, Bus, Light tank, Heavy tank or APC fill in type, acceleration, braking, coasting, turn radius, lookahead, corner speed and hull turn rate. The values stay editable; editing one switches back to Custom. |
 | Vehicle type | Automatic | **Wheeled** has to roll to turn, on its turn radius. **Tracked** turns on the spot. **Heavy tracked** stops to turn sharply and turns more slowly. **Automatic** is Tracked for a tank model and Wheeled otherwise. |
-| Acceleration, Braking, Coasting (%/s) | 100, 250, 60 | Share of full throttle gained, shed while braking, and shed with nowhere to go, per second. |
-| Turn radius (0.1 blocks) | 0 | Tightest turning circle of a wheeled vehicle; it widens with speed. 0 uses 3 blocks. |
+| Acceleration, Braking, Coasting (%/s) | 100, 250, 60 | Share of full throttle gained, shed while braking, and shed with nowhere to go, per second. A vehicle brakes ahead of the end of its path, early enough to halt there; one whose path is taken away at speed, such as by coming into range of its target, rolls out at the coasting rate. |
+| Turn radius (0.1 blocks) | 0 | Tightest turning circle of a wheeled vehicle; it widens with speed, to twice the radius at full throttle. 0 uses 3 blocks. |
 | Path lookahead (blocks) | 4 | How far ahead on its path the vehicle steers and looks for corners. It steers past nodes only while the path runs straight and level. |
 | Corner speed (%) | 45 | Share of its speed kept through a right-angle corner; gentler corners slow it less. |
 | Allow reversing | Yes | A nearby goal behind the vehicle is reached in reverse instead of by turning round. |
@@ -634,13 +790,17 @@ driveables. A distant impostor shows the model at rest, as it does for a real
 vehicle. Mecha tools and the missiles loaded on a model are not shown, because
 an NPC has no driveable inventory.
 
+An NPC without a content-pack model whose hitbox is switched off, which Custom
+NPCs makes a hair wide, is culled by the width its hitbox would have. A large
+one no longer vanishes when its middle leaves the view.
+
 ### Summoning
 
 Every model is a summonable entity: `/summon wolffsmodnpcs:model/<short name>`,
 or a spawner set to it, places a Custom NPC wearing the model with its default
 skin. The NPC can then be edited like any other.
 
-## Movement and senses (Forge 1.20.1)
+## Movement and senses (Forge 1.20.1 and NeoForge 1.21.1)
 
 ### Movement
 
@@ -652,11 +812,11 @@ margin, pursuit interval) and **Performance & debug** (movement debug).
 | Control | Default | Behavior |
 | --- | --- | --- |
 | Terrain profile | Default | **Ground** avoids water deeper than the wade depth. **Watercraft** paths only through water at least the minimum depth, and floats. **Amphibious** treats land and water alike, and floats. |
-| Wade depth, Minimum water depth (blocks) | 1 | Limits of the Ground and Watercraft profiles. |
-| Running depth (blocks) | 0 | A Watercraft with a running depth is a submarine: it runs that far below the surface, higher over shallows, and never runs out of air. 0 floats. |
+| Wade depth, Minimum water depth (blocks) | 1 | Limits of the Ground and Watercraft profiles, measured under the whole width of the NPC: a Ground NPC keeps every part of itself out of deeper water, and a Watercraft needs the minimum depth under all of its hull. |
+| Running depth (blocks) | 0 | A Watercraft with a running depth is a submarine: it runs that far below the surface, higher over shallows, and never runs out of air. Its paths are laid along the surface and it follows them from below. 0 floats. |
 | Land speed, Water speed (0.1 blocks/s) | 0 | Approximate speed in tenths of a block per second: 45 is 4.5 blocks per second. 0 keeps the NPC's own speed. A fast watercraft also takes longer to speed up and to stop. |
 | Flight type | Normal | For NPCs with the Flying movement type. **Plane** never stops, turns in circles as wide as its wandering range and loiters round its home. **Helicopter** may hover and turns its hull toward its target. |
-| Attack altitude (blocks) | 20 | Height above the terrain a plane or helicopter climbs to. Below it the NPC holds its fire and keeps its target. |
+| Attack altitude (blocks) | 20 | Height above the terrain a plane or helicopter climbs to. Below it the NPC keeps its target and makes no attack of any kind: not with its model's guns, not with held items, not in melee and not from a script. |
 | Plane speed (0.1 blocks/s) | 0 | 0 keeps a plane between 2.6 and 8.4 blocks per second. |
 | Efficient path searches | Yes | A path search reaches its goal plus the detour margin instead of the whole aggro range, and a pursuit keeps its path for the pursuit interval. |
 | Path detour margin (blocks) | 24 | Raise it where NPCs must go round large obstacles. |
@@ -685,7 +845,7 @@ ranges** page; the target-search controls are on **Performance & debug**.
 | Progressive target search | Yes | Targets are searched in distance bands (32, 64, 128, 256, 384 and 512 blocks), nearest candidates first, stopping at the first that qualifies. |
 | Near search interval (ticks) | 0 | Between searches of the first 32 blocks. 0 uses the server's interval (10 unless changed on the Server page). All NPCs search them in the same tick, so a formation reacts together. |
 | Far search interval (ticks) | 0 | Between searches of the farthest band; the bands in between scale. 0 uses the server's interval (60 unless changed). Each NPC searches them at a moment of its own. |
-| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius. |
+| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius. The NeoForge 1.21.1 Custom NPCs build has no tactical movements, so there only this margin applies. |
 
 The see-through blocks are those of the `wolffsmodnpcs:see_through` block tag,
 which a data pack can extend. An NPC that fires through such blocks launches its
@@ -736,7 +896,9 @@ drawing Custom NPCs. It reports the average frame rate, the rate of the slowest
 opens, the game pauses or the world is left.
 
 Both write a summary (`.txt`) and the raw per-tick or per-frame figures
-(`.csv`) to `logs/wolffsmodnpcs-benchmarks/`. Runs last 5 to 600 seconds. NPC
+(`.csv`) to `logs/wolffsmodnpcs-benchmarks/`. Runs last 5 to 600 seconds. Path
+searches are those of every NPC, walking, flying or swimming, and the report says
+how many found no path; a call that keeps its current path is not counted. NPC
 time includes the path and target searches NPCs start during their tick.
 
 ### Armour on scaled NPCs
@@ -747,13 +909,14 @@ fits NPCs with a larger head, a narrower body or shorter legs.
 ## Choosing a model
 
 On Forge 1.20.1 and NeoForge 1.21.1, the Custom NPCs entity model picker groups
-Flan models into folders at the top of the list (Forge 1.20.1 also includes Ships):
+Flan models into folders at the top of the list:
 
 - Flan AA Gun
 - Flan Mecha
 - Flan Plane
 - Flan Vehicle
-- Flan Ship (Forge 1.20.1)
+- Flan Ship
+- Flan Soldier, see [Flan's Soldiers](#flans-soldiers-forge-1201-and-neoforge-1211)
 
 Ships use the same classification as **FMU: Ships**: water-only boats and legacy
 plane-based ships with disabled flight controls, plus definitions marked `EpicShip`.
@@ -768,6 +931,10 @@ and using natural numeric order (for example, 2 before 10). Selecting a model or
 paintjob preserves the list's scroll position; entering a folder starts at the top.
 Going back with `..` restores the parent list's previous scroll position at every
 level, including returning from paintjobs to the pack's models.
+
+Hovering over a list entry whose name is shortened shows its full
+translated name in a tooltip. This also applies to content-pack, paintjob and
+soldier-folder entries, including search results.
 
 Models with additional paintjobs open one more level containing `Default` first,
 followed by all paintjobs in ID order. Opening that level previews the
@@ -792,6 +959,69 @@ Other Custom NPCs entity models remain available in the top-level list.
 
 This changes how models are listed; existing NPCs and presets keep their model
 IDs. Skin selection, model settings and saving continue to use Custom NPCs.
+
+### Flan's Soldiers (Forge 1.20.1 and NeoForge 1.21.1)
+
+The **Flan Soldier** folder dresses an NPC as a class of a Flan's team. It opens
+**Content pack > Team > Class**: the packs that define teams, a pack's teams in
+alphabetical order, then a team's classes in the order the team lists them. `..`
+goes back one level and restores the parent list's scroll position, as in the
+other Flan folders.
+
+Selecting a class changes the NPC's looks only:
+
+- The model becomes the default human, and the skin becomes the class's
+  `SkinOverride` texture.
+- A skin in the old 2:1 layout (64x32 and its HD multiples) selects Custom NPCs'
+  64x32 human model instead, which draws that layout correctly.
+- A class without a skin, or whose texture is missing or is not a player skin,
+  keeps the NPC's current skin.
+- The team and class are saved with the model, including in clones and presets.
+  Choosing any other model, or **Reset To NPC**, forgets them.
+
+The **Apply class skin** toggle, shown inside the folder and while a class is
+selected, is on by default. Turned off, selecting a class or applying its loadout
+keeps the NPC's current skin, and the human model that skin fits; the class is
+still recorded. The setting is the builder's own, lasts until the game is closed
+and is not saved with the NPC.
+
+The NPC's inventory is never changed by selecting a class. While a class is
+selected, the preview wears the class loadout described below, so you can see
+what the NPC would carry. This is a preview only: until the loadout is applied,
+the NPC in the world keeps its own equipment, and after applying it the preview
+still shows the class loadout rather than later changes made by hand.
+
+While a class is selected, the picker also shows an **Apply class loadout** button. Pressing it applies
+the class skin again, with the human model that fits it, in case the skin was changed since the class was
+chosen; a class without a usable skin leaves the current skin alone. The model and skin are saved to the
+server at once, as when the picker is closed. It then asks the
+server to clear the NPC's armour, weapon and inventory slots, then to equip:
+
+| Slot | Item |
+| --- | --- |
+| Armour | The class's piece for each slot, or the team's where the class names none, as for a player joining a round. |
+| Main hand | The first gun among the class's starting items that is fired from the hand, with its attachments and loaded with its default ammunition. |
+| Off hand | A shield, or a second gun only when it is the same weapon as the main-hand gun, for dual wielding. Whichever the class lists first. |
+| Projectile | The first ammunition the main-hand gun loads, so that it can reload. Without any, or without a gun, the first grenade or thrown weapon. |
+| Inventory | Every other starting item, in the order the class lists them: other guns and their ammunition, spare magazines, grenades, tools and food. |
+
+A deployable gun, such as a tripod machine gun, is never held: when a class
+lists one first, the NPC holds the next gun instead, and the deployable gun is
+carried in the inventory. A class with no other gun leaves the main hand empty.
+
+A different second gun is never held in the off hand; it is carried in the
+inventory with its ammunition. The inventory is the nine slots Custom NPCs lists
+as the NPC's drops, so the NPC also drops these items when it dies, with the
+default chance. Items beyond the nine slots are left out. The button replaces
+whatever the armour, weapon and inventory slots held before, including their
+drop chances.
+
+The server then runs all three [equipment imports](#import-equipment-statistics-forge-1201-and-neoforge-1211),
+so the NPC's Custom NPCs melee, ranged and resistance statistics match the new
+equipment. The request is refused unless the player is editing that NPC with the
+NPC wand in hand and holds the Custom NPCs `npc.inventory` and `npc.stats`
+permissions. The result is reported in chat. The button can be pressed again at
+any time, for example after emptying the NPC's inventory by hand.
 
 For Forge 1.20.1 repository development runs in IntelliJ, regenerate the launch
 configurations with `gradlew genIntellijRuns` after updating the NPC module. The

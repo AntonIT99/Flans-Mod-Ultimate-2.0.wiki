@@ -6,6 +6,8 @@ Ingredients are consumed with their stored contents and custom data. Unload ammu
 
 ## Vehicle Crafting Table
 
+Blueprints are sorted alphabetically by content pack, then by type, then by their full definition name. The filter button below the cargo, passenger, and ammo details cycles through All types, Planes, Vehicles, Ships, and Mechas. Ships are grouped separately from planes and vehicles using their watercraft classification. Changing the filter resets the selection and scroll position.
+
 Keep the required ingredients and compatible engines in your player inventory. The table automatically selects the fastest compatible engine you carry after reserving the other recipe ingredients. You do not place ingredients into the displayed requirement icons.
 
 Repeated gun icons are separate requirements. For example, the Warfare 44 Panzer IV Ausf. F1 requires two Warfare 44 MG-34s and one vehicle-compatible engine. Warfare 44's High Powered Engine, Medium Powered Engine, and Low Powered Engine are compatible.
