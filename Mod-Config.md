@@ -811,6 +811,11 @@ Players and humanoid mobs hold guns and shields with each arm posed on its own:
 it is fired or aimed through the sights, and keeps it up for a second after the last shot.
 When only one of two guns is active, only its own arm comes up.
 
+A player's off-hand Flan shield keeps its arm pose during vanilla main-hand attacks,
+including for left-handed players. Its server hitbox stays with the steady shield arm.
+First-person guns use matching depth and height in either arm, with symmetric sideways
+placement at the hip and sights moving to the center when aimed.
+
 Your choice is sent to the server, which relays it to every player who can see you, so
 they see your arms the way you chose. The server's hit detection follows the same pose,
 so a lowered arm is hit where it is drawn. Mobs follow `entityAimPose` instead: mob
