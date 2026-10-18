@@ -526,6 +526,13 @@ Unchanged pack sets reuse their signatures without decoding any PNGs for conflic
 detection. Packaged modules have separate cache identities based on their source
 location, even when the loader presents identical virtual asset paths.
 
+The shared `.flansmod-cache/content-startup.lock` file coordinates cache migration
+and content loading between processes using the same game directory, including
+when the content folder is configured elsewhere. Do not delete this file or its
+parent cache directory while a game process is starting. Older versions use
+`.flansmod-content.lock` in the game directory and do not coordinate with the new
+lock; that old file is left untouched.
+
 The shared `.flansmod-cache/` directory also holds `muzzle-measurements.json`
 and `pack-locations.json`. Startup migrates only the cache files
 used by version 2.1: `.flancache/muzzle-measurements.json` and the game-directory
