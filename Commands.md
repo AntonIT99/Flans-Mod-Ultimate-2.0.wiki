@@ -26,7 +26,44 @@ Available to everyone, including the server console. Lists every main-mod comman
 root and alias, with descriptions and operator requirements. Click a yellow help
 command to fill the chat input. Teams commands refer to `/teams help`; other
 server commands refer to Minecraft's `/help <root>` for syntax. Also lists the
-client-only `/flansrenderstats` command and its subcommands.
+client-only `/flansrenderstats`, `/flansdebug aimoffset`, and
+`/flansmodultimate reloadModels` commands.
+
+## Aim Offset Preview
+
+### `/flansdebug aimoffset [x y z | reset | clear]`
+
+**Permission:** Everyone; **executor:** Client player
+
+Temporarily overrides `animAimOffset` for the held gun type on your client. Selects
+the main-hand gun, falling back to the off hand. With no arguments, reports the
+effective offset and whether it comes from a preview or the pack/model.
+
+- `/flansdebug aimoffset 0 1 0` raises the aimed gun by one model unit. Values use the
+  same units as `translateAll`, scaled by `ModelScale`, and blend with aim progress.
+- `/flansdebug aimoffset reset` restores the selected gun type's pack/model value.
+- `/flansdebug aimoffset clear` removes all previews, without requiring a held gun.
+
+The preview affects all copies of that gun type rendered in first person on your
+client. It survives switching guns and resource reloads until reset, cleared, or
+the client restarts. It does not modify pack files or server state. Copy the
+reported `animAimOffset x y z` line into the gun definition to keep the result.
+
+## Reload Client Models
+
+### `/flansmodultimate reloadModels`
+
+**Permission:** Any player; **executor:** Client
+
+Clears client model instances, GPU geometry, and model preview caches without
+reloading textures, sounds, or other resources. Models are recreated as needed,
+or immediately when the client is configured to preload all models.
+
+For Java model edits, first compile and HotSwap the changed class through
+IntelliJ's debugger, then run this command to recreate the model using the loaded
+code. The command does not compile Java or reload class definitions. If an
+installed content pack overrides the edited built-in model, enable
+`preferBuiltInModelClasses` in the client configuration.
 
 ## Default Ammo
 

@@ -59,6 +59,15 @@ The texture is not validated: it may be missing, and may use the square skin
 layout or the old 2:1 one. The NPC module uses these types for the **Flan Soldier**
 folder of its model picker.
 
+Forge 1.20.1 and NeoForge 1.21.1 API **0.16** add `IPlayerClass.getSkinOverrideVariants()`, an
+unmodifiable list of `SkinOverrideVariant(name, texture)` in definition order.
+Names are available on both sides; texture locations are client only and null
+on a dedicated server. An empty list means no override. The existing
+`getSkinOverrideTexture()` returns the first variant's texture. Each texture
+still needs layout and resource validation by its consumer. The NPC module uses
+this API for its skin-variant folders; player assignment and network state
+remain internal to the Teams implementation.
+
 `FlansEquipment.acceptsAmmunition(weapon, ammunition)` tells whether a gun can be
 reloaded with a stack: ammunition the gun takes in its current fire mode that still
 holds rounds. It consumes nothing and is safe on either side; `loadMagazine` accepts
@@ -398,6 +407,42 @@ reload and trigger cadence; `hasLoadedRound` provides a nonconsuming availabilit
 `loadMagazine` fills available empty/spent slots from the supplied spare stack
 and honors spent-magazine drops. `playReloadSound` broadcasts the native reload
 sound. Firing honors muzzle-flash settings and suppressed/last-round/distant audio.
+
+Forge 1.20.1 API **0.17** adds `FlansEquipment.prepareThrow(holder, weapon)` for
+throwable guns carried in any inventory slot. It returns a `ProjectileShot` with
+the native throw's velocity, dimension gravity and air drag. A successful launch
+creates a recoverable `ThrownGun` containing a copy of one weapon, with the
+weapon's throw damage, movement-adjusted spread and throw sound. Preparation and
+launch do not equip or consume the source stack: the caller consumes one only
+after a successful launch and owns charge time and cooldown. The existing `fire`
+entry point uses this same throw implementation for held weapons.
+
+API **0.17** also adds the default-false
+`IEquipmentPolicy.flansmodultimateChargingThrow(hand)` hook. Addons can report a
+virtual throw wind-up while leaving the entity's active-use item unchanged. Their
+client renderer exposes the temporary item in that hand; the shared arm-pose
+resolver then applies the player's throw pose while preserving the other arm.
+Throwable gun item-model predicates recognize this hook too. The NPC consumer
+synchronizes a transient display stack through entity data and never moves real
+inventory to animate a projectile-slot throw. NPC slot choice, wind-up timing and
+display cleanup remain in the NPC module.
+
+Forge 1.20.1 API **0.18** adds an overload,
+`FlansEquipment.fire(holder, hand, origin, direction, sounds, particles, overrides)`.
+A `WeaponOverrides` record replaces some of the held gun's own statistics for that
+shot: damage per round, spread in Flan units, launch speed in blocks per tick and
+rounds per shot. Each is optional, and `WeaponOverrides.NONE` fires the gun
+unchanged, as the original entry point does. A replaced value stands in for the
+gun's own, so ammunition still applies its damage and spread multipliers and a
+declared muzzle velocity still takes precedence; the gun's speed multiplier and
+spread pattern are kept. Throwable guns ignore the overrides.
+
+API **0.18** also adds `IEquipmentPolicy.flansArmorProtects(source)`, which
+narrows `flansArmorEffects()` to one incoming hit. Flan armor defense and bullet
+defense only reduce a hit for which it returns true; by default it returns
+`flansArmorEffects()`. The NPC module uses both to let an NPC keep its own value
+for single equipment statistics while equipment authority stays on; its
+statistic list, readouts and editor locks stay in the NPC module.
 
 Living entities may implement `IEquipmentPolicy` to gate Flan armor effects,
 held-shield behavior, weapon poses and armor limb animation separately. All four

@@ -95,11 +95,39 @@ gun with more than one ammo slot (`NumAmmoSlots`) pays `ReloadTime / slots` for
 each slot it actually has to fill, so a shotgun loading three shells waits for
 three shells and not for a full tube.
 
-**When the gun runs dry, the wait is `max(ReloadTime, ShootDelay)`.** A quick
-reload cannot make a slow weapon cycle faster than its own action allows. This is
-what governs a launcher whose ammunition holds a single round: every shot is
-followed by a reload, so `ReloadTime` is the key that decides its rate of fire and
-`ShootDelay` barely matters.
+**Reloading overlaps the remaining shot cooldown.** An empty gun can begin
+reloading on the next trigger pull even while the previous shot is cooling down.
+The reload blocks firing for `max(ReloadTime, remaining shot cooldown)`; it does
+not start another full cadence delay. The reload key uses the same rule. Each
+hand retains any longer cooldown it already had, and both hands are blocked for
+the reload duration. An active reload cannot be restarted by pulling the trigger.
+
+For a single-round launcher reloaded immediately, the shot interval is therefore
+`max(ReloadTime, ShootDelay)`. Waiting before starting the reload spends that time
+too, but does not add a second full shot cooldown.
+
+### Arcade Launcher Defaults
+
+The built-in categories deliberately use gameplay cadence and reload times for
+handheld launchers rather than historical sustained rates. At 20 ticks per second:
+
+| Launcher | RPM | Reload ticks | Reload seconds |
+| --- | ---: | ---: | ---: |
+| M1 / M9A1 Bazooka, Panzerschreck | 15 | 80 | 4 |
+| PIAT | 12 | 100 | 5 |
+| Panzerfaust 60 | 20 | 60 | 3 |
+| RPG-7, AT4, M72 LAW | 15 | 80 | 4 |
+| Panzerfaust 3 | 12 | 100 | 5 |
+| Stinger | 8 | 150 | 7.5 |
+| Javelin | 6 | 200 | 10 |
+
+The disposable launchers use a replacement/preparation cycle within the existing
+reload mechanic. These values do not change their warheads or armour penetration.
+
+Custom NPCs using native equipped weapons read the same cadence and reload times.
+In both hands, their reload progresses during shot recovery, and they can fire on
+the tick both have finished. The NPC editor's single-round weapon import likewise
+uses the longer of the shot delay and reload time, rather than their sum.
 
 Deployed guns use the same `GunType` keys and the same rule. They reload when the
 loaded item has no rounds left in it, which is not the same as the slot being

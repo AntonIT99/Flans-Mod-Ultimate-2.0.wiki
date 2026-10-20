@@ -4,6 +4,10 @@ Legacy workbench and box recipes match ingredients by their registered item iden
 
 Ingredients are consumed with their stored contents and custom data. Unload ammunition or remove attachments you want to keep before using a gun as an ingredient.
 
+## Gun Modification Table
+
+Place a non-deployable gun in the gun slot, then add compatible attachments to their matching slots. Taking the gun out or closing the table keeps those attachments installed on the gun, including each attachment's paintjob and other item data. Installed attachments can be removed again through the table.
+
 ## Vehicle Crafting Table
 
 Blueprints are sorted alphabetically by content pack, then by type, then by their full definition name. The filter button below the cargo, passenger, and ammo details cycles through All types, Planes, Vehicles, Ships, and Mechas. Ships are grouped separately from planes and vehicles using their watercraft classification. Changing the filter resets the selection and scroll position.

@@ -34,6 +34,9 @@ drops the lot when it is killed. You arrive with a stone pickaxe, a stone shovel
 eight logs and four steaks, and nothing else. Getting your belongings back means
 coming home and putting your own shape down.
 
+The stand-in, named **Abandoned Self**, uses the same legacy Survivor skin as the
+wasteland survivors. Both show their equipped armor over that skin.
+
 ## The wasteland
 
 The dimension is a red-sand waste under a permanently high sun. It is built from six
@@ -99,6 +102,8 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
   difficulty. They drop their gun, spare ammunition, food and tools; ammunition definitions
   can also supply spent-magazine items when they reload. Factory armor stands use the same
   team/class outfit selection.
+  Guns and ammunition can also define items dropped on firing. Survivor loot includes
+  books, iron shovels, and the eight original journals, including the two-page portal warning.
   Survivors aim for one second at a visible target within 15 blocks, then keep pulling
   the trigger at the gun's cadence until sight or range is lost. Changing targets also
   starts a new aim period. Their semi-automatic interval is twice the gun's delay;
@@ -109,13 +114,19 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
   the guns in their hands when the shot is clear, closing the distance when it is not.
   You cannot climb into one, and punching it will not do anything: bring a weapon.
   They take damage, lose parts and drop their contents like any other mecha.
+  Guards aim and check cover from the active hand's gun position, and can repeatedly
+  operate semi-automatic and burst-fire weapons.
 - **Derelict aircraft** cross the sky at altitude with a skeleton at the controls.
-  Shoot one down and it breaks up like any other plane.
+  Their autopilot keeps flying if the skeleton is killed. Shoot one down and it breaks
+  up like any other plane.
 - **Skull drones** are flying guns. Now and then one picks the nearest player within 100
   blocks, and it always turns on whoever hurts it. It hovers five to ten blocks above its
   target at a drifting offset and fires at its gun's own rate. Its spare magazine is
   reusable, so a drone keeps firing across repeated reloads. Explosions, fire, the boss and other drones cannot hurt it. Drones
   never despawn.
+  Their skull bodies carry four spinning propellers and a visible, target-facing gun.
+  Their weapons can use non-explosive grenades as well as bullets. Drones and the Skull
+  Boss remain in the world when the difficulty changes to Peaceful.
   Drone gunfire also preserves fractional delays and allows several automatic rounds
   per tick. Semi-automatic drones wait at least five ticks between shots, and their
   reloads take three times the gun's reload time.
@@ -177,6 +188,8 @@ Rarity values are "one in N" chances: larger numbers mean rarer.
   Destroying the mecha cancels it.
 - `apocalypseNukeExplosionPower` defaults to `0` so the bombardment does not damage
   terrain. Raise it only if you want the wasteland's arrival to be destructive.
+  Falling nukes use their original bomb model; on impact, an expanding, fading blast
+  sphere remains for `apocalypseNukeVisualTicks` ticks, including when damage is disabled.
 
 World-generation changes affect newly generated chunks. Previously explored terrain and
 already activated ruins stay as saved; crossing into new chunks can expose terrain seams.

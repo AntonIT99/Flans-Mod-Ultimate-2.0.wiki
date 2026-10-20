@@ -704,6 +704,14 @@ budget.
 
 Inherits `ShootableType` and `InfoType`.
 
+### Vanilla Explosions
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `UseVanillaExplosion` | bool | `false` | Uses Minecraft's explosion damage (including damage to the thrower), knockback, block destruction, sound and particles instead of Flan blast and fragmentation simulation. `ExplosionRadius` / `Explosion` supplies vanilla explosion strength, subject to the server radius cap; TNT mass scaling and Flan blast/fragmentation settings are ignored. `FireRadius > 0` enables vanilla explosion fire. Block destruction still requires `ExplosionBreaksBlocks` and both global/team block-damage permissions, and uses vanilla TNT drop rules. Other configured detonation effects and drops still apply. |
+
+The official Zombie pack's Creeper Self Destruct uses this mode with strength `3`, matching an ordinary uncharged creeper's blast strength. Its existing 30-tick fuse is unchanged. As an item explosive, its terrain damage follows the grenade block-damage permissions rather than `mobGriefing`.
+
 ### Throwing And Physics
 
 Grenades use the same per-tick simplified projectile drag as bullets: velocity is retained at `0.99` in air, `0.8` in water, and `0.6` in lava, followed by gravity (`9.81/400` blocks/tick squared times `FallSpeed`). Thrown guns use these same medium factors and the same `9.81/400` gravity.
@@ -787,7 +795,9 @@ Inherits `PaintableType` and `InfoType`.
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `Damage` | float | `0.0` | Gun damage multiplier. Multiplied with ammo damage. |
-| `MeleeDamage` | float | `1.0` | Melee damage. Also affects inferred primary/secondary functions. |
+| `MeleeDamage` | float | `1.0` | Additive attack damage modifier for ordinary main-hand melee: a normal player or equipped-weapon NPC deals `1 + MeleeDamage` HP before other modifiers. Also supplies the damage value for custom melee, shield hit-strength checks, and inferred primary/secondary functions. |
+| `MeleeSpeed` | float | `4.0` | Fully charged ordinary melee attacks per second while held in the main hand. Must be finite and positive; invalid values keep the previous/default speed. Sets the attack speed attribute, so players use vanilla attack recovery and NPCs that derive cadence from equipment use this speed. Does not change throws or `CustomMelee` animations (`MeleeTime`). |
+| `MeleeRange` | float | `3.0` | Ordinary main-hand melee reach in blocks. Must be finite and positive; invalid values keep the previous/default range. Adds `MeleeRange - 3` to entity reach, preserving creative-mode and other reach bonuses. Applies when a primary or secondary function is `Melee`; custom melee damage paths and throws are unchanged. NPC equipment readouts, **Read equipment**, and **Use equipped weapons** use the same reach attribute. |
 | `MeleeDamageDriveableModifier` | float | `1.0` | Melee damage modifier against driveables. |
 | `CanForceReload` | bool | `true` | Allows reload key reloads. |
 | `ReloadTime` | int ticks | `0` | Whole-magazine reload, scaled by attachment multipliers and the loaded ammunition's `ReloadTimeMultiplier`, and divided across `NumAmmoSlots` so only the slots actually refilled are paid for. The wait after the round that empties the gun is this or the cadence, whichever is longer. See [Fire Rate and Reloading](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Fire-Rate-and-Reloading). |
@@ -1032,6 +1042,7 @@ All keys in this subsection are read by `GunAnimationConfig` from gun type files
 | `animRotateClipVertical` / `animStagedRotateClipVertical` / `animRotateClipHorizontal` / `animStagedRotateClipHorizontal` / `animTiltClip` / `animStagedTiltClip` | float | Clip rotation and tilt. |
 | `animStagedTranslateClip` / `animThirdPersonOffset` / `animItemFrameOffset` | vector | Staged clip, third-person, and item-frame offsets. |
 | `animAdsEffectMultiplier` | float | ADS visual effect multiplier. |
+| `animAimOffset` | vector | Additional first-person translation while aiming, smoothly blended from zero to the full offset. Defaults to `0 0 0`. Uses the same model units as Java `translateAll`: 16 units per block, multiplied by `ModelScale`. X is along the gun, Y vertically (positive raises it), Z sideways. For example, `animAimOffset 0 1 0` raises the aimed gun by one model unit without changing its unzoomed position. Applies with or without a scope attachment, including crouched aim and either hand. Java models can also set `aimOffset`. |
 | `animAnimationType` | `NONE`, `BOTTOM_CLIP`, `PISTOL_CLIP`, `TOP_CLIP`, `SIDE_CLIP`, `P90`, `SHOTGUN`, `RIFLE`, `REVOLVER`, `END_LOADED`, `RIFLE_TOP`, `BULLPUP`, `ALT_PISTOL_CLIP`, `GENERIC`, `BACK_LOADED`, `STRIKER`, `BREAK_ACTION`, any of those prefixed `CUSTOM`, or `CUSTOM` | Replaces the reload animation the gun model declares. As in 1.7.10, `REVOLVER2` and `CUSTOMREVOLVER2` resolve to `REVOLVER` and `CUSTOMREVOLVER`. |
 | `animMeleeAnimation` | `DEFAULT`, `NONE`, `BLUNT_SWING`, `BLUNT_BASH`, `STAB_UNDERARM`, or `STAB_OVERARM` | Replaces the melee animation field the gun model declares. As in 1.7.10, the built-in renderer does not act on it; custom model code can read it. |
 
@@ -1161,14 +1172,25 @@ Inherits `InfoType`. Loaded from `classes` for the Teams system.
 | `RequiredPrestigeLevel` | int, at least `0` | `0` | Prestige level required to select the class, on top of `UnlockLevel`. |
 | `ClassLimit` | int | `-1` | Most players of one team who may use the class at once. Negative means no limit. |
 | `ClassLimitPercent` / `ClassLimitPercentage` | float, up to `100` | `-1` | Largest share of a team that may use the class at once, rounded up to whole players. Negative means no limit. When `ClassLimit` is also set, the smaller of the two applies. |
-| `SkinOverride` | resource/string | `""` | Optional player skin override. |
+| `SkinOverride` | `<texture> [texture ...]`, repeatable | none | Available player skins, in definition order. One is chosen at random by the server each time the class is applied, including respawns. Duplicate texture names count once. |
 | `Hat` / `Helmet` | item short name | none | Starting head armour; the second alias wins when both are present. `none` clears the slot. |
 | `Chest` / `Top` | item short name | none | Starting chest armour. |
 | `Legs` / `Bottom` | item short name | none | Starting leg armour. |
 | `Shoes` / `Boots` | item short name | none | Starting foot armour. |
 | `AddItem` | `<item[+attachment...]> [amount] [damage] [Paintjob=id]`, repeatable | none | Adds a starting item. Amount defaults to `1` and damage to `0`; gun attachments use `+shortName`. For paintable items, append `Paintjob=id` after amount and damage to select a paintjob (`0` is the default; additional paintjobs are numbered from `1` in definition order). Missing, malformed, negative, or unknown IDs use the default paintjob; non-paintable items ignore this option. Example: `AddItem romanScutumImperial 1 0 Paintjob=2` gives the first blue imperial scutum. |
 
-The `SkinOverride` texture is read from the pack's `skins` folder and is only applied when
+Use repeated lines or list several names on one line, for example:
+
+```text
+SkinOverride Soldier_A
+SkinOverride Soldier_B Soldier_C
+```
+
+The choice stays fixed until the next class application and is synchronized to every client.
+Single-skin definitions keep their existing behavior. NPC builders can choose an individual
+skin in the Flan Soldier model picker, like a vehicle paintjob.
+
+Each `SkinOverride` texture is read from the pack's `skins` folder and is only applied when
 its size matches a player skin layout, otherwise it is ignored with a warning in the log:
 
 - A **square** sheet (`64x64`, or any whole multiple of it for HD skins) is used as it is.

@@ -87,7 +87,7 @@ accepted on screen. Settings whose comment says a restart is required still need
 to take effect, however they were changed.
 
 The quick screen keeps these within reach without opening the full list:
-`disableCrosshairForGuns`, `explosionBreakBlocks`, `flanExplosionsDropBlocks`,
+`disableCrosshairForGuns`, `disableCrosshairWhileScoped`, `explosionBreakBlocks`, `flanExplosionsDropBlocks`,
 `driveableCollisionsBreakBlocks`, `shootablesCanBreakGlass`, `playerAimPose`,
 `entityAimPose`, `driveableTrackingRange` and `flanNpcTrackingRange` (with Wolff's NPCs
 installed). A separate Server Sound Ranges section lists every setting of the Sound Settings
@@ -111,7 +111,8 @@ server.
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `addAllPaintjobsToCreative` | `true` or `false` | `true` | Shows every paintjob variant in creative mode. |
-| `disableCrosshairForGuns` | `true` or `false` | `true` | Hides the normal crosshair while holding guns, except melee weapons. |
+| `disableCrosshairForGuns` | `true` or `false` | `false` | Forces the normal crosshair off while holding a non-melee gun, including scoped aiming, regardless of client preferences. |
+| `disableCrosshairWhileScoped` | `true` or `false` | `true` | In multiplayer, forces the normal crosshair off while aiming down gun sights or scopes, regardless of the client preference. Set to `false` to let clients opt in through `showCrosshairWhileScoped`; other crosshair restrictions still apply. Synced to connected clients. Private singleplayer worlds always use the client preference; open-to-LAN worlds apply this rule to the host and guests. |
 | `explosionBreakBlocks` | `true` or `false` | `true` | Allows Flan's Mod explosions to break blocks. |
 | `forceNewExplosionsBreakBlocks` | `true` or `false` | `false` | Forces shootables using the new explosion system to break blocks even when their `ExplosionBreaksBlocks` property is false. The teams rule and `explosionBreakBlocks` can still disable block breaking globally. |
 | `flanExplosionsDropBlocks` | `true` or `false` | `true` | Makes blocks broken by Flan's Mod explosions drop items. This only matters if explosions can break blocks. |
@@ -521,6 +522,7 @@ capture hitches and distant crowds without adding settings or changing model cla
 | `optionsButtonPlacement` | `OPTIONS_SCREEN`, `PAUSE_MENU`, `BOTH`, or `NONE` | `OPTIONS_SCREEN` | Where the button opening the Flan's Mod options screen is added. With `NONE` the screen stays reachable from the Config button of the Mods list. |
 | `showFlansHud` | `true` or `false` | `true` | Master switch for Flan's Mod's own HUD: ammunition, AA and deployed gun readouts, team information and the kill feed. |
 | `hideCrosshairForGuns` | `true` or `false` | `false` | Personal preference hiding the crosshair while holding a non-melee gun. The server's `disableCrosshairForGuns` hides it for everyone regardless; this option can only hide it, never bring it back. |
+| `showCrosshairWhileScoped` | `true` or `false` | `false` | Keeps the vanilla crosshair visible while aiming down gun sights or scopes in private singleplayer worlds, or in multiplayer if the server sets `disableCrosshairWhileScoped=false`. Server, gun definition, vehicle optics and `hideCrosshairForGuns` restrictions still apply. |
 | `loadAllModelsInCache` | `true` or `false` | `false` | Loads and caches all models during resource reload. Leave this off unless you specifically need it. |
 | `showShootableDurabilityBars` | `true` or `false` | `true` | Shows a durability-style bar for shootable items when their current round item is not full. |
 | `showArmorDamageAbsorptionBar` | `true` or `false` | `true` | Shows the HUD bar for legacy armor damage absorption. |

@@ -4,6 +4,55 @@ The separate NPC Vehicles & Soldiers mod requires Flan's Mod Ultimate and Custom
 NPCs. It makes AA guns, mechas, planes and vehicles from loaded content packs
 available as Custom NPC models.
 
+On Forge 1.20.1, the Mob Cloner's **Entities** tab hides the generated Flan NPC
+model entries. Ordinary entity types remain available there. Select Flan NPC
+models through the NPC model picker; saved NPCs remain available in the cloner's
+clone tabs.
+
+## Soldier names
+
+On Forge 1.20.1, the standard NPC **Display → Name** generator selector also
+offers **German (21st century)**, **British (21st century)**,
+**American (21st century)**, and **Russian (21st century)**, plus 32 historical
+lists labeled **(20th century)**. Choose a list,
+select male, female or either, and press **Generate**. The existing ten
+Custom NPCs generators remain available. The API display menu offers the same
+lists. Names are generated on the server through the existing permitted editor
+request; choosing a list does not rename other NPCs or automatically assign a
+list from a team or loadout.
+
+These lists combine real given names and surnames rather than inventing
+words. The century suffix identifies the intended setting, not the soldier's
+birth century. The historical pools focus on generations serving during the
+world wars, approximately 1914–1945, including people born in the late nineteenth
+century. They are separate curated pools, not relabeled copies of the modern
+given-name lists. Their weights are illustrative rather than measured army demographics.
+
+The **(20th century)** choices are German, British, American, Russian, Canadian,
+Italian, French, Dutch, Chinese, Polish, Hungarian, Finnish, Romanian, Jewish,
+Estonian, Latvian, Croatian, Spanish, Serbian, Bulgarian, Swedish, Greek,
+Ukrainian, Czech, Slovak, Lithuanian, Norwegian, Danish, Belgian, Portuguese,
+Soviet and Japanese.
+
+British combines English, Scottish and Welsh; Canadian combines English and
+French Canadian; Belgian combines Flemish/Dutch and Francophone pools; Jewish
+combines Ashkenazi and Sephardi. Each is one selector, with matching components
+chosen within its internal groups. Russian contains Russian names only. Soviet
+includes the same historical Russian pool plus other Soviet naming traditions
+and emphasizes WWII.
+
+Hungarian, Chinese and Japanese names put the surname first. Non-Latin names use
+Latin transliteration; Chinese uses Pinyin. Languages with gendered surnames
+provide feminine forms. These are short display names: patronymics and Iberian
+second surnames are not generated. Period selection and linguistic assumptions
+are documented in the source `names/HISTORICAL.md`, alongside archive references.
+
+Selections survive saving, cloning and editor synchronization. Existing NPCs keep
+their original generator until changed. Existing modern selections also retain
+their IDs. The module bundles its JSON
+data in the NPC mod; it does not yet load datapack lists. See the source
+`src/npcs/resources/data/wolffsmodnpcs/names/README.md` for the data format and scope.
+
 ## NPC editor tab
 
 On Forge 1.20.1 and NeoForge 1.21.1, the NPC editor includes a `Wolff's Mod` tab with per-NPC ranged
@@ -17,8 +66,8 @@ headings:
 
 **Combat**
 
-- **Equipment**: equipped weapons/armor and dual wield, with the **Equipment import** page
-- **Model stats**: model properties and Flan weapon statistics, with the **Model properties** page
+- **Equipment**: equipped weapons/armor and dual wield, with the **Weapon properties** and **Armor properties** pages
+- **Model stats**: model properties and model weapon statistics, with the **Model properties** page
 - **Firing**: projectiles, grenades, native throwables, secondary bank, barrels, reload cycle and muzzles
 - **Aiming**: target leading, target motion tracking, gravity compensation, firing only when aligned and eye height
 - **Turret**: traverse and elevation, the hull turning to aim, passenger guns and the turret lock
@@ -64,8 +113,11 @@ independent. Existing saves with missing switches receive those defaults.
 Equipment is authoritative. The NPC executes item attacks and the native armor
 damage pipeline; editor readouts are display only and never become copied combat
 settings. Saved NPC fields remain intact. Disabling an equipment switch exposes
-the saved NPC behavior again. Equipped weapons take precedence over model weapon
-inheritance; model health, movement and other unrelated properties still apply.
+the saved NPC behavior again, and
+[Weapon and Armor properties](#weapon-and-armor-properties-forge-1201) lets the NPC keep its
+own value for single statistics while the switch stays on. Equipped weapons take
+precedence over model weapon inheritance; model health, movement and other
+unrelated properties still apply.
 
 Equip armor in the four armor slots. Vanilla and modded equipment contributes
 its slot attribute modifiers, armor points, toughness, knockback resistance,
@@ -73,11 +125,13 @@ enchantment protection and durability. Flan armor also contributes its defined
 normal/bullet defense, movement and jump modifiers, fall protection, water
 breathing, fire protection, water walking and other native equipment effects.
 The Custom NPCs linear resistance multipliers are bypassed while armor authority
-is enabled, including when the armor slots are empty. The resistance menu shows
-read-only protection previews at **ten incoming HP**; actual reduction varies
-with hit strength, damage tags, toughness and enchantments. Flan bullet defense
-is resolved separately by the native shootable damage path. Defined fire, water
-and fall protections also show read-only values in Stats.
+is enabled, including when the armor slots are empty, for every kind of hit whose
+protection the NPC inherits. The resistance menu shows those as read-only
+protection previews at **ten incoming HP**; actual reduction varies with hit
+strength, damage tags, toughness and enchantments. Flan bullet defense is
+resolved separately by the native shootable damage path, while projectile
+protection is inherited. Defined fire, water and fall protections also show
+read-only values in Stats.
 
 Flan armor defined with `Invisible true` hides the NPC's body
 while **Use equipped armor** is on: the skin and Custom NPCs body parts are not
@@ -85,10 +139,23 @@ drawn, and the armor and held items stay visible. This is visual only; other
 mobs and NPCs detect the NPC as before. The model picker's class preview shows
 the same when the class or team armor is invisible.
 
-The primary weapon slot supplies the attack. Melee weapons use all three item
+The weapons in hand supply the attack. A ranged weapon in the main hand comes
+first. With none there, a Flan gun in the off hand is fired as the NPC's weapon,
+whether or not **Dual wield** is on, while the main hand keeps a melee weapon or
+shield; as for players, a two-handed gun does not fire while the other hand is
+full. Melee always swings the main-hand item, and an empty main hand strikes with
+the NPC's own melee stats. Melee weapons use all three item
 attribute operations against vanilla combat bases, their attack speed and reach
 modifiers, enchantment damage/knockback/fire aspect, post-hit hooks and durability.
-Custom NPCs' configured melee damage and potion effects do not drive these attacks.
+With **Use equipped weapons**, a Flan weapon's `MeleeSpeed` supplies the melee
+attack speed: the delay is rounded up from `20 / MeleeSpeed` ticks (for example,
+a gladius at `1.6` uses 13 ticks, a spear at `1.0` uses 20 ticks). An authored
+`MeleeTime` is a minimum delay: a custom animation cannot shorten the weapon's recovery.
+For ordinary Flan melee weapons, `MeleeRange` supplies reach in blocks (default `3.0`).
+**Weapon properties** can import this reach into the NPC melee range, and **Use equipped weapons**
+uses it directly. Custom melee damage paths keep their authored geometry.
+Custom NPCs' configured melee damage and potion effects do not drive these attacks,
+unless the statistic is switched to **Custom** in **Weapon properties**.
 Shields in either hand use native blocking and wear; weapons honoring Forge's
 shield-disable hook can disable an NPC's raised shield. Held Flan shields use
 their defined front-facing block chance, maximum blockable hit strength and
@@ -102,19 +169,23 @@ Authored muzzle flashes, suppressed/last-round/distant firing sounds and reload
 sounds follow the item. The **Projectile** slot supplies spare compatible
 magazines after the gun's reload delay; spent magazines honor drop-on-reload.
 A dry gun cannot synthesize
-free ammunition. Throwable Flan guns and tridents create their real recoverable
-weapon entities and remove the thrown stack from the hand. Bows use the Projectile
+free ammunition. Throwable Flan guns and tridents create their real weapon
+entities. Flan throwable consumption follows **Use up ammunition**; tridents
+remove the thrown stack from the hand. Bows use the Projectile
 slot's arrow item, including custom arrow creation, power/punch/flame/infinity;
 crossbows retain charged ammunition, arrow/firework velocity, piercing, multishot and durability. Snowballs,
 eggs, ender pearls, splash/lingering potions and held Flan grenades launch their
-native entities and consume the held item. Riptide tridents are not thrown.
+native entities. Vanilla throwables consume the held item; Flan grenades follow
+**Use up ammunition**. Riptide tridents are not thrown.
 
 **Dual wield** (default Yes) also fires a second Flan gun held in
 the off hand. It keeps its own cadence, spin-up and reload, reloads from the
 Projectile slot, and starts half a beat behind the main hand so two guns
 alternate. The handling rules are those of players: a two-handed gun does not
-fire while the other hand is full. With No, the off hand is only used for
-shields. Throwable Flan weapons and non-Flan items fire from the main hand only.
+fire while the other hand is full. With No, an off-hand gun beside a ranged
+main-hand weapon stays silent and the off hand is only used for shields. An
+off-hand gun with no ranged weapon in the main hand is always fired, as described
+above. Throwable Flan weapons and non-Flan items fire from the main hand only.
 
 Held Flan guns also play their own model animations, each with
 its own switch under **Animations**, all default Yes:
@@ -137,7 +208,7 @@ a player-specific controller can implement the NPC module's `NpcWeaponAdapter`;
 arbitrary player-only weapon controllers are not automatically emulated.
 
 Enforced melee, ranged, projectile and armor controls are grey and read-only with
-source tooltips. Weapon damage previews use a generic target and loaded ammunition;
+source tooltips; a statistic the NPC keeps its own value for stays editable. Weapon damage previews use a generic target and loaded ammunition;
 actual impacts can vary by target or belt round. Values without a reliable scalar
 equivalent show **Item behavior**. On NeoForge 1.21.1, conditional enchantment
 damage, knockback and armor protection also show **Item behavior**, because their
@@ -180,8 +251,18 @@ them for the controlling option. Distinct native mount values are shown with
 ` / ` separators. Weapon readouts are type defaults before ammunition,
 attachments and firing stance modify the shot, rather than a prediction of damage
 to a particular target. Empty sounds and missing velocity declarations keep NPC
-fallbacks available. **Flan weapon stats** and **Flan firing sounds** still gate
+fallbacks available. **Model weapon stats** and **Flan firing sounds** still gate
 their corresponding inherited fields. **Model idle and step sounds** separately gates idle/step inheritance.
+
+Everything on the **Model stats** page reads the selected model. While **Use
+model properties** is No, the page shows only that switch: **Model weapon stats**
+and the **Model properties** button are hidden, since nothing is inherited.
+**Model weapon stats** (formerly *Flan weapon stats*; saved choices carry over)
+fires the model's mounted guns, AA barrels or vehicle banks with their own damage,
+spread, speed and pellet count. It never reads a held gun: without a model, or
+while the model is not inherited, a gun the NPC merely holds lends its shot only
+its sound and animations. A held gun's statistics are governed under
+**Equipment**.
 
 Values are converted to Custom NPCs units and limits: accuracy is derived from
 spread, projectile speed is ten times blocks/tick, and walking speed is twenty
@@ -198,16 +279,21 @@ either way: the projectile slot is never consumed.
 
 **Wolff's Mod > Model stats > Model properties** lists every value the selected
 model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). Each
-row shows the model's converted value and two buttons:
+row shows the value the NPC uses and one or two buttons:
 
-- **Inherit / Custom**. Inherit follows the model and shows the value read-only in
-  the standard editor. Custom uses the NPC's own saved value, which becomes
-  editable in the standard editor again. Switching to Custom keeps the value the
-  NPC had saved.
-- **Import**. Copies the model's value into the NPC's saved value once and switches
-  the property to Custom. Use it to start from a tank's statistics and then adjust
-  its damage, accuracy, delay or sound for one NPC. It replaces the NPC's previous
-  value. **Import all** does this for every value on the tab.
+- **Inherit / Custom**. Inherit follows the model: the row shows the model's
+  converted value in green, read-only here and in the standard editor. Custom uses
+  the NPC's own saved value, which becomes editable: on Forge 1.20.1 the row turns
+  into an editable field (a **Yes/No** button for a switch) that edits the same
+  field as the standard editor, for example **Health** in **Stats**. Switching to
+  Custom keeps the value the NPC had saved.
+- **Import**, shown only on Custom. Copies the model's value into the NPC's own
+  value at once, replacing the value shown. Use it to start from a tank's
+  statistics and then adjust its damage, accuracy, delay or sound for one NPC.
+  **Import all** copies every value the model offers on the tab and switches them
+  to Custom; **Inherit all**, beside it, switches them all back to Inherit. The
+  NPC keeps its own values saved for later. Where the page path does not fit
+  beside these buttons, its outer parts are shortened to `...`.
 
 Custom values drive the NPC's native Flan attacks too, not only Custom NPCs' own
 projectiles:
@@ -223,10 +309,11 @@ projectiles:
 - **Shot count** sets how many times the weapon fires per trigger.
 - **Firing sound** plays the NPC's own sound instead of the weapon's.
 
-The model's value is shown in green while it is in use and in grey once the NPC
-keeps its own. Properties the model does not offer show `-` and cannot be changed.
-Imports are carried out by the server when you leave the tab, so a button shows
-**Queued** until then. Modes are saved with the NPC, clones and presets.
+A property the model does not offer cannot be switched; its row shows the NPC's
+own value, editable. Edits and imports apply to the editor's copy of the NPC at
+once and are sent to the server with the rest of the tab when you leave it. Modes
+are saved with the NPC, clones and presets. NeoForge 1.21.1 still shows the
+model's value as text, and carries imports out when you leave the tab.
 
 ### Ammunition use and weapon switching (Forge 1.20.1 and NeoForge 1.21.1)
 
@@ -234,7 +321,8 @@ By default an NPC's ammunition is infinite: an equipped Flan gun reloads from a
 copy of the item in the **Projectile** slot, which is never used up.
 
 **Wolff's Mod > Equipment > Use up ammunition** (default No) makes equipped Flan
-guns reload from the real items instead:
+guns reload from the real items instead, and makes native Flan throwable guns
+and grenades consume one item per successful throw:
 
 - A reload takes one magazine from the Projectile slot for each empty magazine
   slot of the gun.
@@ -244,11 +332,31 @@ guns reload from the real items instead:
   moves to the inventory slot the ammunition came from.
 - A gun in the off hand reloads from the same supply.
 - An NPC with nothing left to reload with does not play a reload.
+- Empty main-hand slots take the first usable Flan gun or throwable in inventory
+  order. A gun must already be loaded or have compatible ammunition in the
+  Projectile slot or inventory; deployable guns are skipped.
+- Empty Projectile slots take ammunition for the held gun first, then the first
+  Flan throwable gun or enabled grenade. A held melee weapon and off-hand item
+  stay in place while that supply is replenished.
+- Replenishment moves the actual inventory entry, including its count, item data
+  and attachments, out of its old slot. It also clears that inventory slot's drop
+  chance. Occupied equipment slots are preserved.
+
+These empty-slot checks run after successful item attacks and before combat on
+the server's equipment tick, so newly added inventory supplies can fill an already empty slot.
+They do not rebuild the item AI or reset a throwable's cooldown. Empty-slot
+replenishment is independent of **When out of ammunition**, which governs
+replacing a gun that is still equipped but has run dry.
+
+With consumption off, native Flan throwable guns and grenades retain their source
+stack and no inventory items are moved to replenish slots. An infinite thrown
+weapon cannot be picked up in survival, as with a creative player's throw.
 
 Ammunition that is used up is gone: it is not restored when the NPC respawns, and
 it is no longer dropped. The setting applies to guns the NPC holds, with **Use
 equipped weapons** on. Model weapons of vehicle NPCs and ammunition fired
-directly from the Projectile slot stay infinite.
+directly from the Projectile slot through the model/template projectile path stay
+infinite. Native Flan throwable guns and grenades in that slot follow the setting.
 
 While **Use up ammunition** is on, the page also shows **When out of
 ammunition**, which decides what happens once the main-hand gun has no
@@ -256,7 +364,7 @@ ammunition left in the Projectile and inventory slots:
 
 | Value | Behaviour |
 | --- | --- |
-| Guns and melee (default) | Take the first gun in the inventory that is still loaded or that the NPC has ammunition for; deployable guns are skipped. Once no gun is usable, take a melee weapon. |
+| Guns and melee (default) | Take the first usable gun or Flan throwable in inventory order; a gun needs loaded rounds or available compatible ammunition, and deployable guns are skipped. Once none is usable, take a melee weapon. |
 | Melee only | Take a melee weapon. |
 | None | Keep the empty gun. |
 
@@ -266,25 +374,68 @@ takes the inventory slot of the weapon taken. Only the main hand switches: an
 off-hand gun that runs dry stays where it is. The NPC does not switch back by
 itself when ammunition is added later.
 
-### Import equipment statistics (Forge 1.20.1 and NeoForge 1.21.1)
+### Weapon and armor properties (Forge 1.20.1)
 
-**Wolff's Mod > Equipment > Equipment import** copies what the NPC's equipment
-does into the Custom NPCs statistics once. These are the values Custom NPCs uses
-while **Use equipped weapons** or **Use equipped armor** is off, so you can import
-a weapon or armor set, switch the authority off and tune the NPC by hand. The
-values are the same ones the read-only readouts show.
+**Wolff's Mod > Equipment** opens two pages that work like
+[Model properties](#inherit-keep-or-import-each-property-forge-1201-and-neoforge-1211),
+for the NPC's equipment instead of its model: **Weapon properties**, with the
+**Melee**, **Ranged** and **Firing** tabs, and **Armor properties**, with the
+**Armor** and **Armor effects** tabs. They replace the former **Equipment import**
+page, which NeoForge 1.21.1 still has. Each row shows the value the NPC uses and
+one or two buttons:
 
-| Import | Copied into |
-| --- | --- |
-| Melee stats from the main-hand item | Melee strength (with enchantments), range, delay, knockback, and fire from Fire Aspect |
-| Ranged stats from the main-hand item | Projectile strength, speed, gravity and explosion size; accuracy, shot count and firing sound; delay, burst count and burst delay |
-| Resistances from worn armor | Projectile, melee and explosion resistance and knockback resistance; fire immunity, no drowning and no fall damage where Flan armor grants them |
+- **Inherit / Custom**. Inherit takes the statistic from the slot while its **Use
+  equipped** switch is on: the row shows the slot's value in green, read-only here
+  and in the standard editor. Custom uses the NPC's own saved value, which the row
+  edits together with the standard editor, while the rest still comes from the
+  equipment. Rows marked **Item** cannot be kept: the item always decides them
+  while the switch is on.
+- **Import**, shown only on Custom and on **Item** rows. Copies the slot's value
+  into the NPC's own value at once (an **Item** row copies it for when the switch
+  is off). **Import all** copies every value the slots offer on the tab and switches
+  them to Custom; **Inherit all** switches them all back to Inherit.
+
+| Tab | Statistic | Read from | Custom uses |
+| --- | --- | --- | --- |
+| Melee | Melee damage, reach, attack delay, knockback | Main-hand item, with enchantments | Melee strength, range, speed, knockback |
+| Melee | Melee effect | The item's hit effects: Fire Aspect, other enchantments, item hit hooks | The NPC's melee effect, a potion effect or fire |
+| Ranged | Damage, accuracy, projectile speed | The ranged weapon: main hand, off-hand Flan gun or projectile-slot throwable | Projectile strength, accuracy, speed |
+| Ranged | Shot count | Pellets of the Flan gun and its ammunition | Shot count, 1 to 10 |
+| Firing | Firing sound | The Flan gun's shooting sound | The NPC's firing sound |
+| Firing | Fire rhythm (**Item**) | Shot delay, magazine and reload as a burst | - |
+| Firing | Round behavior (**Item**) | Whether the round drops, explosion radius | - |
+| Armor | Projectile, melee, explosion protection | Armor points, toughness, enchantments, Flan armor and bullet defense | The matching resistance |
+| Armor | Knockback resistance | Armor knockback-resistance attribute | Knockback resistance |
+| Armor effects | Fire immunity, water breathing, fall protection | Worn Flan armor that grants them | Fire immune, Can drown, No fall damage |
+
+Custom ranged values apply to equipped Flan guns, which fire with them in place
+of their own, and also to bows (damage, accuracy, speed), crossbows and thrown
+items (accuracy, speed). Ammunition still modifies them as it would the gun's own:
+damage and spread multipliers apply, and a round that declares its muzzle
+velocity keeps it. Grenades and throwable guns always use their own statistics,
+and shot count applies to Flan guns only. Damage of no resisted kind, such as
+fire or magic, is reduced by armor whenever **Use equipped armor** is on.
+
+While the switch is off, or the slot is empty, the NPC uses its own values and
+every row edits them. Resistances are edited as the share of a hit absorbed, from
+`-100`% to `100`%, as the Custom NPCs sliders show them. A field the NPC shares
+with an inherited model property (damage, accuracy, speed, shot count, firing
+sound, melee reach, Can drown, No fall damage) stays read-only while the model
+supplies it. The melee effect is several fields at once; edit the NPC's own in
+**Stats > Melee properties**. Hover a value for where it comes from. A line below
+the rows names the item read, or says that the slot is empty. Edits and imports
+apply to the editor's copy of the NPC at once and are sent with the rest of the
+tab when you leave it. Modes are saved with the NPC, clones and presets; an NPC
+saved with the former page keeps inheriting everything, and a pending former
+import copies every statistic of its kind.
 
 A Flan gun's magazine becomes one burst and its reload time the delay. A gun that
 fires slower than the editor's longest burst delay (30 ticks), or holds a single
 round, fires one shot per cycle instead. Armor protection is nonlinear, so the
-resistances are measured on a ten-HP hit. Nothing is imported from an empty hand
-or without armor.
+resistances are measured on a ten-HP hit. An armor effect imports as Yes or No,
+whichever the armor grants. Nothing is imported from an empty hand or without
+armor. Applying a soldier class loadout copies every statistic of the new
+equipment without changing any mode.
 
 The original NPC fields remain its saved defaults in normal saves, clones, presets
 and editor packets. Disabling inheritance, switching a property to Custom or
@@ -301,12 +452,14 @@ the NPC into a live driveable or add its fuel, inventory or animation. On Forge
 
 ## Flan ranged attacks (Forge 1.20.1 and NeoForge 1.21.1)
 
-When **Use equipped weapons** is disabled (or the primary weapon slot is empty),
+When **Use equipped weapons** is disabled (or no weapon is in hand),
 place a Flan bullet, shell, missile, ammunition belt or grenade item in the NPC's
-**Inventory > Projectile** slot. For a soldier, equip a Flan gun in the main hand
-to use that gun's statistics, attachments, pellet count and sound. For a Flan
-vehicle, plane, mecha or AA model, the selected model supplies its weapon bank
-and muzzle positions. A point naming a mounted gun uses that gun's definition.
+**Inventory > Projectile** slot. Shots use the NPC's own damage, accuracy, speed
+and shot count; a Flan gun held in the main hand only lends its sound and
+animations. To fire with a gun's own statistics and attachments, turn on **Use
+equipped weapons**. For a Flan vehicle, plane, mecha or AA model, the selected
+model supplies its weapon bank and muzzle positions, and **Model weapon stats**
+its weapon statistics. A point naming a mounted gun uses that gun's definition.
 Models without weapon positions launch from the NPC's eyes.
 
 The NPC launches Flan's real projectile entities on the server. Their content
@@ -372,8 +525,8 @@ The `Wolff's Mod` tab provides these options:
 
 | Option | Default | Behavior |
 | --- | --- | --- |
-| Use equipped armor | Yes | Armor slots drive native armor, enchantment protection, wear, attributes and Flan equipment effects. Readouts never overwrite NPC resistance values. |
-| Use equipped weapons | Yes | Execute the primary item's attacks, using real magazines/arrows, durability, charge/reload and throw behavior. Takes precedence over model weapon properties. |
+| Use equipped armor | Yes | Armor slots drive native armor, enchantment protection, wear, attributes and Flan equipment effects, except the resistances kept as Custom in Armor properties. Readouts never overwrite NPC resistance values. |
+| Use equipped weapons | Yes | Execute the attacks of the weapons in hand, an off-hand Flan gun included, using real magazines/arrows, durability, charge/reload and throw behavior, except the statistics kept as Custom in Weapon properties. Takes precedence over model weapon properties. |
 | Armor animations | Yes | Animate equipped armor; No renders armor in its resting pose without changing protection. |
 | Weapon animations | Yes | Show added equipment aim, charge and block poses; No leaves attacks and protection active. |
 | Use model properties | Yes | Inherit supported properties from the selected AA gun, mecha, plane or vehicle type and display their converted values read-only. No restores saved NPC defaults. |
@@ -381,13 +534,13 @@ The `Wolff's Mod` tab provides these options:
 | Flan grenades | Yes | Use real grenade physics, fuse and effects. No restores ordinary behavior for grenade items alone. |
 | Model muzzles | Yes | Use the selected model's weapon positions, resting height, NPC size and body rotation. No fires from eye height. |
 | Alternate barrels | Yes | Honor alternating banks and AA guns; cycle the barrels of twin/quad mounts. No fires all barrels together. |
-| Flan weapon stats | Yes | Use the held or mounted weapon's damage, spread, velocity and pellet count. No uses NPC damage, accuracy and speed as weapon defaults. |
+| Model weapon stats | Yes | Fire the selected model's weapons with their own damage, spread, velocity and pellet count. No uses NPC damage, accuracy and speed. Shown only while Use model properties is on; never reads a held gun. |
 | Flan firing sounds | Yes | Use content shooting audio. No mutes equipped Flan gunfire; model/template shots use the configured NPC firing sound. |
 | Flan reload sounds | Yes | Play equipped Flan gun reload audio independently of firing sounds. |
 | Flan throw sounds | Yes | Play Flan grenade and throwable-gun launch audio. No mutes equipped Flan throws; template grenades use the configured NPC firing sound. |
 | Model idle and step sounds | Yes | Inherit model idle/footstep sounds independently of weapon audio. Requires Use model properties; vehicle/plane engines use Sounds > Vehicle engine. |
 | Flan melee sounds | Yes | Play a held Flan gun's melee sound when the NPC strikes with it. |
-| Dual wield | Yes | Fire a second Flan gun held in the off hand, with its own cadence and reloads. |
+| Dual wield | Yes | Fire a second Flan gun held in the off hand beside a ranged main-hand weapon, with its own cadence and reloads. An off-hand gun alone is fired either way. |
 | Native throwables | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges from the Projectile slot as their vanilla entities. |
 | Reload cycle | Yes | Model weapons fire their magazine, then reload for the model's reload time. No fires continuously. |
 | Gun shot animation | Yes | Play a held Flan gun's shot animation and muzzle flash model. |
@@ -430,7 +583,7 @@ server settings before allowing changes.
 
 The ordinary **Ranged properties** and **Projectile properties** dialogs keep
 overridden settings visible in grey, read-only form. Hover the value or its label
-to see whether **Flan weapon stats**, **Flan firing sounds**, or the ammunition
+to see whether **Model weapon stats**, **Flan firing sounds**, or the ammunition
 controls it. Model inheritance shows type values as described above. Other
 overridden fields show the saved Custom NPCs fallback values. They are retained
 and become editable again when the
@@ -602,8 +755,9 @@ no knockback, no retaliation. A hit of exactly the value counts. They are compar
 with the incoming damage before armor and resistances, after the model damage
 profile. Use them for targets only heavy weapons should hurt.
 
-**Recognize Flan damage types** matters while **Use equipped armor** is off, since
-equipped armor otherwise replaces the Custom NPCs resistances. Custom NPCs only
+**Recognize Flan damage types** matters while **Use equipped armor** is off, or a
+resistance is kept as Custom in **Armor properties**, since equipped armor
+otherwise replaces the Custom NPCs resistances. Custom NPCs only
 recognizes a few vanilla damage names, so Flan gun melee would bypass the melee
 resistance. With Yes, melee resistance covers Flan melee and attacks struck
 directly by a living attacker, and the projectile and explosion resistances cover
@@ -629,8 +783,8 @@ rotation independently controls tipping over. With rotation disabled and Hide
 killed body enabled, the body disappears immediately; otherwise it remains
 upright. Hide killed body edits Custom NPCs' existing setting. Damage, timers,
 invulnerability, knockback, hurt/death sounds, scripts, drops and respawn remain
-unchanged. Flan models support ordinary and simple rendering; the 64x32 skin
-renderer also honors hurt flash.
+unchanged. Flan models support these controls with ordinary rendering and, on
+NeoForge 1.21.1, simple rendering; the 64x32 skin renderer also honors hurt flash.
 
 **Sounds > Vehicle engine** controls engine audio independently of
 **Use model properties** and the weapon sound toggles. Defaults come from the
@@ -939,8 +1093,18 @@ soldier-folder entries, including search results.
 Models with additional paintjobs open one more level containing `Default` first,
 followed by all paintjobs in ID order. Opening that level previews the
 default variant; choosing a paintjob updates the skin and saves the variant with
-the NPC and its presets. Paintjobs work with both ordinary and simple rendering.
+the NPC and its presets. Paintjobs use the NPC's selected skin with ordinary
+rendering; NeoForge 1.21.1 also supports paintjobs with simple rendering.
 Models with only their default appearance are selected directly.
+
+On Forge 1.20.1, Flan AA gun, mecha, plane, vehicle and ship model entities always
+use ordinary rendering. Their **Basic Limited Renderer** toggle is hidden, and
+saved or scripted attempts to enable it are ignored. NPC size, skins, tint,
+overlays, vehicle animation and rendering optimizations remain available. Class
+loadouts use ordinary human NPC models and retain Custom NPCs' renderer choice.
+Existing Flan NPCs or model presets saved with simple rendering enabled migrate
+to ordinary rendering with Size **5**, preserving their previous unscaled model
+size. NPCs already using ordinary rendering retain their configured size.
 
 Flan previews are centered and fitted to the available preview area with a margin,
 using the model's rendered geometry, entity dimensions and all driveable part
@@ -950,9 +1114,10 @@ framing does not change the NPC's saved size or world collision.
 
 Flan NPC name holograms are raised above the estimated model top, using the same
 geometry and collision bounds, plus the NPC's entity height. NPC size and renderer
-offsets are included; simple rendering uses the model's own scale. The usual name
-visibility, faction colour, title layout and text size remain controlled by Custom
-NPCs. This changes the label's rendering position, not the NPC's hitbox.
+offsets are included. On NeoForge 1.21.1, simple rendering uses the model's own
+scale. The usual name visibility, faction colour, title layout and text size
+remain controlled by Custom NPCs. This changes the label's rendering position,
+not the NPC's hitbox.
 
 Search applies to the current list and clears when navigating between folders.
 Other Custom NPCs entity models remain available in the top-level list.
@@ -968,6 +1133,12 @@ alphabetical order, then a team's classes in the order the team lists them. `..`
 goes back one level and restores the parent list's scroll position, as in the
 other Flan folders.
 
+On Forge 1.20.1 and NeoForge 1.21.1, classes with multiple `SkinOverride` textures open another level,
+listing the skins in definition order, like vehicle paintjobs. Opening the class
+previews its first skin; choosing another row previews and records that skin.
+`..` returns to the class list and restores its scroll position. Classes with
+one or no skin remain direct selections.
+
 Selecting a class changes the NPC's looks only:
 
 - The model becomes the default human, and the skin becomes the class's
@@ -978,6 +1149,12 @@ Selecting a class changes the NPC's looks only:
   keeps the NPC's current skin.
 - The team and class are saved with the model, including in clones and presets.
   Choosing any other model, or **Reset To NPC**, forgets them.
+
+On Forge 1.20.1 and NeoForge 1.21.1, the selected skin is saved with the team and class and is reused
+by **Apply class loadout**. Older saved selections use the first skin, as do
+selections whose skin index no longer exists. Players using the class in Teams
+receive a random skin on each class application or respawn; NPCs retain the
+builder's explicit choice.
 
 The **Apply class skin** toggle, shown inside the folder and while a class is
 selected, is on by default. Turned off, selecting a class or applying its loadout
@@ -1000,14 +1177,45 @@ server to clear the NPC's armour, weapon and inventory slots, then to equip:
 | Slot | Item |
 | --- | --- |
 | Armour | The class's piece for each slot, or the team's where the class names none, as for a player joining a round. |
-| Main hand | The first gun among the class's starting items that is fired from the hand, with its attachments and loaded with its default ammunition. |
+| Main hand | The first eligible weapon in `AddItem` order after reserving the first throwable for the projectile slot: a handheld Flan gun, Flan melee weapon, additional throwable Flan gun, or supported vanilla/modded weapon. Flan guns retain their attachments and default ammunition. |
 | Off hand | A shield, or a second gun only when it is the same weapon as the main-hand gun, for dual wielding. Whichever the class lists first. |
 | Projectile | The first ammunition the main-hand gun loads, so that it can reload. Without any, or without a gun, the first grenade or thrown weapon. |
 | Inventory | Every other starting item, in the order the class lists them: other guns and their ammunition, spare magazines, grenades, tools and food. |
 
 A deployable gun, such as a tripod machine gun, is never held: when a class
-lists one first, the NPC holds the next gun instead, and the deployable gun is
-carried in the inventory. A class with no other gun leaves the main hand empty.
+lists one first, the NPC holds the next eligible weapon instead, and the deployable gun is
+carried in the inventory. Melee weapons qualify when their main-hand damage exceeds
+an empty hand's damage; supported non-Flan ranged weapons include bows, crossbows,
+tridents and items integrated through the NPC weapon adapter. Shields still go in
+the off hand. The first Flan grenade or throwable gun has priority for the projectile
+slot; additional throwable guns can be held in the main hand. A class with no
+eligible main-hand weapon leaves that hand empty.
+
+On Forge 1.20.1, a throwable Flan gun in either the main hand or the projectile
+slot launches the same recoverable weapon entity as a player's throw, using its
+throw damage, velocity, spread, charge time and cooldown. With **Use up ammunition**
+enabled, the NPC consumes one weapon only after the entity enters the world,
+retaining its item data in the projectile, and refills empty equipment slots from
+inventory. With it disabled, the source stack stays intact and the thrown weapon
+cannot be recovered in survival. When the main hand holds a melee weapon or is empty, the NPC can throw
+from the projectile slot while retaining its held equipment; a held ranged weapon
+takes precedence. Ballistic aiming and target leading use the thrown weapon's
+flight physics, and the throw-sound option controls its native sound.
+
+With **Weapon animations** enabled, native item throws temporarily show the
+throwable gun or grenade in the NPC's main hand during wind-up. The throwing arm
+uses the player's over-shoulder throw pose, including the throwable gun's
+throwing item-model variant; a held off-hand shield keeps its own pose. Grenades
+wind up for 10 ticks, and throwable guns use their configured `ThrowChargeTime`.
+The original main-hand item reappears immediately after the throw or cancellation.
+Losing the target, moving out of firing range, or dying clears the display too.
+This is a synchronized visual substitute: inventory, saved equipment and death
+drops always retain the actual held item. A client that starts tracking the NPC
+during wind-up receives the current display through normal entity data.
+
+`AddItem` order decides the primary weapon even when a later weapon is a gun or
+does more damage. For example, `romanGladius` before a gun equips the gladius;
+`romanSpear` before `romanGladius` equips the spear.
 
 A different second gun is never held in the off hand; it is carried in the
 inventory with its ammunition. The inventory is the nine slots Custom NPCs lists

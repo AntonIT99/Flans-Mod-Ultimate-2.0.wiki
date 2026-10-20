@@ -600,3 +600,105 @@ mass-based health scaling. Engine and addon modifiers still affect performance;
 mounted weapons keep their own categories. Chassis rules do not require tank or
 aircraft propulsion parameters. Adding these maintenance rules does not itself
 assign existing mechas to categories.
+
+## Melee balance defaults
+
+The vanilla **iron sword (6 HP at 1.6 attacks/sec)** represents a basic historical
+iron/steel sword. Material and weapon form determine damage; weight, length and
+handling determine speed. These are deliberate gameplay assignments, not measured
+historical attack frequencies or a physics model. A short blade trades damage
+for agility, while a heavy polearm trades agility for a stronger individual hit.
+Bronze does not receive iron's full damage tier. Better steel craftsmanship does
+not automatically grant a historical blade Minecraft's diamond or netherite tier.
+Powered fictional weapons form a separate premium tier.
+
+`MeleeDamage` is an additive main-hand attack modifier: normal players and NPCs
+using **Use equipped weapons** start at 1 damage. Thus `MeleeDamage 5` gives a
+normal 6 HP hit before armor, enchantments, critical hits and other effects.
+`MeleeSpeed` supplies the attack speed attribute in attacks/sec; unauthored values
+retain the legacy 4.0. NPC delays round `20 / MeleeSpeed` up to whole ticks and
+also respect any longer `MeleeTime` animation. Throw charge, velocity and cadence
+remain separate from melee speed.
+`MeleeRange` defaults to 3 blocks. The generic polearm category uses 4 blocks
+for ordinary melee, including Wolff's Rome pack's Roman Spear. This is a gameplay
+reach allowance; custom melee damage paths retain their authored geometry.
+
+| Category | `MeleeDamage` | Normal hit (HP) | Attacks/sec | Nominal HP/sec |
+| --- | --- | --- | --- | --- |
+| Combat knife | 3 | 4 | 2.0 | 8.0 |
+| Short sword: gladius / wakizashi | 4 | 5 | 1.8 | 9.0 |
+| Basic iron/steel sword: spatha / Hunnic / Persian | 5 | 6 | 1.6 | 9.6 |
+| Cavalry sabre / shamshir / katana | 5 | 6 | 1.6 | 9.6 |
+| Bronze sword: Aegean sword | 4 | 5 | 1.6 | 8.0 |
+| Machete | 5 | 6 | 1.4 | 8.4 |
+| Hand axe | 7 | 8 | 1.0 | 8.0 |
+| Baseball bat | 4 | 5 | 1.2 | 6.0 |
+| Entrenching tool / improvised light weapon | 3 | 4 | 1.4 | 5.6 |
+| Polearm: spear / lance | 9 | 10 | 1.0 | 10.0 |
+| Pilum, including generic variants | 8 | 9 | 0.9 | 8.1 |
+| Hasta velitaris / generic javelin | 3 | 4 | 1.2 | 4.8 |
+| Sledgehammer | 10 | 11 | 0.8 | 8.8 |
+| Rifle bayonet, including the weight of its rifle | 4 | 5 | 1.2 | 6.0 |
+| Shield bash / riot shield | 2 | 3 | 1.0 | 3.0 |
+| Standard / morale item | 1 | 2 | 1.0 | 2.0 |
+| Joke / debug melee item | 1 | 2 | 1.6 | 3.2 |
+| Lightsaber | 11 | 12 | 1.8 | 21.6 |
+| Chainsword / power sword | 9 | 10 | 1.4 | 14.0 |
+| Powered thunder hammer | 11 | 12 | 0.7 | 8.4 |
+
+The short-sword category retains gladius and wakizashi aliases. The Roman Pack's
+own descriptions identify the spatha, Hunnic and Persian swords as cavalry swords
+and the Aegean sword as bronze; these take separate profiles. The Shamshir pack
+describes its weapon as a Turkish/Persian sabre. The Met also identifies the
+[wakizashi as a short sword](https://www.metmuseum.org/art/collection/search/21831).
+Former short names remain covered when moved between categories. Generic pilum
+and javelin profiles preserve their previous projectile properties. The powered
+weapon categories now carry effective melee statistics rather than inert shooting
+cadence, with the heavy thunder hammer separated from powered swords.
+
+### Vanilla reference
+
+The following Java Edition 1.20.1 values are verified against the project's
+Minecraft dependency (`Items`, `Tiers`, `SwordItem`, `TridentItem`, and `Player`).
+Vanilla items are comparison points; this balance pass does not modify them.
+
+| Vanilla weapon | Normal hit (HP) | Attacks/sec | Nominal HP/sec |
+| --- | --- | --- | --- |
+| Wooden / golden sword | 4 | 1.6 | 6.4 |
+| Stone sword | 5 | 1.6 | 8.0 |
+| Iron sword | 6 | 1.6 | 9.6 |
+| Diamond sword | 7 | 1.6 | 11.2 |
+| Netherite sword | 8 | 1.6 | 12.8 |
+| Wooden axe | 7 | 0.8 | 5.6 |
+| Golden axe | 7 | 1.0 | 7.0 |
+| Stone axe | 9 | 0.8 | 7.2 |
+| Iron axe | 9 | 0.9 | 8.1 |
+| Diamond axe | 9 | 1.0 | 9.0 |
+| Netherite axe | 10 | 1.0 | 10.0 |
+| Trident, melee | 9 | 1.1 | 9.9 |
+
+This gives the intended hierarchy: spear > basic sword > short sword > knife in
+normal hit damage, and knife > short sword > sword > javelin/spear in attack speed.
+The gladius hits less hard than the iron sword but handles faster, remaining below
+it in nominal sustained damage. The pilum remains weaker and slower than the
+spear; the throwing javelin is weaker and slower in melee than the gladius.
+The spear retains its high, axe-like damage. Very heavy blunt weapons can exceed
+swords in burst damage through mass, while recovering much more slowly. The
+lightsaber deals 12 HP at 1.8 attacks/sec: 50% more damage per hit and 12.5% faster
+than a netherite sword, for 68.75% higher nominal damage per second;
+powered swords are weaker and slower, and the thunder hammer matches the lightsaber's
+single-hit damage but has the slowest recovery.
+
+Nominal HP/sec is normal hit damage multiplied by attack speed for fully charged,
+unarmored, noncritical single-target hits. Actual combat depends on tick rounding,
+hurt immunity, armor/toughness, enchantments and timing. Heavy individual hits can
+perform better against armor than the same nominal damage spread over light hits.
+The item's material is a balance classification, not a new parsed material field.
+
+These gun items currently have no durability cost and do not inherit vanilla
+sword sweeping. Legacy `CustomMelee` attacks also retain their authored animation
+length and path-based damage calculation; their actual damage is not simply the
+normal `1 + MeleeDamage` hit above, and their animations can limit attack cadence.
+The table therefore benchmarks ordinary melee and NPC attribute-based attacks;
+legacy custom attacks still need separate in-game validation. No recipe, armor,
+reach, shield behavior or animation-path changes are implied by these profiles.
