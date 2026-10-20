@@ -161,6 +161,17 @@ shield-disable hook can disable an NPC's raised shield. Held Flan shields use
 their defined front-facing block chance, maximum blockable hit strength and
 damage absorption, including against Flan rounds.
 
+With **Use equipped weapons**, an NPC with a ranged weapon in hand fights at
+range even with an empty **Projectile** slot. With **Rush** or **None** as its
+**AI > Tactical variant**, it closes in until its target is within firing range
+and in sight, then stands to fire; within melee range it switches to melee. On
+Forge 1.20.1 the other tactical variants apply to it as to any ranged NPC, and it
+keeps aiming and firing while it moves: **Dodge** side-steps once it has fired,
+**Surround** circles at its firing range, **Hit & Run** falls back after firing,
+**Ambush** waits in cover until the target comes within its distance, and
+**Stalk** hides while watched and closes in while not. A melee weapon in hand
+always fights in melee, whatever the **Projectile** slot holds.
+
 Flan guns fire their **loaded magazines**, consuming rounds and preserving
 attachments, mixed-belt position, native hitscan/projectile selection, recoil,
 drop-on-shoot and consume-on-use behavior. Automatic weapons retain fractional
