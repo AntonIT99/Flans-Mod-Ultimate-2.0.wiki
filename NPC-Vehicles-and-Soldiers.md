@@ -169,8 +169,9 @@ Forge 1.20.1 the other tactical variants apply to it as to any ranged NPC, and i
 keeps aiming and firing while it moves: **Dodge** side-steps once it has fired,
 **Surround** circles at its firing range, **Hit & Run** falls back after firing,
 **Ambush** waits in cover until the target comes within its distance, and
-**Stalk** hides while watched and closes in while not. A melee weapon in hand
-always fights in melee, whatever the **Projectile** slot holds.
+**Stalk** hides while watched and closes in while not. A
+[tactic](#tactics-forge-1201) of the mod's own can replace the tactical variant. A
+melee weapon in hand always fights in melee, whatever the **Projectile** slot holds.
 
 Flan guns fire their **loaded magazines**, consuming rounds and preserving
 attachments, mixed-belt position, native hitscan/projectile selection, recoil,
@@ -1010,7 +1011,7 @@ ranges** page; the target-search controls are on **Performance & debug**.
 | Progressive target search | Yes | Targets are searched in distance bands (32, 64, 128, 256, 384 and 512 blocks), nearest candidates first, stopping at the first that qualifies. |
 | Near search interval (ticks) | 0 | Between searches of the first 32 blocks. 0 uses the server's interval (10 unless changed on the Server page). All NPCs search them in the same tick, so a formation reacts together. |
 | Far search interval (ticks) | 0 | Between searches of the farthest band; the bands in between scale. 0 uses the server's interval (60 unless changed). Each NPC searches them at a moment of its own. |
-| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius. The NeoForge 1.21.1 Custom NPCs build has no tactical movements, so there only this margin applies. |
+| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics-forge-1201) that keeps its distance. The NeoForge 1.21.1 Custom NPCs build has no tactical movements, so there only this margin applies. |
 
 The see-through blocks are those of the `wolffsmodnpcs:see_through` block tag,
 which a data pack can extend. An NPC that fires through such blocks launches its
@@ -1070,6 +1071,50 @@ time includes the path and target searches NPCs start during their tick.
 
 Flan armour follows the size and offset Custom NPCs gives each body part, so it
 fits NPCs with a larger head, a narrower body or shorter legs.
+
+## Tactics (Forge 1.20.1)
+
+The **Tactics** page, in the Movement section of the **Wolff's Mod** tab and on
+the Essentials page of every kind of NPC that moves, chooses how an NPC moves
+while it fights at range: with a ranged weapon in hand and **Use equipped
+weapons** on, or with a projectile in its **Projectile** slot. It keeps aiming
+and firing as it moves. **Custom NPCs**, the default, leaves the NPC to the
+**AI > Tactical variant**. Any other tactic replaces that variant: the AI page
+then shows the tactic on the variant's button and the button cannot be changed,
+while the variant stays saved for when the tactic goes back to **Custom NPCs**.
+Within melee range, and for an NPC that fights in melee, Custom NPCs decides.
+
+The tactic button only offers the tactics written for the kind of NPC: an NPC
+flying as a plane or a helicopter by its **Flight type** counts as that aircraft,
+whatever its model.
+
+| Tactic | For | Behavior |
+| --- | --- | --- |
+| Advance | Soldiers, vehicles, mechas | Closes in to the tactic distance, running while more than twice that far, until it is that close and sees its target, then stands. |
+| Hold position | Soldiers, vehicles, mechas, AA guns, helicopters | Stays where it was placed and goes back there when pushed more than 2 blocks away. A target out of range or out of sight does not draw it away. |
+| Cover | Soldiers | Fights from cover within the cover radius: a spot its target cannot see into, with a place a block or two aside where it can. It stands in cover for at least a second, steps out to fire, and goes back in to reload, when hit, or after 3 seconds; firing from the **Projectile** slot, also between bursts. It looks for new cover when the target can see into the old. Without cover, it advances. |
+| Stand-off | Soldiers, vehicles, mechas, helicopters | Keeps between 75% of the tactic distance and 4 blocks beyond it, backing away when the target comes closer and following it when it goes further or out of sight. |
+| Bounding advance | Soldiers | Fires standing for up to 2 seconds, then dashes up to 6 blocks closer, and fires again, until it is within the tactic distance. A reload, or the pause between bursts from the **Projectile** slot, is spent dashing. |
+| Flank | Soldiers | Swings out 70 degrees to one side of the line to its target, at the tactic distance, and attacks from there as an advancing NPC does. |
+| Circle | Vehicles, mechas | Drives round its target at the tactic distance, 30 degrees at a time. |
+| Strafing run | Planes | Flies at its target firing, carries on past it for the tactic distance (at least 24 blocks) with its guns silent, and comes round for another pass. |
+| Orbit | Planes | Circles its target at the tactic distance (at least 16 blocks), firing whenever its guns bear. |
+| Strafe | Helicopters | Keeps its distance as a stand-off NPC does and slips 6 blocks sideways, one way and then the other. |
+
+NPCs alternate which way they swing out, circle or slip, so a group spreads
+round its target.
+
+| Control | Default | Behavior |
+| --- | --- | --- |
+| Tactic distance (blocks) | 0 | How far from its target the tactic keeps the NPC, never beyond its firing range. 0 takes a share of the firing range that suits the weapon in hand: 30% for a shotgun, 85% for a gun whose sight magnifies 3 times or more, 70% for an automatic gun holding 50 rounds or more and for a single-shot explosive launcher, 40% for a thrown weapon, and 60% otherwise, at least 4 blocks. |
+| Look for cover within (blocks) | 8 | How far around itself a Cover NPC looks for cover, from the nearest ring outward, a block above and below included. Solid blocks count as cover, glass included. Each search tests at most 48 hidden spots and runs at most every 2 seconds while the NPC has no cover. |
+
+A tactic that keeps its distance also keeps its target that far past its aggro
+range, and a plane on a strafing run as far as it carries on past it. With a
+tactic other than **Custom NPCs**, an NPC firing from its **Projectile** slot,
+such as a vehicle or plane model with its weapon bank, keeps firing while it
+manoeuvres; Custom NPCs' own tactical variants still stop it firing while they
+move it. **Movement debug** writes the tactic and its step to the server log.
 
 ## Choosing a model
 
@@ -1192,6 +1237,13 @@ server to clear the NPC's armour, weapon and inventory slots, then to equip:
 | Off hand | A shield, or a second gun only when it is the same weapon as the main-hand gun, for dual wielding. Whichever the class lists first. |
 | Projectile | The first ammunition the main-hand gun loads, so that it can reload. Without any, or without a gun, the first grenade or thrown weapon. |
 | Inventory | Every other starting item, in the order the class lists them: other guns and their ammunition, spare magazines, grenades, tools and food. |
+
+On Forge 1.20.1, an NPC still on the **Custom NPCs** [tactic](#tactics-forge-1201)
+also takes the tactic its main-hand weapon suits: **Advance** with a shotgun or
+with only a thrown weapon, **Stand-off** with a gun whose sight magnifies 3 times
+or more, **Hold position** with an automatic gun holding 50 rounds or more, and
+**Cover** otherwise. A tactic chosen by hand is kept, and a class that fights in
+melee leaves the tactic alone.
 
 A deployable gun, such as a tripod machine gun, is never held: when a class
 lists one first, the NPC holds the next eligible weapon instead, and the deployable gun is

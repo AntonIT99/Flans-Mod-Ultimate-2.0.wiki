@@ -444,6 +444,15 @@ defense only reduce a hit for which it returns true; by default it returns
 for single equipment statistics while equipment authority stays on; its
 statistic list, readouts and editor locks stay in the NPC module.
 
+Forge 1.20.1 API **0.19** adds `FlansEquipment.getWeaponTraits(weapon, ammunition)`,
+which reads what a Flan gun is built for as a `WeaponTraits` record: the
+magnification of the sight in use, the attached scope's or else the gun's own, and
+the rounds the gun holds when fully loaded. The magazine is measured with the
+loaded ammunition, else the given stack when the gun takes it, else the first
+ammunition the gun takes; it is 0 for a gun that takes none. It is empty for any
+item that is not a Flan gun. The NPC module sorts held guns into tactic roles with
+it; the roles and their tactics stay in the NPC module.
+
 Living entities may implement `IEquipmentPolicy` to gate Flan armor effects,
 held-shield behavior, weapon poses and armor limb animation separately. All four
 policies default to enabled. API 0.9 adds a fifth,
