@@ -554,6 +554,13 @@ policies default to enabled. API 0.9 adds a fifth,
 The client-only `FlansEquipmentRender.applyWeaponPose` lets a custom humanoid
 animation pipeline apply equipment poses after its own animation.
 
+`IEquipmentPolicy.flansmodultimateArmorPotionEffects()` separately controls
+armor-granted potion effects on the server and defaults to `flansArmorEffects()`.
+Returning false removes tracked armor potion effects through the normal armor
+effect cleanup, without disabling armor protection, attributes or movement bonuses.
+The NPC editor exposes this as **Wolff's Mod > Equipment > Armor potion effects**,
+enabled by default for both new NPCs and older saves.
+
 NPC widget mappings, armor protection previews, vanilla weapon dispatch and the
 Custom NPCs-specific `NpcWeaponAdapter` stay in the NPC module. The main mod and
 public API have no Custom NPCs dependency.
