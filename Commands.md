@@ -440,6 +440,16 @@ Examples:
 /teams admin setvariable friendlyFire false
 ```
 
+### Bots
+
+With the NPC Vehicles & Soldiers module, `/teams ai` sets up the bots that fight Teams
+rounds: `/teams ai round <current|index> ...` for a round's force sizes, classes,
+squads, vehicles, budgets, tickets, name tags and scoreboard, `/teams ai template ...`
+for squad templates, `/teams ai marker <map> ...` for map markers, `/teams ai status`
+and `/teams ai clear` for the round being played. Players use `/teams ai board` and
+`/teams ai dismount` to have allied bots man their vehicle's guns. See
+[Teams Bots](Teams-Bots) for every setting.
+
 ## Try a Player Class
 
 `/tryclass` equips a teams player class outside of a round, so a class can be tried

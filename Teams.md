@@ -6,7 +6,8 @@ the maps, participating teams, equipment, and rules. Available uniforms, classes
 weapons, and rewards depend on the installed content packs.
 
 This guide explains playing and setting up an arena in game. For the full command
-reference, see [Commands](Commands#teams).
+reference, see [Commands](Commands#teams). To fill rounds with NPC soldiers and
+vehicles, see [Teams Bots](Teams-Bots).
 
 ## Joining a game
 

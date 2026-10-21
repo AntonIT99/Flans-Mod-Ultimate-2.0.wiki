@@ -580,6 +580,14 @@ and -1 means no side.
 | `TeamsCapturePoint` | A capture point as read: letter, name, position, radius, owner and capturing side, progress, whether it is contested and whether it is a spawn point. |
 | `TeamsSpawner` | A spawner block of the map: kind (player, item, vehicle), position, connected base and the team holding it. |
 | `ITeamsListener` | Optional callbacks: `roundStarted`, `roundEnded` with the winning team or null, `capturePointChanged` with the previous owner side, and `combatantKilled` with the victim, killer and damage source. |
+| `TeamsScoreEntry` | A scoreboard row an addon adds beside a team's players with `FlansTeams.setScoreboardEntries(team, rows)`: name, score, kills, deaths and class label. Rows are ranked with the players and dropped when the round ends. |
+| `FlansTeams.declareWinner(team)` | Ends the running round with that team's side as the winner, for rules an addon adds, such as a side running out of reinforcements. |
+| `FlansTeamsClient` (client) | `isLocalPlayerPlaying()` and `isAllyOfLocalPlayer(team)`, from the round state clients receive. |
+
+API 0.20 also adds `IDriveableType.isHelicopter()` and
+`FlansEquipment.createDefaultAmmunition(gun)`, a full stack of the ammunition a gun
+definition is issued with by default. The NPC module uses all of these for
+[Teams Bots](Teams-Bots).
 
 A combatant counts for its team as a player does while the round it was assigned
 in is played:
