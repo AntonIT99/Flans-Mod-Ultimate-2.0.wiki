@@ -32,7 +32,8 @@ as one line of text: class weights as `rifleman:3, mg:1`, class roles as `sani:m
 `type:count[:budget[:respawn seconds[:ticket cost[:carried template]]]]` and template
 members as `class:count`. **Save round** keeps the round's settings; templates are saved
 with their own button. Unsaved changes are marked with a `*` on **Save round**, and
-switching rounds or closing the editor with some asks first. Its **Rules** page holds difficulty and the rules below, and its **Presets** page saves
+switching rounds or closing the editor with some asks first. Its **Rules** page holds difficulty, the rules below and **Vehicle crews**,
+its forces page has a box per kind of seat for the crew classes, and its **Presets** page saves
 the round's settings as a preset, applies a preset, and copies another round's
 settings. On saving, the editor
 lists anything that will not work as written: a vehicle type without an NPC model, a
@@ -100,6 +101,29 @@ landing craft unloads it beside itself; a plane or a helicopter more than 8 bloc
 drops it by parachute, using the first parachute tool of the content packs, or lets it
 float down when none is loaded. The squad costs a ticket per soldier and does not come
 back once lost: the next transport brings another. `carry <type> none` stops it.
+
+### Crews
+
+`vehiclecrews on` gives every vehicle bot of the round a crew of its team's soldiers
+when it spawns, sitting in the seats of its model; it is off by default. The vehicle
+still drives and fires by itself. Each team chooses the class crewing each kind of
+seat:
+
+```
+/teams ai round 2 team germany crew driver tank_crewman
+/teams ai round 2 team germany crew gunner any
+/teams ai round 2 team germany crew passenger none
+```
+
+`driver` is the driver seat, `gunner` the seats with a gun and `passenger` the seats
+without one. A class name crews those seats with that class, `any` (the default) with
+a class picked by the team's class weights, and `none` leaves them empty. Crew members
+are made like the team's other soldiers, from its clone when it has one, and named
+from its name list. They spend no tickets, count nothing on capture points, and score
+their kills for their vehicle. While aboard they are shielded: enemies aiming at them
+aim at the vehicle instead. When the vehicle is destroyed they bail out and fight on
+foot until they fall or the round ends, and they are not replaced; the next vehicle of
+the entry brings a new crew.
 
 ### Wrecks
 
@@ -332,6 +356,8 @@ armour the clone was saved with.
 | `team <team> squad <template> <count> [budget]`, `removesquad <template>` | squads |
 | `team <team> vehicle <type> <count> [budget] [respawn] [ticket cost]`, `removevehicle <type>` | vehicles |
 | `team <team> carry <type> <template|none>` | the squad a vehicle entry carries |
+| `vehiclecrews <on\|off>` | whether vehicle bots spawn with a crew, off by default |
+| `team <team> crew <driver\|gunner\|passenger> <class\|any\|none>` | the class crewing a kind of seat |
 | `abandon <percent>` | chance a destroyed vehicle leaves a wreck, 25 by default |
 | `rubberband <percent>` | extra infantry for a trailing side, 0 by default |
 

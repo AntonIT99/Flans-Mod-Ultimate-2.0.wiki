@@ -125,7 +125,7 @@ default value, in gold while the setting differs from it.
 
 - **Inherit from model**: model properties and model weapon statistics, with the **Model properties** page
 - **Model display**: animation, doors, gear, wings, engine, rider seat and culling by model size
-- **Turret**: traverse and elevation, the hull turning to aim, passenger guns and the turret lock
+- **Turret & crew**: traverse and elevation, the hull turning to aim, passenger guns and the turret lock on its **Aim** tab; the NPCs crewing the model's seats on its **Crew** tab
 
 **Combat**
 
@@ -996,7 +996,7 @@ number fields, 0 usually means "decided by the model".
 
 ### Turret
 
-These controls are on the **Turret** page, except **Fire only when aligned** and
+These controls are on the **Aim** tab of the **Turret & crew** page, except **Fire only when aligned** and
 **Alignment tolerance**, which are on **Aiming**.
 
 | Control | Default | Behavior |
@@ -1035,7 +1035,7 @@ elevation; the shot's direction is unaffected.
 ### Vehicle
 
 The hull controls are on the **Steering** tab of **Driving**, **Riders sit in the
-driver seat** on **Model display** and **Eyes at the gun** on **Model weapons**.
+seats** on **Model display** and **Eyes at the gun** on **Model weapons**.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1043,8 +1043,45 @@ driver seat** on **Model display** and **Eyes at the gun** on **Model weapons**.
 | Hull turn rate (°/s) | 0 | 0 uses 90. |
 | Slow down while turning | Yes | Above 20° between hull and wanted direction the vehicle slows down, to its slowest at 90° or more. |
 | Slowest while turning (%) | 15 | 0 makes the vehicle turn on the spot before it drives off. |
-| Riders sit in the driver seat | Yes | An entity riding the NPC sits at the model's driver seat, carried round with the turret when the seat is on it. |
+| Riders sit in the seats | Yes | Entities riding the NPC sit in the model's seats, the driver seat first, as many as the model has, carried round with the turret where a seat is on it. **No** uses the NPC's mount point; crew always sit in their seats. |
 | Eyes at the gun | Yes | The NPC looks and checks its line of sight from the height of its first muzzle. |
+
+### Crew
+
+A vehicle, plane or mecha NPC can carry other NPCs in the seats of its model: a
+driver in the driver seat, gunners in seats with a gun, and passengers in seats
+without one. The vehicle still drives and fires by itself; its crew is there to
+be seen, to man its stations and to get out when it is destroyed. An AA gun has
+no seats to crew. The controls are on the **Crew** tab of **Turret & crew**.
+
+The tab shows one kind of seat at a time, with the number of such seats the
+model has. For each kind, choose who crews it:
+
+| Source | Behavior |
+| --- | --- |
+| Nobody | The seats stay empty. |
+| Saved clone | A copy of a clone saved with the Custom NPCs cloner, by tab (1 to 15) and name. |
+| New NPC with a class loadout | A new NPC equipped with the loadout and skin of a Flan's player class, by the team's and the class's short names. Leave the team empty for a class that belongs to no team. |
+
+The line below the names says what the seats will be crewed with, in red when no
+such clone name is entered or no such class exists. Every crew member joins the
+vehicle's faction and stays dead once killed; the vehicle crews its seats again
+when it comes back.
+
+| Control | Default | Behavior |
+| --- | --- | --- |
+| Crew shielded aboard | Yes | The crew take no harm while aboard, and attackers aiming at a crew member aim at the vehicle instead. Only damage that ignores invulnerability, such as `/kill`, reaches them. **No** lets hits, blasts and fire reach crew wherever they sit. |
+| Passengers fight | No | Crew in seats without a gun fight with their own weapons, for example soldiers in an open truck. Drivers and gunners never use their own weapons. |
+| When destroyed | Crew bail out | **Crew bail out**: the crew get out beside the vehicle, on the side of their seat, and fight on foot; from an aircraft more than 4 blocks up they jump with a parachute, or float down when no parachute tool is loaded. **Crew die**: the crew are killed with the vehicle. **Crew vanish**: they are removed. A vehicle that is deleted always takes its crew with it. |
+| Crew on spawn | No | The vehicle crews its empty seats by itself when it spawns, a copy spawned from a saved clone of it included, and each time it comes back after being destroyed. |
+
+**Crew now** crews the empty seats at once with the settings shown, and **Remove
+crew** removes the crew aboard. They need the wand in hand and the Custom NPCs
+permissions to edit statistics and to create or to delete NPCs. Crew members sit
+where the model's seats are, face along their seat or its gun, turn with the
+turret where their seat is on it, and breathe aboard a diving submarine. Each
+keeps its seat when the world is saved. NPCs put on the vehicle with the Custom
+NPCs mounter take the free seats, the driver seat first.
 
 ### Driving
 
