@@ -340,8 +340,12 @@ default 25), `stagetime` (minutes, default 12), `defenderdeploydelay`,
 When a round ends, the scoreboard says how it went for you — victory, defeat or a draw —
 in the winning team's colour. A team definition can name the sounds its members hear
 (`VictorySound`, `DefeatSound`), switch them off (`HasVictorySound False`) and
-provide a flag skin (`VictoryFlagTexture`) that is shown beside the result and flown on
-the capture points the team holds. The default sound names are `victory`, `defeat` and
+provide a flag skin (`VictoryFlagTexture`). The team flag is shown beside the result and
+on the team's button when choosing a team, flown on the capture points the team holds and
+on its Capture the Flag flags, and shown on the base allegiance banners of its bases. Its
+width follows the image, so square logos and wide flags both keep their proportions. The
+[Teams editor](Teams-Editor) can also set it to a web address. Without a flag image,
+flags are plain cloth in the team colour. The default sound names are `victory`, `defeat` and
 `draw`. Where no loaded content pack provides them, a vanilla fanfare stands in for the
 victory sound and the other two are silent.
 
@@ -453,7 +457,8 @@ Place one against a solid wall; the cloth hangs two blocks down from its attachm
 With the operator stick in **Connecting** mode, right-click a banner and a flagpole
 or capture point, in either order. Repeat to decorate the base with several banners.
 
-Linked banners show the owning team's colour and update within a second when the
+Linked banners show the owning team's colour, with its flag image near the top when the
+team has one, and update within a second when the
 base changes hands. They are neutral grey when unlinked, when the base is unloaded
 or unowned, or when no round supplies an owning team. Links survive world reloads.
 Banners are decorative: they provide no spawn location, capture progress, or score.

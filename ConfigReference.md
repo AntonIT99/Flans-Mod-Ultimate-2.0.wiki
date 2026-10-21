@@ -1244,7 +1244,7 @@ Inherits `InfoType`. Loaded from `teams`.
 | `HasVictorySound` | bool | `true` | Whether a round this team wins is announced with victory and defeat sounds. |
 | `VictorySound` | sound name | `victory` | Sound the team's members hear when it wins. Where no pack provides a sound of that name, clients play a vanilla fanfare instead. |
 | `DefeatSound` | sound name | `defeat` | Sound the team's members hear when it loses. Silent unless a pack provides it. |
-| `VictoryFlagTexture` | skin texture name | `""` | Texture from the pack's `skins` folder shown beside the round result and flown on the capture points the team holds. Without one the flag is plain, in the team colour. |
+| `VictoryFlagTexture` | skin texture name | `""` | Texture from the pack's `skins` folder used as the team flag: beside the round result, on the team-selection button, on the capture points the team holds, on its Capture the Flag flags and on the allegiance banners of its bases. Without one the flag is plain, in the team colour. |
 | `Hat` / `Helmet`, `Chest` / `Top`, `Legs` / `Bottom`, `Shoes` / `Boots` | item short name | none | Team armour overrides; the second alias in each pair wins. |
 | `AddDefaultClass` / `AddClass` | class short name, repeatable | none | Adds selectable player classes. Default classes are ordered before added classes. |
 
