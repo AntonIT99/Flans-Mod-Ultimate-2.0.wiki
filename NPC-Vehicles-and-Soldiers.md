@@ -1,4 +1,4 @@
-# NPC Vehicles & Soldiers
+vehicle/plane engines use Sounds > Idle & movement. |# NPC Vehicles & Soldiers
 
 The separate NPC Vehicles & Soldiers mod requires Flan's Mod Ultimate and Custom
 NPCs. It makes AA guns, mechas, planes and vehicles from loaded content packs
@@ -61,17 +61,47 @@ the previous editor page in the same way as the standard tabs. The standard
 tabs, Delete and Close remain available. If the tab labels fill the top row,
 the new tab appears on a separate row above it.
 
-The tab opens on an overview that lists its pages under four
-headings:
+The tab opens on an overview whose title names what is being edited: a
+**Standard NPC**, or a **Flan AA gun**, **Flan vehicle**, **Flan plane** or
+**Flan mecha** followed by the model's name. The kind follows the entity model
+chosen under **Display** (see [Choosing a model](#choosing-a-model)); a ship is a
+Flan vehicle, or a Flan plane for a legacy plane-based ship.
+
+The overview lists only the pages meant for that kind of NPC, under up to five
+headings. **Show all (N)** in the title row also lists the N hidden pages, greyed,
+and **Fewer pages** hides them again; the choice lasts until the game closes. A
+hidden page is never lost: a page holding a setting changed from its default is
+listed anyway, and a page or tab button shows how many of its settings are
+changed, for example `Aiming •2`. Hovering a switch, number or choice shows its
+default value, in gold while the setting differs from it.
+
+| Page | Standard NPC | AA gun | Vehicle | Plane | Mecha |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **Flan model**: Inherit from model, Model display, Turret | | ✓ | ✓ | ✓ | ✓ |
+| **Combat**: Equipment | ✓ | | | | |
+| **Combat**: Projectiles, Aiming, Damage & armour | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Combat**: Model weapons | | ✓ | ✓ | ✓ | ✓ |
+| **Movement & senses**: Detection & ranges, Terrain & speed, Pathfinding | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Movement & senses**: Driving | | | ✓ | | |
+| **Movement & senses**: Flight & diving | | | ✓ | ✓ | |
+| **Look & sound**: Animations | ✓ | | | | |
+| **Look & sound**: Effects, Sounds | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Advanced**: Performance & debug | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+**Flan model**
+
+- **Inherit from model**: model properties and model weapon statistics, with the **Model properties** page
+- **Model display**: animation, doors, gear, wings, engine, rider seat and culling by model size
+- **Turret**: traverse and elevation, the hull turning to aim, passenger guns and the turret lock
 
 **Combat**
 
-- **Equipment**: equipped weapons/armor and dual wield, with the **Weapon properties** and **Armor properties** pages
-- **Model stats**: model properties and model weapon statistics, with the **Model properties** page
-- **Firing**: projectiles, grenades, native throwables, secondary bank, barrels, reload cycle and muzzles
-- **Aiming**: target leading, target motion tracking, gravity compensation, firing only when aligned and eye height
-- **Turret**: traverse and elevation, the hull turning to aim, passenger guns and the turret lock
-- **Protection**: model damage profile and armour, Flan damage types, invulnerability, part hitboxes and part health with the **Edit part hitboxes** page, knockback and minimum hits
+- **Equipment**: equipped weapons/armor and dual wield, with the **Main hand properties**, **Off hand properties** and **Armor properties** pages
+- **Projectiles**: Flan bullets and grenades from the projectile slot, and native throwables, for any NPC
+- **Model weapons**: secondary bank, alternating barrels, reload cycle, model muzzles, muzzles following the turret and eyes at the gun
+- **Aiming**: target leading, target motion tracking, gravity compensation and firing only when aligned
+- **Damage & armour**: invulnerability, Flan damage types, knockback and minimum hits on **General**; the model damage
+  profile and armour on **Model armour**; part hitboxes and part health on **Part hitboxes**, with the **Edit part hitboxes** page
 
 **Movement & senses**
 
@@ -84,20 +114,38 @@ headings:
 
 **Look & sound**
 
-- **Model state**: animation, doors, gear, wings, engine and rider seat
 - **Animations**: weapon and armor animations, gun shot, reload and melee animations
 - **Effects**: hurt flash, death rotation, hide killed body and shooting particles
-- **Sounds**: Flan weapon sounds, model idle/step sounds and vehicle engine sounds, on the **Weapon**, **Model**
-  and **Vehicle engine** tabs
+- **Sounds**: an **Effective sounds** overview, Flan weapon sound switches on **Weapon**, and idle and movement
+  sounds on **Idle & movement**: engine controls for a vehicle or plane, model idle/step sounds for any other NPC
 
 **Advanced**
 
-- **Performance & debug**: target-search cadence, staying active at a distance, model culling and movement debug
-- **Server (all NPCs)**: target-search intervals for every NPC, profiling and benchmarks
+- **Performance & debug**: target-search cadence, staying active at a distance and movement debug
+
+The title row also opens two pages:
+
+- **Essentials**: the settings most NPCs of the edited kind need, with buttons to the full pages they come from. A
+  standard NPC gets equipped weapons and armor, ammunition use, weapon switching, aggro and firing range, and sight; a
+  model gets model properties, model weapon statistics and the ranges, plus part hitboxes, drive preset and terrain for
+  a vehicle, part hitboxes, flight type and attack altitude for a plane, part hitboxes, gradual aiming and terrain for
+  a mecha, and alternating barrels, gradual aiming and firing only when aligned for an AA gun. Each is the same
+  setting as on its full page. **Back** from a page opened here returns to Essentials.
+- **Server**: target-search intervals for every NPC, the ranges of new NPCs and applying them to every NPC, profiling and benchmarks
 
 Hover a page for what it holds. A page that holds more than fits shows named
 tabs below its title, and the title is the path to the page, for example
-`Combat > Model stats > Model properties`.
+`Flan model > Inherit from model > Model properties`. Tabs meant for another kind
+of NPC, such as **Part hitboxes** on a standard NPC, are hidden in the same way as
+pages.
+
+A setting that depends on another one on the same tab is indented below it. A
+setting that does nothing for this NPC keeps its control, so it can still be set
+ahead of time, but its label is grey and its tooltip starts with why: it is only
+for other kinds of NPC, or a setting it depends on is off or set to another
+choice, named with the page and tab that hold it. For example, **Part health**
+does nothing while **Part hitboxes** is No, and **Fire through blocks** only acts
+while **Sight** lets the NPC see and fire through transparent blocks.
 See [Vehicle simulation](#vehicle-simulation-forge-1201-and-neoforge-1211) and
 [Movement and senses](#movement-and-senses-forge-1201-and-neoforge-1211) for the simulation pages.
 
@@ -114,7 +162,7 @@ Equipment is authoritative. The NPC executes item attacks and the native armor
 damage pipeline; editor readouts are display only and never become copied combat
 settings. Saved NPC fields remain intact. Disabling an equipment switch exposes
 the saved NPC behavior again, and
-[Weapon and Armor properties](#weapon-and-armor-properties-forge-1201) lets the NPC keep its
+[Main hand, Off hand and Armor properties](#main-hand-off-hand-and-armor-properties-forge-1201) lets the NPC keep its
 own value for single statistics while the switch stays on. Equipped weapons take
 precedence over model weapon inheritance; model health, movement and other
 unrelated properties still apply.
@@ -152,10 +200,10 @@ attack speed: the delay is rounded up from `20 / MeleeSpeed` ticks (for example,
 a gladius at `1.6` uses 13 ticks, a spear at `1.0` uses 20 ticks). An authored
 `MeleeTime` is a minimum delay: a custom animation cannot shorten the weapon's recovery.
 For ordinary Flan melee weapons, `MeleeRange` supplies reach in blocks (default `3.0`).
-**Weapon properties** can import this reach into the NPC melee range, and **Use equipped weapons**
+**Main hand properties** can import this reach into the NPC melee range, and **Use equipped weapons**
 uses it directly. Custom melee damage paths keep their authored geometry.
 Custom NPCs' configured melee damage and potion effects do not drive these attacks,
-unless the statistic is switched to **Custom** in **Weapon properties**.
+unless the statistic is switched to **Custom** in **Main hand properties**.
 Shields in either hand use native blocking and wear; weapons honoring Forge's
 shield-disable hook can disable an NPC's raised shield. Held Flan shields use
 their defined front-facing block chance, maximum blockable hit strength and
@@ -232,7 +280,7 @@ The reusable Flan inspection/action API is documented on [API](API).
 
 ## Inherit the selected model's properties (Forge 1.20.1 and NeoForge 1.21.1)
 
-**Wolff's Mod > Model stats > Use model properties** is enabled by default, including for older
+**Wolff's Mod > Inherit from model > Use model properties** is enabled by default, including for older
 NPC saves. When an AA gun, mecha, plane or vehicle model is selected, it reads the
 corresponding loaded content type and applies the properties with meaningful
 Custom NPCs equivalents. Changing model, weapon bank or the switches updates the
@@ -241,19 +289,20 @@ inheritance. A normal NPC model has no inherited properties.
 | Type property | Custom NPCs control |
 | --- | --- |
 | AA health; driveable total HP, including resolved health scaling | Stats > Health |
-| AA TargetRange | Stats > Aggro range and Ranged properties > Range |
+| AA TargetRange; 128 blocks for a vehicle, plane or mecha | Stats > Aggro range and Ranged properties > Range |
 | Selected weapon bank's damage, spread and velocity | Projectile properties > Strength/Speed; Ranged properties > Accuracy |
 | Selected bank's ShootDelay/RoundsPerMin, with mounted-gun timing resolution | Ranged properties > Minimum delay, Maximum delay and Burst delay |
 | Reload cycle (Flan ammunition): reload time and magazine | Ranged properties > Minimum and Maximum delay show the reload time, Burst count the triggers per magazine |
 | Native Flan attack trigger | Ranged properties > Burst count and Shot count are one; Flan supplies the actual barrels and pellets |
 | Ordinary item projectile pellet count | Ranged properties > Shot count, when the selected bank has one common value |
-| Driveable WorksUnderWater | Stats > Can drown, inverted |
+| Any AA gun, vehicle, plane or mecha model | Stats > Can drown No, Potion immune Yes, Cobweb affected No, Health regen 0, Combat regen 0 (Model properties > Survival) |
 | Driveable FallDamageFactor; mecha TakeFallDamage/FallDamageMultiplier | Stats > No fall damage |
 | Mecha MoveSpeed or resolved real maximum speed | AI > Movement > Walking speed, with a unit-speed engine and no addons |
 | Mecha Reach | Melee properties > Range |
-| Driveable IdleSound | Advanced > Sounds > Idle (mechas; vehicle/plane audio uses Sounds > Vehicle engine) |
-| Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Vehicle engine) |
+| Driveable IdleSound | Advanced > Sounds > Idle (mechas; vehicle/plane audio uses Sounds > Idle & movement) |
+| Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Idle & movement) |
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
+| Vehicle or plane engine idle and movement sounds | Model properties > Sounds > Engine idle sound and Engine movement sound, the same settings as Sounds > Idle & movement: Inherit plays the model's engine, Custom the NPC's own, for both rows at once |
 
 The main Stats menu keeps its standard labels without an added
 read-only notice banner. Inherited values and their source tooltips remain visible.
@@ -266,7 +315,7 @@ to a particular target. Empty sounds and missing velocity declarations keep NPC
 fallbacks available. **Model weapon stats** and **Flan firing sounds** still gate
 their corresponding inherited fields. **Model idle and step sounds** separately gates idle/step inheritance.
 
-Everything on the **Model stats** page reads the selected model. While **Use
+Everything on the **Inherit from model** page reads the selected model. While **Use
 model properties** is No, the page shows only that switch: **Model weapon stats**
 and the **Model properties** button are hidden, since nothing is inherited.
 **Model weapon stats** (formerly *Flan weapon stats*; saved choices carry over)
@@ -289,7 +338,7 @@ either way: the projectile slot is never consumed.
 
 ### Inherit, keep or import each property (Forge 1.20.1 and NeoForge 1.21.1)
 
-**Wolff's Mod > Model stats > Model properties** lists every value the selected
+**Wolff's Mod > Inherit from model > Model properties** lists every value the selected
 model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). Each
 row shows the value the NPC uses and one or two buttons:
 
@@ -306,6 +355,10 @@ row shows the value the NPC uses and one or two buttons:
   to Custom; **Inherit all**, beside it, switches them all back to Inherit. The
   NPC keeps its own values saved for later. Where the page path does not fit
   beside these buttons, its outer parts are shortened to `...`.
+- **Select**, on the **Firing sound**, **Idle sound** and **Step sound** rows (and
+  the firing-sound rows of the main- and off-hand properties pages). Opens the
+  sound picker; the chosen sound becomes the NPC's own value and the row switches
+  to Custom. Typing a sound into the field still works.
 
 Custom values drive the NPC's native Flan attacks too, not only Custom NPCs' own
 projectiles:
@@ -322,7 +375,10 @@ projectiles:
 - **Firing sound** plays the NPC's own sound instead of the weapon's.
 
 A property the model does not offer cannot be switched; its row shows the NPC's
-own value, editable. Edits and imports apply to the editor's copy of the NPC at
+own value, editable. Where the model's mounts differ in damage, accuracy, speed or
+firing sound, each fires with its own value: the row lists them, for example
+`12 / 24`, and counts as inherited. Custom makes every mount fire with the NPC's
+own value instead; there is no single value to import. Edits and imports apply to the editor's copy of the NPC at
 once and are sent to the server with the rest of the tab when you leave it. Modes
 are saved with the NPC, clones and presets. NeoForge 1.21.1 still shows the
 model's value as text, and carries imports out when you leave the tab.
@@ -386,13 +442,14 @@ takes the inventory slot of the weapon taken. Only the main hand switches: an
 off-hand gun that runs dry stays where it is. The NPC does not switch back by
 itself when ammunition is added later.
 
-### Weapon and armor properties (Forge 1.20.1)
+### Main hand, off hand and armor properties (Forge 1.20.1)
 
-**Wolff's Mod > Equipment** opens two pages that work like
+**Wolff's Mod > Equipment** opens three pages that work like
 [Model properties](#inherit-keep-or-import-each-property-forge-1201-and-neoforge-1211),
-for the NPC's equipment instead of its model: **Weapon properties**, with the
-**Melee**, **Ranged** and **Firing** tabs, and **Armor properties**, with the
-**Armor** and **Armor effects** tabs. They replace the former **Equipment import**
+for the NPC's equipment instead of its model: **Main hand properties**, with the
+**Melee**, **Ranged**, **Firing** and **Projectile** tabs; **Off hand properties**,
+with the **Gun** and **Shield** tabs; and **Armor properties**, with the **Armor**
+and **Armor effects** tabs. They replace the former **Equipment import**
 page, which NeoForge 1.21.1 still has. Each row shows the value the NPC uses and
 one or two buttons:
 
@@ -411,17 +468,27 @@ one or two buttons:
 | --- | --- | --- | --- |
 | Melee | Melee damage, reach, attack delay, knockback | Main-hand item, with enchantments | Melee strength, range, speed, knockback |
 | Melee | Melee effect | The item's hit effects: Fire Aspect, other enchantments, item hit hooks | The NPC's melee effect, a potion effect or fire |
-| Ranged | Damage, accuracy, projectile speed | The ranged weapon: main hand, off-hand Flan gun or projectile-slot throwable | Projectile strength, accuracy, speed |
+| Ranged | Damage, accuracy, projectile speed | The main hand's ranged weapon, or a Flan throwable in the projectile slot | Projectile strength, accuracy, speed |
 | Ranged | Shot count | Pellets of the Flan gun and its ammunition | Shot count, 1 to 10 |
 | Firing | Firing sound | The Flan gun's shooting sound | The NPC's firing sound |
-| Firing | Fire rhythm (**Item**) | Shot delay, magazine and reload as a burst | - |
-| Firing | Round behavior (**Item**) | Whether the round drops, explosion radius | - |
+| Firing | Delay, burst count, burst delay (**Item**) | A Flan gun's reload, magazine and shot delay as a Custom NPCs burst; the shot delay and draw time of other items | - |
+| Firing | Entity hit sound, block hit sound (**Item**) | The ammunition's hit sounds, the struck block's material, or the vanilla arrow and trident sounds | - |
+| Projectile | Gravity, explosion (**Item**) | Whether the round drops; its explosion radius, imported as the nearest Custom NPCs size | - |
+| Projectile | Knockback, hitbox size (**Item**, shown only) | Share of vanilla knockback kept; hitbox width in blocks | - |
+| Off hand: Gun | Damage, accuracy, projectile speed, shot count, firing sound | The off-hand Flan gun, while it fires | The NPC's ranged values, shared with the main hand |
+| Off hand: Gun | Shot delay, reload time (**Item**, shown only) | The off-hand gun's own cadence | - |
+| Off hand: Shield | Shield, damage absorbed, block chance, strongest blocked hit (**Item**, shown only) | A vanilla shield raised to block, or a Flan shield's absorption, block chance and blockable melee damage | - |
 | Armor | Projectile, melee, explosion protection | Armor points, toughness, enchantments, Flan armor and bullet defense | The matching resistance |
 | Armor | Knockback resistance | Armor knockback-resistance attribute | Knockback resistance |
 | Armor effects | Fire immunity, water breathing, fall protection | Worn Flan armor that grants them | Fire immune, Can drown, No fall damage |
 
-Custom ranged values apply to equipped Flan guns, which fire with them in place
-of their own, and also to bows (damage, accuracy, speed), crossbows and thrown
+Each hand chooses for itself which ranged statistics it inherits, but there is
+only one set of Custom NPCs ranged values: a main-hand and an off-hand gun kept as
+Custom both fire with it, and importing from the off-hand gun writes into it. The
+off-hand gun only counts while it fires, beside a ranged main-hand weapon with
+**Dual wield** or on its own. A shield works the same in either hand; the page
+reads the off hand. Custom ranged values apply to equipped Flan guns, which fire
+with them in place of their own, and also to bows (damage, accuracy, speed), crossbows and thrown
 items (accuracy, speed). Ammunition still modifies them as it would the gun's own:
 damage and spread multipliers apply, and a round that declares its muzzle
 velocity keeps it. Grenades and throwable guns always use their own statistics,
@@ -434,8 +501,10 @@ every row edits them. Resistances are edited as the share of a hit absorbed, fro
 with an inherited model property (damage, accuracy, speed, shot count, firing
 sound, melee reach, Can drown, No fall damage) stays read-only while the model
 supplies it. The melee effect is several fields at once; edit the NPC's own in
-**Stats > Melee properties**. Hover a value for where it comes from. A line below
-the rows names the item read, or says that the slot is empty. Edits and imports
+**Stats > Melee properties**. Hover a value for where it comes from. Projectile
+knockback and hitbox size cannot be imported: Custom NPCs counts them as punch
+levels and render size, and a material block hit sound has no single name to
+copy. Edits and imports
 apply to the editor's copy of the NPC at once and are sent with the rest of the
 tab when you leave it. Modes are saved with the NPC, clones and presets; an NPC
 saved with the former page keeps inheriting everything, and a pending former
@@ -460,7 +529,7 @@ armor resistance controls when equipped-armor authority is disabled. Plane fligh
 not translate directly to a living NPC's walking speed. Inheritance does not turn
 the NPC into a live driveable or add its fuel, inventory or animation. On Forge
 1.20.1 the model's hull armour and damage profile do protect the NPC; see
-[Protection](#protection-forge-1201-and-neoforge-1211).
+[Damage and armour](#damage-and-armour-forge-1201-and-neoforge-1211).
 
 ## Flan ranged attacks (Forge 1.20.1 and NeoForge 1.21.1)
 
@@ -487,6 +556,17 @@ muzzle, including its configured pellets. Ammunition is a reusable template;
 this integration does not consume the projectile slot.
 Mixed ammunition belts advance their round selection as the NPC fires; the
 transient sequence restarts when the NPC is loaded.
+
+A newly created NPC starts with an aggro and a firing range of 64 blocks,
+instead of Custom NPCs' 16 and 15, so that soldiers engage at gunfight
+distances without editing. A vehicle, plane or mecha model inherits 128 blocks
+for both while model properties are inherited. An NPC loaded from a save or a
+clone keeps the ranges it was saved with, and an AA gun model's TargetRange
+still replaces both while model properties are inherited. Operators can change
+these two defaults on the **Server** page, where **Apply ranges to every NPC**
+(clicked twice) hands them to every NPC of the world: loaded NPCs within a
+second, the others, including NPCs spawned from older clones, when they next
+load.
 
 ### Reload cycle (Forge 1.20.1 and NeoForge 1.21.1)
 
@@ -538,7 +618,7 @@ The `Wolff's Mod` tab provides these options:
 | Option | Default | Behavior |
 | --- | --- | --- |
 | Use equipped armor | Yes | Armor slots drive native armor, enchantment protection, wear, attributes and Flan equipment effects, except the resistances kept as Custom in Armor properties. Readouts never overwrite NPC resistance values. |
-| Use equipped weapons | Yes | Execute the attacks of the weapons in hand, an off-hand Flan gun included, using real magazines/arrows, durability, charge/reload and throw behavior, except the statistics kept as Custom in Weapon properties. Takes precedence over model weapon properties. |
+| Use equipped weapons | Yes | Execute the attacks of the weapons in hand, an off-hand Flan gun included, using real magazines/arrows, durability, charge/reload and throw behavior, except the statistics kept as Custom in Main hand or Off hand properties. Takes precedence over model weapon properties. |
 | Armor animations | Yes | Animate equipped armor; No renders armor in its resting pose without changing protection. |
 | Weapon animations | Yes | Show added equipment aim, charge and block poses; No leaves attacks and protection active. |
 | Use model properties | Yes | Inherit supported properties from the selected AA gun, mecha, plane or vehicle type and display their converted values read-only. No restores saved NPC defaults. |
@@ -550,7 +630,7 @@ The `Wolff's Mod` tab provides these options:
 | Flan firing sounds | Yes | Use content shooting audio. No mutes equipped Flan gunfire; model/template shots use the configured NPC firing sound. |
 | Flan reload sounds | Yes | Play equipped Flan gun reload audio independently of firing sounds. |
 | Flan throw sounds | Yes | Play Flan grenade and throwable-gun launch audio. No mutes equipped Flan throws; template grenades use the configured NPC firing sound. |
-| Model idle and step sounds | Yes | Inherit model idle/footstep sounds independently of weapon audio. Requires Use model properties; vehicle/plane engines use Sounds > Vehicle engine. |
+| Model idle and step sounds | Yes | Inherit model idle/footstep sounds independently of weapon audio. Requires Use model properties; vehicle/plane engines use Sounds > Idle & movement. |
 | Flan melee sounds | Yes | Play a held Flan gun's melee sound when the NPC strikes with it. |
 | Dual wield | Yes | Fire a second Flan gun held in the off hand beside a ranged main-hand weapon, with its own cadence and reloads. An off-hand gun alone is fired either way. |
 | Native throwables | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges from the Projectile slot as their vanilla entities. |
@@ -558,14 +638,14 @@ The `Wolff's Mod` tab provides these options:
 | Gun shot animation | Yes | Play a held Flan gun's shot animation and muzzle flash model. |
 | Gun reload animation | Yes | Play a held Flan gun's reload animation while it reloads. |
 | Gun melee animation | Yes | Play a held Flan gun's melee animation when the NPC strikes with it. |
-| Model damage profile | Yes | Take Flan damage as the selected model would. See Protection. |
+| Model damage profile | Yes | Take Flan damage as the selected model would. See Damage and armour. |
 | Model armour | Yes | Resolve kinetic rounds and shaped charges against the model's armour. |
-| Part hitboxes | Yes | Flan rounds and explosions hit the model's part boxes, as on the real driveable. See Protection. |
+| Part hitboxes | Yes | Flan rounds and explosions hit the model's part boxes, as on the real driveable. See Damage and armour. |
 | Part health | Yes | Each part holds its share of the NPC's health; the NPC dies with its core. |
 | Broken parts take effect | Yes | Broken turrets, tracks, wheels, engines and wings cost the NPC what they cost a driveable. |
 | Broken parts let rounds through | Yes | A broken part no longer stops rounds and blasts. |
 | Healing rebuilds parts | Yes | Regained health is shared out among damaged and broken parts. |
-| Solid hitboxes | No | Players and other entities collide with the part boxes and can stand on them. |
+| Solid hitboxes | Yes | Players and other entities collide with the part boxes and can stand on them. |
 | Outline hitboxes | No | Draw the NPC's part boxes. |
 | Recognize Flan damage types | Yes | Apply NPC resistances to Flan melee and to damage tagged as projectile or explosion. |
 | Invulnerable | No | Ignore all damage except `/kill` and the void. |
@@ -573,6 +653,18 @@ The `Wolff's Mod` tab provides these options:
 | Lead moving targets | Yes | Aim ahead using current target velocity and projectile flight time. |
 | Gravity compensation | Yes | Account for Flan gravity, air drag and dimension physics. Indirect attacks prefer a higher arc. |
 | Secondary weapon | No | Select the secondary bank instead of the primary bank. Only the selected bank fires. |
+
+Each sound is set in one place, beside its source's other statistics: the gun's
+firing and hit sounds on **Equipment > Main hand / Off hand properties**, the
+model's and the NPC's own firing, idle and step sounds on **Inherit from model > Model
+properties > Sounds**, and engine sounds on **Sounds > Idle & movement**. The Weapon
+tab only switches whole sources on or off. **Sounds > Effective sounds** is
+read-only: for each sound (main- and off-hand fire, entity and block hit, idle
+and movement) it shows what the NPC plays now, where it comes
+from (**Item**, **Model**, **Own**, **Off** when a switch silences it, or
+**None**), and an **Open** button to the page that sets it; Back returns to the
+overview. On the equipment and model properties pages, a sound row whose source a
+Sounds switch turns off is greyed, and its tooltip names the switch.
 
 **Sounds > Weapon** contains the independent
 **Flan firing sounds**, **Flan reload sounds**, **Flan throw sounds** and
@@ -623,9 +715,9 @@ The Custom NPCs `rangedLaunched` event is still emitted once per attack. Its
 `projectiles` list is empty for native Flan entities, which do not implement
 Custom NPCs' item-projectile wrapper. Flan handles their impacts and explosions.
 
-## Protection (Forge 1.20.1 and NeoForge 1.21.1)
+## Damage and armour (Forge 1.20.1 and NeoForge 1.21.1)
 
-**Wolff's Mod > Protection** decides how the NPC takes damage. The settings are
+**Wolff's Mod > Damage & armour** decides how the NPC takes damage. The settings are
 saved with the NPC, clones and presets, and NPCs saved before them keep the
 defaults below.
 
@@ -640,14 +732,16 @@ defaults below.
 | Broken parts take effect | Yes | Broken parts cost the NPC its gun, its speed or its flight. Needs Part health. |
 | Broken parts let rounds through | Yes | A broken part no longer stops rounds and blasts. |
 | Healing rebuilds parts | Yes | Health the NPC regains is shared out among its damaged and broken parts. |
-| Solid hitboxes | No | Players and other entities collide with the part boxes and can stand on them. Needs Part hitboxes. |
+| Solid hitboxes | Yes | Players and other entities collide with the part boxes and can stand on them. Needs Part hitboxes. |
 | Outline hitboxes | No | Draw the part boxes around the NPC. |
 | Knockback | By model | **By model** makes AA gun, mecha, plane and vehicle NPCs immune to knockback; **Immune** and **Normal** apply to any model. |
 | Minimum projectile, melee and explosion hit | 0 | Ignore weaker hits of that kind. 0 accepts every hit. |
 
-The page has three tabs: **Damage** for the first four switches, **Part
-hitboxes** for the next seven, with the **Edit part hitboxes** button beside
-**Back**, and **Knockback & minimum hits**.
+The page has three tabs: **General** for **Invulnerable**, **Recognize Flan
+damage types**, knockback and the minimum hits, **Model armour** for the model
+damage profile and armour, and **Part hitboxes** for the seven part switches,
+with the **Edit part hitboxes** button beside **Back**. A standard NPC only sees
+**General** unless **Show all** is on or a model tab holds changed settings.
 
 **Model damage profile.** Ammunition can declare different damage against living
 entities, vehicles and planes. An NPC that looks like a plane takes the damage
@@ -724,8 +818,8 @@ pass through; it still moves and finds its way by its own hitbox, so its boxes
 may pass through terrain its hitbox clears. Broken parts are solid only while
 they still stop rounds, and a killed NPC is not solid. The boxes that are solid
 are the part boxes as edited below, not the collision meshes some content packs
-give the real driveable. It is off by default: NPCs placed inside the model, such
-as a crew, would be pushed out of it.
+give the real driveable. It is on by default; turn it off for a model with NPCs placed
+inside it, such as a crew, which the solid boxes would push out.
 
 **Outline hitboxes** draws the boxes for this NPC: yellow while a part can be
 hit, red once it is broken. What is drawn is what rounds hit. Flan's
@@ -733,7 +827,7 @@ hit, red once it is broken. What is drawn is what rounds hit. Flan's
 
 #### Edit part hitboxes
 
-**Protection > Part hitboxes > Edit part hitboxes** changes the parts of this
+**Damage & armour > Part hitboxes > Edit part hitboxes** changes the parts of this
 NPC without touching the content pack. It shows one part at a time; **<** and
 **>** step through the parts of the selected model.
 
@@ -798,7 +892,18 @@ invulnerability, knockback, hurt/death sounds, scripts, drops and respawn remain
 unchanged. Flan models support these controls with ordinary rendering and, on
 NeoForge 1.21.1, simple rendering; the 64x32 skin renderer also honors hurt flash.
 
-**Sounds > Vehicle engine** controls engine audio independently of
+**Sounds > Idle & movement** holds the looped idle and movement sounds of every NPC:
+the enable switches, variable pitch, and editors for the sound, range and repeat
+length. A vehicle or plane loops its engine, labelled as such, and keeps **Use
+vehicle's defaults**. Any other NPC sees **Enable idle loop** / **Enable movement
+loop** and **Edit idle / movement loop**; opening an editor makes the loops its own.
+In place of the vehicle defaults it shows the **Model idle and step sounds** switch,
+and an **Idle & step sounds** button in the title row opens **Model properties >
+Sounds**. Idle and movement are one concept: a vehicle or plane sounds like its
+engine (the Idle and Step rows of Model properties give way to a note); any other NPC
+sounds like its idle and step sounds, unless it has a looped sound set for that
+channel. A playing loop replaces the Custom NPCs step sound and, while the NPC has no
+target, its idle sound. The loop controls work independently of
 **Use model properties** and the weapon sound toggles. Defaults come from the
 selected Flan vehicle or plane definition. Mecha stomps retain footstep timing;
 AA models supply no default engine audio. Custom audio also works with other NPC
@@ -881,7 +986,7 @@ arc the gun cannot reach.
 The server decides hull, turret and seat-gun directions and sends them to the
 clients tracking the NPC, at most every other tick and only when they change.
 
-On the **Firing** page, **Muzzles follow the turret** (Yes) launches shots
+On the **Model weapons** page, **Muzzles follow the turret** (Yes) launches shots
 and shooting particles from where the turret or AA gun currently points instead
 of from the barrel's rest position. On the **Aiming** page, **Track target motion** (Yes) leads a target
 by its smoothed movement over recent ticks, with a cautious estimate of its
@@ -897,7 +1002,7 @@ elevation; the shot's direction is unaffected.
 ### Vehicle
 
 The hull controls are on the **Steering** tab of **Driving**, **Riders sit in the
-driver seat** on **Model state** and **Eyes at the gun** on **Aiming**.
+driver seat** on **Model display** and **Eyes at the gun** on **Model weapons**.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -936,10 +1041,9 @@ the path search how; the controller only turns the path into motion. The
 **Handling** tab holds the controller, its preset and the throttle and turn-radius values, **Steering** the
 hull steering, lookahead and corner speed, and **Reversing & distance** the reversing, stopping and following controls.
 
-### Model state
+### Model display
 
-These controls are on the **Model state** page, except **Cull by model size**,
-which is on **Performance & debug**.
+These controls are on the **Model display** page.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1039,8 +1143,8 @@ NPCs of a distant battle rather than for every NPC.
 
 ### Server page and benchmarks
 
-The **Server** page holds what applies to the whole server rather than to the NPC
-being edited. Anyone may read it; changing it and running the server benchmark
+The **Server** page, opened from the title row of the overview, holds what
+applies to the whole server rather than to the NPC being edited. Anyone may read it; changing it and running the server benchmark
 take an operator (or the owner of a singleplayer world).
 
 | Control | Default | Behavior |

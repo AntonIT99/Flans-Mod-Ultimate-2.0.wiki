@@ -529,6 +529,15 @@ File: `config/flansmodultimate/bullet_categories.json`
 
 Each array entry behaves like one extra `AddRound` line in the bullet config.
 
+An optional seventh token selects a tracer particle for that entry, for example
+`"AP-T 1 162 0 800 45 flansmod.fmtracerred"`. Fill all six preceding columns before
+adding the particle name. Tracers follow the belt's counts and order; a name such
+as `AP-T` alone does not enable the effect. A category that supplies the complete
+belt should use `"propertyModes": { "AddRound": "replace" }` to avoid appending
+another copy to the content-pack belt. Weapon-specific `AddRoundForAmmo` entries
+accept the same optional final token and replace the original belt's per-entry
+tracers as well as its ballistics.
+
 ### Tune Grenades
 
 File: `config/flansmodultimate/grenade_categories.json`

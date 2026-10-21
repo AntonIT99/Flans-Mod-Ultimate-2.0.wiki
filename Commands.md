@@ -1188,3 +1188,7 @@ crafting-table recipes are preferred over cooking recipes and sorted by recipe I
 For ingredient alternatives or tags, one matching item is given per occupied
 recipe slot. Quantities cover one operation, even if it produces multiple items.
 Ingredients are not recursively broken down into raw materials.
+
+## Teams and classes editor
+
+Use `/teams editor` for the GUI and `/teams edit` for command-line editing. Access requires operator level 2, integrated-server ownership or `flansmodultimate.teams.editor`. See [Teams and Classes Editor](Teams-Editor) for all commands and JSON examples.

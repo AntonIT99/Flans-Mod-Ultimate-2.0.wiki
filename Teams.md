@@ -543,3 +543,7 @@ administration options, and [Mod Config](Mod-Config) for broader server settings
 - **There is no ranked menu or reward box.** Those features need a loaded,
   selected loadout pool and suitable content. `/teams loadouts` reports when no
   pool is active.
+
+## Editing teams and classes
+
+Operators and explicitly authorized editors can create or override definitions in game. See [Teams and Classes Editor](Teams-Editor) for the GUI, commands, server-wide JSON persistence, LAN access and NPC integration.

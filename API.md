@@ -437,6 +437,11 @@ gun's own, so ammunition still applies its damage and spread multipliers and a
 declared muzzle velocity still takes precedence; the gun's speed multiplier and
 spread pattern are kept. Throwable guns ignore the overrides.
 
+API **0.18** also adds `FlansEquipment.getShieldProperties(weapon)`, which reads a held
+Flan shield as an `EquippedShieldProperties` record: the share of frontal damage it
+absorbs, its chance to block a frontal melee hit or thrown weapon, and the strongest
+melee hit it can block. It is empty for any item that is not a Flan shield.
+
 API **0.18** also adds `IEquipmentPolicy.flansArmorProtects(source)`, which
 narrows `flansArmorEffects()` to one incoming hit. Flan armor defense and bullet
 defense only reduce a hit for which it returns true; by default it returns
@@ -552,3 +557,9 @@ Menu suppliers such as `FlansMod.gunWorkbenchMenu` now live in
 must update their imports and field owners. Registry IDs, saved-world identities,
 content-pack formats, and the supported `com.flansmodultimate.api` contracts are
 unchanged.
+
+## Server-edited teams and classes (API 0.19, Forge 1.20.1)
+
+`getTeams()` and `getTeam(String)` return effective server-edited definitions, excluding disabled entries. `FlansModApi.getPlayerClasses()` enumerates every effective class, including unassigned custom classes; `getPlayerClass(String)` resolves one. Clients see the server definitions after login synchronization; server-thread queries use server state independently of an integrated client.
+
+`IPlayerClass.usesTeamArmour(EquipmentSlot)` defaults to true. When false, an empty class piece explicitly clears that slot rather than inheriting the team uniform. NPC equipment consumers should check it before falling back to the team. Editor-authored skin references can be available on a dedicated server; pack texture references otherwise retain their existing client resolution.

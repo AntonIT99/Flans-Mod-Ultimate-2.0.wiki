@@ -310,7 +310,7 @@ through `Ammo`, `AddAmmo`, or [`UseAmmoGroup`](#ammo-groups) alike.
 | `AmmoMuzzleVelocity` | `<ammoShortName> <metresPerSecond>` | Replaces the round's muzzle velocity. Divided by 20 internally, exactly like `MuzzleVelocity`. |
 | `AmmoExplosiveMassTNTg` / `AmmoExplosiveMassTNTKg` | `<ammoShortName> <gTntEquivalent>` / `<ammoShortName> <kgTntEquivalent>` | Replaces the round's bursting charge, and with it the derived blast radius, power and damage. |
 | `AmmoPenetrationAt100m` | `<ammoShortName> <millimetres>` | Replaces the round's armour penetration. |
-| `AddRoundForAmmo` | `<ammoShortName> <name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationMm]` | Replaces the round's whole `AddRound` belt for this weapon. |
+| `AddRoundForAmmo` | `<ammoShortName> <name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationMm] [tracerParticle]` | Replaces the round's whole `AddRound` belt, including its per-entry tracer particles, for this weapon. To supply a tracer, fill every preceding numeric column, using zero where appropriate. |
 
 ```text
 // vehicles/panther_g.txt — the shared 75 mm shell, fired from a KwK 42 L/70
@@ -698,7 +698,36 @@ budget.
 | `SubmunitionDelay` | int | `0` | Delay before deploying submunitions. |
 | `SubmunitionSpread` | float | `1.0` | Submunition spread. |
 | `DestroyOnDeploySubmunition` | bool | `false` | Destroys parent projectile when submunitions deploy. |
-| `AddRound` | `<name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationAt100m]` | none | Adds per-round stats when `RoundsPerItem > 1`. |
+| `AddRound` | `<name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationAt100m] [tracerParticle]` | none | Adds per-round stats and an optional tracer particle when `RoundsPerItem > 1`. Counts must be positive. To supply a tracer, fill every preceding numeric column, using zero where appropriate. |
+
+For example, a repeating belt with three ordinary rounds and one red tracer:
+
+```text
+RoundsPerItem 100
+AddRound Ball 3 10 0 800 0
+AddRound AP-T 1 12 0 900 20 flansmod.fmtracerred
+```
+
+The optional final particle name belongs to each shot selected from that entry;
+round names alone never enable tracers. `flansmod.fmtracerred` and
+`flansmod.fmtracergreen` reuse the existing glowing tracer assets.
+Tracers emit evenly along each client movement segment after the first flight
+tick, with no random spread, a maximum of 24 particles per tick, and one third of
+the particle's normal lifetime (two ticks for the built-in tracers). They use 0.4
+of the particle's normal scale. Per-entry tracers replace ordinary and alternate
+particle trails on those shots; entries without a tracer retain the existing
+`TrailParticles` and `AlternateTrailParticles` behavior. Tracer beams remain an
+independent effect.
+
+These trails require projectile entities; instant raytrace shots do not spawn
+them. They obey the existing client particle distance, density, and budget settings.
+
+The server resolves the selected entry, including any `AddRoundForAmmo`
+replacement belt, and sends its particle with the projectile. Saved projectiles
+retain that visual and their belt position. Scalar ammunition overrides keep the
+original belt's tracer settings. A replacement belt without a tracer does not
+inherit per-entry tracers from the ammunition's original belt. Neither this visual
+setting nor its particle color changes damage, velocity, penetration, or filler.
 
 ## `GrenadeType`
 
@@ -1337,7 +1366,8 @@ For planes and helicopters, a running engine and its selected throttle remain ac
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `SetupPart` / `SetupArmoredPart` / `SetupCompositeArmoredPart` | `<part> <health> <x> <y> <z> <width> <height> <depth> [resistance] [crewMultiplier]` | none | Defines a part hitbox. Resistance defaults to `5`; crew multiplier defaults to `0`. |
+| `SetupPart` / `SetupArmoredPart` | `<part> <health> <x> <y> <z> <width> <height> <depth> [resistance] [crewMultiplier]` | none | Defines a part hitbox. Resistance defaults to `5`; crew multiplier defaults to `0`. |
+| `SetupCompositeArmoredPart` | `<part> <health> <x> <y> <z> <width> <height> <depth> <armorMm> <heatArmorMm>` | none | Labjac composite hitbox: uniform normal and HEAT armour in millimetres. Geometry uses model pixels, as for `SetupPart`. The final values are armour thicknesses, not resistance or crew damage. Legacy penetration resistance remains `5` and crew multiplier `0`. |
 | `SetupCrewedPart` / `SetuCrewedpPart` / `SetupAnimalPart` | same as `SetupPart` | none | Defines a crew-bearing part hitbox; crew multiplier defaults to `1`. `SetuCrewedpPart` is a supported legacy typo. |
 | `PartDeathExplosion` | `<part> <radius> <power> <breakBlocks> [living player plane vehicle]` | none | Explosion created when the part dies. |
 | `AddRecipeParts` / `AddRecipePart` / `AddRecipieParts` | `<part> [<amount> <item> ...]`, repeatable | none | Adds partwise and overall recipe ingredients. The misspelling is accepted. |
@@ -1508,7 +1538,7 @@ for angle conventions, precedence, penetration, damage, and explosion behavior.
 | `PartArmorMm` | `<part> <thicknessMm>` | none | Repeatable uniform per-part override. It outranks turret and hull semantic armour. |
 | `ArmorFrontVsHeatMm`, `ArmorRearVsHeatMm`, `ArmorSideVsHeatMm`, `ArmorTopVsHeatMm`, `ArmorBottomVsHeatMm` | `<thicknessMm>` | the face's kinetic value | Protection of the same hull face against HEAT rounds. Requires the matching `Armor...Mm` line and shares its slope. |
 | `TurretArmorFrontVsHeatMm`, `TurretArmorRearVsHeatMm`, `TurretArmorSideVsHeatMm`, `TurretArmorTopVsHeatMm`, `TurretArmorBottomVsHeatMm` | `<thicknessMm>` | the face's kinetic value | Protection of the same turret face against HEAT rounds. Requires the matching `TurretArmor...Mm` line and shares its slope. |
-| `PartArmorVsHeatMm` | `<part> <thicknessMm>` | the part's kinetic value | Repeatable. Protection of a part against HEAT rounds. Requires a `PartArmorMm` or naval armour line for the same part. |
+| `PartArmorVsHeatMm` | `<part> <thicknessMm>` | the part's kinetic value | Repeatable. Protection of a part against HEAT rounds. Requires a `PartArmorMm`, `SetupCompositeArmoredPart` or naval armour line for the same part. |
 | `ArmorBeltMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to belt, port/starboard, left/right, and side-armour parts. |
 | `ArmorDeckMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the deck part family. |
 | `ArmorCitadelMm` | `<thicknessMm> [slopeDeg]` | ~ | Applies to the citadel part. |
@@ -1523,6 +1553,25 @@ for angle conventions, precedence, penetration, damage, and explosion behavior.
 
 Naval semantic armour is resolved as a set of per-part overrides before explicit
 `PartArmorMm` lines are applied, so an explicit per-part line always wins.
+
+Composite armour uses a separate total effective thickness against HEAT, not an
+amount added to kinetic armour. For example, an existing hitbox can use
+`ArmorFrontMm 100` and `ArmorFrontVsHeatMm 400` for 100 mm normal protection and
+400 mm HEAT protection on its front. The turret equivalents work the same way.
+For a uniform override on an existing part, use `PartArmorMm core 100` together
+with `PartArmorVsHeatMm core 400`; no hitbox geometry needs to be repeated.
+
+Alternatively, `SetupCompositeArmoredPart core 1000 0 0 0 16 16 16 100 400`
+defines the hitbox and both armour values together. Its uniform armour overrides
+hull/turret facing armour. Naval family keys and explicit `PartArmorMm` lines
+replace that legacy plate; `PartArmorVsHeatMm` then refines the winning plate's
+HEAT value. This precedence does not depend on line order. Composite protection
+uses the current penetration system and slope rules; Labjac's damage formulas
+are not imported. Missing HEAT overrides retain the normal armour value.
+
+In debug mode, aiming at a configured hitbox face shows normal armour and
+composite armour (HEAT) on separate lines, even when their values are equal.
+Sloped plates also show separate head-on effective normal and HEAT thicknesses.
 
 ### Real-World Physics Keys
 

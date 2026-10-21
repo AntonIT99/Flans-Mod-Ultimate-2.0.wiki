@@ -130,9 +130,12 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
   Drone gunfire also preserves fractional delays and allows several automatic rounds
   per tick. Semi-automatic drones wait at least five ticks between shots, and their
   reloads take three times the gun's reload time.
+  Drones steer toward a hovering point above their target with the original flight
+  damping and turn smoothing. They stop moving when they lose their target.
 - The **Skull Boss**. To summon it, place a power cube on the inner corner of each of
   the four boss pillars, at x and z of ±13. It appears above the crossroads at the
-  origin and never leaves that arena. It sways around the origin and drifts between
+  origin and is pulled back toward that arena rather than chasing players. Knockback
+  can displace it before it springs back. It sways around the origin and drifts between
   y=140 and y=220, laughing out explosions, launching TNT and releasing drones. It fights
   whoever summoned it and switches to whoever last hurt it, falling back to the nearest
   player if its target is gone. Explosions, fire, its drones and Flan's weapons with no
