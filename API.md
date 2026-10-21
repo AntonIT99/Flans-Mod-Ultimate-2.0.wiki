@@ -563,3 +563,60 @@ unchanged.
 `getTeams()` and `getTeam(String)` return effective server-edited definitions, excluding disabled entries. `FlansModApi.getPlayerClasses()` enumerates every effective class, including unassigned custom classes; `getPlayerClass(String)` resolves one. Clients see the server definitions after login synchronization; server-thread queries use server state independently of an integrated client.
 
 `IPlayerClass.usesTeamArmour(EquipmentSlot)` defaults to true. When false, an empty class piece explicitly clears that slot rather than inheriting the team uniform. NPC equipment consumers should check it before falling back to the team. Editor-authored skin references can be available on a dedicated server; pack texture references otherwise retain their existing client resolution.
+
+## Teams rounds and combatants (API 0.20, Forge 1.20.1)
+
+`FlansTeams` opens the Teams game modes to addons: the rotation, the round being
+played, its events, and **combatants**, non-player entities that fight for a team.
+Everything is for the server thread; elsewhere queries return nothing and changes
+are refused. Sides are numbered from 0 in the order their first team is listed,
+and -1 means no side.
+
+| Type | Gives |
+|---|---|
+| `FlansTeams` | `getRounds()`, `getRunningRound()`, `setRoundExtensionData(round, key, tag)`, `getTeam(entity)` for players and combatants, `assignCombatant(entity, team[, captureWeight])`, `releaseCombatant`, `isCombatant`, `getCaptureWeight`, `areEnemies`, `addListener`/`removeListener`. |
+| `ITeamsRound` | A rotation entry: id, map, game type id, teams, `getSideOf(team)`, `getTeamsOfSide(side)`, `areTeamsAllied`, time and score limits, and `getExtensionData(key)`. |
+| `ITeamsLiveRound` | One playing of an entry: `getInstanceId()`, `isRunning()`, the dimension, `getScore(side)`, the clock, `getAttackingSide()`/`getDefendingSide()` in Assault, `getCapturePoints()`, `getSpawnPositions(team)` and `getSpawners()`. |
+| `TeamsCapturePoint` | A capture point as read: letter, name, position, radius, owner and capturing side, progress, whether it is contested and whether it is a spawn point. |
+| `TeamsSpawner` | A spawner block of the map: kind (player, item, vehicle), position, connected base and the team holding it. |
+| `ITeamsListener` | Optional callbacks: `roundStarted`, `roundEnded` with the winning team or null, `capturePointChanged` with the previous owner side, and `combatantKilled` with the victim, killer and damage source. |
+
+A combatant counts for its team as a player does while the round it was assigned
+in is played:
+
+- its allies cannot hurt it, and it cannot hurt them, unless the game type allows
+  friendly fire; in Deathmatch everyone fights everyone;
+- it stands on capture points with its capture weight, where a player weighs 1:
+  capture pace follows the summed weight of each side, and a weight of 0 keeps it
+  off the points;
+- its kills score for its team, its deaths are scored like a player's (an Assault
+  attacker costs a reinforcement), and a player who kills it gets the kill;
+- it appears in the kill feed under its display name and its team's colour.
+
+The assignment is saved with the entity and lapses on its own when that round ends,
+so an addon does not have to clean up. Players cannot be assigned; they choose their
+team in the team menu.
+
+Extension data is an addon's own `CompoundTag`, kept with a rotation entry under a
+namespaced key and saved with the rotation. Readers get a copy; an empty tag removes
+the key. Listeners run after Flan's Mod Ultimate has handled an event; one that
+throws is logged and skipped.
+
+### Automated seat gunners
+
+`ISeat` lets a non-player occupant, such as an NPC, man a seat gun:
+
+- `setAutomatedAim(yaw, pitch)` turns the seat towards an aim relative to the
+  driveable, at the seat's aiming speed and within its limits. Call it once per tick;
+  calling more often does not turn faster.
+- `aimAt(position)` solves the aim that points the seat gun at a world position,
+  whatever the driveable's orientation or turret, and turns towards it. Leading a
+  moving target and dropping for range are up to the caller.
+- `setAutomatedTriggers(primary, secondary)` holds or releases the triggers. The gun
+  fires at its own cadence and fire mode, with the driveable's ammunition, until the
+  triggers are released or the occupant leaves.
+- `getGunOrigin()` and `getGunDirection()` read where the seat gun fires from and along.
+
+All of them refuse while a player sits in the seat: a player's input always wins.
+An entity that implements `IFlanSeatOccupant` sits in seats as a player does, rather
+than with its feet on the seat anchor; Custom NPCs do so through the NPC module.
