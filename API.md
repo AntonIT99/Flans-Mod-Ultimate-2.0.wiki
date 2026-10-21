@@ -574,12 +574,13 @@ and -1 means no side.
 
 | Type | Gives |
 |---|---|
-| `FlansTeams` | `getRounds()`, `getRunningRound()`, `setRoundExtensionData(round, key, tag)`, `getTeam(entity)` for players and combatants, `assignCombatant(entity, team[, captureWeight])`, `releaseCombatant`, `isCombatant`, `getCaptureWeight`, `areEnemies`, `addListener`/`removeListener`. |
+| `FlansTeams` | `getRounds()`, `getRunningRound()`, `setRoundExtensionData(round, key, tag)`, `getTeam(entity)` for players and combatants, `assignCombatant(entity, team[, captureWeight])`, `releaseCombatant`, `isCombatant`, `getCaptureWeight`, `areEnemies`, `addListener`/`removeListener`, `addRespawnRule`/`removeRespawnRule`. |
 | `ITeamsRound` | A rotation entry: id, map, game type id, teams, `getSideOf(team)`, `getTeamsOfSide(side)`, `areTeamsAllied`, time and score limits, and `getExtensionData(key)`. |
 | `ITeamsLiveRound` | One playing of an entry: `getInstanceId()`, `isRunning()`, the dimension, `getScore(side)`, the clock, `getAttackingSide()`/`getDefendingSide()` in Assault, `getCapturePoints()`, `getSpawnPositions(team)` and `getSpawners()`. |
 | `TeamsCapturePoint` | A capture point as read: letter, name, position, radius, owner and capturing side, progress, whether it is contested and whether it is a spawn point. |
 | `TeamsSpawner` | A spawner block of the map: kind (player, item, vehicle), position, connected base and the team holding it. |
 | `ITeamsListener` | Optional callbacks: `roundStarted`, `roundEnded` with the winning team or null, `capturePointChanged` with the previous owner side, and `combatantKilled` with the victim, killer and damage source. |
+| `ITeamsRespawnRule` | Decides whether a player may take the field again: `mayRespawn(round, player, team, reason)`, with the reason `DIED`, `JOINED` or `CHANGED_TEAM`. |
 | `TeamsScoreEntry` | A scoreboard row an addon adds beside a team's players with `FlansTeams.setScoreboardEntries(team, rows)`: name, score, kills, deaths and class label. Rows are ranked with the players and dropped when the round ends. |
 | `FlansTeams.declareWinner(team)` | Ends the running round with that team's side as the winner, for rules an addon adds, such as a side running out of reinforcements. |
 | `TeamsFlag` | A Capture the Flag flag of the round, from `ITeamsLiveRound.getFlags()`: owner, position, home, whether it is at home and its carrier. Combatants take, return and capture flags by touching them, by the rules players follow by clicking. |
@@ -613,6 +614,14 @@ Extension data is an addon's own `CompoundTag`, kept with a rotation entry under
 namespaced key and saved with the rotation. Readers get a copy; an empty tag removes
 the key. Listeners run after Flan's Mod Ultimate has handled an event; one that
 throws is logged and skipped.
+
+Respawn rules run before a player takes the field again: after dying, on joining a team
+while the round runs, or on changing sides without dying. They are never asked when a
+round starts, nor when the auto-balancer or a game type moves a player. Every rule is
+asked, and the player comes back only when all of them allow it; a rule that allows a
+respawn may charge for it then, as the NPC module does with its side tickets. A player
+held back stays on their team in spectator mode until the round ends. A rule that
+throws is logged and counts as allowing.
 
 ### Automated seat gunners
 

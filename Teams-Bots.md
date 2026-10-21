@@ -31,7 +31,11 @@ as one line of text: class weights as `rifleman:3, mg:1`, squads as
 `template:count[:budget]`, vehicles as
 `type:count[:budget[:respawn seconds[:ticket cost[:carried template]]]]` and template
 members as `class:count`. **Save round** keeps the round's settings; templates are saved
-with their own button. Switching rounds drops changes not saved yet.
+with their own button. Unsaved changes are marked with a `*` on **Save round**, and
+switching rounds or closing the editor with some asks first. On saving, the editor
+lists anything that will not work as written: a vehicle type without an NPC model, a
+squad template that does not exist, or a class the team does not offer. Such entries
+are kept but skipped; `/teams ai round <round> show` lists the same warnings.
 
 ## How many bots
 
@@ -65,7 +69,9 @@ default). Squad templates set a composition:
 ```
 
 Templates are saved in `config/wolffsmodnpcs/squad-templates.json`, which can also be
-edited by hand. A class a team does not offer is replaced by one it does. The posture
+edited by hand. A class a team does not offer is replaced by one it does. Loose
+infantry squads worn down below half their size are merged, so the commander keeps
+whole squads to send. The posture
 (`balanced`, `assault`, `defense`) tells the commander how the squad prefers to be
 used, and a template may name its own soldier name list.
 
@@ -79,7 +85,7 @@ used, and a template may name its own soldier name list.
 Each entry is a vehicle type and how many of it the team fields at once. Vehicles
 appear at the vehicle spawners the team holds, or at its spawn points when it holds
 none. Planes and helicopters fly, ships keep to water, and AA guns stay where they
-spawned. Vehicles are loaded with their gun's default ammunition.
+spawned. Vehicles are loaded with the default ammunition of every gun they mount.
 
 The full form is `vehicle <type> <count> [budget] [respawn seconds] [ticket cost]`.
 
@@ -113,9 +119,15 @@ Respawns are unlimited by default. Two limits can be set, alone or together:
   its ticket cost (1 by default). The force a round starts with costs nothing. With no
   tickets left, no bot comes back.
 
-While a limit is set, a side that has fought and has no player in the round, no bot
+Players share their side's tickets: once the round has a ticket limit, each player
+respawn costs one ticket, and so does joining the side again after having fought.
+Taking the field when the round starts, and the first time a player joins, are free.
+A player whose side has no tickets left stays on the team as a spectator until the
+round ends. `playertickets off` keeps player respawns unlimited.
+
+While a limit is set, a side that has fought and has no player in the field, no bot
 alive and nothing left to bring in is worn out. When only one side is left standing,
-it wins the round. Player respawns are not limited.
+it wins the round.
 
 ### Rubber band
 
@@ -142,10 +154,29 @@ Each side has a commander that gives every squad a task every two seconds:
 - **Aircraft** patrol over the point most squads were sent to. **AA guns** hold.
   **Ships** patrol the naval marker nearest the front.
 
+A squad keeps the objective it is heading for unless another one is clearly worth
+more, so squads do not turn back and forth. Soldiers spawn at the spawn points nearest
+their squad's task, spread over the three nearest and over free room around each.
+
 On the way, a bot that meets an enemy fights with the tactics the NPC module gives its
-weapon, then carries on. Bots capture points as players do, with the round's capture
-weights: `capture infantry <weight>` and `capture vehicles <weight>`, 1 by default,
-where 0 keeps them off the points.
+weapon, then carries on. A bot that makes no headway for a few seconds tries its way
+round to either side, wider each time, and moves on to the next route point. Bots
+capture points as players do, with the round's capture weights: `capture infantry
+<weight>` and `capture vehicles <weight>`, 1 by default, where 0 keeps them off the
+points.
+
+### Difficulty
+
+`difficulty <default|recruit|regular|veteran|elite>` scales how well bots fight, on
+top of what their class's loadout or their clone gives them:
+
+| Difficulty | Aim | Notices enemies at | Health | Time between shots |
+|---|---|---|---|---|
+| `default` | as given | as given | as given | as given |
+| `recruit` | 60% | 75% | 80% | 150% |
+| `regular` | 85% | 90% | 100% | 120% |
+| `veteran` | 115% | 115% | 125% | 85% |
+| `elite` | 135% | 130% | 150% | 70% |
 
 ## Markers
 
@@ -165,26 +196,35 @@ Markers tell bots about a map. Stand where one belongs and place it:
 | `naval` | Patrol points for ships. |
 
 `remove` deletes the marker nearest to you within 8 blocks, `list` shows them, and
-`clear` deletes all markers of a map.
+`clear` deletes all markers of a map. `show` draws the map's markers within 128 blocks
+of you for two minutes, as columns of coloured dust only you see: white route points,
+blue garrison posts, red sniper posts, yellow AA positions and cyan naval points.
 
 ## Orders and command
 
 Press **P** (Squad orders, in the controls) to order the allied squads around you, or
 use `/teams ai order follow|hold|release` and `/teams ai order attack|defend <point>`.
-Squads whose leader is within 24 blocks hear you. An order lasts five minutes, or
-until you release it, and comes before the AI's plans; a squad told to follow you
-drops the order when you die or leave the round.
+Squads whose leader is within 24 blocks hear you. **Hold** holds the block you look at,
+up to 128 blocks away, or your own position. An order lasts five minutes, or until you
+release it, and comes before the AI's plans; a squad told to follow you drops the
+order when you die or leave the round. The screen keeps itself up to date while open.
+
+**Show map** draws the squads you may order, the capture points in their owners'
+colours and you from above. Click a squad to pick it, a capture point to send the
+picked squad at it (to attack, or to defend a point your side holds), or anywhere else
+to have the squad hold that place.
 
 One player per side can take its command seat, in the order screen or with
 `/teams ai commander take`. The commander can order every squad of the side, wherever
-it is, from the same screen. The seat frees itself when its holder leaves the side;
-`/teams ai commander leave` gives it up.
+it is, from the same screen. The side is told who takes and who leaves the seat. The
+seat frees itself when its holder leaves the side; `/teams ai commander leave` gives
+it up.
 
 ## Bots in your vehicle
 
 While you drive a vehicle, `/teams ai board` sends the nearest allied bots within 16
-blocks into its free gunner seats. They man the seat guns against the enemy. `/teams ai
-dismount` has them get off again.
+blocks into its free gunner seats. They man the seat guns against enemies the gun can
+see. `/teams ai dismount` has them get off again.
 
 ## Name tags, names and the scoreboard
 
@@ -204,7 +244,8 @@ when it is an old 2:1 skin, and vehicle bots wear their model's texture. A skin 
 to a bot by hand replaces the class skin. To give a team's bots a look,
 stats or AI of your own, set up an NPC with the Custom NPCs tools, save it as a clone
 and use it: `team <team> clone <tab> <name>`. The bot then gets its class's equipment
-on top of the clone.
+on top of the clone, unless `team <team> keepequipment on` lets it keep the weapons and
+armour the clone was saved with.
 
 ## All settings
 
@@ -218,12 +259,15 @@ on top of the clone.
 | `respawn <seconds>` | wait before a fallen bot comes back, 10 by default |
 | `tickets <n>` | respawns per side, 0 for unlimited |
 | `squadsize <n>` | loose infantry per squad |
+| `playertickets <on\|off>` | whether player respawns spend the side's tickets, on by default |
+| `difficulty <default\|recruit\|regular\|veteran\|elite>` | how well bots fight |
 | `capture <infantry\|vehicles> <weight>` | capture weight of bots |
 | `nameplates ...`, `scoreboard ...` | see above |
 | `team <team> count <n>` | loose infantry |
 | `team <team> budget <n>` | loose infantry spawns in all, 0 for unlimited |
 | `team <team> names <list\|none>` | soldier name list |
 | `team <team> clone <tab> <name>`, `clone none` | Custom NPCs clone bots are made from |
+| `team <team> keepequipment <on\|off>` | whether bots keep their clone's equipment |
 | `team <team> class <class> <weight>` | class weight |
 | `team <team> squad <template> <count> [budget]`, `removesquad <template>` | squads |
 | `team <team> vehicle <type> <count> [budget] [respawn] [ticket cost]`, `removevehicle <type>` | vehicles |
@@ -235,5 +279,7 @@ Other commands: `/teams ai status` shows the bots, tickets and squad tasks of th
 round being played; `/teams ai clear` removes every bot of the round, and the force is
 raised again while bots are enabled.
 
-Bots belong to their round: they are removed when it ends, and bots left over from
-before a server restart are replaced by new ones.
+Bots belong to their round: they are removed when it ends. A server that stops during
+a round keeps its bots with the world: when the same round resumes, it takes them back
+with their names, scores and squads, and with the tickets and budgets already spent.
+Bots of any other round are removed.
