@@ -9,6 +9,39 @@ model entries. Ordinary entity types remain available there. Select Flan NPC
 models through the NPC model picker; saved NPCs remain available in the cloner's
 clone tabs.
 
+## Held-item placement and arm poses (Forge 1.20.1)
+
+Open **Wolff's Mod → Animations**. **Equipment** keeps the existing animation
+switches. **Held items** offers independent main/off-hand XYZ offset and
+rotation sliders, with number fields for precise values. Offsets use model
+pixels (16 per block); rotations use degrees in the item's local display frame.
+These adjustments work for guns, grenades and other 3D-rendered Flan items.
+Shield item placement stays fixed. **Reset hand** clears placement for the
+selected hand on this tab.
+
+**Arm poses** selects a hand and a condition: **Idle**, **Moving**, **Has a
+target**, **Firing / just fired**, or **Using / charging**. The first active
+condition wins, in this order: using, firing, target, moving, idle. Each can
+keep **Server default**, use a relaxed, aiming or throwing preset, or use
+**Custom arm rotations**. Firing hold controls how many ticks after a shot the
+firing condition remains active. To make an always-aiming NPC, choose an aim
+preset for each condition; to raise a gun only during firing, use Relaxed for
+idle, moving and target, and an aim preset for firing.
+
+By default NPCs follow the server's enforced player aim policy. When players
+have free choice, NPCs follow the server's entity aim policy, normally dynamic.
+Shields keep their required pose even with weapon animations disabled or a
+different preset selected. **Only explicit custom XYZ arm rotations override
+shield poses.** Each axis has an **Inherit / Set** switch: inherited axes keep
+their normal rotation, while Set uses that axis's slider or number field.
+Custom angles are relative to the body, as in puppet poses, and also work on
+empty arms. Reset hand on this tab clears that hand's arm rules and hold time.
+
+Settings save with the NPC, survive model changes, and synchronize to clients.
+They control presentation; item offsets do not move projectile launch points.
+Scripts can read and change the same settings through the `flans` global;
+see [API: held items and scripts](API#held-items-and-arm-rules-api-021-forge-1201).
+
 ## Soldier names
 
 On Forge 1.20.1, the standard NPC **Display → Name** generator selector also

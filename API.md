@@ -1,5 +1,94 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Held items and arm rules (API 0.21, Forge 1.20.1)
+
+`FlansItemAnimations.get(holder, hand)`, `set(holder, hand, settings)` and
+`reset(holder, hand)` read or change one living entity's hand. Mutations belong
+on the server entity thread and synchronize to the holder and tracking clients,
+including clients that begin tracking later. Settings persist in entity data;
+an addon can implement `IHeldItemPresentation` to own their storage, as the NPC
+module does through its existing stats data. These classes are safe to use on
+a dedicated server. No content-pack definition or item stack is changed.
+
+`HeldItemSettings` combines `HeldItemTransform` and `WeaponPoseRules`.
+The transform gives XYZ offsets in model pixels (16 per block, limited to
+±64) and XYZ rotations in degrees (±180). It applies in the local item display
+frame, before the authored item model transform, in both first and third person.
+The off hand uses its own values without automatic mirroring. It affects 3D
+Flan guns, grenades and other custom-rendered Flan items. Sprite items retain
+their normal placement. Shield item placement stays fixed so presets cannot
+move the shield away from its protective geometry. Item transforms are visual
+and do not change muzzle or projectile origins.
+
+`WeaponPoseRules` chooses one `ArmPoseRule` per hand, in this priority order:
+using/charging an item, firing/recently fired, having a living attack target,
+moving, idle. The firing hold is configurable from 0 to 200 ticks (default 20).
+Target presence is synchronized from the server. Each state selects `DEFAULT`,
+`RELAXED`, `ONE_HANDED`, `TWO_HANDED`, `THROW`, or `CUSTOM`. `DEFAULT` keeps normal
+server aim behavior in that state. Two-handed support only uses an empty other
+hand; it never moves an occupied shield arm.
+
+For `CUSTOM`, the rule's `axes` bit mask selects X=1, Y=2, Z=4, or any combination.
+Angles are degrees relative to the body, like a puppet pose. Unselected axes
+keep their normal rotations. Explicit custom axes also work on empty arms and
+are **the only override allowed for shield arm poses**. Ordinary presets and
+the weapon-animation switch cannot lower or rotate a shield arm. Custom player
+arm rotations are also used by server player hitboxes.
+
+The client API `FlansEquipmentRender.applyHeldItemTransform(...)` lets custom
+render layers apply these settings after locating the hand, before drawing the
+item. Standard held-item layers already apply it. As before,
+`applyWeaponPose(...)` handles custom humanoid animation pipelines.
+`FlansEquipment.animateShot`, `animateReload` and `animateMelee` play native
+held-gun animations without firing a projectile or consuming ammunition.
+
+### Custom NPCs scripts
+
+With NPC Vehicles & Soldiers installed, Custom NPCs script executors receive a
+`flans` global. It accepts Custom NPCs wrappers directly:
+
+```javascript
+function init(event) {
+    flans.setItemTransform(event.npc, "main", 0, -2, 1, 0, 0, 5);
+    flans.setArmPose(event.npc, "main", "idle", "relaxed");
+    flans.setArmPose(event.npc, "main", "firing", "two_handed");
+    flans.setShotHoldTicks(event.npc, "main", 30);
+    // Only X is explicit. Y and Z keep the selected hand's normal pose,
+    // including shield requirements.
+    flans.setArmRotations(event.npc, "off", "idle", 1, -65, 0, 0);
+}
+```
+
+Hands accept `main`, `off`, `MAIN_HAND`, or `OFF_HAND`; state and preset names
+are case insensitive. `getHeldItemSettings` / `setHeldItemSettings` expose the
+immutable API records, and `resetHeldItem(npc, hand)` restores that hand's
+defaults. `animateShot(npc, hand)`, `animateReload(npc, hand, ticks)` and
+`animateMelee(npc, hand)` delegate to the native gun animation API. Grenade
+wind-up poses use the `USING` rule; an idle scripted prop can use `THROW` or
+explicit rotations in its `IDLE` rule.
+
+For the wider API, a Java-enabled script engine can import public API classes.
+`flans.entity(wrapper)` and `flans.stack(wrapper)` convert Custom NPCs wrappers
+to Minecraft objects accepted by those APIs. `flans.living(wrapper)` converts
+a living entity for equipment APIs and rejects nonliving entities:
+
+```javascript
+var Equipment = Java.type("com.flansmodultimate.api.FlansEquipment");
+var Content = Java.type("com.flansmodultimate.api.FlansModApi");
+
+function interact(event) {
+    var weapon = flans.stack(event.npc.getMainhandItem());
+    var deployable = Equipment.isDeployable(weapon);
+    var allContent = Content.getTypes();
+    flans.animateReload(event.npc, "main", 40);
+}
+```
+
+The selected script engine must support Java interop for `Java.type`; the
+`flans` binding itself uses Custom NPCs' executor bindings without changing
+script-engine permissions. Mutating calls use the same settings as the NPC
+editor and are saved with the NPC.
+
 ## Part hitboxes for other entities (API 0.14, Forge 1.20.1 and NeoForge 1.21.1)
 
 An entity that is not a driveable can be hit as one: by the part, with the box,
