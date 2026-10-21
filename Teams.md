@@ -431,6 +431,20 @@ right-clicks on a base cycle through maps in your current dimension. Destruction
 right-clicks remove the selected team object; removing a base removes its flag
 and disconnects its spawner plates. The stick's tooltip shows its current mode.
 
+### Base allegiance banners
+
+The construction kit and the General creative tab include **Base Allegiance Banners**.
+Place one against a solid wall; the cloth hangs two blocks down from its attachment.
+With the operator stick in **Connecting** mode, right-click a banner and a flagpole
+or capture point, in either order. Repeat to decorate the base with several banners.
+
+Linked banners show the owning team's colour and update within a second when the
+base changes hands. They are neutral grey when unlinked, when the base is unloaded
+or unowned, or when no round supplies an owning team. Links survive world reloads.
+Banners are decorative: they provide no spawn location, capture progress, or score.
+Break the attachment block to recover a banner, or use the stick's **Destruction**
+mode to remove it. Removing its supporting wall also drops the banner.
+
 ### Item and vehicle spawners
 
 The kit also contains item and vehicle spawner plates. Link them to a base with
