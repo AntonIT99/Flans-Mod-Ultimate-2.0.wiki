@@ -582,10 +582,14 @@ and -1 means no side.
 | `ITeamsListener` | Optional callbacks: `roundStarted`, `roundEnded` with the winning team or null, `capturePointChanged` with the previous owner side, and `combatantKilled` with the victim, killer and damage source. |
 | `TeamsScoreEntry` | A scoreboard row an addon adds beside a team's players with `FlansTeams.setScoreboardEntries(team, rows)`: name, score, kills, deaths and class label. Rows are ranked with the players and dropped when the round ends. |
 | `FlansTeams.declareWinner(team)` | Ends the running round with that team's side as the winner, for rules an addon adds, such as a side running out of reinforcements. |
+| `TeamsFlag` | A Capture the Flag flag of the round, from `ITeamsLiveRound.getFlags()`: owner, position, home, whether it is at home and its carrier. Combatants take, return and capture flags by touching them, by the rules players follow by clicking. |
 | `FlansTeamsClient` (client) | `isLocalPlayerPlaying()` and `isAllyOfLocalPlayer(team)`, from the round state clients receive. |
 
-API 0.20 also adds `IDriveableType.isHelicopter()` and
-`FlansEquipment.createDefaultAmmunition(gun)`, a full stack of the ammunition a gun
+API 0.20 also adds `IDriveableType.isHelicopter()`,
+`FlansEquipment.createDefaultAmmunition(gun)`, `FlansEquipment.deployParachute(entity)`,
+which opens a parachute over any living entity, and
+`FlansEntityTypes.spawnDriveable(level, type, position, yaw, health)`, which places an
+empty driveable worn down to a share of its hit points, a full stack of the ammunition a gun
 definition is issued with by default. The NPC module uses all of these for
 [Teams Bots](Teams-Bots).
 

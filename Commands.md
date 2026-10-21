@@ -446,8 +446,11 @@ With the NPC Vehicles & Soldiers module, `/teams ai` sets up the bots that fight
 rounds: `/teams ai round <current|index> ...` for a round's force sizes, classes,
 squads, vehicles, budgets, tickets, name tags and scoreboard, `/teams ai template ...`
 for squad templates, `/teams ai marker <map> ...` for map markers, `/teams ai status`
-and `/teams ai clear` for the round being played. Players use `/teams ai board` and
-`/teams ai dismount` to have allied bots man their vehicle's guns. See
+and `/teams ai clear` for the round being played, and `/teams ai editor [round]` for
+the same settings in a screen. Players use `/teams ai board` and `/teams ai dismount`
+to have allied bots man their vehicle's guns, `/teams ai order follow|hold|release`
+and `/teams ai order attack|defend <point>` to order the squads around them, and
+`/teams ai commander take|leave` for their side's command seat. See
 [Teams Bots](Teams-Bots) for every setting.
 
 ## Try a Player Class

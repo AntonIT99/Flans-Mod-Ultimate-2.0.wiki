@@ -22,6 +22,17 @@ setting given to a round switches its bots on.
 `/teams listRotation` numbers them. Settings take effect within a second, also
 during a round.
 
+## Editor
+
+Operators can set everything on this page in a screen: `/teams ai editor`, or
+`/teams ai editor <round>`. Its pages hold the round's own settings, each team's
+infantry, each team's squads and vehicles, and the squad templates. Lists are edited
+as one line of text: class weights as `rifleman:3, mg:1`, squads as
+`template:count[:budget]`, vehicles as
+`type:count[:budget[:respawn seconds[:ticket cost[:carried template]]]]` and template
+members as `class:count`. **Save round** keeps the round's settings; templates are saved
+with their own button. Switching rounds drops changes not saved yet.
+
 ## How many bots
 
 `/teams ai round <round> mode <fixed|share|fill>` decides what each team's `count`
@@ -72,6 +83,22 @@ spawned. Vehicles are loaded with their gun's default ammunition.
 
 The full form is `vehicle <type> <count> [budget] [respawn seconds] [ticket cost]`.
 
+### Transports and paradrops
+
+`team <team> carry <type> <template>` makes a vehicle entry a transport: each time one
+of those vehicles spawns, it takes a squad of the template on board, heads for an
+objective like infantry, and puts the squad down when it gets there. A truck or a
+landing craft unloads it beside itself; a plane or a helicopter more than 8 blocks up
+drops it by parachute, using the first parachute tool of the content packs, or lets it
+float down when none is loaded. The squad costs a ticket per soldier and does not come
+back once lost: the next transport brings another. `carry <type> none` stops it.
+
+### Wrecks
+
+A destroyed vehicle bot sometimes leaves a real vehicle of its type behind, with every
+part at 30% of its hit points and no fuel or ammunition, for players to repair and use.
+`abandon <percent>` sets the chance, 25% by default; 0 turns wrecks off.
+
 ## Limited forces and tickets
 
 Respawns are unlimited by default. Two limits can be set, alone or together:
@@ -90,6 +117,12 @@ While a limit is set, a side that has fought and has no player in the round, no 
 alive and nothing left to bring in is worn out. When only one side is left standing,
 it wins the round. Player respawns are not limited.
 
+### Rubber band
+
+`rubberband <percent>` gives a side that trails on score more infantry: as much as
+that percent of its force when it trails by the whole score limit, less the closer it
+is. It is off (0) by default and never applies in Assault, whose score counts losses.
+
 ## What bots do
 
 Each side has a commander that gives every squad a task every two seconds:
@@ -100,7 +133,11 @@ Each side has a commander that gives every squad a task every two seconds:
   tanks lean towards attacking.
 - **Assault**: the attackers push the objective in play. Two thirds of the defenders
   hold it and the rest hold the next one.
-- **Deathmatch, Team Deathmatch, CTF and Zombies**: squads hunt the nearest enemy they
+- **Capture the Flag**: a squad carrying the enemy flag takes it home; when the side's
+  own flag is stolen, a third of the squads chase its carrier, and a dropped flag is
+  brought back by one squad; half the others raid the enemy flag and the rest guard
+  their own. Bots take, return and capture flags by touching them.
+- **Deathmatch, Team Deathmatch and Zombies**: squads hunt the nearest enemy they
   know of, or head for the enemy's spawn.
 - **Aircraft** patrol over the point most squads were sent to. **AA guns** hold.
   **Ships** patrol the naval marker nearest the front.
@@ -108,7 +145,7 @@ Each side has a commander that gives every squad a task every two seconds:
 On the way, a bot that meets an enemy fights with the tactics the NPC module gives its
 weapon, then carries on. Bots capture points as players do, with the round's capture
 weights: `capture infantry <weight>` and `capture vehicles <weight>`, 1 by default,
-where 0 keeps them off the points. Bots do not carry flags in Capture the Flag.
+where 0 keeps them off the points.
 
 ## Markers
 
@@ -129,6 +166,19 @@ Markers tell bots about a map. Stand where one belongs and place it:
 
 `remove` deletes the marker nearest to you within 8 blocks, `list` shows them, and
 `clear` deletes all markers of a map.
+
+## Orders and command
+
+Press **P** (Squad orders, in the controls) to order the allied squads around you, or
+use `/teams ai order follow|hold|release` and `/teams ai order attack|defend <point>`.
+Squads whose leader is within 24 blocks hear you. An order lasts five minutes, or
+until you release it, and comes before the AI's plans; a squad told to follow you
+drops the order when you die or leave the round.
+
+One player per side can take its command seat, in the order screen or with
+`/teams ai commander take`. The commander can order every squad of the side, wherever
+it is, from the same screen. The seat frees itself when its holder leaves the side;
+`/teams ai commander leave` gives it up.
 
 ## Bots in your vehicle
 
@@ -177,6 +227,9 @@ on top of the clone.
 | `team <team> class <class> <weight>` | class weight |
 | `team <team> squad <template> <count> [budget]`, `removesquad <template>` | squads |
 | `team <team> vehicle <type> <count> [budget] [respawn] [ticket cost]`, `removevehicle <type>` | vehicles |
+| `team <team> carry <type> <template|none>` | the squad a vehicle entry carries |
+| `abandon <percent>` | chance a destroyed vehicle leaves a wreck, 25 by default |
+| `rubberband <percent>` | extra infantry for a trailing side, 0 by default |
 
 Other commands: `/teams ai status` shows the bots, tickets and squad tasks of the
 round being played; `/teams ai clear` removes every bot of the round, and the force is
