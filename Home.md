@@ -13,6 +13,7 @@ The **FMU: Ships** creative tab follows **FMU: Vehicles**. Water-only boats and 
 - [Vehicle Optics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Optics): vehicle and seat scopes, middle-mouse controls, thermal/night sights, camera anchors, rangefinding and optics HUD configuration.
 - [Helicopter Flight](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Helicopter-Flight): collective, rotorcraft physics, historical performance inputs, legacy fallbacks, and rotor animation.
 - [Vehicle Armour and Damage](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage): physical armour in millimetres, virtual slopes, P100 penetration, normalized vehicle health, and armour-aware explosions.
+- [Damage and Destruction Effects](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Damage-and-Destruction-Effects): smoke, fire, steam and sparks by part, how each kind of machine dies, pieces shot off, burning wrecks, and NPC vehicles.
 - [Realistic Vehicle Physics](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Realistic-Vehicle-Physics): optional real-world vehicle data, how it activates, what it replaces, the speed scales and enforced ceilings, and how legacy packs stay unchanged.
 
 ## Weapons and Combat

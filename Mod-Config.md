@@ -196,6 +196,7 @@ them.
 | `legshotModifier` | Decimal number | `0.8` | Multiplies damage for leg hits. |
 | `vehicleWheelSeatExplosionModifier` | Decimal number, `0.0` to `1.0` | `1.0` | Reduces explosion damage when the explosion hits a vehicle wheel or seat. |
 | `driveableCollisionsBreakBlocks` | `true` or `false` | `false` | Allows collision points on crashing or ramming driveables to destroy breakable terrain. Protection-mod break events are respected, containers and unbreakable blocks are never removed, and aircraft still take impact damage when this is disabled. |
+| `driveableWreckLifetime` | Integer seconds, `0` to `3600` | `120` | How long a destroyed driveable stays as a burning wreck before it is removed. A wreck cannot be entered or driven, keeps its collision, settles or sinks, and burns out over that time. `0` removes destroyed driveables at once, as before. See [Damage and Destruction Effects](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Damage-and-Destruction-Effects). |
 
 Values above `1.0` increase damage. Values below `1.0` reduce damage.
 
@@ -748,6 +749,8 @@ not settings; `particleDistanceScale` scales all of them together.
 | `maxFlansParticlesPerTick` | Integer, `16` to `100000` | `2048` | Maximum particles Flan's Mod creates in one client tick, whatever their distance. This is the hard performance ceiling during heavy barrages. |
 | `maxFragSparks` | Integer, `0` to `100000` | `512` | Maximum fragmentation sparks from one explosion. Spark count also never exceeds the burst's effective fragment count. `0` disables sparks. The per-tick particle limit may reduce the visible count further. |
 | `fragSparkMultiplier` | Number, `0` to `4` | `0.25` | Multiplies the spark count after it is limited to the effective fragment count. The final count remains capped by effective fragments and `maxFragSparks`. `0` disables sparks. |
+| `driveableDamageEffectDensity` | Number, `0` to `3` | `1.0` | Multiplies the smoke, fire, steam and sparks given off by damaged driveables, wrecks and NPC vehicles. `0` turns these damage effects off; destruction blasts are unaffected. |
+| `maxDetachedDriveablePieces` | Integer, `0` to `128` | `24` | Maximum pieces shot off driveables, such as turrets, wings, wheels and limbs, drawn tumbling to the ground at once. The oldest piece goes first. `0` turns them off. |
 
 `particleDistanceScale` and `fullParticleDensityShare` replace the older
 `particleRenderDistance` and `fullParticleDensityDistance` block values. An old
