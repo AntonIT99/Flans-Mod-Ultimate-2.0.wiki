@@ -295,6 +295,21 @@ Variables: `captureticks` (default 500), `ticketdraininterval`, `killticketvalue
 `deploydelay` (seconds, default 5), `precaptureendpoints` (start each team with the
 point at its end of the line), `friendlyfire` and `autobalance`.
 
+### Attackers and defenders
+
+A Domination or Conquest round can be played attacker against defender, as many
+Forgotten Hope 2 maps are: `/teams admin round attackers <index> <side>` makes that side,
+numbered from 1 in the order the round lists its sides, the attackers. The defenders
+start the round holding every point and cannot capture: they never take a neutral
+point, nor one the attackers hold, though standing on their own point still pushes an
+attacker's capture back. A defender standing on a point their side does not hold is
+reminded of this above the hotbar. The attackers win at once when they hold every
+point; otherwise the round is scored as usual, so the defenders gain score while they
+keep more points. Bots of a defending side play defensively: they guard the points
+they hold and never set out to take others. `/teams admin round attackers <index> none`
+makes the round an ordinary one again, and `/teams list rounds` shows which side
+attacks.
+
 ### Assault
 
 The first side of the round defends and the second attacks; either can be one team

@@ -428,6 +428,7 @@ The greeting appears as the header of the ranked loadout screen.
 | `/teams admin map remove <id>` | Removes a configured map. |
 | `/teams admin round add <map> <gametype> <side> [vs <side>]... <minutes> <score>` | Adds a round. Each `side` is one team ID, or several allied ones joined by `+` with no spaces; up to four sides are separated by the word `vs`. One quoted comma-separated list such as `"red,blue"` is also accepted in place of the sides. How many teams and sides a game type takes is shown by `/teams list gametypes`. `minutes` is `1..1440`; `score` is a positive integer. |
 | `/teams admin round remove <index>` | Removes the round at the given zero-based index. Use `/teams list rounds` to find indices. |
+| `/teams admin round attackers <index> <side\|none>` | Plays a Domination or Conquest round attacker against defender: the side, numbered from 1, attacks and the others defend the points they start with and cannot capture. `none` lets every side capture again. See [Teams](Teams#attackers-and-defenders). |
 | `/teams admin setvariable <name> <value>` | Sets a supported variable on the current game type. Both arguments are single words. `scorelimit` works with every game type and changes the score limit of the round being played. |
 
 Examples:
@@ -451,7 +452,9 @@ and `/teams ai clear` for the round being played, and `/teams ai editor [round]`
 the same settings in a screen. Players use `/teams ai board` and `/teams ai dismount`
 to have allied bots man their vehicle's guns, `/teams ai order follow|hold|release`
 and `/teams ai order attack|defend <point>` to order the squads around them, and
-`/teams ai commander take|leave` for their side's command seat. See
+`/teams ai commander take|leave` for their side's command seat, `/teams ai squad lead|leave`,
+`/teams ai rally` and `/teams ai spawn base|squad|rally` to lead a squad of bots and spawn on
+it, and operators use `/teams ai preset ...` for saved bot settings. See
 [Teams Bots](Teams-Bots) for every setting.
 
 ## Try a Player Class

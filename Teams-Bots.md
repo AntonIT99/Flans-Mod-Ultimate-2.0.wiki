@@ -27,12 +27,14 @@ during a round.
 Operators can set everything on this page in a screen: `/teams ai editor`, or
 `/teams ai editor <round>`. Its pages hold the round's own settings, each team's
 infantry, each team's squads and vehicles, and the squad templates. Lists are edited
-as one line of text: class weights as `rifleman:3, mg:1`, squads as
+as one line of text: class weights as `rifleman:3, mg:1`, class roles as `sani:medic`, squads as
 `template:count[:budget]`, vehicles as
 `type:count[:budget[:respawn seconds[:ticket cost[:carried template]]]]` and template
 members as `class:count`. **Save round** keeps the round's settings; templates are saved
 with their own button. Unsaved changes are marked with a `*` on **Save round**, and
-switching rounds or closing the editor with some asks first. On saving, the editor
+switching rounds or closing the editor with some asks first. Its **Rules** page holds difficulty and the rules below, and its **Presets** page saves
+the round's settings as a preset, applies a preset, and copies another round's
+settings. On saving, the editor
 lists anything that will not work as written: a vehicle type without an NPC model, a
 squad template that does not exist, or a class the team does not offer. Such entries
 are kept but skipped; `/teams ai round <round> show` lists the same warnings.
@@ -165,6 +167,35 @@ capture points as players do, with the round's capture weights: `capture infantr
 <weight>` and `capture vehicles <weight>`, 1 by default, where 0 keeps them off the
 points.
 
+### Class roles
+
+Soldiers do more than fight, by what their class carries: a class with a medical tool is
+a **medic**, one with a repair tool an **engineer**, one with a gun that goes through
+40 mm of armour or a launcher with a blast of 2 blocks or more **anti-tank**, and one
+with a deployable or belt-fed gun (automatic, 50 rounds or more) **support**; any other
+class fights as a **rifleman**. `team <team> role <class> <rifleman|medic|engineer|support|anti_tank>`
+sets a class's role by hand, and `role <class> auto` gives it back to its equipment.
+
+- **Medics** heal hurt allies, players and bots, within 16 blocks, by their tool's heal
+  amount every two seconds.
+- **Engineers** repair damaged allied vehicles within 24 blocks: vehicle bots, driveables
+  their side drives, and empty wrecks.
+- **Support** soldiers hand ammunition for the gun in hand to allies within 16 blocks who
+  are short of it, a player once every 30 seconds.
+- **Anti-tank** soldiers turn on enemy armour they can see within 64 blocks, and look at
+  vehicles before infantry; every other soldier looks at infantry first.
+
+A bot walks to its duty while it has nobody to fight, then goes back to its squad.
+
+### Suppression and falling back
+
+Flan rounds that pass close to a soldier bot suppress it, by the same near-miss rules
+that suppress players: it aims worse, down to half its accuracy, and once pinned down
+it stops advancing until the fire lets up a few seconds later. A soldier below
+`retreat` percent of its health (30 by default, 0 never) falls back to the nearest medic
+of its side, or to its spawn, until it has healed or 30 seconds have passed.
+`suppression off` turns suppression off.
+
 ### Difficulty
 
 `difficulty <default|recruit|regular|veteran|elite>` scales how well bots fight, on
@@ -214,6 +245,31 @@ colours and you from above. Click a squad to pick it, a capture point to send th
 picked squad at it (to attack, or to defend a point your side holds), or anywhere else
 to have the squad hold that place.
 
+### Leading a squad
+
+**Lead squad** in the order screen, or `/teams ai squad lead`, takes the lead of the
+squad you chose, or of the nearest allied infantry squad within 24 blocks; each squad has
+one leader and each player leads one squad. The squad follows you unless you order it
+elsewhere, and goes back to its commander while you are dead. **Leave** or
+`/teams ai squad leave` gives it up.
+
+A leader can place a **rally point** where they stand (`/teams ai rally`), when no enemy is
+within 16 blocks. For five minutes, or until an enemy comes within 8 blocks and overruns
+it, the squad's fallen soldiers come back there. **Spawn** in the order screen, or
+`/teams ai spawn base|squad|rally`, chooses where you come back after dying: where the
+game type puts you, on a member of your squad with no enemy near, or at the rally point.
+`rallypoints off` turns rally points off for a round.
+
+### Waypoints and radio
+
+Where your orders send squads, and your squad's rally point, are marked in the world
+with the squad, what it does there and how far away it is, seen through walls.
+
+Bots call out on their side's radio when the side takes or loses a point, when a point
+it holds comes under attack, and when enemy armour closes in on one; only that side's
+players hear them, and each call about a point waits a minute or more before it comes
+again. `radio off` silences them.
+
 One player per side can take its command seat, in the order screen or with
 `/teams ai commander take`. The commander can order every squad of the side, wherever
 it is, from the same screen. The side is told who takes and who leaves the seat. The
@@ -261,6 +317,9 @@ armour the clone was saved with.
 | `squadsize <n>` | loose infantry per squad |
 | `playertickets <on\|off>` | whether player respawns spend the side's tickets, on by default |
 | `difficulty <default\|recruit\|regular\|veteran\|elite>` | how well bots fight |
+| `radio <on\|off>`, `suppression <on\|off>`, `rallypoints <on\|off>` | bot radio calls, suppression, rally points; all on by default |
+| `retreat <percent>` | health below which a soldier falls back, 30 by default |
+| `copyfrom <round>` | copies another round's settings, team by team |
 | `capture <infantry\|vehicles> <weight>` | capture weight of bots |
 | `nameplates ...`, `scoreboard ...` | see above |
 | `team <team> count <n>` | loose infantry |
@@ -268,12 +327,21 @@ armour the clone was saved with.
 | `team <team> names <list\|none>` | soldier name list |
 | `team <team> clone <tab> <name>`, `clone none` | Custom NPCs clone bots are made from |
 | `team <team> keepequipment <on\|off>` | whether bots keep their clone's equipment |
+| `team <team> role <class> <role\|auto>` | a class's role |
 | `team <team> class <class> <weight>` | class weight |
 | `team <team> squad <template> <count> [budget]`, `removesquad <template>` | squads |
 | `team <team> vehicle <type> <count> [budget] [respawn] [ticket cost]`, `removevehicle <type>` | vehicles |
 | `team <team> carry <type> <template|none>` | the squad a vehicle entry carries |
 | `abandon <percent>` | chance a destroyed vehicle leaves a wreck, 25 by default |
 | `rubberband <percent>` | extra infantry for a trailing side, 0 by default |
+
+### Presets
+
+`/teams ai preset save <name> <round>` keeps a round's bot settings as a preset in
+`config/wolffsmodnpcs/bot-presets.json`; `preset apply <name> <round|all>` puts it on
+rounds, `preset list` and `preset remove <name>` manage them. A preset remembers the
+teams of its round: applied to a round with other teams, a team the two share keeps its
+force, and the others take the forces in their place in round order.
 
 Other commands: `/teams ai status` shows the bots, tickets and squad tasks of the
 round being played; `/teams ai clear` removes every bot of the round, and the force is

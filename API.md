@@ -663,12 +663,13 @@ and -1 means no side.
 
 | Type | Gives |
 |---|---|
-| `FlansTeams` | `getRounds()`, `getRunningRound()`, `setRoundExtensionData(round, key, tag)`, `getTeam(entity)` for players and combatants, `assignCombatant(entity, team[, captureWeight])`, `releaseCombatant`, `isCombatant`, `getCaptureWeight`, `areEnemies`, `addListener`/`removeListener`, `addRespawnRule`/`removeRespawnRule`. |
-| `ITeamsRound` | A rotation entry: id, map, game type id, teams, `getSideOf(team)`, `getTeamsOfSide(side)`, `areTeamsAllied`, time and score limits, and `getExtensionData(key)`. |
-| `ITeamsLiveRound` | One playing of an entry: `getInstanceId()`, `isRunning()`, the dimension, `getScore(side)`, the clock, `getAttackingSide()`/`getDefendingSide()` in Assault, `getCapturePoints()`, `getSpawnPositions(team)` and `getSpawners()`. |
+| `FlansTeams` | `getRounds()`, `getRunningRound()`, `setRoundExtensionData(round, key, tag)`, `getTeam(entity)` for players and combatants, `assignCombatant(entity, team[, captureWeight])`, `releaseCombatant`, `isCombatant`, `getCaptureWeight`, `areEnemies`, `addListener`/`removeListener`, `addRespawnRule`/`removeRespawnRule`, `addSpawnProvider`/`removeSpawnProvider`. |
+| `ITeamsRound` | A rotation entry: id, map, game type id, teams, `getSideOf(team)`, `getTeamsOfSide(side)`, `areTeamsAllied`, time and score limits, `getAttackingSide()` for a Domination or Conquest round played attacker against defender, and `getExtensionData(key)`. |
+| `ITeamsLiveRound` | One playing of an entry: `getInstanceId()`, `isRunning()`, the dimension, `getScore(side)`, the clock, `getAttackingSide()`/`getDefendingSide()` in Assault, `getCapturePoints()`, `getSpawnPositions(team)`, `getSpawners()`, and `mayCapture(side)`, false for the defenders of a round played attacker against defender. |
 | `TeamsCapturePoint` | A capture point as read: letter, name, position, radius, owner and capturing side, progress, whether it is contested and whether it is a spawn point. |
 | `TeamsSpawner` | A spawner block of the map: kind (player, item, vehicle), position, connected base and the team holding it. |
 | `ITeamsListener` | Optional callbacks: `roundStarted`, `roundEnded` with the winning team or null, `capturePointChanged` with the previous owner side, and `combatantKilled` with the victim, killer and damage source. |
+| `ITeamsSpawnProvider` | Offers where a player takes the field again, ahead of the game type's spawn point: `spawnPosition(round, player, team, reason)`, asked on the same occasions as the respawn rules once they let the player back; the first position offered wins. |
 | `ITeamsRespawnRule` | Decides whether a player may take the field again: `mayRespawn(round, player, team, reason)`, with the reason `DIED`, `JOINED` or `CHANGED_TEAM`. |
 | `TeamsScoreEntry` | A scoreboard row an addon adds beside a team's players with `FlansTeams.setScoreboardEntries(team, rows)`: name, score, kills, deaths and class label. Rows are ranked with the players and dropped when the round ends. |
 | `FlansTeams.declareWinner(team)` | Ends the running round with that team's side as the winner, for rules an addon adds, such as a side running out of reinforcements. |
@@ -703,6 +704,17 @@ Extension data is an addon's own `CompoundTag`, kept with a rotation entry under
 namespaced key and saved with the rotation. Readers get a copy; an empty tag removes
 the key. Listeners run after Flan's Mod Ultimate has handled an event; one that
 throws is logged and skipped.
+
+For the NPC module's class roles, suppression and squad spawns, API 0.21 adds
+`FlansEquipment.getToolProperties(tool)` (whether a Flan tool heals or repairs, and by
+how much), `FlansEquipment.getArmorPenetration(gun, ammunition)` (millimetres at 100
+metres), `FlansEquipment.createDefaultAmmunition(heldGun)`,
+`FlansEntityTypes.getDriveableType(entity)`, `FlansEntityTypes.getHealthShare(entity)` and
+`FlansEntityTypes.repair(entity, from, amount)` (a repair tool's repair, for repairers that
+are no players), and `FlansProjectiles.addSuppressionListener(listener)`: an
+`ISuppressionListener` hears every Flan round that passes close to a mob, with the
+shooter and an intensity from the round's damage and how near it came, by the same
+near-miss rules that suppress players.
 
 Respawn rules run before a player takes the field again: after dying, on joining a team
 while the round runs, or on changing sides without dying. They are never asked when a
