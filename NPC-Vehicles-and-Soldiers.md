@@ -1379,6 +1379,7 @@ the **Wolff's Mod** tab.
 | Drive Flan's driveables | No | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
 | Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
 | Driveables it takes | Its side's | **Its side's**: those no player owns, and those whose owner is about and on the NPC's side: the player it follows, one on its Teams team, or one its faction is friendly to. **Any free one**: any that no enemy of it rides. **Nobody's**: only those no player owns. A player owns the driveables they placed or first locked with a key. One locked with a key is never taken. |
+| Keep distance (blocks) | 5 | Distance a vehicle the NPC drives keeps to a driveable someone drives, or a vehicle NPC, ahead. 0 ignores them. |
 
 With the switch on, an NPC on foot looks once a second for the nearest free driver seat
 of a vehicle, mecha or aircraft within its range: one that is no wreck, has a fifth of
@@ -1396,7 +1397,11 @@ tactic still choose where it goes, toward its target, along its moving path or b
 home, and the path search still finds the way, which the driveable follows. A vehicle
 steers for a point ahead on that path, turns on the spot when it is tracked, slows for
 sharp corners, reaches a goal close behind it in reverse and brakes where the path
-ends. A mecha walks and steps sideways; with nobody to fight, its torso turns to where it
+ends. The path is searched as wide and high as the vehicle or mecha, up to 3 blocks, so it
+does not lead through gaps only a soldier on foot fits through. A vehicle keeps its
+**Keep distance** to a driveable someone drives, or a vehicle NPC, ahead of it: it stops accelerating while it closes in within that distance and brakes
+within half of it. Behind one that stands in its way it waits 5 seconds, then drives on
+for 10 seconds to find its way round. A mecha walks and steps sideways; with nobody to fight, its torso turns to where it
 goes. The engine
 starts by itself and the driveable burns its own fuel. A driveable that stops moving
 while driven backs away and turns, or jumps for a mecha; after five tries without
