@@ -1403,10 +1403,16 @@ whenever the ground ahead or below comes within 7 blocks:
   after 10 seconds with nothing to do.
 
 The NPC fights with the driveable's weapons and never with its own. It turns the
-turret, or a mecha's arms, to its target and fires each weapon once it points at the
-target within 3 degrees, within the NPC's firing range (at least 16 blocks, 96 from an
-aircraft) and with nothing solid in the way, with the driveable's ammunition. Without a
-target, a vehicle's turret comes back to the front. Turning the switch off gets the NPC
+turret, or a mecha's arms, to its target and fires each weapon once it points where its
+rounds meet the target, within 3 degrees, within the NPC's firing range (at least 16
+blocks, 96 from an aircraft) and with nothing solid in the way, with the driveable's
+ammunition. It leads a moving target and allows for the drop of the rounds loaded as the
+**Aiming** page says: **Lead moving targets**, **Track target motion** and **Gravity
+compensation**. It follows how its target moves itself, so players, whose motion the
+server does not know, are led as well. A bomb is dropped once, carried on at the
+aircraft's speed and falling as it does, it would come down within 4 blocks of the
+target, from at least 4 blocks above it. A mecha's hand guns are pointed straight at the
+target. Without a target, a vehicle's turret comes back to the front. Turning the switch off gets the NPC
 out of a driveable it got into by itself; one it was put in, it only stops driving. The
 pilot of an aircraft with less than a fifth of its hit points left bails out; an NPC
 that gets out, or is thrown out, more than 4 blocks above the ground opens a parachute,

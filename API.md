@@ -814,6 +814,16 @@ on the server:
   rotors (`ROTORCRAFT`, a VTOL in hover mode included) or freely in six degrees (`SIX_DOF`).
 - `isGrounded(entity)` tells whether a driveable rests on the ground or on its wheels.
 
+### Leading and dropping (API 0.25, Forge 1.20.1)
+
+`ISeat.getDriverWeaponBallistics(secondary)` tells how what the weapon of the driver's
+trigger has loaded flies, as the driveable resolves its shot: a `WeaponBallistics` with
+its launch `speed` in blocks per tick (0 for a shot that hits along its line at once), the
+`gravity` taken off its vertical velocity and the share of its velocity it keeps each tick
+(`drag`), after it moved by that velocity. `dropped` marks a bomb, which leaves at the
+driveable's own velocity instead of a speed. It is empty with nothing loaded and for a
+mecha's hand guns.
+
 Choosing where to go and steering or flying there are up to the caller: the NPC module
 drives along an NPC's path and flies to where it ends, see
 [Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201).
