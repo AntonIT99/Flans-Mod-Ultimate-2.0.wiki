@@ -453,7 +453,9 @@ are saved with the NPC, clones and presets on both maintained versions.
 ### Ammunition use and weapon switching (Forge 1.20.1 and NeoForge 1.21.1)
 
 By default an NPC's ammunition is infinite: an equipped Flan gun reloads from a
-copy of the item in the **Projectile** slot, which is never used up.
+copy of the item in the **Projectile** slot, which is never used up. When that
+slot is empty or holds something the gun does not take, the gun reloads with its
+default ammunition instead. A gun with neither does not play a reload.
 
 **Wolff's Mod > Equipment > Use up ammunition** (default No) makes equipped Flan
 guns reload from the real items instead, and makes native Flan throwable guns
