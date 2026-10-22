@@ -65,6 +65,12 @@ factions, and stays usable in Teams rounds.
   example planes and AA only for Luftwaffe.
 - `... weight <n>` is the branch's share when several branches fill the same role
   (1 by default).
+- `... theatre <biomes>` makes the branch serve only in those biomes, given by id
+  (`minecraft:desert`) or by biome tag after `#` (`#minecraft:is_badlands`), several
+  separated by spaces; `... theatre any` lets it serve anywhere again. A skirmish takes
+  for each side the branches that serve in the biome of the side's zone, so Germany can
+  bring the Afrikakorps to the desert and the Wehrmacht everywhere else. When no branch
+  serves there, all of them fight, and the start of the skirmish says so.
 
 ### Players
 
@@ -132,9 +138,19 @@ A skirmish is drafted, then started.
 | `tickets` | respawns each side may spend, as in rounds; 0 for no limit | 0 |
 | `difficulty` | `default`, `recruit`, `regular`, `veteran`, `elite`, as in rounds | `default` |
 | `protection` | `on`: resting bots cannot be hurt; `off` | `on` |
+| `markers` | `<map>`: the bots use the route and naval markers placed for that map name with `/teams ai marker <map> ...`, as round bots do; `none` | `none` |
 
 Sides, forces, `respawn`, `tickets` and `difficulty` are fixed once the skirmish starts;
-`intent`, `end` and `protection` can change at any time.
+`intent`, `end`, `protection` and `markers` can change at any time.
+
+### Presets
+
+`/teams skirmish preset save <skirmish> <preset>` keeps a skirmish as it is set up: its
+sides, zones, forces and settings, not its bots. `preset apply <preset> <name>` drafts a
+new skirmish from it where its zones were; `preset apply <preset> <name> here` moves the
+middle of its zones to where you stand and sets each zone on the ground there, so the
+same battle can be staged anywhere. `preset list` and `preset remove <preset>` manage
+them. Presets are kept with the world.
 
 ### Running skirmishes
 
@@ -142,7 +158,7 @@ Sides, forces, `respawn`, `tickets` and `difficulty` are fixed once the skirmish
   their side's zone, on the ground. Name tags are always shown.
 - `pause <skirmish>` and `resume <skirmish>`: paused bots rest.
 - `status <skirmish>` shows its state, intent, end and respawn, and for each side its
-  zone, its bots standing and fallen, and tickets left.
+  zone, its bots standing and fallen, their kills, and tickets left.
 - `stop <skirmish>` removes it and all its bots; `list` lists them all; `clear` removes
   every skirmish.
 
@@ -160,5 +176,31 @@ Skirmishes and drafts are kept with the world. A server that stops in the middle
 takes it back on start, with its bots, their names and scores, and what each side has
 spent.
 
-Skirmishes have no map markers, player orders or scoreboard; those stay with Teams
-rounds.
+### Moving soldiers
+
+Soldiers can change battle while it is fought. Each command takes every soldier meant, or
+with a radius only those within it of where you stand. Vehicles and their crews stay
+where they are.
+
+- `/teams skirmish transfer <from> <faction|all> <to> <faction> [radius]` moves the
+  soldiers of a side, or of every side, to a side of another skirmish: they take its
+  faction and join a squad of their own there, keeping their names, looks and equipment.
+- `/teams skirmish release <skirmish> <faction|all> [radius]` lets soldiers go: they
+  stay where they are as NPCs of their faction and are no bots any more.
+- `/teams skirmish enlist <skirmish> <faction> [radius]` enlists the NPCs made by hand
+  within the radius (16 blocks by default) that belong to that side's faction. They
+  fight in a squad of their own and follow its orders, but keep their own settings: the
+  skirmish never removes them, and when they fall, their own Custom NPCs respawn rules
+  apply. When the skirmish ends or is stopped, they are given back as they were.
+
+Soldiers that changed battle, and enlisted NPCs, never come back through the skirmish
+once they fall.
+
+### Players in skirmishes
+
+A player who belongs to a side's faction plays in the nearest skirmish of their
+dimension that the faction fights in, as in a round: `/teams ai order ...` and the
+orders screen for the squads around them, `/teams ai squad lead|leave` and
+`/teams ai rally` to lead a squad, and `/teams ai commander take|leave` for the side's
+command seat, with the waypoints of their orders shown in the world. Choosing where to
+come back after dying stays with Teams rounds, and skirmishes have no scoreboard.
