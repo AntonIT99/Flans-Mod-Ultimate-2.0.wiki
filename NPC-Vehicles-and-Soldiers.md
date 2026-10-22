@@ -1297,9 +1297,28 @@ ranges** page; the target-search controls are on **Performance & debug**.
 | Transparent blocks | Normal | **See through** sees through leaves, glass, panes, bars and fences but fires only with a clear line, and keeps closing in until it has one. **See and fire through** also fires through them. |
 | See through at most, Fire through at most (blocks) | 8, 4 | How many such blocks may stand in the way. |
 | Progressive target search | Yes | Targets are searched in distance bands (32, 64, 128, 256, 384 and 512 blocks), nearest candidates first, stopping at the first that qualifies. |
-| Near search interval (ticks) | 0 | Between searches of the first 32 blocks. 0 uses the server's interval (10 unless changed on the Server page). All NPCs search them in the same tick, so a formation reacts together. |
+| Near search interval (ticks) | 0 | Between searches of the first 32 blocks. 0 uses the server's interval (10 unless changed on the Server page). By default all NPCs search them in the same tick, so a formation reacts together. **Stagger nearby searches** disables this shared timing. |
 | Far search interval (ticks) | 0 | Between searches of the farthest band; the bands in between scale. 0 uses the server's interval (60 unless changed). Each NPC searches them at a moment of its own. |
+| Stagger nearby searches | No | Gives each NPC its own nearby-search phase, including its first search. Disables shared nearby timing; works independently of advanced intervals. Requires Progressive target search. |
+| Advanced search intervals | No | Enables the six per-band overrides on the Search bands tab. Requires Progressive target search. |
+| Band intervals: 0–32, 32–64, 64–128, 128–256, 256–384, 384–512 blocks | 0 each | With advanced intervals enabled, 1–1200 ticks sets an independent interval; 0 retains that band's calculated near/far interval. Each band is capped by aggro range. |
 | Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics-forge-1201-and-neoforge-1211) that keeps its distance. On NeoForge 1.21.1, the NPC module restores Custom NPCs tactical movements and their target margin. |
+
+On Forge 1.20.1, **Performance & debug** has General and Search bands tabs.
+Existing NPCs keep near/far interpolation and synchronized nearby searches.
+For example, enabling advanced intervals and entering **5 / 10 / 20 / 40 / 80 / 160**
+uses that nonlinear schedule. An explicit band value overrides its calculated
+interval; disabling the option retains the values for later reuse. The server's
+near/far defaults still supply bands left at 0.
+
+**Stagger nearby searches** is off by default so formations keep their shared
+nearby cadence and immediate first nearby search. Enabling it phases the first
+search as well, which can delay initial acquisition. It can spread search work,
+but NPC phases can coincide and no measured performance gain is claimed.
+Shorter intervals mean more frequent searches. Keep defaults unless the scene
+needs a different response/load balance. These controls do nothing with
+Progressive target search off. The separate NeoForge 1.21.1 checkout does not yet
+have these controls.
 
 The see-through blocks are those of the `wolffsmodnpcs:see_through` block tag,
 which a data pack can extend. An NPC that fires through such blocks launches its
