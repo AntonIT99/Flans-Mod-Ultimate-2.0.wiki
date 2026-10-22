@@ -821,6 +821,12 @@ placed it or who first locked it with a key, and `isLocked(entity)` tells whethe
 locked with a key, which only its owner and the key's holder may then use. The NPC
 module reads both to decide which driveables an NPC may take.
 
+### Fuel (API 0.25, Forge 1.20.1)
+
+`FlansEntityTypes.getFuelShare(entity)` reads the share of a driveable's fuel tank still
+filled, from 0 to 1. It is empty for a driveable without a tank and while the Teams
+rules let driveables run without fuel.
+
 ### Leading and dropping (API 0.25, Forge 1.20.1)
 
 `ISeat.getDriverWeaponBallistics(secondary)` tells how what the weapon of the driver's

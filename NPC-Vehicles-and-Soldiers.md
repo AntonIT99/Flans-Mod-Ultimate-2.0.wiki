@@ -1208,7 +1208,7 @@ margin, pursuit interval) and **Performance & debug** (movement debug).
 | Efficient path searches | Yes | A path search reaches its goal plus the detour margin instead of the whole aggro range, and a pursuit keeps its path for the pursuit interval. |
 | Path detour margin (blocks) | 24 | Raise it where NPCs must go round large obstacles. |
 | Pursuit path interval (ticks) | 10 | 1 searches a new path every tick, as Custom NPCs does. |
-| Movement debug | No | Shows the remaining path as red dust, the steering target of the driving controller as green sparks and the path's end as a flame, to players within 96 blocks, and writes the NPC's movement state to the server log once a second. At the controls of a Flan's driveable (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201)), the sparks mark the point it steers or flies for, and the log adds the keys it holds and, flying, its phase (parked, taxi, take-off, cruise, circle, attack, dive, extend, pull-up, travel, hover, landing) with the pitch, bank, heading and throttle it wants against what it has. Getting in, getting out and giving up a driveable are logged as they happen. |
+| Movement debug | No | Shows the remaining path as red dust, the steering target of the driving controller as green sparks and the path's end as a flame, to players within 96 blocks, and writes the NPC's movement state to the server log once a second. At the controls of a Flan's driveable (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201)), the sparks mark the point it steers or flies for, and the log adds the keys it holds and, flying, its phase (parked, taxi, take-off, cruise, circle, attack, dive, extend, pull-up, approach, final, flare, roll-out, travel, hover, landing) with the pitch, bank, heading and throttle it wants against what it has. Getting in, getting out and giving up a driveable are logged as they happen. |
 
 Custom NPCs stores the aggro range where Minecraft keeps the path search range,
 so without **Efficient path searches** a 512-block sniper searches a square
@@ -1414,11 +1414,22 @@ whenever the ground ahead or below comes within 7 blocks:
   dives on it from 160 blocks out, firing as its guns bear; it breaks off 24 blocks short
   of the target or 10 blocks above the ground, flies on for 3 seconds and at least 80
   blocks, and comes round for another pass. It lowers its nose when it runs out of
-  speed.
+  speed. After 30 seconds of circling with nothing to do it lands where it circles: it
+  flies out to a point 128 blocks short of the spot, 20 blocks up, turns in and glides
+  down a slope of about 4.5 degrees at 70% of the speed it cruises at, raises its nose
+  just above the ground with the throttle closed and brakes on its wheels. It goes round
+  again when it overshoots by 48 blocks, and climbs away when the ground ahead rises into
+  its way. Landed, it stays parked until it has somewhere to go.
 - A **helicopter**, or a VTOL in hover mode, lifts off on its collective and flies 16
   blocks above the terrain ahead, nose down to its goal at up to 10 blocks a second and
   levelling off as it arrives. It hovers facing its target, its nose on it, and lands
   after 10 seconds with nothing to do.
+
+Where driveables need fuel, an aircraft with less than 15% of its tank left gives up its
+target and its goal, flies home and lands there, and stays on the ground; the NPC then
+gets out. A driveable whose tank runs dry is left once it stands on the ground, an
+aircraft gliding in to land first. NPCs take no driveable with a dry tank, and no aircraft
+short of fuel.
 
 The NPC fights with the driveable's weapons and never with its own. It turns the
 turret, or a mecha's arms, to its target and fires each weapon once it points where its
