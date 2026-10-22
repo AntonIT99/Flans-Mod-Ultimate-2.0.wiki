@@ -4,6 +4,8 @@ This guide takes you from a downloaded copy of the repository to your own conten
 
 The finished pack is a **separate mod that requires Flan's Mod Ultimate**. It contains your definitions, assets, and models. It loads its content directly from the JAR without extracting it into `flan/`. One mod can contain several individually selectable content packs.
 
+To create a standalone ZIP or folder pack installed in `flan/`, follow [Creating a ZIP Content Pack](Creating-a-ZIP-Content-Pack). That format uses a simpler layout and requires no mod entrypoint or mod metadata.
+
 ## 1. Choose the Minecraft version
 
 Use the repository branch for your target game and loader. A branch is a version of the repository with its own build setup.

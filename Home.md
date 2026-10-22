@@ -42,6 +42,7 @@ The **FMU: Ships** creative tab follows **FMU: Vehicles**. Water-only boats and 
 
 ## Content Pack Creation and Development
 
+- [Creating a ZIP Content Pack](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Creating-a-ZIP-Content-Pack): beginner guide to standalone packs for the `flan` folder, with an armor example, compiled models, textures, item JSON, translations, ZIP layout, and installation.
 - [CurseForge Releases](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/CurseForge-Releases): independent, opt-in Gradle uploads for the main mod and every module on Minecraft 1.20.1 and 1.21.1, with destination configuration and previews.
 - [Creating a Content Pack Mod](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Creating-a-Content-Pack-Mod): step-by-step beginner guide to setting up the repository, creating a separate content pack mod, adding definitions and assets, building a JAR, testing, and distributing it.
 - [Category System](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Category-System): how to use JSON category files to apply or override content-pack settings for groups of items.
