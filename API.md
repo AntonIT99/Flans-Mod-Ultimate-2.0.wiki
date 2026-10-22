@@ -267,6 +267,21 @@ server thread and return whether one was declared.
 `FlansProjectiles.getRoundsPerItem(stack)` reads how many rounds one item of Flan
 ammunition holds, or zero for another item.
 
+**Seat guns (API 0.22).** `FlansProjectiles.getSeatMuzzle(model, seat, sequence,
+turretAim)` returns the muzzle of a seat's own gun on a vehicle, plane or mecha
+definition, in the same frame as `getMuzzles`: the seat's `GunOrigin`, lifted as a
+crewed driveable lifts its seat guns, one barrel of a twin or quad gun at a time,
+picked by `sequence`. A seat on the turret is carried round with the turret's yaw.
+The seat gun's own aim does not move the muzzle, since the pivot it turns round is
+only known to clients. The muzzle names the seat's gun and carries the seat's
+passenger shooting particles; it is empty for a seat without a gun.
+`FlansEntityTypes.getSeatReloadCycle(type, seat, ammunition)` returns the seat gun's
+`ReloadCycle`: the gun's cadence, and a reload after each item of the ammunition,
+never shorter than the pause between shots, as a crewed driveable keeps it. Both are
+readable on either side after content loading. Fire such a gun with `prepare(...)`,
+passing the seat's gun as the mounted weapon and no platform, so that the gun's own
+statistics apply as they do on a real seat.
+
 **Holder animations.** `FlansEquipment.animateShot(holder, hand)` raises a held
 gun's aim pose and plays its shot animation and muzzle flash model for clients
 that see the holder, for callers that launch their own projectile on the gun's

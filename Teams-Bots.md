@@ -106,7 +106,8 @@ back once lost: the next transport brings another. `carry <type> none` stops it.
 
 `vehiclecrews on` gives every vehicle bot of the round a crew of its team's soldiers
 when it spawns, sitting in the seats of its model; it is off by default. The vehicle
-still drives and fires by itself. Each team chooses the class crewing each kind of
+still drives and fires its main weapons by itself, and its gunners fire the guns of
+their seats. Each team chooses the class crewing each kind of
 seat:
 
 ```

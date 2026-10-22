@@ -1006,7 +1006,8 @@ These controls are on the **Aim** tab of the **Turret & crew** page, except **Fi
 | Fire only when aligned | Yes | The NPC holds its fire until the gun points at its firing solution. Its cooldown and its burst are not spent while it waits. |
 | Alignment tolerance (°) | 4 | How far off the gun may be and still fire. The shot itself is always aimed exactly. |
 | Hull turns to aim | Yes | A vehicle standing still turns its hull toward a target its gun cannot reach: a gun fixed to the hull, or a turret with a limited traverse. |
-| Passenger guns track | Yes | Seat guns of the model turn toward the target on their own. They are drawn aiming; they do not fire. |
+| Passenger guns track | Yes | Seat guns of the model turn toward the target on their own. They are drawn aiming, and fire only where a crew member mans the seat. |
+| Manned guns fire | Yes | A seat gun a crew member mans (see [Crew](#crew)) fires at the NPC's target once it points there within its limits, the target is within firing range and nothing solid is in the way. It fires its gun's default ammunition from the seat's `GunOrigin`, barrels in turn, at the gun's own cadence and reload, without using any up. The crew member is the shooter. Needs **Passenger guns track**. |
 | (mecha arms) | | A mecha has no turret; its arms raise and lower with its aim instead, at the elevation speed and within the model's arm limits. **Lock turret** freezes them. |
 | Lock turret | No | Freezes the turret and seat guns where they are. |
 
@@ -1050,8 +1051,9 @@ seats** on **Model display** and **Eyes at the gun** on **Model weapons**.
 
 A vehicle, plane or mecha NPC can carry other NPCs in the seats of its model: a
 driver in the driver seat, gunners in seats with a gun, and passengers in seats
-without one. The vehicle still drives and fires by itself; its crew is there to
-be seen, to man its stations and to get out when it is destroyed. An AA gun has
+without one. The vehicle still drives and fires its main weapons by itself; a
+gunner fires the gun of its seat (**Manned guns fire** on the Aim tab), and the
+rest of the crew is there to be seen and to get out when it is destroyed. An AA gun has
 no seats to crew. The controls are on the **Crew** tab of **Turret & crew**.
 
 The tab shows one kind of seat at a time, with the number of such seats the
