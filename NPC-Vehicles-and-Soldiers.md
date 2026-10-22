@@ -222,9 +222,9 @@ the same when the class or team armor is invisible.
 
 The weapons in hand supply the attack. A ranged weapon in the main hand comes
 first. With none there, a Flan gun in the off hand is fired as the NPC's weapon,
-whether or not **Dual wield** is on, while the main hand keeps a melee weapon or
+whether or not **Ranged dual wield** is on, while the main hand keeps a melee weapon or
 shield; as for players, a two-handed gun does not fire while the other hand is
-full. Melee always swings the main-hand item, and an empty main hand strikes with
+full. By default, melee swings the main-hand item, and an empty main hand strikes with
 the NPC's own melee stats. Melee weapons use all three item
 attribute operations against vanilla combat bases, their attack speed and reach
 modifiers, enchantment damage/knockback/fire aspect, post-hit hooks and durability.
@@ -232,11 +232,36 @@ With **Use equipped weapons**, a Flan weapon's `MeleeSpeed` supplies the melee
 attack speed: the delay is rounded up from `20 / MeleeSpeed` ticks (for example,
 a gladius at `1.6` uses 13 ticks, a spear at `1.0` uses 20 ticks). An authored
 `MeleeTime` is a minimum delay: a custom animation cannot shorten the weapon's recovery.
+On Forge 1.20.1, an effective melee delay below 10 ticks follows Custom NPCs' rapid-hit
+policy, so the victim's usual hurt-immunity window does not discard those fast strikes.
+This uses the weapon's delay or the NPC's own delay when that statistic is **Custom**.
+A cancelled or rejected item strike keeps the victim's previous immunity.
 For ordinary Flan melee weapons, `MeleeRange` supplies reach in blocks (default `3.0`).
 **Main hand properties** can import this reach into the NPC melee range, and **Use equipped weapons**
 uses it directly. Custom melee damage paths keep their authored geometry.
 Custom NPCs' configured melee damage and potion effects do not drive these attacks,
 unless the statistic is switched to **Custom** in **Main hand properties**.
+
+On Forge 1.20.1, **Equipment > Melee dual wield** (default No) lets the NPC
+alternate melee weapons between hands. Each attempt uses one weapon's damage,
+reach, recovery, enchantments, hit effects and durability, and swings that hand.
+There is one shared AI cooldown: a sword with 13 ticks of recovery waits those
+13 ticks before the other weapon can strike, then that weapon's own recovery
+applies. Adding a second weapon grants no extra attack channel and combines no
+statistics. A cancelled or rejected strike still consumes its turn and recovery.
+Fast-to-slow combinations keep the fast weapon's recovery without losing the
+following hit to the victim's usual hurt-immunity window.
+
+Empty hands, shields and non-weapons do not take a turn. One usable weapon attacks
+alone, including an off-hand-only weapon; without either, the NPC falls back to
+its own melee attack. Tools with attack damage and Flan guns with melee damage
+can take part. This option requires **Use equipped weapons** and is independent
+of **Ranged dual wield**. The **Main hand properties > Melee** Inherit/Custom
+choices apply to both hands: Inherit uses the striking weapon, while Custom uses
+the NPC's shared value. That page compares both weapon readouts; Copy/Import
+still copies the main hand. The original Custom NPCs melee page previews the
+main weapon, or the off-hand weapon when it is the only usable one.
+
 Shields in either hand use native blocking and wear; weapons honoring Forge's
 shield-disable hook can disable an NPC's raised shield. Held Flan shields use
 their defined front-facing block chance, maximum blockable hit strength and
@@ -271,7 +296,7 @@ eggs, ender pearls, splash/lingering potions and held Flan grenades launch their
 native entities. Vanilla throwables consume the held item; Flan grenades follow
 **Use up ammunition**. Riptide tridents are not thrown.
 
-**Dual wield** (default Yes) also fires a second Flan gun held in
+**Ranged dual wield** (default Yes) also fires a second Flan gun held in
 the off hand. It keeps its own cadence, spin-up and reload, reloads from the
 Projectile slot, and starts half a beat behind the main hand so two guns
 alternate. The handling rules are those of players: a two-handed gun does not
@@ -519,7 +544,7 @@ Each hand chooses for itself which ranged statistics it inherits, but there is
 only one set of Custom NPCs ranged values: a main-hand and an off-hand gun kept as
 Custom both fire with it, and importing from the off-hand gun writes into it. The
 off-hand gun only counts while it fires, beside a ranged main-hand weapon with
-**Dual wield** or on its own. A shield works the same in either hand; the page
+**Ranged dual wield** or on its own. A shield works the same in either hand; the page
 reads the off hand. Custom ranged values apply to equipped Flan guns, which fire
 with them in place of their own, and also to bows (damage, accuracy, speed), crossbows and thrown
 items (accuracy, speed). Ammunition still modifies them as it would the gun's own:
@@ -646,6 +671,22 @@ ranged strength does not: these items do what they do in vanilla. Other items,
 snowballs included, stay with Custom NPCs, whose projectile deals the NPC's
 ranged damage.
 
+On Forge 1.20.1, **Projectiles > Projectile slot properties** offers **Launch
+speed (blocks/tick)** with the usual **Inherit/Custom** modes. **Inherit** is the
+default and keeps each item's existing native launch speed. **Custom** starts
+at that exact item default the first time it is selected, then accepts a decimal
+value from 0.01 to 10 blocks per tick. **Import** always copies the item's
+unmodified default, even while a different override is active. Switching back
+to Inherit keeps the saved custom value for later use.
+
+The current defaults are 0.75 for splash/lingering potions, 0.7 for experience
+bottles, 1.5 for eggs and 1.6 for firework rockets. Fractional values are saved
+without rounding to the Custom NPCs integer speed scale. Aiming and launch use
+the same effective speed. This setting belongs to the Projectile slot and is
+independent of **Use equipped weapons** and held-item speed settings. Fire
+charges retain their powered flight and offer no launch-speed import; turning
+off **Native throwables** leaves the ordinary Custom NPCs projectile behavior.
+
 The `Wolff's Mod` tab provides these options:
 
 | Option | Default | Behavior |
@@ -665,7 +706,8 @@ The `Wolff's Mod` tab provides these options:
 | Flan throw sounds | Yes | Play Flan grenade and throwable-gun launch audio. No mutes equipped Flan throws; template grenades use the configured NPC firing sound. |
 | Model idle and step sounds | Yes | Inherit model idle/footstep sounds independently of weapon audio. Requires Use model properties; vehicle/plane engines use Sounds > Idle & movement. |
 | Flan melee sounds | Yes | Play a held Flan gun's melee sound when the NPC strikes with it. |
-| Dual wield | Yes | Fire a second Flan gun held in the off hand beside a ranged main-hand weapon, with its own cadence and reloads. An off-hand gun alone is fired either way. |
+| Ranged dual wield | Yes | Fire a second Flan gun held in the off hand beside a ranged main-hand weapon, with its own cadence and reloads. An off-hand gun alone is fired either way. |
+| Melee dual wield (Forge 1.20.1) | No | Alternate usable melee weapons on one shared cooldown. Each strike uses its own weapon's statistics, effects and animation. The Melee Inherit/Custom choices apply to both hands; a single weapon attacks alone. |
 | Native throwables | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges from the Projectile slot as their vanilla entities. |
 | Reload cycle | Yes | Model weapons fire their magazine, then reload for the model's reload time. No fires continuously. |
 | Gun shot animation | Yes | Play a held Flan gun's shot animation and muzzle flash model. |
@@ -1236,6 +1278,21 @@ a 3 second warm-up, then records every frame: its duration and the time spent
 drawing Custom NPCs. It reports the average frame rate, the rate of the slowest
 1% of frames, and the NPC share of the frame. It stops early when a screen
 opens, the game pauses or the world is left.
+
+On Forge 1.20.1, both commands also accept `[seconds] [warmup] [label]`.
+Warm-up may be 0 to 60 seconds; the label follows an explicit warm-up value and
+may contain spaces. For example, `/flansnpcbenchmark 45 0 busy road` starts a
+45-second server measurement without warm-up. The editor buttons and commands
+with only a duration retain their 5-second server and 3-second client warm-ups.
+Use `status` to see the measured time and remaining warm-up, and `stop` to finish
+early and save the partial report. The server command still requires an operator.
+
+The client command also accepts `mark <label>` to record the current frame number
+in its text report, for example `/flansnpcclientbenchmark mark first turn`.
+Opening chat pauses the client measurement and its clock; chat frames and the
+transition back to the world are excluded. Other screens still stop the run once
+warm-up has ended. Labels appear in the report and, where they contain suitable
+filename characters, in its filename. Raw CSV columns remain the same.
 
 Both write a summary (`.txt`) and the raw per-tick or per-frame figures
 (`.csv`) to `logs/wolffsmodnpcs-benchmarks/`. Runs last 5 to 600 seconds. Path
