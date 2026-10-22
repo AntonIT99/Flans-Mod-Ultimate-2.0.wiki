@@ -1254,7 +1254,7 @@ ranges** page; the target-search controls are on **Performance & debug**.
 | Progressive target search | Yes | Targets are searched in distance bands (32, 64, 128, 256, 384 and 512 blocks), nearest candidates first, stopping at the first that qualifies. |
 | Near search interval (ticks) | 0 | Between searches of the first 32 blocks. 0 uses the server's interval (10 unless changed on the Server page). All NPCs search them in the same tick, so a formation reacts together. |
 | Far search interval (ticks) | 0 | Between searches of the farthest band; the bands in between scale. 0 uses the server's interval (60 unless changed). Each NPC searches them at a moment of its own. |
-| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics-forge-1201-and-neoforge-1211) that keeps its distance. The NeoForge 1.21.1 Custom NPCs build has no native tactical movements; Flan tactics still extend this margin. |
+| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics-forge-1201-and-neoforge-1211) that keeps its distance. On NeoForge 1.21.1, the NPC module restores Custom NPCs tactical movements and their target margin. |
 
 The see-through blocks are those of the `wolffsmodnpcs:see_through` block tag,
 which a data pack can extend. An NPC that fires through such blocks launches its
@@ -1337,11 +1337,19 @@ the Essentials page of every kind of NPC that moves, chooses how an NPC moves
 while it fights at range: with a ranged weapon in hand and **Use equipped
 weapons** on, or with a projectile in its **Projectile** slot. It keeps aiming
 and firing as it moves. **Custom NPCs**, the default, leaves the NPC's movement
-to Custom NPCs. On Forge, this includes **AI > Tactical variant**. Any Flan
-tactic replaces that variant: the AI page then shows the chosen tactic and
-locks the variant button, preserving its saved value for later. The NeoForge
-Custom NPCs build has no native tactical variants or variant button; choosing
-a Flan tactic still replaces its ordinary ranged movement.
+to **AI > Tactical variant**. On NeoForge 1.21.1, the NPC module restores this
+control and its movements: **Rush**, **Dodge**, **Surround**, **Hit & Run**,
+**Ambush**, **Stalk**, and **None**. Dodge changes to a zig-zag approach for
+melee NPCs; Surround closes its circle for melee NPCs and circles at firing
+range for ranged NPCs. Ambush seeks cover; Stalk approaches through cover when
+the enemy looks away. Rush and None use ordinary attack movement.
+
+Any Flan tactic replaces that variant: the AI page then shows the chosen tactic
+and locks the variant button, preserving its saved value for later. The restored
+NeoForge settings use Custom NPCs' existing AI permissions, editor packets and
+save keys, so saved tactical choices can also be read by the Forge build. The
+upstream scripting methods `getTacticalType`, `setTacticalType`,
+`getTacticalRange` and `setTacticalRange` are restored too.
 Within melee range, and for an NPC that fights in melee, Custom NPCs decides.
 
 The tactic button only offers the tactics written for the kind of NPC: an NPC
