@@ -144,7 +144,7 @@ default value, in gold while the setting differs from it.
 - **Driving**: how a ground vehicle accelerates, brakes, steers, corners, reverses and keeps its distance, on the
   **Handling**, **Steering** and **Reversing & distance** tabs
 - **Flight & diving**: flight type, attack altitude, plane speed and submarine running depth
-- **Pathfinding**: path search range, detour margin and pursuit interval
+- **Pathfinding**: path search range, detour margin and pursuit interval; optional return-home teleport recovery
 - **Driveables**: whether a standard NPC gets into Flan's vehicles, mechas and aircraft nearby and drives or flies them, and how far it
   looks for one (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201))
 
@@ -1219,6 +1219,22 @@ An aircraft measures the terrain under it every half second: a helicopter also
 3 blocks to each side, a plane also 8, 16 and 24 blocks ahead. It settles a few
 blocks above its attack altitude and descends only when far above it. Custom
 NPCs' flying movement still supplies the rest.
+
+### Physical return home (Forge 1.20.1)
+
+**Movement & senses > Pathfinding > Allow return-home teleport** defaults to
+**Yes**, preserving Custom NPCs’ automatic recovery when its return-home goal
+times out or gets stuck. With **No**, the NPC must physically travel back.
+It keeps an active path and retries a finished or failed path at most once every
+40 game ticks (about two seconds at normal server speed), including when the
+return goal restarts. Retries alternate the dependency’s direct and intermediate
+waypoint searches. An unreachable home can leave the NPC stranded until a route
+becomes available; there is no eventual teleport in this mode.
+
+The switch uses Custom NPCs’ existing return destination and interruption rules,
+and requires its return-to-start behavior to be enabled. It does not enable return
+home for generated bots that disable it, and does not block scripted teleports.
+The choice is saved per NPC; existing saves keep teleport recovery enabled.
 
 ### Senses
 
