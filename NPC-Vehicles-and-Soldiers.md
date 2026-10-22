@@ -116,6 +116,7 @@ default value, in gold while the setting differs from it.
 | **Combat**: Model weapons | | ✓ | ✓ | ✓ | ✓ |
 | **Movement & senses**: Detection & ranges, Terrain & speed, Pathfinding | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Movement & senses**: Driving | | | ✓ | | |
+| **Movement & senses**: Driveables | ✓ | | | | |
 | **Movement & senses**: Flight & diving | | | ✓ | ✓ | |
 | **Look & sound**: Animations | ✓ | | | | |
 | **Look & sound**: Effects, Sounds | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -144,6 +145,8 @@ default value, in gold while the setting differs from it.
   **Handling**, **Steering** and **Reversing & distance** tabs
 - **Flight & diving**: flight type, attack altitude, plane speed and submarine running depth
 - **Pathfinding**: path search range, detour margin and pursuit interval
+- **Driveables**: whether a standard NPC gets into Flan's vehicles and mechas nearby and drives them, and how far it
+  looks for one (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201))
 
 **Look & sound**
 
@@ -1348,6 +1351,44 @@ tactic other than **Custom NPCs**, an NPC firing from its **Projectile** slot,
 such as a vehicle or plane model with its weapon bank, keeps firing while it
 manoeuvres; Custom NPCs' own tactical variants still stop it firing while they
 move it. **Movement debug** writes the tactic and its step to the server log.
+
+## Driving Flan's driveables (Forge 1.20.1)
+
+A standard NPC, one without a Flan model, can drive the Flan's vehicles and mechas that
+players place. The controls are on the **Driveables** page, in the Movement section of
+the **Wolff's Mod** tab.
+
+| Control | Default | Behavior |
+| --- | --- | --- |
+| Drive Flan's driveables | No | The NPC gets into a free vehicle or mecha nearby, drives it where it would walk and fights with its weapons instead of its own. |
+| Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
+
+With the switch on, an NPC on foot looks once a second for the nearest free driver seat
+of a vehicle or mecha within its range: one that is no wreck and that no enemy of the
+NPC rides, by the NPC's faction, the rider's, or because the rider is a monster.
+Walking there comes before everything else that moves the NPC, fighting included, and it
+gets in once it stands beside the driveable. A driveable it cannot reach within 20
+seconds, or finds no path to, it leaves alone for a minute. Planes are left to
+players. An NPC drawn as a Flan model is a vehicle itself and drives no other, and a
+crew member keeps its seat.
+
+At the wheel, the NPC drives wherever it would otherwise walk: Custom NPCs and its
+tactic still choose where it goes, toward its target, along its moving path or back
+home, and the path search still finds the way, which the driveable follows. A vehicle
+steers for a point ahead on that path, turns on the spot when it is tracked, slows for
+sharp corners, reaches a goal close behind it in reverse and brakes where the path
+ends. A mecha walks and steps sideways; with nobody to fight, its torso turns to where it
+goes. The engine
+starts by itself and the driveable burns its own fuel. A driveable that stops moving
+while driven backs away and turns, or jumps for a mecha; after five tries without
+getting free, the NPC gets out and leaves that driveable alone for a minute.
+
+The NPC fights with the driveable's weapons and never with its own. It turns the
+turret, or a mecha's arms, to its target and fires each weapon once it points at the
+target within 3 degrees, within the NPC's firing range (at least 16 blocks) and with
+nothing solid in the way, with the driveable's ammunition. Without a target, a
+vehicle's turret comes back to the front. Turning the switch off gets the NPC out of a
+driveable it got into by itself; one it was put in, it only stops driving.
 
 ## Choosing a model
 

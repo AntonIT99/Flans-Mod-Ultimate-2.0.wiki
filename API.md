@@ -764,3 +764,36 @@ throws is logged and counts as allowing.
 All of them refuse while a player sits in the seat: a player's input always wins.
 An entity that implements `IFlanSeatOccupant` sits in seats as a player does, rather
 than with its feet on the seat anchor; Custom NPCs do so through the NPC module.
+
+### Automated drivers (API 0.23, Forge 1.20.1)
+
+A non-player occupant of the seat that controls a driveable's movement, normally the
+driver's, can drive it as a player at the keys would:
+
+- `setAutomatedDriving(controls)` holds the `DriveControl`s given and releases the
+  others: `FORWARD`, `BACKWARD`, `LEFT`, `RIGHT`, `ASCEND`, `DESCEND`, `ROLL_LEFT`,
+  `ROLL_RIGHT` and `BRAKE`, each doing what the player's key of the same name does for
+  that kind of driveable. The engine starts, fuel is used and damage limits the
+  driveable as for a player. The controls stay as set until changed and are released
+  when the occupant leaves.
+- `getDriveDirection()` reads the horizontal direction `FORWARD` moves the driveable in:
+  where a vehicle's hull or a plane's nose points, or where a mecha's torso faces.
+  `RIGHT` steers a vehicle or plane to the right of that, and steps a mecha that way. A
+  wheeled vehicle only turns while it rolls, and turns the other way round while it
+  rolls backward; a tracked one turns on the spot.
+- `getDriverWeaponOrigin(secondary)` and `getDriverWeaponDirection(secondary)` read where
+  the weapon of the driver's primary or secondary trigger fires from and along: the
+  first shoot point of that weapon bank, or the mecha hand holding a gun.
+
+The seat-gunner calls above work for the driver too. `setAutomatedAim` and `aimAt` turn
+the turret, or a mecha's torso, as a player driver's aim does; without a gun of its own
+in the seat, `aimAt` points the driveable's primary weapon, or else its secondary one.
+`setAutomatedTriggers` fires the driveable's weapons. A semi-automatic weapon fires once
+each time its trigger is pressed, so release the trigger between shots.
+
+`FlansEntityTypes.isWreck(entity)` tells a destroyed driveable left as a wreck, which
+nobody can board, from one that still works.
+
+Choosing where to go and steering there are up to the caller: the NPC module drives
+along an NPC's path, see
+[Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201).
