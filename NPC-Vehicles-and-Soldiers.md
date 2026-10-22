@@ -1372,7 +1372,7 @@ move it. **Movement debug** writes the tactic and its step to the server log.
 
 A standard NPC, one without a Flan model, can drive the Flan's vehicles and mechas, and
 fly the planes and helicopters, that players place. The controls are on the **Driveables** page, in the Movement section of
-the **Wolff's Mod** tab.
+the **Wolff's Mod** tab: getting in and driving on the **Boarding & driving** tab, how the NPC flies on the **Flying** tab.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1380,6 +1380,13 @@ the **Wolff's Mod** tab.
 | Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
 | Driveables it takes | Its side's | **Its side's**: those no player owns, and those whose owner is about and on the NPC's side: the player it follows, one on its Teams team, or one its faction is friendly to. **Any free one**: any that no enemy of it rides. **Nobody's**: only those no player owns. A player owns the driveables they placed or first locked with a key. One locked with a key is never taken. |
 | Keep distance (blocks) | 5 | Distance a vehicle the NPC drives keeps to a driveable someone drives, or a vehicle NPC, ahead. 0 ignores them. |
+| Cruise height (blocks) | 32 | Height above the terrain ahead a plane cruises and circles at. |
+| Attack height (blocks) | 24 | Height above the terrain a plane makes for its target at, before it dives on it. |
+| Circle radius (blocks) | 48 | Radius a plane circles at where it has nowhere further to go. A plane parked within it of where the NPC would go stays parked. |
+| Plane lands after (s) | 30 | Seconds a plane circles with nothing to do before it lands there. 0 keeps it in the air. |
+| Hover height (blocks) | 16 | Height above the terrain ahead a helicopter flies and hovers at. |
+| Helicopter lands after (s) | 10 | Seconds a helicopter hovers with nothing to do before it lands. 0 keeps it in the air. |
+| Fly home below fuel (%) | 15 | Share of its tank under which an aircraft flies home and lands there, and under which none is taken. 0 flies on to the last drop. |
 
 With the switch on, an NPC on foot looks once a second for the nearest free driver seat
 of a vehicle, mecha or aircraft within its range: one that is no wreck, has a fifth of
@@ -1410,6 +1417,8 @@ getting free, the NPC gets out and leaves that driveable alone for a minute.
 An aircraft flies straight to where the NPC's path ends, at the controls a player has,
 holding them for part of the time for a partial deflection, and pulls up, wings level,
 whenever the ground ahead or below comes within 7 blocks:
+
+The heights, radius, delays and fuel share below are the defaults of the **Flying** tab.
 
 - A **plane** parked with nowhere further to go stays parked. Otherwise it turns towards
   its goal on the ground, rolls for take-off at full throttle with its nose raised 10
