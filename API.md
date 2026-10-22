@@ -1,6 +1,6 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
-## Held items and arm rules (API 0.21, Forge 1.20.1)
+## Held items and arm rules (API 0.21, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansItemAnimations.get(holder, hand)`, `set(holder, hand, settings)` and
 `reset(holder, hand)` read or change one living entity's hand. Mutations belong
@@ -368,7 +368,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.15`. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.25`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -512,7 +512,7 @@ reload and trigger cadence; `hasLoadedRound` provides a nonconsuming availabilit
 and honors spent-magazine drops. `playReloadSound` broadcasts the native reload
 sound. Firing honors muzzle-flash settings and suppressed/last-round/distant audio.
 
-Forge 1.20.1 API **0.17** adds `FlansEquipment.prepareThrow(holder, weapon)` for
+Forge 1.20.1 and NeoForge 1.21.1 API **0.17** adds `FlansEquipment.prepareThrow(holder, weapon)` for
 throwable guns carried in any inventory slot. It returns a `ProjectileShot` with
 the native throw's velocity, dimension gravity and air drag. A successful launch
 creates a recoverable `ThrownGun` containing a copy of one weapon, with the
@@ -531,7 +531,7 @@ synchronizes a transient display stack through entity data and never moves real
 inventory to animate a projectile-slot throw. NPC slot choice, wind-up timing and
 display cleanup remain in the NPC module.
 
-Forge 1.20.1 API **0.18** adds an overload,
+Forge 1.20.1 and NeoForge 1.21.1 API **0.18** adds an overload,
 `FlansEquipment.fire(holder, hand, origin, direction, sounds, particles, overrides)`.
 A `WeaponOverrides` record replaces some of the held gun's own statistics for that
 shot: damage per round, spread in Flan units, launch speed in blocks per tick and
@@ -553,7 +553,7 @@ defense only reduce a hit for which it returns true; by default it returns
 for single equipment statistics while equipment authority stays on; its
 statistic list, readouts and editor locks stay in the NPC module.
 
-Forge 1.20.1 API **0.19** adds `FlansEquipment.getWeaponTraits(weapon, ammunition)`,
+Forge 1.20.1 and NeoForge 1.21.1 API **0.19** adds `FlansEquipment.getWeaponTraits(weapon, ammunition)`,
 which reads what a Flan gun is built for as a `WeaponTraits` record: the
 magnification of the sight in use, the attached scope's or else the gun's own, and
 the rounds the gun holds when fully loaded. The magazine is measured with the
@@ -649,7 +649,7 @@ Both methods belong on the server thread; distance queries are safe on either
 entity-owning thread. Custom NPCs classes remain entirely in the NPC module.
 
 These distance contracts were introduced in API `0.4`. Forge 1.20.1 and NeoForge
-1.21.1 now both have source API `0.6`. API artifacts still require an explicit
+1.21.1 now both have source API `0.25`. API artifacts still require an explicit
 separate publication before depending on their new Maven coordinates.
 
 ## Internal registry source migration (Forge 1.20.1 and NeoForge 1.21.1)
@@ -669,13 +669,13 @@ must update their imports and field owners. Registry IDs, saved-world identities
 content-pack formats, and the supported `com.flansmodultimate.api` contracts are
 unchanged.
 
-## Server-edited teams and classes (API 0.19, Forge 1.20.1)
+## Server-edited teams and classes (API 0.19, Forge 1.20.1 and NeoForge 1.21.1)
 
 `getTeams()` and `getTeam(String)` return effective server-edited definitions, excluding disabled entries. `FlansModApi.getPlayerClasses()` enumerates every effective class, including unassigned custom classes; `getPlayerClass(String)` resolves one. Clients see the server definitions after login synchronization; server-thread queries use server state independently of an integrated client.
 
 `IPlayerClass.usesTeamArmour(EquipmentSlot)` defaults to true. When false, an empty class piece explicitly clears that slot rather than inheriting the team uniform. NPC equipment consumers should check it before falling back to the team. Editor-authored skin references can be available on a dedicated server; pack texture references otherwise retain their existing client resolution.
 
-## Teams rounds and combatants (API 0.20, Forge 1.20.1)
+## Teams rounds and combatants (API 0.20, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansTeams` opens the Teams game modes to addons: the rotation, the round being
 played, its events, and **combatants**, non-player entities that fight for a team.
@@ -765,7 +765,7 @@ All of them refuse while a player sits in the seat: a player's input always wins
 An entity that implements `IFlanSeatOccupant` sits in seats as a player does, rather
 than with its feet on the seat anchor; Custom NPCs do so through the NPC module.
 
-### Automated drivers (API 0.23, Forge 1.20.1)
+### Automated drivers (API 0.23, Forge 1.20.1 and NeoForge 1.21.1)
 
 A non-player occupant of the seat that controls a driveable's movement, normally the
 driver's, can drive it as a player at the keys would:
@@ -799,7 +799,7 @@ lever, which stays where it is left and is a rotorcraft's collective; `ASCEND` a
 `DESCEND` pull the nose up and push it down; `LEFT` and `RIGHT` yaw; `ROLL_LEFT` and
 `ROLL_RIGHT` bank.
 
-### Reading a driveable's attitude (API 0.24, Forge 1.20.1)
+### Reading a driveable's attitude (API 0.24, Forge 1.20.1 and NeoForge 1.21.1)
 
 To fly by these keys, an automated pilot reads the aircraft through `FlansEntityTypes`,
 on the server:
@@ -814,20 +814,20 @@ on the server:
   rotors (`ROTORCRAFT`, a VTOL in hover mode included) or freely in six degrees (`SIX_DOF`).
 - `isGrounded(entity)` tells whether a driveable rests on the ground or on its wheels.
 
-### Owners and locks (API 0.25, Forge 1.20.1)
+### Owners and locks (API 0.25, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansEntityTypes.getOwner(entity)` gives the player who owns a driveable, the one who
 placed it or who first locked it with a key, and `isLocked(entity)` tells whether it is
 locked with a key, which only its owner and the key's holder may then use. The NPC
 module reads both to decide which driveables an NPC may take.
 
-### Fuel (API 0.25, Forge 1.20.1)
+### Fuel (API 0.25, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansEntityTypes.getFuelShare(entity)` reads the share of a driveable's fuel tank still
 filled, from 0 to 1. It is empty for a driveable without a tank and while the Teams
 rules let driveables run without fuel.
 
-### Leading and dropping (API 0.25, Forge 1.20.1)
+### Leading and dropping (API 0.25, Forge 1.20.1 and NeoForge 1.21.1)
 
 `ISeat.getDriverWeaponBallistics(secondary)` tells how what the weapon of the driver's
 trigger has loaded flies, as the driveable resolves its shot: a `WeaponBallistics` with
@@ -839,4 +839,4 @@ mecha's hand guns.
 
 Choosing where to go and steering or flying there are up to the caller: the NPC module
 drives along an NPC's path and flies to where it ends, see
-[Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201).
+[Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201-and-neoforge-1211).
