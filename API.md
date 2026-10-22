@@ -368,7 +368,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.25`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Forge 1.20.1 has source API `0.26`; NeoForge 1.21.1 has source API `0.25`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -648,8 +648,8 @@ tracking on the next server tick after an addon changes distance classification.
 Both methods belong on the server thread; distance queries are safe on either
 entity-owning thread. Custom NPCs classes remain entirely in the NPC module.
 
-These distance contracts were introduced in API `0.4`. Forge 1.20.1 and NeoForge
-1.21.1 now both have source API `0.25`. API artifacts still require an explicit
+These distance contracts were introduced in API `0.4`. Forge 1.20.1 now has source
+API `0.26`, while NeoForge 1.21.1 has source API `0.25`. API artifacts still require an explicit
 separate publication before depending on their new Maven coordinates.
 
 ## Internal registry source migration (Forge 1.20.1 and NeoForge 1.21.1)
@@ -840,3 +840,20 @@ mecha's hand guns.
 Choosing where to go and steering or flying there are up to the caller: the NPC module
 drives along an NPC's path and flies to where it ends, see
 [Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201-and-neoforge-1211).
+
+## Ground handling inspection (Forge 1.20.1, source API 0.26)
+
+`FlansEntityTypes.getGroundHandling(type)` returns immutable `GroundHandling` with
+optional absolute `turnRate()` (degrees/second), `turningRadius()` (blocks) and
+`reverseShare()` (reverse/forward speed ratio). It reads definitions without spawning
+entities, on either side after content loading. Empty fields mean the consumer must
+use its own fallback; unsupported types return `GroundHandling.EMPTY`.
+
+The inspection honors the current force-legacy and speed-scale settings. Wheeled
+radius comes from real reference speed divided by angular speed; tracked vehicles
+have no rolling radius. A definition that forbids reverse reports a zero ratio.
+Legacy steering coefficients and engine-dependent acceleration/braking are not
+reported as absolute limits. The NPC module uses this contract for model movement;
+driver policy remains internal. Source API 0.26 is added on Forge 1.20.1 here;
+the 1.21.1 branch remains at its own source version until separately ported. Publishing
+an API artifact still requires an explicit release action.

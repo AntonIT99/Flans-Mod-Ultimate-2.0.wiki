@@ -1092,7 +1092,7 @@ seats** on **Model display** and **Eyes at the gun** on **Model weapons**.
 | Control | Default | Behavior |
 | --- | --- | --- |
 | Hull follows travel | Yes | A vehicle drives where its hull points, and its hull turns toward where it wants to go at a limited rate while the turret stays on target. An AA gun's base keeps its facing. Planes and mechas turn like any NPC. |
-| Hull turn rate (°/s) | 0 | 0 uses 90. |
+| Hull turn rate (°/s) | 0 | On Forge 1.20.1, 0 selects Inherit from compatible vehicle handling; missing data uses 90 (54 for Heavy tracked driving). Positive values are Custom. NeoForge 1.21.1 retains its existing 90-degree fallback. |
 | Slow down while turning | Yes | Above 20° between hull and wanted direction the vehicle slows down, to its slowest at 90° or more. |
 | Slowest while turning (%) | 15 | 0 makes the vehicle turn on the spot before it drives off. |
 | Riders sit in the seats | Yes | Entities riding the NPC sit in the model's seats, the driver seat first, as many as the model has, carried round with the turret where a seat is on it. **No** uses the NPC's mount point; crew always sit in their seats. |
@@ -1147,11 +1147,11 @@ plain hull steering of the Steering tab remains.
 | Preset | Custom | Car, Truck, Bus, Light tank, Heavy tank or APC fill in type, acceleration, braking, coasting, turn radius, lookahead, corner speed and hull turn rate. The values stay editable; editing one switches back to Custom. |
 | Vehicle type | Automatic | **Wheeled** has to roll to turn, on its turn radius. **Tracked** turns on the spot. **Heavy tracked** stops to turn sharply and turns more slowly. **Automatic** is Tracked for a tank model and Wheeled otherwise. |
 | Acceleration, Braking, Coasting (%/s) | 100, 250, 60 | Share of full throttle gained, shed while braking, and shed with nowhere to go, per second. A vehicle brakes ahead of the end of its path, early enough to halt there; one whose path is taken away at speed, such as by coming into range of its target, rolls out at the coasting rate. |
-| Turn radius (0.1 blocks) | 0 | Tightest turning circle of a wheeled vehicle; it widens with speed, to twice the radius at full throttle. 0 uses 3 blocks. |
+| Turn radius (0.1 blocks) | 0 | On Forge 1.20.1, Inherit derives the rolling radius from compatible definition values, falling back to 3 blocks. Custom and fallback radii widen with speed, to twice the radius at full throttle; inherited radii stay constant. NeoForge 1.21.1 retains its existing behavior. |
 | Path lookahead (blocks) | 4 | How far ahead on its path the vehicle steers and looks for corners. It steers past nodes only while the path runs straight and level. |
 | Corner speed (%) | 45 | Share of its speed kept through a right-angle corner; gentler corners slow it less. |
 | Allow reversing | Yes | A nearby goal behind the vehicle is reached in reverse instead of by turning round. |
-| Reverse speed (%) | 40 | Top speed in reverse as a share of the forward one. |
+| Reverse speed (%) | Inherit on Forge 1.20.1; 40 on NeoForge 1.21.1 | On Forge, Inherit uses a compatible definition reverse/forward speed ratio or falls back to 40%; positive saved values remain Custom. |
 | Reverse angle (°), Reverse distance (blocks) | 110, 10 | A goal further off the hull than the angle and no further away than the distance is reached in reverse. |
 | Stop distance (blocks) | 0 | The vehicle stops this far from the end of its path. 0 drives all the way. |
 | Following distance (blocks) | 5 | Distance kept to a vehicle NPC ahead; the vehicle stops at half of it. 0 ignores other vehicles. |
@@ -1225,6 +1225,37 @@ An aircraft measures the terrain under it every half second: a helicopter also
 3 blocks to each side, a plane also 8, 16 and 24 blocks ahead. It settles a few
 blocks above its attack altitude and descends only when far above it. Custom
 NPCs' flying movement still supplies the rest.
+
+### Vehicle-model handling inheritance (Forge 1.20.1)
+
+On **Driving**, hull turn rate, turn radius and reverse-speed percentage offer
+**Inherit / Custom**. Inherit is stored as zero; saved positive values remain
+Custom. With **Use model properties** enabled, the selected vehicle definition
+supplies compatible values live:
+
+- Turn rate reads active `RealTurnRateDegPerSec` (alias `TurnRateDegPerSec`).
+- Wheeled radius is derived from the real reference speed and absolute turn rate,
+  including the active global speed scale. It stays constant; custom and fallback
+  radii retain their widening with speed. Tracked models retain their pivot behavior.
+- Reverse speed uses the real reverse/forward speed ratio, or zero when the
+  definition prohibits reverse. The NPC then turns around instead of reversing.
+
+Missing or inactive values retain 90 degrees/second (54 for Heavy tracked),
+a three-block radius and 40% reverse speed. Legacy `TurnLeftSpeed` and
+`TurnRightSpeed` are coefficients, so they are not read as absolute rates.
+Forced legacy physics disables real-rate and real-speed inheritance.
+
+Inherited readouts are read only and retain fractional precision at runtime.
+Selecting Custom copies the effective value, rounded and bounded to the existing
+integer editor units. Heavy tracked keeps its 0.6 custom turn-rate multiplier;
+the initial copy compensates for it. Switching to Inherit clears the numeric
+override. Presets continue to supply their positive authored overrides.
+
+Acceleration, braking and coasting remain NPC simulation response controls:
+the actual vehicle's power/mass and pedal physics have no exact equivalent in
+this speed-fraction controller. Following distance, stopping policy and corner
+caution remain driver choices. NPCs driving actual Flan vehicles continue to use
+those vehicles' controls and physics.
 
 ### Physical return home (Forge 1.20.1 and NeoForge 1.21.1)
 
