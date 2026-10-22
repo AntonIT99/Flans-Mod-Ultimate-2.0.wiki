@@ -5,7 +5,8 @@ vehicles can fight each other outside Teams rounds, with no map and no objective
 cinematic, an ambient battle in the distance, or a fight to join. The bots are the same
 as [Teams Bots](Teams-Bots): Flan classes, squads, tanks, planes, helicopters, AA guns
 and ships, with the same commander, duties, crews and difficulty. They fight for
-**factions** instead of Teams teams, in **skirmishes** instead of rounds.
+**factions** instead of Teams teams, in **skirmishes** instead of rounds. Wars between factions
+open skirmishes by themselves wherever players come near their front.
 
 All commands below are for operators, except `/teams faction join`, `leave`, `list` and
 `info`.
@@ -204,3 +205,55 @@ orders screen for the squads around them, `/teams ai squad lead|leave` and
 `/teams ai rally` to lead a squad, and `/teams ai commander take|leave` for the side's
 command seat, with the waypoints of their orders shown in the world. Choosing where to
 come back after dying stays with Teams rounds, and skirmishes have no scoreboard.
+
+## Wars
+
+A war is an endless conflict between factions over territory held chunk by chunk. It
+fights itself: wherever players come near a border between factions at war, it opens an
+**engagement** there, a skirmish whose two sides come in 40 blocks behind either side
+of the border and push. A side whose bots or members stand in the other side's border
+chunk while nobody of that side does takes the chunk after a while, and the engagement
+moves on with the front, straight ahead first. An engagement nobody has been near for a
+minute falls asleep, its bots removed; it wakes again when players come back.
+
+```
+/teams war create Desert
+/teams war faction Desert add Germany
+/teams war faction Desert add Britain
+/teams war claim Desert Germany 6
+```
+
+Then walk 13 chunks (208 blocks) east, so Britain's territory starts where Germany's
+ends:
+
+```
+/teams war claim Desert Britain 6
+/teams war start Desert
+```
+
+`claim <war> <faction> [radius]` gives a faction of the war the chunk you stand in and
+the chunks up to that many chunks around it, a square; `unclaim <war> [radius]` gives
+them to nobody. Claim one territory, walk on, and claim the other beside it, so they
+meet.
+
+- `/teams war faction <war> add|remove <faction>`: the managed factions fighting it.
+  Factions at war with each other in Custom NPCs fight; factions at peace are allies.
+- `/teams war scope <war> all|here`, `scope <war> add|remove <dimension>`: the
+  dimensions it is fought in, all of them by default.
+- `/teams war start|stop <war>`: `stop` ends its engagements and keeps its territory.
+  `delete <war>` removes it.
+- `/teams war info <war>` shows the chunks each faction holds and every engagement with
+  how far the pressing side has come; `/teams war map <war> [radius]` draws the
+  territory around you in chat, a letter per faction, `*` for chunks fought over and
+  `@` for you; `list` lists the wars.
+- `/teams war set <war> ...`: `infantry` each side of an engagement fields (12),
+  `respawn` seconds (30) and `tickets` (0, no limit), `range` in blocks within which
+  players wake an engagement (128), `engagements` fought at once at most (3), `flip`
+  seconds a side must stand alone in a chunk to take it (60), and `difficulty`.
+
+Engagements are skirmishes named after their war, such as `Desert-3`: their sides field
+infantry as set and the vehicles their branches list, with the branches that serve in
+the biome where they come in. Players who belong to a faction of the war fight, order
+and lead in them as in any skirmish, and are told when ground is taken. Stopping an
+engagement by hand ends it; the war opens another when players are near. Wars rest
+during Teams rounds as skirmishes do, and are kept with the world.

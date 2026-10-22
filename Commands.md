@@ -464,7 +464,9 @@ Outside Teams rounds, `/teams faction ...` manages Custom NPCs factions for batt
 that serve them and what each fields, `outsiders`, and `member`; players use `join`,
 `leave`, `list` and `info`. `/teams skirmish ...` drafts, starts, pauses, resumes, shows
 and stops battles between them, and `/teams skirmish quick <faction> <faction>` starts
-one where the player looks. See [NPC Factions and Skirmishes](NPC-Factions-and-Skirmishes).
+one where the player looks. `/teams war ...` sets up endless wars over territory, whose
+engagements open where players come near the front. See
+[NPC Factions and Skirmishes](NPC-Factions-and-Skirmishes).
 
 ## Try a Player Class
 
