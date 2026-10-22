@@ -1362,10 +1362,12 @@ the **Wolff's Mod** tab.
 | --- | --- | --- |
 | Drive Flan's driveables | No | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
 | Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
+| Driveables it takes | Its side's | **Its side's**: those no player owns, and those whose owner is about and on the NPC's side: the player it follows, one on its Teams team, or one its faction is friendly to. **Any free one**: any that no enemy of it rides. **Nobody's**: only those no player owns. A player owns the driveables they placed or first locked with a key. One locked with a key is never taken. |
 
 With the switch on, an NPC on foot looks once a second for the nearest free driver seat
 of a vehicle, mecha or aircraft within its range: one that is no wreck, has a fifth of
-its hit points left, and that no enemy of the NPC rides, by the NPC's faction, the
+its hit points left, that **Driveables it takes** allows, and that no enemy of the NPC
+rides, by the NPC's faction, the
 rider's, or because the rider is a monster.
 Walking there comes before everything else that moves the NPC, fighting included, and it
 gets in once it stands beside the driveable. A driveable it cannot reach within 20

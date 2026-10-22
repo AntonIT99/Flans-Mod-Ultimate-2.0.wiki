@@ -814,6 +814,13 @@ on the server:
   rotors (`ROTORCRAFT`, a VTOL in hover mode included) or freely in six degrees (`SIX_DOF`).
 - `isGrounded(entity)` tells whether a driveable rests on the ground or on its wheels.
 
+### Owners and locks (API 0.25, Forge 1.20.1)
+
+`FlansEntityTypes.getOwner(entity)` gives the player who owns a driveable, the one who
+placed it or who first locked it with a key, and `isLocked(entity)` tells whether it is
+locked with a key, which only its owner and the key's holder may then use. The NPC
+module reads both to decide which driveables an NPC may take.
+
 ### Leading and dropping (API 0.25, Forge 1.20.1)
 
 `ISeat.getDriverWeaponBallistics(secondary)` tells how what the weapon of the driver's
