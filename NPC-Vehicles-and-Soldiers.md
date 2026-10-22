@@ -1431,6 +1431,17 @@ gets out. A driveable whose tank runs dry is left once it stands on the ground, 
 aircraft gliding in to land first. NPCs take no driveable with a dry tank, and no aircraft
 short of fuel.
 
+NPCs with the switch on also crew driveables. One that follows a player, as a Custom
+NPCs follower or companion, gets into the driveable its owner rides, a free gun seat
+before a passenger seat, and gets out again when its owner does. Any other, with no
+driver seat it may take nearby, gets into a free gun seat of a driveable an ally of it
+drives: the player it follows, a player on its Teams team or one its faction is friendly
+to, or an NPC of its faction or Teams team. It gets out once the driveable has gone 5
+seconds without a driver. A gunner mans its seat's gun against its target, within 3
+degrees, within its firing range (at least 48 blocks) and with nothing solid in the way,
+and leaves its own weapons be; a passenger fights with its own. Teams bots crew by the
+Teams rules instead.
+
 The NPC fights with the driveable's weapons and never with its own. It turns the
 turret, or a mecha's arms, to its target and fires each weapon once it points where its
 rounds meet the target, within 3 degrees, within the NPC's firing range (at least 16
