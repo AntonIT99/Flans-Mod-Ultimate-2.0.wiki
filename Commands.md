@@ -457,6 +457,15 @@ and `/teams ai order attack|defend <point>` to order the squads around them, and
 it, and operators use `/teams ai preset ...` for saved bot settings. See
 [Teams Bots](Teams-Bots) for every setting.
 
+### Factions and skirmishes
+
+Outside Teams rounds, `/teams faction ...` manages Custom NPCs factions for battles:
+`create`, `remove`, `hostile` and `peace` between factions, `branch` for the Flan teams
+that serve them and what each fields, `outsiders`, and `member`; players use `join`,
+`leave`, `list` and `info`. `/teams skirmish ...` drafts, starts, pauses, resumes, shows
+and stops battles between them, and `/teams skirmish quick <faction> <faction>` starts
+one where the player looks. See [NPC Factions and Skirmishes](NPC-Factions-and-Skirmishes).
+
 ## Try a Player Class
 
 `/tryclass` equips a teams player class outside of a round, so a class can be tried

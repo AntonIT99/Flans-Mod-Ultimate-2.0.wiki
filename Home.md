@@ -25,6 +25,7 @@ The **FMU: Ships** creative tab follows **FMU: Vehicles**. Water-only boats and 
 
 - [NPC Vehicles & Soldiers](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/NPC-Vehicles-and-Soldiers): selecting Flan NPC models by model kind and content pack.
 - [Teams Bots](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams-Bots): NPC soldiers, squads and vehicles that fight Teams rounds, with force sizes, budgets, tickets, markers and commands.
+- [NPC Factions and Skirmishes](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/NPC-Factions-and-Skirmishes): Custom NPCs factions served by Flan teams, and battles between them outside Teams rounds.
 
 - [Packs Manager](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Packs-Manager): how the optional companion mod distributes and extracts bundled content packs, where files are installed, and how backups work.
 - [Mod Config](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config): user-facing guide to the generated TOML and properties files for gameplay, client options, content loading, and common setup choices.

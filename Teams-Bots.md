@@ -9,6 +9,9 @@ objective. Every round of the rotation keeps its own bot settings.
 Bots are switched off until a round is given settings. The first `/teams ai round`
 setting given to a round switches its bots on.
 
+The same bots can also fight outside rounds, for factions, in battles without objectives:
+see [NPC Factions and Skirmishes](NPC-Factions-and-Skirmishes).
+
 ## Quick start
 
 ```
@@ -186,7 +189,8 @@ more, so squads do not turn back and forth. Soldiers spawn at the spawn points n
 their squad's task, spread over the three nearest and over free room around each.
 
 On the way, a bot that meets an enemy fights with the tactics the NPC module gives its
-weapon, then carries on. A bot that makes no headway for a few seconds tries its way
+weapon, then carries on. Bots seek out the enemy teams' bots as they do players, and
+leave allied teams' bots alone. A bot that makes no headway for a few seconds tries its way
 round to either side, wider each time, and moves on to the next route point. Bots
 capture points as players do, with the round's capture weights: `capture infantry
 <weight>` and `capture vehicles <weight>`, 1 by default, where 0 keeps them off the

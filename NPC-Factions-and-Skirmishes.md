@@ -1,0 +1,164 @@
+# NPC Factions and Skirmishes
+
+With Custom NPCs and the NPC Vehicles & Soldiers module installed, NPC soldiers and
+vehicles can fight each other outside Teams rounds, with no map and no objective: for a
+cinematic, an ambient battle in the distance, or a fight to join. The bots are the same
+as [Teams Bots](Teams-Bots): Flan classes, squads, tanks, planes, helicopters, AA guns
+and ships, with the same commander, duties, crews and difficulty. They fight for
+**factions** instead of Teams teams, in **skirmishes** instead of rounds.
+
+All commands below are for operators, except `/teams faction join`, `leave`, `list` and
+`info`.
+
+## Quick start
+
+```
+/teams faction create Germany from wehrmacht
+/teams faction create Britain from eighth_army
+/teams faction branch Germany wehrmacht count 20
+/teams faction branch Britain eighth_army count 20
+/teams faction hostile Germany Britain
+/teams skirmish quick Germany Britain
+```
+
+`quick` puts the middle of the battle where you look. Germany comes in 48 blocks before
+it, toward you, and Britain 48 blocks beyond it; 16 soldiers a side meet in the middle
+and fight until one side is gone. `/teams skirmish quick Germany Britain 40 160` makes
+it 40 soldiers a side, 160 blocks apart. `/teams skirmish stop quick-1` removes it.
+
+## Factions
+
+A faction is a Custom NPCs faction that is **managed** for battles. Its name, colour and
+the factions it is at war with stay Custom NPCs' own, so the Custom NPCs faction menu
+shows and edits them, and **any NPC set to the faction in that menu fights for it**,
+not only bots. An NPC only seeks out NPCs of other factions when its **Attack other
+factions** option (Advanced menu) is on; bots have it on, other NPCs need it set.
+
+- `/teams faction create <name> [colour]` makes a faction, or manages an existing Custom
+  NPCs faction of that name. The colour is six hexadecimal digits, such as `FF0000`.
+  Names with spaces go in quotes.
+- `/teams faction create <name> from <team>` makes one named after a Flan team, in its
+  colour, with the team as its first branch.
+- `/teams faction remove <faction>` stops managing it; the Custom NPCs faction stays.
+- `/teams faction hostile <faction> <other>` puts two factions at war, and `peace` ends
+  it. Either way it goes both ways.
+- `/teams faction list` and `/teams faction info <faction>` show the factions, their
+  branches, members and wars.
+
+The factions of Teams rounds (named `Flan Teams ...`) cannot be managed.
+
+### Branches
+
+A faction fields its soldiers and vehicles through **branches**: Flan teams that serve
+it, such as Wehrmacht, Afrikakorps and Luftwaffe for Germany. A team may serve several
+factions, and stays usable in Teams rounds.
+
+- `/teams faction branch <faction> add <team>` and `... remove <team>`.
+- `/teams faction branch <faction> <team> ...` sets what the branch fields, with the
+  same settings as a round's team on [Teams Bots](Teams-Bots): `count`, `budget`,
+  `names`, `class`, `role`, `squad`, `removesquad`, `vehicle`, `carry`,
+  `removevehicle`, `crew`, `clone` and `keepequipment`.
+- `... copyfrom <round>` copies what the team fields in a round of the rotation.
+- `... roles auto` lets the branch fill every role it can: infantry when the team has
+  classes, and the roles of the vehicles it lists. `... roles infantry armor` limits
+  it to those roles (`infantry`, `armor`, `plane`, `helicopter`, `aa`, `naval`), for
+  example planes and AA only for Luftwaffe.
+- `... weight <n>` is the branch's share when several branches fill the same role
+  (1 by default).
+
+### Players
+
+A player belongs to at most one faction: `/teams faction join <faction>` and
+`/teams faction leave`; operators use `/teams faction member <player> <faction|none>`.
+A managed faction treats:
+
+- its own members, and members of factions at peace with it, as friends: its NPCs
+  leave them alone and cannot be hurt by them;
+- members of factions at war with it as enemies, which its NPCs attack;
+- players of no faction as neutral, or by their Custom NPCs faction points after
+  `/teams faction outsiders <faction> points` (`neutral` sets it back).
+
+No faction attacks a player in creative mode.
+
+### At rest during Teams rounds
+
+While a Teams round is played, managed factions are at rest: neutral to every player,
+and their NPCs attack no other NPC. Teams rounds keep their own factions.
+
+## Skirmishes
+
+A skirmish is drafted, then started.
+
+```
+/teams skirmish create Alamein
+/teams skirmish side Alamein add Germany 24
+/teams skirmish side Alamein add Britain at 300 64 -120 32
+/teams skirmish force Alamein Germany infantry 30
+/teams skirmish force Alamein Germany vehicles role armor 4
+/teams skirmish force Alamein Germany vehicles type flak88 2
+/teams skirmish force Alamein Britain squad infantry_section 3
+/teams skirmish set Alamein intent push
+/teams skirmish set Alamein respawn 20
+/teams skirmish set Alamein tickets 150
+/teams skirmish start Alamein
+```
+
+- **Sides**: `side <skirmish> add <faction> [radius]` makes the faction a side, coming
+  in within a zone around where you stand (16 blocks by default); `add <faction> at
+  <position> [radius]` puts the zone elsewhere. `side <skirmish> remove <faction>`.
+  A skirmish needs two sides, of managed factions with a branch each, and two of them
+  at war. Several factions at peace with each other can fight on one side's behalf as
+  allies, each a side of its own.
+- **Forces**: without anything set, a side fields what its branches list. `force
+  <skirmish> <faction> infantry <n|listed>` sets its loose infantry, shared by the
+  branches that fill the infantry role by weight. `squad <template> <n>` adds squads
+  (0 removes them), shared the same way. `vehicles role <role> <n>` takes vehicles of a
+  role from the vehicles the branches list, by weight; `vehicles type <type> <n>`
+  names a vehicle, which goes to the branch that lists it or else one filling its role.
+  Once any vehicle is set, the side fields only those; `vehicles listed` and `force
+  <skirmish> <faction> listed` go back to the lists. Roles no branch fills and types
+  with no NPC model are reported when the skirmish starts.
+- A Flan team can serve only one side of a skirmish.
+
+### Settings
+
+`/teams skirmish set <skirmish> ...`:
+
+| Setting | Values | Default |
+|---|---|---|
+| `intent` | `hunt`: straight for the nearest enemy; `meet`: to the middle between the zones, turning to enemies within 48 blocks; `push`: like `meet`, with the meeting point moving toward the weaker of two sides | `meet` |
+| `end` | `wipeout`: ends when only sides at peace with each other stand; `time <minutes>`: the side with most bots standing wins; `never` | `wipeout` |
+| `respawn` | `off`: every soldier, squad and vehicle fights once; `<seconds>`: fallen bots come back after that time | `off` |
+| `tickets` | respawns each side may spend, as in rounds; 0 for no limit | 0 |
+| `difficulty` | `default`, `recruit`, `regular`, `veteran`, `elite`, as in rounds | `default` |
+| `protection` | `on`: resting bots cannot be hurt; `off` | `on` |
+
+Sides, forces, `respawn`, `tickets` and `difficulty` are fixed once the skirmish starts;
+`intent`, `end` and `protection` can change at any time.
+
+### Running skirmishes
+
+- `start <skirmish>` composes the forces and starts it. Bots arrive two per tick at
+  their side's zone, on the ground. Name tags are always shown.
+- `pause <skirmish>` and `resume <skirmish>`: paused bots rest.
+- `status <skirmish>` shows its state, intent, end and respawn, and for each side its
+  zone, its bots standing and fallen, and tickets left.
+- `stop <skirmish>` removes it and all its bots; `list` lists them all; `clear` removes
+  every skirmish.
+
+Several skirmishes can run at once, in any dimension. A skirmish cannot start while a
+Teams round is played. When one ends, the players near it and the members of its
+factions are told who won, and its bots are removed 30 seconds later. Destroyed vehicles
+leave wrecks as they do in rounds.
+
+**Resting.** While a Teams round is played, every skirmish rests, and resumes when the
+round ends; a paused skirmish rests too. Resting bots stay where they are: they think
+nothing, attack nobody, stand still and, with protection on, cannot be hurt. They do not
+count for anything in the round.
+
+Skirmishes and drafts are kept with the world. A server that stops in the middle of one
+takes it back on start, with its bots, their names and scores, and what each side has
+spent.
+
+Skirmishes have no map markers, player orders or scoreboard; those stay with Teams
+rounds.
