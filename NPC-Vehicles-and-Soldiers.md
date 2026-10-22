@@ -145,7 +145,7 @@ default value, in gold while the setting differs from it.
   **Handling**, **Steering** and **Reversing & distance** tabs
 - **Flight & diving**: flight type, attack altitude, plane speed and submarine running depth
 - **Pathfinding**: path search range, detour margin and pursuit interval
-- **Driveables**: whether a standard NPC gets into Flan's vehicles and mechas nearby and drives them, and how far it
+- **Driveables**: whether a standard NPC gets into Flan's vehicles, mechas and aircraft nearby and drives or flies them, and how far it
   looks for one (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201))
 
 **Look & sound**
@@ -1354,23 +1354,24 @@ move it. **Movement debug** writes the tactic and its step to the server log.
 
 ## Driving Flan's driveables (Forge 1.20.1)
 
-A standard NPC, one without a Flan model, can drive the Flan's vehicles and mechas that
-players place. The controls are on the **Driveables** page, in the Movement section of
+A standard NPC, one without a Flan model, can drive the Flan's vehicles and mechas, and
+fly the planes and helicopters, that players place. The controls are on the **Driveables** page, in the Movement section of
 the **Wolff's Mod** tab.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
-| Drive Flan's driveables | No | The NPC gets into a free vehicle or mecha nearby, drives it where it would walk and fights with its weapons instead of its own. |
+| Drive Flan's driveables | No | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
 | Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
 
 With the switch on, an NPC on foot looks once a second for the nearest free driver seat
-of a vehicle or mecha within its range: one that is no wreck and that no enemy of the
-NPC rides, by the NPC's faction, the rider's, or because the rider is a monster.
+of a vehicle, mecha or aircraft within its range: one that is no wreck, has a fifth of
+its hit points left, and that no enemy of the NPC rides, by the NPC's faction, the
+rider's, or because the rider is a monster.
 Walking there comes before everything else that moves the NPC, fighting included, and it
 gets in once it stands beside the driveable. A driveable it cannot reach within 20
-seconds, or finds no path to, it leaves alone for a minute. Planes are left to
-players. An NPC drawn as a Flan model is a vehicle itself and drives no other, and a
-crew member keeps its seat.
+seconds, or finds no path to, it leaves alone for a minute. Aircraft that fly freely in
+six degrees and ships built on planes are left to players. An NPC drawn as a Flan model
+is a vehicle itself and drives no other, and a crew member keeps its seat.
 
 At the wheel, the NPC drives wherever it would otherwise walk: Custom NPCs and its
 tactic still choose where it goes, toward its target, along its moving path or back
@@ -1383,12 +1384,33 @@ starts by itself and the driveable burns its own fuel. A driveable that stops mo
 while driven backs away and turns, or jumps for a mecha; after five tries without
 getting free, the NPC gets out and leaves that driveable alone for a minute.
 
+An aircraft flies straight to where the NPC's path ends, at the controls a player has,
+holding them for part of the time for a partial deflection, and pulls up, wings level,
+whenever the ground ahead or below comes within 7 blocks:
+
+- A **plane** parked with nowhere further to go stays parked. Otherwise it turns towards
+  its goal on the ground, rolls for take-off at full throttle with its nose raised 10
+  degrees, then cruises 32 blocks above the terrain ahead, banking up to 40 degrees to
+  turn. It circles 48 blocks round where it is going once it gets there, round the
+  NPC's home when it has nowhere to go. With a target, it flies at it 24 blocks up and
+  dives on it from 160 blocks out, firing as its guns bear; it breaks off 24 blocks short
+  of the target or 10 blocks above the ground, flies on for 3 seconds and at least 80
+  blocks, and comes round for another pass. It lowers its nose when it runs out of
+  speed.
+- A **helicopter**, or a VTOL in hover mode, lifts off on its collective and flies 16
+  blocks above the terrain ahead, nose down to its goal at up to 10 blocks a second and
+  levelling off as it arrives. It hovers facing its target, its nose on it, and lands
+  after 10 seconds with nothing to do.
+
 The NPC fights with the driveable's weapons and never with its own. It turns the
 turret, or a mecha's arms, to its target and fires each weapon once it points at the
-target within 3 degrees, within the NPC's firing range (at least 16 blocks) and with
-nothing solid in the way, with the driveable's ammunition. Without a target, a
-vehicle's turret comes back to the front. Turning the switch off gets the NPC out of a
-driveable it got into by itself; one it was put in, it only stops driving.
+target within 3 degrees, within the NPC's firing range (at least 16 blocks, 96 from an
+aircraft) and with nothing solid in the way, with the driveable's ammunition. Without a
+target, a vehicle's turret comes back to the front. Turning the switch off gets the NPC
+out of a driveable it got into by itself; one it was put in, it only stops driving. The
+pilot of an aircraft with less than a fifth of its hit points left bails out; an NPC
+that gets out, or is thrown out, more than 4 blocks above the ground opens a parachute,
+or floats down when no parachute tool is loaded.
 
 ## Choosing a model
 

@@ -794,6 +794,26 @@ each time its trigger is pressed, so release the trigger between shots.
 `FlansEntityTypes.isWreck(entity)` tells a destroyed driveable left as a wreck, which
 nobody can board, from one that still works.
 
-Choosing where to go and steering there are up to the caller: the NPC module drives
-along an NPC's path, see
+For aircraft the keys are those of a pilot: `FORWARD` and `BACKWARD` move the throttle
+lever, which stays where it is left and is a rotorcraft's collective; `ASCEND` and
+`DESCEND` pull the nose up and push it down; `LEFT` and `RIGHT` yaw; `ROLL_LEFT` and
+`ROLL_RIGHT` bank.
+
+### Reading a driveable's attitude (API 0.24, Forge 1.20.1)
+
+To fly by these keys, an automated pilot reads the aircraft through `FlansEntityTypes`,
+on the server:
+
+- `getAttitude(entity)` gives a `DriveableAttitude`: the world directions the front, a
+  plane's nose, and the roof point in, with `pitch()` in degrees above the horizon,
+  `heading()` as Minecraft's yaw, and `bank()` in degrees rolled to the right, beyond 90
+  upside down.
+- `getThrottle(entity)` reads where the throttle lever stands, from -1 in full reverse to
+  1; about half of a rotorcraft's collective holds a hover once its rotor has spun up.
+- `getAircraftMode(entity)` tells whether a plane flies on its wings (`FIXED_WING`), on its
+  rotors (`ROTORCRAFT`, a VTOL in hover mode included) or freely in six degrees (`SIX_DOF`).
+- `isGrounded(entity)` tells whether a driveable rests on the ground or on its wheels.
+
+Choosing where to go and steering or flying there are up to the caller: the NPC module
+drives along an NPC's path and flies to where it ends, see
 [Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201).
