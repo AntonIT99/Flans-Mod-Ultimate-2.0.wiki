@@ -1226,6 +1226,20 @@ An aircraft measures the terrain under it every half second: a helicopter also
 blocks above its attack altitude and descends only when far above it. Custom
 NPCs' flying movement still supplies the rest.
 
+### Water-depth authoring (Forge 1.20.1)
+
+On **Terrain & speed**, **Wade depth** accepts 0–64 blocks and **Minimum water
+depth** accepts 1–64 blocks. Both still default to 1. Ground checks the deepest
+water under its whole footprint; Watercraft requires sufficient depth under every
+hull column. It rejects a path node as soon as any column is too shallow.
+
+Choosing a larger limit can increase pathfinding work for that NPC. Each scan
+stops once it can establish whether the requested depth is met, and the default
+settings retain their existing scan bounds. No water-depth cache persists between
+checks. This extends the existing terrain rules; submarine running depth and
+rising over shallows remain separate behavior. The NeoForge 1.21.1 branch retains
+its existing 16-block terrain-depth limits until separately ported.
+
 ### Vehicle-model handling inheritance (Forge 1.20.1)
 
 On **Driving**, hull turn rate, turn radius and reverse-speed percentage offer
