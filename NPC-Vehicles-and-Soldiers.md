@@ -1208,7 +1208,7 @@ margin, pursuit interval) and **Performance & debug** (movement debug).
 | Efficient path searches | Yes | A path search reaches its goal plus the detour margin instead of the whole aggro range, and a pursuit keeps its path for the pursuit interval. |
 | Path detour margin (blocks) | 24 | Raise it where NPCs must go round large obstacles. |
 | Pursuit path interval (ticks) | 10 | 1 searches a new path every tick, as Custom NPCs does. |
-| Movement debug | No | Shows the remaining path as red dust, the steering target of the driving controller as green sparks and the path's end as a flame, to players within 96 blocks, and writes the NPC's movement state to the server log once a second. |
+| Movement debug | No | Shows the remaining path as red dust, the steering target of the driving controller as green sparks and the path's end as a flame, to players within 96 blocks, and writes the NPC's movement state to the server log once a second. At the controls of a Flan's driveable (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201)), the sparks mark the point it steers or flies for, and the log adds the keys it holds and, flying, its phase (parked, taxi, take-off, cruise, circle, attack, dive, extend, pull-up, travel, hover, landing) with the pitch, bank, heading and throttle it wants against what it has. Getting in, getting out and giving up a driveable are logged as they happen. |
 
 Custom NPCs stores the aggro range where Minecraft keeps the path search range,
 so without **Efficient path searches** a 512-block sniper searches a square
