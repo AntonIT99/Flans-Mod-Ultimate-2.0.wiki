@@ -738,7 +738,19 @@ The `Wolff's Mod` tab provides these options:
 | Shooting particles | Yes | Emit the selected bank's authored particles at the fired muzzles, or a small muzzle flame when none are defined. |
 | Lead moving targets | Yes | Aim ahead using current target velocity and projectile flight time. |
 | Gravity compensation | Yes | Account for Flan gravity, air drag and dimension physics. Indirect attacks prefer a higher arc. |
-| Secondary weapon | No | Select the secondary bank instead of the primary bank. Only the selected bank fires. |
+| Secondary weapon | No | Select the secondary bank instead of the primary bank for the main ranged attack. |
+| Driver guns alongside main weapon | No | Forge 1.20.1: also fire driver-controlled gun mounts in the other bank at their own cadence and reload. |
+
+On Forge 1.20.1, **Weapons > Model weapons > Driver guns alongside main weapon**
+lets a vehicle, plane or mecha NPC fire its mounted driver guns alongside the
+selected main weapon. Each driver gun prefers compatible ammunition in the
+**Projectile** slot, then the first compatible stack in **Inventory** slot order,
+then its gun definition's default ammunition. These stacks are templates and are
+not consumed. A gun without compatible or default ammunition stays silent.
+The selected bank keeps its normal attack timing; gun mounts in the other bank
+fire independently, with their own gun statistics, magazine size and reload.
+This requires **Flan projectiles** and **Model muzzles**. Passenger seat guns
+remain controlled by **Manned guns fire**.
 
 Each sound is set in one place, beside its source's other statistics: the gun's
 firing and hit sounds on **Equipment > Main hand / Off hand properties**, the
