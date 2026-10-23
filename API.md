@@ -1,5 +1,17 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Per-entity aim preference (API 0.28, Forge 1.20.1 and NeoForge 1.21.1)
+
+`IEquipmentPolicy.flansmodultimateDynamicAimPose()` returns `Optional.empty()`
+to inherit the general aim rules, `Optional.of(true)` for dynamic aim, or
+`Optional.of(false)` to keep guns raised. This explicit preference takes priority
+over general player and mob rules. The addon owns persistence and synchronization;
+the method reads the preference on the entity's own side. The NPC module exposes
+it under **Wolff's Mod → Animations → Equipment → Gun aim pose**.
+
+`FlansEquipmentRender.applyWeaponPose(model, holder)` preserves the striking
+arm's melee swing when applying an aiming pose after a custom animation pipeline.
+
 ## Held items and arm rules (API 0.21, Forge 1.20.1 and NeoForge 1.21.1)
 
 `FlansItemAnimations.get(holder, hand)`, `set(holder, hand, settings)` and
@@ -368,7 +380,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.26`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.28`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -841,7 +853,7 @@ Choosing where to go and steering or flying there are up to the caller: the NPC 
 drives along an NPC's path and flies to where it ends, see
 [Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201-and-neoforge-1211).
 
-## Ground handling inspection (Forge 1.20.1, source API 0.26)
+## Ground handling inspection (Forge 1.20.1 and NeoForge 1.21.1, source API 0.26)
 
 `FlansEntityTypes.getGroundHandling(type)` returns immutable `GroundHandling` with
 optional absolute `turnRate()` (degrees/second), `turningRadius()` (blocks) and
@@ -854,11 +866,10 @@ radius comes from real reference speed divided by angular speed; tracked vehicle
 have no rolling radius. A definition that forbids reverse reports a zero ratio.
 Legacy steering coefficients and engine-dependent acceleration/braking are not
 reported as absolute limits. The NPC module uses this contract for model movement;
-driver policy remains internal. Source API 0.26 is added on Forge 1.20.1 here;
-the 1.21.1 branch remains at its own source version until separately ported. Publishing
-an API artifact still requires an explicit release action.
+driver policy remains internal. This contract is present on both maintained versions.
+Publishing an API artifact still requires an explicit release action.
 
-## Default vehicle ammunition (Forge 1.20.1, source API 0.27)
+## Default vehicle ammunition (Forge 1.20.1 and NeoForge 1.21.1, source API 0.27)
 
 `FlansEquipment.createDefaultAmmunition(vehicle, secondary)` creates a full stack
 for the selected driver weapon bank without creating an entity or filling an

@@ -35,8 +35,11 @@ firing condition remains active. To make an always-aiming NPC, choose an aim
 preset for each condition; to raise a gun only during firing, use Relaxed for
 idle, moving and target, and an aim preset for firing.
 
-By default NPCs follow the server's enforced player aim policy. When players
-have free choice, NPCs follow the server's entity aim policy, normally dynamic.
+On Forge 1.20.1 and NeoForge 1.21.1, **Equipment → Gun aim pose** chooses **Server mob setting**,
+**Dynamic**, or **Always raised** for this NPC. The default inherits
+`entityAimPose`, whose default is Dynamic. An explicit choice overrides the
+general setting; per-hand arm rules still apply. Legacy 64×32 skins use the same
+weapon poses and striking hand as the ordinary NPC model.
 Shields keep their required pose even with weapon animations disabled or a
 different preset selected. **Only explicit custom XYZ arm rotations override
 shield poses.** Each axis has an **Inherit / Set** switch: inherited axes keep
@@ -406,6 +409,11 @@ either way: the projectile slot is never consumed.
 
 ### Inherit, keep or import each property (Forge 1.20.1 and NeoForge 1.21.1)
 
+Model inheritance is enabled by default. Applying a preset keeps each property's
+**Inherit / Custom** choice: the selected model still supplies inherited values,
+while Custom uses the preset's value. Undo restores the previous value and mode.
+Vehicle presets allow fall and landing damage, matching Flan vehicle behavior.
+
 **Wolff's Mod > Inherit from model > Model properties** lists every value the selected
 model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). Each
 row shows the value the NPC uses and one or two buttons:
@@ -739,16 +747,20 @@ The `Wolff's Mod` tab provides these options:
 | Lead moving targets | Yes | Aim ahead using current target velocity and projectile flight time. |
 | Gravity compensation | Yes | Account for Flan gravity, air drag and dimension physics. Indirect attacks prefer a higher arc. |
 | Secondary weapon | No | Select the secondary bank instead of the primary bank for the main ranged attack. |
-| Driver guns alongside main weapon | No | Forge 1.20.1: also fire driver-controlled gun mounts in the other bank at their own cadence and reload. |
+| Driver guns alongside main weapon | Yes | Also fire driver-controlled gun mounts in the other bank and a separate driver-seat gun at their own cadence and reload. |
 
-On Forge 1.20.1, **Weapons > Model weapons > Driver guns alongside main weapon**
+On Forge 1.20.1 and NeoForge 1.21.1, **Weapons > Model weapons > Driver guns alongside main weapon**
 lets a vehicle, plane or mecha NPC fire its mounted driver guns alongside the
-selected main weapon. Each driver gun prefers compatible ammunition in the
+selected main weapon. This is enabled by default and by the vehicle presets;
+an existing saved No remains No until changed or a vehicle preset is applied.
+Each driver gun prefers compatible ammunition in the
 **Projectile** slot, then the first compatible stack in **Inventory** slot order,
 then its gun definition's default ammunition. These stacks are templates and are
 not consumed. A gun without compatible or default ammunition stays silent.
 The selected bank keeps its normal attack timing; gun mounts in the other bank
 fire independently, with their own gun statistics, magazine size and reload.
+An explicit `DriverGun` or `PilotGun` on the driver's seat also fires when it
+is separate from the bank's mounts.
 This requires **Flan projectiles** and **Model muzzles**. Passenger seat guns
 remain controlled by **Manned guns fire**.
 
@@ -1703,7 +1715,7 @@ the off hand. The first Flan grenade or throwable gun has priority for the proje
 slot; additional throwable guns can be held in the main hand. A class with no
 eligible main-hand weapon leaves that hand empty.
 
-On Forge 1.20.1, a throwable Flan gun in either the main hand or the projectile
+On Forge 1.20.1 and NeoForge 1.21.1, a throwable Flan gun in either the main hand or the projectile
 slot launches the same recoverable weapon entity as a player's throw, using its
 throw damage, velocity, spread, charge time and cooldown. With **Use up ammunition**
 enabled, the NPC consumes one weapon only after the entity enters the world,
@@ -1720,6 +1732,11 @@ uses the player's over-shoulder throw pose, including the throwable gun's
 throwing item-model variant; a held off-hand shield keeps its own pose. Grenades
 wind up for 10 ticks, and throwable guns use their configured `ThrowChargeTime`.
 The original main-hand item reappears immediately after the throw or cancellation.
+While a throwable gun's cooldown runs, an NPC with a usable melee weapon closes
+in and attacks in melee; it can throw again when the cooldown expires. Grenades
+retain their ranged behavior. A held gun's ongoing reload continues if its target
+dies, disappears, moves into melee range, or the AI tasks are rebuilt; it finishes
+once as long as the NPC keeps the same weapon.
 Losing the target, moving out of firing range, or dying clears the display too.
 This is a synchronized visual substitute: inventory, saved equipment and death
 drops always retain the actual held item. A client that starts tracking the NPC
