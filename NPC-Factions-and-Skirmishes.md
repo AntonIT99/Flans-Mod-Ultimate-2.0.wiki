@@ -48,6 +48,27 @@ factions** option (Advanced menu) is on; bots have it on, other NPCs need it set
 
 The factions of Teams rounds (named `Flan Teams ...`) cannot be managed.
 
+### Default faction for newly created NPCs (Forge 1.20.1)
+
+Operators can choose the faction for NPCs they create with the NPC wand or spawn
+directly with the cloning tool:
+
+```
+/flansnpcfaction set Germany
+/flansnpcfaction set "Faction with spaces"
+/flansnpcfaction reset
+```
+
+Choose an existing Custom NPCs faction; tab completion suggests its name. The
+setting belongs to the player who runs the command and is saved in that world
+across deaths, logouts and server restarts. It also overrides a spawned clone's
+saved faction. Existing NPCs, saved clone templates, automatic spawns and NPCs
+created by other players are unaffected. If the chosen faction is deleted, new
+NPCs retain their normal faction until another valid faction is selected.
+
+`reset` restores the normal creation behavior for future NPCs: the wand's default
+faction or the clone's saved faction. It does not change NPCs already created.
+
 ### Branches
 
 A faction fields its soldiers and vehicles through **branches**: Flan teams that serve
