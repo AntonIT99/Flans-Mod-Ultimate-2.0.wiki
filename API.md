@@ -857,3 +857,11 @@ reported as absolute limits. The NPC module uses this contract for model movemen
 driver policy remains internal. Source API 0.26 is added on Forge 1.20.1 here;
 the 1.21.1 branch remains at its own source version until separately ported. Publishing
 an API artifact still requires an explicit release action.
+
+## Default vehicle ammunition (Forge 1.20.1, source API 0.27)
+
+`FlansEquipment.createDefaultAmmunition(vehicle, secondary)` creates a full stack
+for the selected driver weapon bank without creating an entity or filling an
+inventory. It returns empty when the bank has no default ammunition. Addons can
+use the stack as an infinite-ammunition template. The NPC module uses it when its
+projectile slot is empty and ammunition consumption is disabled.
