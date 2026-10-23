@@ -50,8 +50,9 @@ The factions of Teams rounds (named `Flan Teams ...`) cannot be managed.
 
 ### Default faction for newly created NPCs (Forge 1.20.1)
 
-Operators can choose the faction for NPCs they create with the NPC wand or spawn
-directly with the cloning tool:
+Operators can choose the faction for NPCs they create with the NPC wand, spawn
+directly with the cloning tool, or create with `/noppes npc <name> create`,
+`/noppes clone spawn`, `/noppes clone grid` or `/summon`:
 
 ```
 /flansnpcfaction set Germany
@@ -62,7 +63,9 @@ directly with the cloning tool:
 Choose an existing Custom NPCs faction; tab completion suggests its name. The
 setting belongs to the player who runs the command and is saved in that world
 across deaths, logouts and server restarts. It also overrides a spawned clone's
-saved faction. Existing NPCs, saved clone templates, automatic spawns and NPCs
+saved faction, including NPC passengers created by a command. Console and
+command-block spawns retain their normal behavior unless executed as a player.
+Existing NPCs, saved clone templates, automatic spawns and NPCs
 created by other players are unaffected. If the chosen faction is deleted, new
 NPCs retain their normal faction until another valid faction is selected.
 
