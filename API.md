@@ -101,6 +101,25 @@ The selected script engine must support Java interop for `Java.type`; the
 script-engine permissions. Mutating calls use the same settings as the NPC
 editor and are saved with the NPC.
 
+## Part armour overrides (API 0.29)
+
+`IPartBody.setArmor(part, new PartArmor(120F, 600F))` gives one part 120 mm
+of kinetic protection and 600 mm against HEAT, uniformly on all faces. It
+replaces the model's plates and virtual slope for that part; impact angle still
+applies. Passing `null` restores the model's plates. `getArmor(part)` returns
+only an explicit replacement, or empty when the model's plates apply.
+
+These settings are independent of `setBox` and apply to rounds and blasts while
+the wearer's model armour and driveable damage profile are enabled. Call on the
+body's level thread on both server and client. The owner saves and synchronizes
+the overrides separately from `saveState()`, which carries part health.
+
+In the NPC editor, **Damage & armour > Part hitboxes > Edit part hitboxes**
+offers **Override armour**, **mm** and **vsHEAT** for the selected part. The
+switch defaults to **No**, including for existing NPCs. **Yes** starts both
+values at zero; set the desired thicknesses before leaving the tab. Switching
+back to **No**, **Reset part** or **Reset all** restores the model's armour.
+
 ## Part hitboxes for other entities (API 0.14, Forge 1.20.1 and NeoForge 1.21.1)
 
 An entity that is not a driveable can be hit as one: by the part, with the box,
@@ -380,7 +399,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.28`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.29`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
