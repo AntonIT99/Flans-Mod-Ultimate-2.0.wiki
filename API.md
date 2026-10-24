@@ -891,6 +891,30 @@ reported as absolute limits. The NPC module uses this contract for model movemen
 driver policy remains internal. This contract is present on both maintained versions.
 Publishing an API artifact still requires an explicit release action.
 
+## Ground propulsion inspection (Forge 1.20.1, source API 0.29)
+
+`FlansEntityTypes.getGroundPropulsion(type)` returns an optional `GroundPropulsion`
+for a ground vehicle definition: how it speeds up, tops out and slows down along its
+hull on level ground, as a player-driven vehicle of that definition does. It reads
+definitions without spawning entities, on either side after content loading, and is
+empty for anything but a ground vehicle with a usable top speed.
+
+| Method | Meaning |
+| --- | --- |
+| `topSpeed()`, `reverseSpeed()` | Speeds in blocks per tick the vehicle settles at under full forward or reverse demand. Reverse is 0 when the definition cannot reverse. |
+| `acceleration(speed)` | Speed gained per tick, in blocks per tick squared, under full demand at that speed. |
+| `deceleration(speed, brake)` | Speed lost per tick at that speed, from 0 (off the pedals) to 1 (full brake). |
+| `realistic()`, `massKg()`, `enginePowerKw()` | Whether a complete real-world profile supplies the values, and the mass and reference power it uses. |
+
+Under a complete real-world profile the response is the derived power model: engine
+power against mass, with resistance calibrated to the authored top speed, so
+acceleration falls to zero at that speed. Otherwise it is the legacy throttle
+response: the pedal ramp (or `UseRealisticAcceleration` with the reference engine),
+grip and drag, `BrakingModifier` and `ThrottleDecay`. Values honor the current
+force-legacy, speed-scale and maximum-speed settings, and assume the reference
+engine, intact parts and the overworld's drag; installed engine parts, damage,
+slopes and water are not included. The NPC module drives vehicle models with it.
+
 ## Default vehicle ammunition (Forge 1.20.1 and NeoForge 1.21.1, source API 0.27)
 
 `FlansEquipment.createDefaultAmmunition(vehicle, secondary)` creates a full stack
@@ -903,7 +927,7 @@ projectile slot is empty and ammunition consumption is disabled.
 
 `FlansProjectiles.hasMuzzleFlash(platform, muzzle, secondary)` checks flash availability on either side without loading client models. A mounted gun can supply its own flash; the vehicle's `FlashModel DefaultFlash` supplies a fallback for guns and shells.
 
-On the client render thread, `FlansMuzzleFlashes.render(weapon, platform, frame, scale, poseStack, buffers)` draws the selected flash at the physical muzzle. Put the pose origin at the barrel tip with +X along the barrel and Y up; `scale` is the additional entity-size multiplier. Pass elapsed shot ticks (0â€“2). It respects the client's flash-style setting and the mounted gun's model and flash scale. The caller owns shot synchronization and the short visual lifetime. It emits no particles.
+On the client render thread, `FlansMuzzleFlashes.render(weapon, platform, frame, scale, poseStack, buffers)` draws the selected flash at the physical muzzle. Put the pose origin at the barrel tip with +X along the barrel and Y up; `scale` is the additional entity-size multiplier. Pass elapsed shot ticks (0–2). It respects the client's flash-style setting and the mounted gun's model and flash scale. The caller owns shot synchronization and the short visual lifetime. It emits no particles.
 
 ## Teams command centre (API 0.31)
 

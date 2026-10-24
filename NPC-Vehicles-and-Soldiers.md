@@ -1222,7 +1222,7 @@ plain hull steering of the Steering tab remains.
 | --- | --- | --- |
 | Preset | Custom | Car, Truck, Bus, Light tank, Heavy tank or APC fill in type, acceleration, braking, coasting, turn radius, lookahead, corner speed and hull turn rate. The values stay editable; editing one switches back to Custom. |
 | Vehicle type | Automatic | **Wheeled** has to roll to turn, on its turn radius. **Tracked** turns on the spot. **Heavy tracked** stops to turn sharply and turns more slowly. **Automatic** is Tracked for a tank model and Wheeled otherwise. |
-| Acceleration, Braking, Coasting (%/s) | 100, 250, 60 | Share of full throttle gained, shed while braking, and shed with nowhere to go, per second. A vehicle brakes ahead of the end of its path, early enough to halt there; one whose path is taken away at speed, such as by coming into range of its target, rolls out at the coasting rate. |
+| Acceleration, Braking, Coasting (%/s) | Inherit | Share of full throttle gained, shed while braking, and shed with nowhere to go, per second. On Forge 1.20.1, Inherit follows the vehicle model's own engine and brakes at its current speed, as a player-driven vehicle of that definition does: engine power against mass under a real-world profile, otherwise its legacy throttle response. Without a ground vehicle model, or with model properties off, they are 100, 250 and 60. A vehicle brakes ahead of the end of its path and of corners, early enough to halt or make the corner; one whose path is taken away at speed, such as by coming into range of its target, rolls out at the coasting rate. |
 | Turn radius (0.1 blocks) | 0 | On Forge 1.20.1, Inherit derives the rolling radius from compatible definition values, falling back to 3 blocks. Custom and fallback radii widen with speed, to twice the radius at full throttle; inherited radii stay constant. NeoForge 1.21.1 retains its existing behavior. |
 | Path lookahead (blocks) | 4 | How far ahead on its path the vehicle steers and looks for corners. It steers past nodes only while the path runs straight and level. |
 | Corner speed (%) | 45 | Share of its speed kept through a right-angle corner; gentler corners slow it less. |
@@ -1235,7 +1235,9 @@ plain hull steering of the Steering tab remains.
 A vehicle that pushes without moving, or keeps steering hard without coming
 round, backs up for a moment while its hull keeps turning toward the path, then
 asks for a new path. The top speed is the **Land speed** of the Terrain & speed page,
-or the NPC's walking speed. Custom NPCs still decides where the vehicle goes and
+the vehicle model's top speed when it inherits one, or the NPC's walking speed. A
+fast vehicle steers further along straights and looks along its path as far as it
+needs to brake for the next corner. Custom NPCs still decides where the vehicle goes and
 the path search how; the controller only turns the path into motion. The
 **Handling** tab holds the controller, its preset and the throttle and turn-radius values, **Steering** the
 hull steering, lookahead and corner speed, and **Reversing & distance** the reversing, stopping and following controls.
@@ -1283,7 +1285,7 @@ margin, pursuit interval) and **Performance & debug** (movement debug).
 | Terrain profile | Default | **Ground** avoids water deeper than the wade depth. **Watercraft** paths only through water at least the minimum depth, and floats. **Amphibious** treats land and water alike, and floats. |
 | Wade depth, Minimum water depth (blocks) | 1 | Limits of the Ground and Watercraft profiles, measured under the whole width of the NPC: a Ground NPC keeps every part of itself out of deeper water, and a Watercraft needs the minimum depth under all of its hull. |
 | Running depth (blocks) | 0 | A Watercraft with a running depth is a submarine: it runs that far below the surface, higher over shallows, and never runs out of air. Its paths are laid along the surface and it follows them from below. 0 floats. |
-| Land speed, Water speed (0.1 blocks/s) | 0 | Approximate speed in tenths of a block per second: 45 is 4.5 blocks per second. 0 keeps the NPC's own speed. A fast watercraft also takes longer to speed up and to stop. |
+| Land speed, Water speed (0.1 blocks/s) | 0 | Approximate speed in tenths of a block per second: 45 is 4.5 blocks per second. 0 keeps the NPC's own speed. On Forge 1.20.1, a ground vehicle model with the driving controller and model properties on offers Inherit for Land speed instead: its definition's top speed, with the active speed scale and maximum vehicle speed. A fast watercraft also takes longer to speed up and to stop. |
 | Flight type | Normal | For NPCs with the Flying movement type. **Plane** never stops, turns in circles as wide as its wandering range and loiters round its home. **Helicopter** may hover and turns its hull toward its target. |
 | Attack altitude (blocks) | 20 | Height above the terrain a plane or helicopter climbs to. Below it the NPC keeps its target and makes no attack of any kind: not with its model's guns, not with held items, not in melee and not from a script. |
 | Plane speed (0.1 blocks/s) | 0 | 0 keeps a plane between 2.6 and 8.4 blocks per second. |
@@ -1341,10 +1343,14 @@ integer editor units. Heavy tracked keeps its 0.6 custom turn-rate multiplier;
 the initial copy compensates for it. Switching to Inherit clears the numeric
 override. Presets continue to supply their positive authored overrides.
 
-Acceleration, braking and coasting remain NPC simulation response controls:
-the actual vehicle's power/mass and pedal physics have no exact equivalent in
-this speed-fraction controller. Following distance, stopping policy and corner
-caution remain driver choices. NPCs driving actual Flan vehicles continue to use
+On Forge 1.20.1, acceleration, braking and coasting inherit the model's
+longitudinal physics as well. A heavier hull on the same engine picks up speed more
+slowly, and a real-world profile gains less the nearer it is to its top speed. The
+inherited Acceleration readout is the steady rate that reaches 90% of top speed as
+soon as the engine does, and Braking and Coasting show their rates at top speed.
+A custom Land speed keeps the engine's timing rather than its blocks. Slopes,
+installed engine parts and damage are not modelled. Following distance, stopping
+policy and corner caution remain driver choices. NPCs driving actual Flan vehicles continue to use
 those vehicles' controls and physics.
 
 ### Physical return home (Forge 1.20.1 and NeoForge 1.21.1)
