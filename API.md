@@ -116,8 +116,11 @@ the overrides separately from `saveState()`, which carries part health.
 
 In the NPC editor, **Damage & armour > Part hitboxes > Edit part hitboxes**
 offers **Override armour**, **mm** and **vsHEAT** for the selected part. The
-switch defaults to **No**, including for existing NPCs. **Yes** starts both
-values at zero; set the desired thicknesses before leaving the tab. Switching
+switch defaults to **No**, including for existing NPCs. Since API 0.30, the fields
+show the model part's front-face kinetic and HEAT thicknesses while off, and
+**Yes** starts from those values. `getModelArmor(part)` exposes these defaults,
+including inherited hull or turret plates, independently of overrides. Other
+faces may differ; custom armour still applies uniformly to all faces. Switching
 back to **No**, **Reset part** or **Reset all** restores the model's armour.
 
 ## Part hitboxes for other entities (API 0.14, Forge 1.20.1 and NeoForge 1.21.1)
