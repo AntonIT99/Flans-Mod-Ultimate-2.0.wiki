@@ -1,5 +1,13 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Mecha sword equipment (API 1.2)
+
+`FlansEquipment.getMechaMeleeProperties(mechaType, tool)` returns a `MechaMeleeProperties` for an addon with `Type Tool` and `ToolType Sword` (function `SWORD`), or empty for another tool or model. It reads the same effective health-point damage, attack delay in ticks and reach in blocks as player mechas: `max(1, 6 × Speed)`, `max(4, ceil(10 / max(0.1, Speed)))` and `clamp(tool Reach × mecha Reach, 1, 32)`.
+
+An entity drawn through `FlansModelPreviews.renderWorld` can implement `IMechaEquipment.flansmodultimateMechaTool(left)` to supply each arm's tool. Return an empty stack for a bare arm and synchronize the equipment to tracking clients. The preview uses the live mecha's attachment transforms, model and held-item scales, textures, and arm pitch; destroyed arms omit their tools. These common equipment contracts are safe to read on either side; rendering remains client-only.
+
+Mecha NPCs inherit zero melee damage without a sword addon. Their first sword, searched in main hand, off hand, projectile slot and then inventory order, supplies inherited melee damage, speed and reach and is drawn on the right arm. Individual Custom overrides remain available in the NPC editor. An ordinary held weapon cannot grant a mecha melee damage.
+
 ## Detonation radii and used-up rounds (API 1.1)
 
 `FlansProjectiles.getDetonationRadii(stack)` reads how far a Flan bullet or grenade reaches round its point of detonation, so that an AI throwing or firing it can keep clear. The `DetonationRadii` record gives four radii in blocks: `explosion` (breaks blocks and pushes entities), `blast` (damages entities), `fragments` (casing fragments still deal at least one point of damage to a player-sized target) and `fire`; `largest()` returns the largest. They follow the server's current explosion settings, including the new explosion system and the maximum explosion radius. Readable on either side after content loading; empty for another item.

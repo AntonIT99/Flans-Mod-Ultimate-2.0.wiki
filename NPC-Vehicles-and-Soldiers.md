@@ -444,7 +444,8 @@ humanoid appearance without a selected entity model has no inherited properties.
 | Any AA gun, vehicle, plane or mecha model | Stats > Can drown No, Potion immune Yes, Cobweb affected No, Health regen 0, Combat regen 0 (Model properties > Survival) |
 | Driveable FallDamageFactor; mecha TakeFallDamage/FallDamageMultiplier | Stats > No fall damage |
 | Mecha MoveSpeed or resolved real maximum speed | AI > Movement > Walking speed, with a unit-speed engine and no addons |
-| Mecha Reach | Melee properties > Range |
+| Mecha model | Strength 0 without a sword addon. A tool-slot addon with `ToolType Sword` supplies Strength `max(1, 6 × Speed)`, Speed `max(4, ceil(10 / max(0.1, Speed)))` ticks, and Range `clamp(tool Reach × mecha Reach, 1, 32)` blocks. The first sword in main hand, off hand, projectile slot or inventory order is mounted on the right arm; individual Custom overrides remain available |
+| Mecha Reach | Multiplies a sword addon's Reach for Melee properties > Range; bare mechas have no inherited melee reach |
 | Driveable IdleSound | Advanced > Sounds > Idle (mechas; vehicle/plane audio uses Sounds > Idle & movement) |
 | Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Idle & movement) |
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
