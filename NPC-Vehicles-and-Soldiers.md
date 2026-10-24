@@ -429,6 +429,8 @@ read-only notice banner. Inherited values and their source tooltips remain visib
 
 Mapped controls display the converted type values in grey, read-only form. Hover
 them for the controlling option. Distinct native mount values are shown with
+| Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response (Forge 1.20.1) | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Terrain & speed > Land speed and Driving; Mass and Engine power are read-only readouts |
+| Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds (Forge 1.20.1) | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Turret aim; an AA gun, plane or mecha shows only Traverse and Elevation |
 ` / ` separators. Weapon readouts are type defaults before ammunition,
 attachments and firing stance modify the shot, rather than a prediction of damage
 to a particular target. Empty sounds and missing velocity declarations keep NPC
@@ -464,7 +466,13 @@ while Custom uses the preset's value. Undo restores the previous value and mode.
 Vehicle presets allow fall and landing damage, matching Flan vehicle behavior.
 
 **Wolff's Mod > Inherit from model > Model properties** lists every value the selected
-model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). Each
+model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). On
+Forge 1.20.1, a content-pack model adds **Turning** (traverse and elevation speed,
+plus vehicle type, hull turn rate and turn radius for a ground vehicle), and a ground
+vehicle also **Driving** (top speed, reverse speed, acceleration, braking, coasting,
+mass and engine power). Their rows edit the same values as the Travel and Turret aim
+pages, where Inherit is the stored 0; Import copies the model's effective value into
+a custom one, and Mass and Engine power are read-only. Each
 row shows the value the NPC uses and one or two buttons:
 
 - **Inherit / Custom**. Inherit follows the model: the row shows the model's
