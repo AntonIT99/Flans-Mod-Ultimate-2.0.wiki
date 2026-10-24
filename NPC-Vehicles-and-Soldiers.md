@@ -561,10 +561,14 @@ stack and no inventory items are moved to replenish slots. An infinite thrown
 weapon cannot be picked up in survival, as with a creative player's throw.
 
 Ammunition that is used up is gone: it is not restored when the NPC respawns, and
-it is no longer dropped. The setting applies to guns the NPC holds, with **Use
-equipped weapons** on. Model weapons of vehicle NPCs and ammunition fired
-directly from the Projectile slot through the model/template projectile path stay
-infinite. Native Flan throwable guns and grenades in that slot follow the setting.
+it is no longer dropped. Gun reloads and the empty-slot refills above need **Use
+equipped weapons** on. The setting, which **Projectiles > Use up ammunition**
+mirrors, also covers what an NPC without a Flan model fires or throws itself:
+grenades, throwable Flan guns and native throwables use one item per successful
+throw from whichever slot they came, and a Flan round fired from the Projectile
+slot without a gun uses one round per trigger. A Projectile slot used up this way
+takes the next stack of the same item from the inventory. Model weapons of
+vehicle NPCs stay infinite.
 
 While **Use up ammunition** is on, the page also shows **When out of
 ammunition**, which decides what happens once the main-hand gun has no
@@ -692,8 +696,10 @@ Custom NPCs; the NPC receives damage credit for its shots.
 When model-property inheritance does not replace a field, **Stats > Ranged
 properties** controls range, delay, burst count, burst spacing and shot count.
 Editable shot count repeats the weapon's shot at each selected
-muzzle, including its configured pellets. Ammunition is a reusable template;
-this integration does not consume the projectile slot.
+muzzle, including its configured pellets. Ammunition is a reusable template
+unless **Use up ammunition** is on and the NPC has no Flan model; see
+[Throwing strategies](#throwing-strategies-forge-1201). An NPC without a model
+holds a grenade until its target is beyond the grenade's reach.
 Mixed ammunition belts advance their round selection as the NPC fires; the
 transient sequence restarts when the NPC is loaded.
 
@@ -769,6 +775,59 @@ independent of **Use equipped weapons** and held-item speed settings. Fire
 charges retain their powered flight and offer no launch-speed import; turning
 off **Native throwables** leaves the ordinary Custom NPCs projectile behavior.
 
+### Throwing strategies (Forge 1.20.1)
+
+An NPC without a Flan model may throw grenades, throwable Flan guns (throwing
+knives, javelins and the like) and native throwables from **any** of its slots,
+not only the Projectile slot. The Projectile slot names the item of each kind
+the NPC prefers: it is always thrown first. **Wolff's Mod > Projectiles** holds
+one strategy per kind: **Grenades** (needs **Flan grenades**), **Native
+throwables** (needs **Native throwables**) and **Throwable guns** (needs **Use
+equipped weapons**).
+
+| Strategy | Behaviour |
+| --- | --- |
+| Projectile slot only | Only the Projectile slot's item, thrown as the NPC's ranged weapon while it holds no ranged weapon in hand. Items of the kind elsewhere are only carried. This is how NPCs threw before strategies existed. |
+| Main weapon | The same, but an item of the kind from the inventory is used when the Projectile slot holds none. A throwable Flan gun with a melee weapon in hand still closes in between throws. |
+| Frequent | Thrown now and then beside the NPC's gunfire or melee, at most about every 5 seconds. |
+| Moderate | The same, about every 15 seconds. Grenades wait for two enemies close together or a tough target. |
+| Sparing | The same, about every 30 seconds. Grenades wait for three enemies close together or a tough target. |
+
+Defaults: **Moderate** for grenades, **Main weapon** for throwable guns and
+native throwables. Each cooldown varies by a quarter either way, and an NPC
+facing a new target first waits a random part of it, so that a squad does not
+throw at once. A tough target has 40 or more maximum health or 15 or more
+armour, is a vehicle model, or rides a vehicle.
+
+A throw beside the NPC's other attacks winds up for the item's charge time
+(half a second for a grenade), showing the item in hand while the NPC's other
+ranged attacks wait; a reload that has begun goes on. It is given up when the
+target comes too close, leaves sight or the item is gone. Only an NPC on foot
+whose **On attack** is Retaliate throws beside its other attacks; one at the
+controls of a driveable fights with the driveable.
+
+**Grenade safety.** An NPC without a model never throws a grenade, whatever the
+strategy, at a target nearer than the grenade's reach: the largest of its
+explosion, blast and fire radius and half its fragment radius, plus 2 blocks,
+and at least 4 blocks. Nearer, it fires its gun or fights in melee instead. A
+grenade or harmful splash thrown beside other attacks also never lands where an
+ally of the NPC (its owner, its Teams team, a player its faction is friendly
+to, or an NPC of its faction) stands within that reach.
+
+**What the inventory supplies.** From the inventory the NPC only takes native
+throwables that harm: harmful splash and lingering potions, fire charges and
+firework rockets with stars. Eggs, experience bottles and other potions are
+thrown from the Projectile slot only. A potion thrown beside other attacks waits
+while its effects already work on the target, and a fire charge while the
+target burns or cannot burn. Any other item in the Projectile slot stays Custom
+NPCs' projectile, as before: putting it there is the only way to have it thrown.
+
+**Flan rounds.** A Flan round in the Projectile slot is fired even without a
+gun that takes it. Rounds elsewhere in the inventory are only fired from a
+compatible gun the NPC holds; with infinite ammunition such a gun copies
+the first compatible round it finds in the inventory before falling back to its
+default ammunition.
+
 The `Wolff's Mod` tab provides these options:
 
 | Option | Default | Behavior |
@@ -790,7 +849,7 @@ The `Wolff's Mod` tab provides these options:
 | Flan melee sounds | Yes | Play a held Flan gun's melee sound when the NPC strikes with it. |
 | Ranged dual wield | Yes | Fire a second Flan gun held in the off hand beside a ranged main-hand weapon, with its own cadence and reloads. An off-hand gun alone is fired either way. |
 | Melee dual wield | No | Alternate usable melee weapons on one shared cooldown. Each strike uses its own weapon's statistics, effects and animation. The Melee Inherit/Custom choices apply to both hands; a single weapon attacks alone. |
-| Native throwables | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges from the Projectile slot as their vanilla entities. |
+| Native throwables | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges as their vanilla entities, from the Projectile slot or the inventory as the native throwable strategy says. |
 | Reload cycle | Yes | Model weapons fire their magazine, then reload for the model's reload time. No fires continuously. |
 | Gun shot animation | Yes | Play a held Flan gun's shot animation and muzzle flash model. |
 | Gun reload animation | Yes | Play a held Flan gun's reload animation while it reloads. |

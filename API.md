@@ -1,5 +1,11 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Detonation radii and used-up rounds (API 1.1)
+
+`FlansProjectiles.getDetonationRadii(stack)` reads how far a Flan bullet or grenade reaches round its point of detonation, so that an AI throwing or firing it can keep clear. The `DetonationRadii` record gives four radii in blocks: `explosion` (breaks blocks and pushes entities), `blast` (damages entities), `fragments` (casing fragments still deal at least one point of damage to a player-sized target) and `fire`; `largest()` returns the largest. They follow the server's current explosion settings, including the new explosion system and the maximum explosion radius. Readable on either side after content loading; empty for another item.
+
+`FlansProjectiles.consumeRound(stack)` uses up one round of Flan ammunition that a shooter fired without a gun: one item, or one round of an item that holds several. It returns whether a round was used up. A stack left empty stays where it is kept, for the caller to remove. Server thread.
+
 ## Driveable melee protection (API 0.32)
 
 `IDriveableType.getMeleeDamageThreshold()` reads the effective minimum melee damage in health points, including the server default when the content pack has no override. A hit below the threshold is ignored; a qualifying hit applies in full. Zero disables protection.
