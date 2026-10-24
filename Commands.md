@@ -31,6 +31,9 @@ client-only `/flansrenderstats`, `/flansdebug aimoffset`, and
 
 ## Aim Offset Preview
 
+`/flansmodultimate debug` is an alias for `/flansdebug`, including server debug
+commands and the client-only aim offset preview.
+
 ### `/flansdebug aimoffset [x y z | reset | clear]`
 
 **Permission:** Everyone; **executor:** Client player
@@ -100,7 +103,7 @@ Examples:
 **Permission:** Operator; **executor:** Player
 
 Loads the ridden driveable, AA gun, or deployed gun, or the driveable item held in
-either hand, with the main hand checked first. `/flanrearm` is an exact alias.
+either hand, with the main hand checked first.
 Riding any driveable seat works, not only the driver's. Nothing is taken from the
 player's inventory; this is the mounted-weapon equivalent of `/defaultammo`.
 
@@ -165,7 +168,7 @@ Examples:
 
 ## Allowed Gun Attachments
 
-### `/flans attachments`
+### `/flansmodultimate attachments`
 
 **Permission:** Player
 
@@ -174,13 +177,12 @@ the main hand is checked first. Each entry includes the localized item name and 
 modern registry ID. Guns configured to accept every compatible attachment report
 that policy directly instead of printing the complete attachment catalog.
 
-`/flansmodultimate attachments` is the namespaced form. The legacy
-`/flans allowedAttachments` spelling is also accepted for compatibility.
+`/flansmodultimate attachment` is an alias.
 
 Example:
 
 ```text
-/flans attachments
+/flansmodultimate attachments
 ```
 
 ## Digital Ammo
@@ -471,8 +473,7 @@ engagements open where players come near the front. See
 ## Try a Player Class
 
 `/tryclass` equips a teams player class outside of a round, so a class can be tried
-without first configuring a map, a game type and two teams. `/flantryclass` is an
-exact alias. All forms require **Operator** permission. `/tryclass <class>` and
+without first configuring a map, a game type and two teams. All forms require **Operator** permission. `/tryclass <class>` and
 `/tryclass clear` act on the executing player and cannot be run from the console;
 `/tryclass list` can.
 
@@ -580,8 +581,7 @@ it.
 
 `/tryteam` wears the armour a team issues, outside of a round. It is the companion of
 [`/tryclass`](#try-a-player-class): a team contributes the armour a player spawns in, so
-this puts on exactly the pieces the team defines. `/flantryteam` is an exact alias. All
-forms require **Operator** permission. `/tryteam <team>` and `/tryteam clear` act on the
+this puts on exactly the pieces the team defines. All forms require **Operator** permission. `/tryteam <team>` and `/tryteam clear` act on the
 executing player and cannot be run from the console; `/tryteam list` can.
 
 | Command | Effect |
@@ -775,7 +775,7 @@ Overrides are mirrored to every player on the server, because the markers are dr
 from each client's own copy of the type. This is developer tooling on a permission
 level 2 command: use it on a test server or in singleplayer, not on a live one.
 
-### `/flandebug shootpoint list`
+### `/flansdebug shootpoint list`
 
 **Permission:** Operator; **executor:** Player
 
@@ -850,7 +850,7 @@ fires once per point per shot, as in legacy Flan's; each copy starts on a differ
 barrel, so those shots leave from different tubes. A bank whose points stand apart
 was placed by its author and keeps those points.
 
-### `/flandebug shootpoint <primary|secondary> <index> <x> <y> <z>`
+### `/flansdebug shootpoint <primary|secondary> <index> <x> <y> <z>`
 
 **Permission:** Operator; **executor:** Player
 
@@ -858,14 +858,14 @@ Moves one shoot point of that weapon bank. `index` is the position shown by
 `list`, counting from `0`. The mount the point is attached to is left alone, so a
 point that belongs to an `AddGun` keeps its gun.
 
-### `/flandebug shootpoint nudge <primary|secondary> <index> <dx> <dy> <dz>`
+### `/flansdebug shootpoint nudge <primary|secondary> <index> <dx> <dy> <dz>`
 
 **Permission:** Operator; **executor:** Player
 
 As above, but the coordinates are added to the point's current position. This is
 the form to use when walking a point onto the barrel a pixel at a time.
 
-### `/flandebug shootpoint seat <seat> <x> <y> <z>`
+### `/flansdebug shootpoint seat <seat> <x> <y> <z>`
 
 **Permission:** Operator; **executor:** Player
 
@@ -885,13 +885,13 @@ the pivot as `gun pivot`, in the same units; a `GunOrigin` placed on the pivot f
 from one fixed point. On a dedicated server the pivot comes from the gunner's own
 client, and until one has reported it the origin stays fixed, as in legacy Flan's.
 
-### `/flandebug shootpoint nudge seat <seat> <dx> <dy> <dz>`
+### `/flansdebug shootpoint nudge seat <seat> <dx> <dy> <dz>`
 
 **Permission:** Operator; **executor:** Player
 
 As above, relative to the passenger gun's current `GunOrigin`.
 
-### `/flandebug shootpoint add <primary|secondary> <x> <y> <z> [part]`
+### `/flansdebug shootpoint add <primary|secondary> <x> <y> <z> [part]`
 
 **Permission:** Operator; **executor:** Player
 
@@ -899,7 +899,7 @@ Appends a new shoot point to that weapon bank, for a definition that declares no
 to move. `part` is a driveable part short name such as `turret` or `leftWing`, and
 defaults to `core`.
 
-### `/flandebug shootpoint apply`
+### `/flansdebug shootpoint apply`
 
 **Permission:** Operator; **executor:** Player
 
@@ -928,26 +928,26 @@ The suggested line matches the model with the gun level. Once the model is known
 line that matches at rest keeps matching at every elevation. Without a model (the
 fallback) there is no pivot, so they elevate around the gun's base.
 
-### `/flandebug shootpoint reset`
+### `/flansdebug shootpoint reset`
 
 **Permission:** Operator; **executor:** Player
 
 Restores every shoot point and `GunOrigin` of the target to the values its type
 file authors.
 
-### `/flandebug gunorigin <seat> <x> <y> <z>`
+### `/flansdebug gunorigin <seat> <x> <y> <z>`
 
 **Permission:** Operator; **executor:** Player
 
-Compatibility alias for `/flandebug shootpoint seat <seat> <x> <y> <z>`.
+Compatibility alias for `/flansdebug shootpoint seat <seat> <x> <y> <z>`.
 
-### `/flandebug gunorigin nudge <seat> <dx> <dy> <dz>`
+### `/flansdebug gunorigin nudge <seat> <dx> <dy> <dz>`
 
 **Permission:** Operator; **executor:** Player
 
-Compatibility alias for `/flandebug shootpoint nudge seat <seat> <dx> <dy> <dz>`.
+Compatibility alias for `/flansdebug shootpoint nudge seat <seat> <dx> <dy> <dz>`.
 
-### `/flandebug barrelposition <x> <y> <z>`
+### `/flansdebug barrelposition <x> <y> <z>`
 
 **Permission:** Operator; **executor:** Player
 
@@ -959,16 +959,16 @@ creates it on the turret when the definition declares no primary point at all.
 Fixing the tank from the `list` output above:
 
 ```text
-/flandebug shootpoint list
-/flandebug barrelposition 90 27.5 0
-/flandebug shootpoint nudge primary 0 -2 0 0
-/flandebug shootpoint list
+/flansdebug shootpoint list
+/flansdebug barrelposition 90 27.5 0
+/flansdebug shootpoint nudge primary 0 -2 0 0
+/flansdebug shootpoint list
 ```
 
 Ride the tank with F10 rendering on, put the yellow marker on the end of the barrel,
 fire a round to confirm the tracer leaves the muzzle, then take the
 `ShootPointPrimary` line from the final `list` and replace the vehicle's
-`BarrelPosition` with it. Run `/flandebug shootpoint reset` afterwards, or restart,
+`BarrelPosition` with it. Run `/flansdebug shootpoint reset` afterwards, or restart,
 so the loaded type stops differing from its file.
 
 ### Writing measured points into the type files
@@ -1000,7 +1000,7 @@ measures short or off centre, and points the tool had to leave alone.
 
 ## Vehicle Collision Bypass
 
-### `/flandebug vehiclecollision [true|false]`
+### `/flansdebug vehiclecollision [true|false]`
 
 **Permission:** Operator; **executor:** Player
 
@@ -1015,7 +1015,7 @@ Blocks and ordinary entities remain solid, and vehicle interaction and projectil
 hits are unchanged. The state follows the player through respawns and dimension
 changes, but is cleared on disconnect or server restart.
 
-### `/flandebug vehiclecollision player <targets> [true|false]`
+### `/flansdebug vehiclecollision player <targets> [true|false]`
 
 **Permission:** Operator; **executor:** Any
 
@@ -1023,7 +1023,7 @@ As above, for the selected players. Without a state, each target is toggled
 individually, so a selector covering players in different states flips each of
 them. Targets other than the executor are told their new state.
 
-### `/flandebug vehiclecollision all [true|false]`
+### `/flansdebug vehiclecollision all [true|false]`
 
 **Permission:** Operator; **executor:** Any
 
@@ -1040,12 +1040,12 @@ players who join while it is `false` receive it.
 Examples:
 
 ```text
-/flandebug vehiclecollision
-/flandebug vehiclecollision false
-/flandebug vehiclecollision player Steve false
-/flandebug vehiclecollision player @a true
-/flandebug vehiclecollision all
-/flandebug vehiclecollision all false
+/flansdebug vehiclecollision
+/flansdebug vehiclecollision false
+/flansdebug vehiclecollision player Steve false
+/flansdebug vehiclecollision player @a true
+/flansdebug vehiclecollision all
+/flansdebug vehiclecollision all false
 ```
 
 ## Flan Entity Administration
@@ -1137,7 +1137,7 @@ position and dimension.
 
 ## Console and Command Block Notes
 
-- Commands that call for the executing player (`/defaultammo`, `/rearm`, `/flandebug`,
+- Commands that call for the executing player (`/defaultammo`, `/rearm`, `/flansdebug`,
   `/tryclass`, `/tryteam`, several player teams commands, and the two operator-kit
   commands) fail from the dedicated-server console. `/tryclass list` and `/tryteam list`
   are the forms of those two that do not need a player.
@@ -1149,19 +1149,19 @@ position and dimension.
 
 ## Runtime hitbox editing
 
-`/flandebug htibox` edits the damageable part boxes of vehicles, planes and mechas.
-`/flandebug hitbox` is an alias. Requires operator permission level 2 and a player:
+`/flansdebug hitbox` edits the damageable part boxes of vehicles, planes and mechas.
+Requires operator permission level 2 and a player:
 ride the driveable (including a passenger seat), or hold its item in either hand.
 A ridden driveable takes priority. Press **F10** to see the debug hitboxes.
 
 | Command | Effect |
 | --- | --- |
-| `/flandebug htibox list` | Print current boxes as `SetupPart` lines; bare `htibox` also lists. |
-| `/flandebug htibox set <part> <x> <y> <z> <width> <height> <depth>` | Replace an existing box's position and dimensions, preserving HP, resistance and crew multiplier. |
-| `/flandebug htibox nudge <part> <dx> <dy> <dz>` | Move an existing box without resizing it. |
-| `/flandebug htibox add <part> <hp> <x> <y> <z> <width> <height> <depth>` | Create a box for an unused part; resistance defaults to 5 and crew multiplier to 0. |
-| `/flandebug htibox remove <part>` | Remove the part's damageable geometry. |
-| `/flandebug htibox reset` | Restore the boxes present before the first edit. |
+| `/flansdebug hitbox list` | Print current boxes as `SetupPart` lines; bare `hitbox` also lists. |
+| `/flansdebug hitbox set <part> <x> <y> <z> <width> <height> <depth>` | Replace an existing box's position and dimensions, preserving HP, resistance and crew multiplier. |
+| `/flansdebug hitbox nudge <part> <dx> <dy> <dz>` | Move an existing box without resizing it. |
+| `/flansdebug hitbox add <part> <hp> <x> <y> <z> <width> <height> <depth>` | Create a box for an unused part; resistance defaults to 5 and crew multiplier to 0. |
+| `/flansdebug hitbox remove <part>` | Remove the part's damageable geometry. |
+| `/flansdebug hitbox reset` | Restore the boxes present before the first edit. |
 
 Part names have tab completion. There is one box per existing part name; use
 `generic0` through `generic9` for additional boxes. New arbitrary part names,
@@ -1183,12 +1183,12 @@ and realistic health scaling are not recalculated by these commands.
 For example, while holding the vehicle item:
 
 ```text
-/flandebug htibox list
-/flandebug htibox set core -16 0 -32 32 24 64
-/flandebug htibox nudge core 0 2 0
-/flandebug htibox add generic0 100 -8 24 -8 16 8 16
-/flandebug htibox remove generic0
-/flandebug htibox reset
+/flansdebug hitbox list
+/flansdebug hitbox set core -16 0 -32 32 24 64
+/flansdebug hitbox nudge core 0 2 0
+/flansdebug hitbox add generic0 100 -8 24 -8 16 8 16
+/flansdebug hitbox remove generic0
+/flansdebug hitbox reset
 ```
 
 Copy the printed `SetupPart` geometry into the pack definition to keep the result.

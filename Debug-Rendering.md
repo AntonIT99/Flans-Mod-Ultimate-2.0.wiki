@@ -18,7 +18,7 @@ are. This page lists every marker and what its colour means.
 ## Turning it on
 
 Press **F10** (default) to toggle debug mode. The toggle needs operator permission,
-the same as the [`/flandebug`](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands#shoot-point-debugging)
+the same as the [`/flansdebug`](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands#shoot-point-debugging)
 commands. Markers are drawn through blocks and other geometry, so a point hidden
 inside a hull is still visible.
 
@@ -44,7 +44,7 @@ the vector drawn from it shows a direction and is two blocks long.
 | Cyan | ✓ | ✓ | Primary shoot point as authored in the type file, with the direction the primary weapon fires in |
 | Orange | ✓ | ✓ | Secondary shoot point as authored, with its firing direction |
 | Green | ✓ | ✓ | Passenger gun `GunOrigin` as authored, with the direction that gun fires in |
-| Yellow | ✓ | ✓ | A shoot point or `GunOrigin` moved with `/flandebug shootpoint` (replaces the colour above) |
+| Yellow | ✓ | ✓ | A shoot point or `GunOrigin` moved with `/flansdebug shootpoint` (replaces the colour above) |
 | White | ✓ | | A muzzle measured from the loaded model |
 | Blue | ✓ | ✓ (up) | Driver seat |
 | Magenta | ✓ | ✓ (up) | Passenger seats |
@@ -73,7 +73,7 @@ round the authored point. See
 [Twin and quad mounts](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands#twin-and-quad-mounts).
 
 When a white dot and the coloured dot beside it do not coincide, the definition's
-shoot point is off by the gap between them. `/flandebug shootpoint list` prints
+shoot point is off by the gap between them. `/flansdebug shootpoint list` prints
 that gap as numbers, together with a ready-to-paste type-file line. See
 [Shoot Point Debugging](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands#shoot-point-debugging).
 
@@ -103,7 +103,7 @@ Once a client has reported the loaded model, the gun fires from the model's
 muzzles, so the red and yellow markers sit on the barrels: each is the centre of
 its barrel's front face, measured on the model as drawn. The `Barrel` lines only
 fire before that, for example on a dedicated server before anyone has looked at
-the gun. `/flandebug shootpoint list` and `apply` compare and correct them.
+the gun. `/flansdebug shootpoint list` and `apply` compare and correct them.
 
 ## Deployed guns
 
@@ -181,6 +181,6 @@ While you ride a driveable in debug mode, the HUD adds its entity id and short
 name, world position, yaw/pitch/roll and turret yaw/pitch.
 
 Live damageable driveable boxes can be moved, resized, added and removed with
-[`/flandebug htibox`](Commands#runtime-hitbox-editing) while debug rendering is on.
+[`/flansdebug hitbox`](Commands#runtime-hitbox-editing) while debug rendering is on.
 Coordinates use `SetupPart` model pixels; edits are temporary and shared by all
 driveables of that type.
