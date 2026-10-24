@@ -1,5 +1,11 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Driveable melee protection (API 0.32)
+
+`IDriveableType.getMeleeDamageThreshold()` reads the effective minimum melee damage in health points, including the server default when the content pack has no override. A hit below the threshold is ignored; a qualifying hit applies in full. Zero disables protection.
+
+`FlansMelee.source(attacker, weapon)` retains the striking weapon, including an offhand weapon, in a Flan melee damage source. The overload `FlansMelee.source(originalSource, weapon)` preserves an existing melee damage type and attribution. Pass unscaled melee damage to the target. Driveables and NPC driveable models use `FlansMelee.againstVehicle(source, amount)` once, before thresholds and resistances, to apply `MeleeDamageVsDriveables` or the legacy multiplier. `FlansMelee.isMelee(source)` excludes projectiles and explosions. `FlansMelee.protectRider(rider, source, amount)` forwards melee to a real driveable's seat or hull and reports whether the rider's own hit must be cancelled; call once per incoming hit on the server, before rider resistances.
+
 ## Per-entity aim preference (API 0.28, Forge 1.20.1 and NeoForge 1.21.1)
 
 `IEquipmentPolicy.flansmodultimateDynamicAimPose()` returns `Optional.empty()`

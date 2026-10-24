@@ -197,6 +197,7 @@ them.
 | `vehicleWheelSeatExplosionModifier` | Decimal number, `0.0` to `1.0` | `1.0` | Reduces explosion damage when the explosion hits a vehicle wheel or seat. |
 | `driveableCollisionsBreakBlocks` | `true` or `false` | `false` | Allows collision points on crashing or ramming driveables to destroy breakable terrain. Protection-mod break events are respected, containers and unbreakable blocks are never removed, and aircraft still take impact damage when this is disabled. |
 | `driveableWreckLifetime` | Integer seconds, `0` to `3600` | `120` | How long a destroyed driveable stays as a burning wreck before it is removed. A wreck cannot be entered or driven, keeps its collision, settles or sinks, and burns out over that time. `0` removes destroyed driveables at once, as before. See [Damage and Destruction Effects](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Damage-and-Destruction-Effects). |
+| `driveableMeleeDamageThreshold` | Health points, `0` to `100000` | `10` | Melee hits below this value do no damage to driveables or NPC driveable models. Hits exactly at or above it apply in full; the threshold is not subtracted. Compared after Flan weapon vehicle damage scaling, before armour, resistances and mecha shields. `0` disables protection. A driveable TXT `MeleeDamageThreshold` overrides this default. NPC combat settings can override the model again: minimum melee hit `-1` inherits, `0` accepts every hit, and a positive value sets its own threshold. |
 
 Values above `1.0` increase damage. Values below `1.0` reduce damage.
 
@@ -990,3 +991,7 @@ The quick options screen exposes these controls in **HUD**. All client settings 
 Pack authors can choose `FlyBySound` (alias `missNoise`), `FlyBySoundRange`, `Suppression`, and `SuppressionRange` for each ammunition type. An omitted fly-by sound retains the generic sound; an empty value or `None` silences it. Both ammunition and grenades accept the explosion shake keys; omitted values enable strength 10 within 32 blocks, and an explicit zero disables shake. No bundled definitions are changed by this port. These effects are independent of the source entity: players, NPCs, mounted weapons and ownerless mod projectiles use the same feedback paths.
 
 The server checks the actual travelled segment and sends each round's sound and suppression impulse at most once per player. The shooter, its owner entities, direct-hit players, spectators and players behind intervening solid cover are excluded. Near misses beyond a terminal impact are excluded. Effects are cosmetic: they never change player aim, damage, accuracy, turret orientation or apply potion effects. Suppression darkness respects the hidden-HUD setting; camera effects remain independently configurable.
+
+## Melee attacks on riders
+
+Melee attacks on protected riders are forwarded to the real driveable's seat or hull, or to the NPC vehicle protecting its crew. Rider health remains protected. This applies to players and bots alike; projectiles and explosions keep their existing handling. Weak attacks are ignored by the vehicle's threshold. Deliberate pickup by hand remains available under its existing rules.
