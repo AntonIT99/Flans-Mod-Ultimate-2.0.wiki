@@ -904,3 +904,14 @@ projectile slot is empty and ammunition consumption is disabled.
 `FlansProjectiles.hasMuzzleFlash(platform, muzzle, secondary)` checks flash availability on either side without loading client models. A mounted gun can supply its own flash; the vehicle's `FlashModel DefaultFlash` supplies a fallback for guns and shells.
 
 On the client render thread, `FlansMuzzleFlashes.render(weapon, platform, frame, scale, poseStack, buffers)` draws the selected flash at the physical muzzle. Put the pose origin at the barrel tip with +X along the barrel and Y up; `scale` is the additional entity-size multiplier. Pass elapsed shot ticks (0â€“2). It respects the client's flash-style setting and the mounted gun's model and flash scale. The caller owns shot synchronization and the short visual lifetime. It emits no particles.
+
+## Teams command centre (API 0.31)
+
+The [Teams Command Centre](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams-Command-Centre) takes pages from addons. A page shows data a server-side **section** provides and changes things by running `/teams` commands, so an addon needs no packets of its own.
+
+- `FlansCommandCentre.addSection(key, player -> tag)` registers a section during mod setup. The server builds it for each operator whenever it sends the screen's state: after every command and every few seconds while the screen is open. Keep it quick and small. An exception leaves the section out of that one state.
+- `FlansCommandCentreClient.addPage(page)` adds an `ICommandCentrePage` during client setup; `FlansCommandCentreClient.open(pageId)` asks the server to open the screen on a page.
+- A page's `init(view)` lays it out from `view.getSection(key)` every time the state changes; `isAvailable(view)` usually returns `view.hasSection(key)`, which hides the page when the addon is missing on the server. `render` draws panels and text under the widgets.
+- `ICommandCentreView` gives the content area, `addWidget` for vanilla widgets, `addField` for text fields whose text and focus survive refreshes (they show their initial value again after a command from the page succeeds), `addList` for selectable rows (`CommandCentreRow`) whose scroll position is kept, `runCommand` (only `/teams` commands are run, with the operator's permissions; the output appears in the status bar), `confirm`, `showMessage`, `showPage`, `rebuild` and `drawPanel`.
+
+The NPC Vehicles & Soldiers module adds its Factions, Skirmishes, Wars and Bots pages this way.

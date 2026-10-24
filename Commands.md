@@ -255,6 +255,8 @@ syntax below can use any of the three roots.
 
 Running `/teams` or `/teams help` prints a short in-game command summary.
 
+Operators can give most of these commands from the [Teams Command Centre](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams-Command-Centre) screen instead: `/teams admin` or `/teams gui` opens it, as does F7. Two rotation commands came with it: `/teams admin round move <index> <to>` moves a round to another place in the rotation, and `/teams admin round limits <index> <minutes> <score>` changes its length and score limit.
+
 ### Player commands
 
 | Command | Executor | Effect |

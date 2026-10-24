@@ -3,6 +3,7 @@ Updated for version 2.2.
 ## Gameplay
 
 - [Teams](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams): player guide to joining teams, classes, respawning, Deathmatch, Team Deathmatch, Capture the Flag, Zombies, voting, ranked loadouts, rewards, and in-game arena setup.
+- [Teams Command Centre](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams-Command-Centre): the operators' screen (F7 or `/teams admin`) for maps, the rotation, rules, server settings, factions, skirmishes, wars and bots, without typing commands.
 - [Apocalypse](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Apocalypse): the wasteland dimension, its biomes and generation, the AI-chip trigger and what it costs you, the things that live there, and the full config reference.
 
 ## Vehicles and Aircraft

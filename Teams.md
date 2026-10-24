@@ -400,6 +400,8 @@ installed content and active pool.
 
 ## Setting up an arena in game
 
+> Operators can do most of the setup below without commands in the [Teams Command Centre](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams-Command-Centre): press F7 or type `/teams admin`.
+
 This section is for server hosts and operators. The setup commands and operator
 stick require operator permission. A Teams **map** is a named arena in an existing
 dimension; creating one does not generate buildings or terrain. A **round** chooses
