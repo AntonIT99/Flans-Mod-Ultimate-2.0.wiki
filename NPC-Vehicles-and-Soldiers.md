@@ -74,7 +74,7 @@ classes keep their current name and generator. Names are generated on the server
 
 The server creates `config/wolffsmodnpcs/soldier-names.json` on first startup.
 Edit it and restart the server, or reopen the single-player world. Its two objects
-map exact, case-sensitive Flan team and class `ShortName` IDs to the existing
+map case-insensitive Flan team and class `ShortName` IDs to the existing
 name-list IDs:
 
 ```json
@@ -1871,3 +1871,7 @@ model picker's Male/Female choice overrides them when Apply is pressed. They do 
 NPC Name menu's own gender selection. Serial and fixed-name generators ignore
 gender. GIGN now inherits the bundled modern `french` pool; existing server
 configs need its association merged manually, followed by a restart.
+
+Team/class IDs and gender-map keys are matched without case sensitivity, as Flan
+normalizes loaded shortnames to lowercase. Existing mixed-case source IDs remain
+valid. Entries that differ only by case within the same map are rejected as duplicates.
