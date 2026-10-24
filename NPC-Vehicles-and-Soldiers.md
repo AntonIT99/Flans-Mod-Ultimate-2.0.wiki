@@ -1770,3 +1770,30 @@ The launch arguments must include `--mixin.config wolffsmodnpcs.mixins.json` as 
 the main mod's mixin configuration; otherwise the picker shows the original flat
 model list. NeoForge 1.21.1 loads the NPC mixin configuration from the module's
 `neoforge.mods.toml`, so its development runs need no extra launch argument.
+
+
+### Optional steering and traffic policy (Forge 1.20.1)
+
+The existing **Driving > Steering** tab includes **Steering build-up (ticks)**
+and **Stationary turning**. Build-up defaults to 0 (immediate steering); 1–100
+sets the time to build from zero to maximum yaw rate. Changing steering direction
+unwinds the previous rate before building the opposite turn. Current physical yaw
+and rolling-radius limits always apply, and idle/reset clears steering momentum.
+This changes the NPC controller, not the vehicle definition or a driven Flan vehicle.
+
+Stationary turning defaults to **Allow for tracked vehicles**. **Require rolling**
+also applies the rolling-radius limit to tracked NPCs. Wheeled vehicles always
+require rolling. These limits also apply to recovery turns; the legacy slow-crawl
+pivot is not introduced.
+
+**Driving > Traffic** groups the existing following distance with **Traffic brake
+gap (0.1 block)**. Brake gap 0 retains half the following distance; values 1–320
+request zero throttle at an edge-to-edge gap of 0.1–32 blocks, capped at the
+following distance. The throttle limit rises from zero at this gap to full at the
+following distance. Following distance 0 disables traffic checks.
+
+The gap is a braking threshold, not guaranteed final separation. Braking takes
+time, traffic is sampled every 10 ticks, and recovery maneuvers bypass traffic.
+Width-aware detection and the forward cone remain; leader-speed matching is not
+added. These options require NPC driving and preserve defaults for old saves.
+They have not been benchmarked or acceptance-tested in a running game.
