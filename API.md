@@ -217,6 +217,18 @@ holds rounds. It consumes nothing and is safe on either side; `loadMagazine` acc
 exactly the stacks it approves. `FlansEquipment.isDeployable(weapon)` tells whether a
 gun is a deployable one, placed in the world rather than fired from the hand.
 
+Since API 1.1, `acceptsAmmunition(weapon, ammunition, anyBullet)` and
+`loadMagazine(holder, weapon, spare, anyBullet)` can also take any Flan bullet a gun
+does not normally take, as an owner may choose to give it; Flan grenades still need a
+gun that takes them. Each such magazine is marked inside the gun, which fires it
+with its own statistics until it is spent, whoever holds the gun then. The NPC
+module loads what an NPC's Projectile slot holds this way.
+
+`FlansEntityTypes.getSquashDamage(type, horizontalSpeed)` (API 1.1) returns the damage
+a vehicle or mecha whose definition declares `SquashMobs` deals each living entity it
+runs into at a speed across the ground in blocks per tick, as its own entity deals
+it, or empty when it squashes nothing or is too slow (0.12 blocks a tick or less).
+
 ## Ship classification (API 0.12, Forge 1.20.1 and NeoForge 1.21.1)
 
 `IDriveableType.isShip()` exposes the classification shared by the Ships creative
@@ -501,9 +513,19 @@ empty result. The API does not consume inventory or choose attack timing.
   the weapon-statistics switch and fallback weapon statistics).
   It returns a `ProjectileShot` with velocity in blocks/tick, gravity in
   blocks/tick squared and air velocity retention, including dimension factors.
+  With content weapon statistics, an AA gun and a driveable's own ordnance fall back
+  to the velocity their entities fire at (the driveable's `BulletSpeed`, else the
+  Flan default of 3 blocks/tick), not to the caller's velocity.
+- `getMuzzleVelocity(ammunition, weapon, platform, secondary)` (API 1.1) reads the
+  velocity in blocks/tick a round leaves the weapon at, as `prepare` resolves it with
+  content weapon statistics, without a shooter: on either side, for an editor preview.
 - `ProjectileShot.launch(origin, direction, throwSound)` returns an immutable list
   of spawned entities. It includes weapon pellet counts and launches entity bullets
   even when the original gun uses hitscan. Positions and directions use world coordinates.
+- `ProjectileShot.dropped()` (API 1.1) tells a bomb: `launch` releases it at the
+  shooter's own velocity, as a driveable drops one, and the direction only orients it.
+  A caller decides when to let it go, for example by following its gravity and drag
+  down to the target.
 - `getMuzzles(model, secondary, sequence, alternate)` selects an immutable list of
   `WeaponMuzzle` records for AA guns and driveables, including alternating banks and
   measured individual barrels. Offsets use the static model-preview frame: blocks,
@@ -939,9 +961,15 @@ slopes and water are not included. The NPC module drives vehicle models with it.
 
 `FlansEquipment.createDefaultAmmunition(vehicle, secondary)` creates a full stack
 for the selected driver weapon bank without creating an entity or filling an
-inventory. It returns empty when the bank has no default ammunition. Addons can
-use the stack as an infinite-ammunition template. The NPC module uses it when its
-projectile slot is empty and ammunition consumption is disabled.
+inventory. Since API 1.1 it also accepts an AA gun, whose default is the first
+ammunition it lists. It returns empty when the bank has no default ammunition. Addons can
+use the stack as an infinite-ammunition template. The NPC module uses it when it
+carries nothing its model can fire and ammunition consumption is disabled.
+
+`FlansEquipment.acceptsAmmunition(vehicle, secondary, ammunition)` (API 1.1) tells
+whether an AA gun, or the selected bank of a driveable, can fire a stack: a round
+one of the bank's mounted guns takes, ordnance of the bank's kind the driveable
+lists, or ammunition the AA gun lists. Either side after content loading.
 
 ## Client: mounted muzzle flashes (API 0.30)
 

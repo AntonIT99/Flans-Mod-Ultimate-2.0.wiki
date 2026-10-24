@@ -246,7 +246,8 @@ The title row also opens two pages:
   a vehicle, part hitboxes, flight type and attack altitude for a plane, part hitboxes, gradual aiming and terrain for
   a mecha, and alternating barrels, gradual aiming and firing only when aligned for an AA gun. Each is the same
   setting as on its full page. **Back** from a page opened here returns to Essentials.
-- **Server**: target-search intervals for every NPC, the ranges of new NPCs and applying them to every NPC, profiling and benchmarks
+- **Server**: target-search intervals for every NPC, the ranges of new NPCs and applying them to every NPC, the ranges
+  every AA gun, vehicle, plane and mecha model lends the NPC wearing it (128 blocks by default), profiling and benchmarks
 
 Hover a page for what it holds. A page that holds more than fits shows named
 tabs below its title, and the title is the path to the page, for example
@@ -435,16 +436,19 @@ humanoid appearance without a selected entity model has no inherited properties.
 | Type property | Custom NPCs control |
 | --- | --- |
 | AA health; driveable total HP, including resolved health scaling | Stats > Health |
-| AA TargetRange; 128 blocks for a vehicle, plane or mecha | Stats > Aggro range and Ranged properties > Range |
+| Any AA gun, vehicle, plane or mecha model: the server's **Aggro range, Flan's models** and **Firing range, Flan's models** (128 blocks by default; **Server > Ranges of new NPCs**) | Stats > Aggro range and Ranged properties > Range |
 | Selected weapon bank's damage, spread and velocity | Projectile properties > Strength/Speed; Ranged properties > Accuracy |
+| Velocity the round leaves the selected bank at: the Flan ammunition the NPC carries and the model can fire, else the model's default ammunition, else the weapon's own (an AA gun's is the Flan default, 3 blocks/tick) | Projectile properties > Speed, when the bank has one weapon |
+| AA gun model | AI > Movement > Walking speed 0 |
+| AA gun, vehicle or plane model | Melee properties > Strength 0; the NPC never fights in melee |
+| Mecha model | Strength 0 without a sword addon. A tool-slot addon with `ToolType Sword` supplies Strength `max(1, 6 × Speed)`, Speed `max(4, ceil(10 / max(0.1, Speed)))` ticks, and Range `clamp(tool Reach × mecha Reach, 1, 32)` blocks. The first sword in main hand, off hand, projectile slot or inventory order is mounted on the right arm; individual Custom overrides remain available |
 | Selected bank's ShootDelay/RoundsPerMin, with mounted-gun timing resolution | Ranged properties > Minimum delay, Maximum delay and Burst delay |
-| Reload cycle (Flan ammunition): reload time and magazine | Ranged properties > Minimum and Maximum delay show the reload time, Burst count the triggers per magazine |
+| Reload cycle (the Flan ammunition the NPC carries, else the model's default ammunition): reload time and magazine | Ranged properties > Minimum and Maximum delay show the reload time, Burst count the triggers per magazine |
 | Native Flan attack trigger | Ranged properties > Burst count and Shot count are one; Flan supplies the actual barrels and pellets |
 | Ordinary item projectile pellet count | Ranged properties > Shot count, when the selected bank has one common value |
 | Any AA gun, vehicle, plane or mecha model | Stats > Can drown No, Potion immune Yes, Cobweb affected No, Health regen 0, Combat regen 0 (Model properties > Survival) |
 | Driveable FallDamageFactor; mecha TakeFallDamage/FallDamageMultiplier | Stats > No fall damage |
 | Mecha MoveSpeed or resolved real maximum speed | AI > Movement > Walking speed, with a unit-speed engine and no addons |
-| Mecha model | Strength 0 without a sword addon. A tool-slot addon with `ToolType Sword` supplies Strength `max(1, 6 × Speed)`, Speed `max(4, ceil(10 / max(0.1, Speed)))` ticks, and Range `clamp(tool Reach × mecha Reach, 1, 32)` blocks. The first sword in main hand, off hand, projectile slot or inventory order is mounted on the right arm; individual Custom overrides remain available |
 | Mecha Reach | Multiplies a sword addon's Reach for Melee properties > Range; bare mechas have no inherited melee reach |
 | Driveable IdleSound | Advanced > Sounds > Idle (mechas; vehicle/plane audio uses Sounds > Idle & movement) |
 | Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Idle & movement) |
@@ -850,6 +854,18 @@ compatible gun the NPC holds; with infinite ammunition such a gun copies
 the first compatible round it finds in the inventory before falling back to its
 default ammunition.
 
+Ammunition in the inventory is only ever taken when it fits: by a held gun that
+takes it, or by an AA gun or driveable model whose weapon fires it. Flan ammunition
+in the Projectile slot was put there on purpose and is fired whatever it is: a held
+gun, in either hand and on any kind of NPC, loads any Flan bullet from it and fires
+it with the gun's own statistics, and a model fires it from its weapons. A gun keeps
+such a magazine marked until it is spent, and fires it whoever holds it then. Flan
+grenades still need a gun that takes them. With **Projectile slot: fitting ammo
+only** (default No, next to **Use up ammunition**), ammunition in the slot that does
+not fit is passed over as inventory ammunition is. A model NPC with nothing it can
+fire, and infinite ammunition, fires the AA gun's or selected bank's default
+ammunition, so an AA gun NPC fires with an empty inventory as a vehicle does.
+
 The `Wolff's Mod` tab provides these options:
 
 | Option | Default | Behavior |
@@ -873,6 +889,8 @@ The `Wolff's Mod` tab provides these options:
 | Melee dual wield | No | Alternate usable melee weapons on one shared cooldown. Each strike uses its own weapon's statistics, effects and animation. The Melee Inherit/Custom choices apply to both hands; a single weapon attacks alone. |
 | Native throwables | Yes | Throw potions, experience bottles, eggs, fireworks and fire charges as their vanilla entities, from the Projectile slot or the inventory as the native throwable strategy says. |
 | Reload cycle | Yes | Model weapons fire their magazine, then reload for the model's reload time. No fires continuously. |
+| Projectile slot: fitting ammo only | No | Flan ammunition in the Projectile slot that the held gun or the model's weapon does not take is passed over, as inventory ammunition always is. No fires it anyway; see Flan rounds above. |
+| Run over mobs | Yes | Vehicles and mechas whose definition declares `SquashMobs` hurt every living thing they drive into faster than 0.12 blocks a tick, as the driveable does: 2 plus 12 per block a tick of speed, at most 40, credited to the NPC. Its allies (its owner, its faction or Teams team, players its faction is friendly to), its riders and what it rides are spared. |
 | Gun shot animation | Yes | Play a held Flan gun's shot animation and muzzle flash model. |
 | Gun reload animation | Yes | Play a held Flan gun's reload animation while it reloads. |
 | Gun melee animation | Yes | Play a held Flan gun's melee animation when the NPC strikes with it. |
@@ -1239,6 +1257,24 @@ and with **Fire only when aligned** a vehicle then waits for its hull to face
 the target. A limited traverse is never crossed the short way round through the
 arc the gun cannot reach.
 
+A flying plane's fixed guns and missiles point where its nose does. With **Fire
+only when aligned**, it fires only once both its heading and the pitch of its nose
+are within **Alignment tolerance** of the firing solution. On an attack run it
+steers for where its rounds have to go and noses over into a dive of up to 45
+degrees, or climbs at up to 30 degrees at a target above it, turning its nose by
+2.5 degrees a tick; it starts the dive within 30 degrees of the target's bearing
+and levels out at its attack altitude. Away from an attack run, while circling
+its target or carrying on past it, its nose follows its flight path. It banks
+into its turns, 20 degrees per degree a tick it turns, up to 45 degrees. The model
+is drawn pitched and banked, and its muzzles, muzzle flashes and seats follow it.
+A plane whose main weapon drops bombs flies level toward where its bomb would meet
+the target and lets a bomb go, at its own velocity, only when the bomb would come
+down within 5 blocks of that point from at least 4 blocks above the target. With
+**Lead target**, a moving target is met where it will be when the bomb lands,
+by its tracked motion with **Advanced lead**. This holds whatever **Fire only when
+aligned** says. Its other guns still wait for its nose. An NPC flying a real Flan's
+plane leads its bombs the same way.
+
 The server decides hull, turret and seat-gun directions and sends them to the
 clients tracking the NPC, at most every other tick and only when they change.
 
@@ -1345,7 +1381,7 @@ These controls are on the **Model display** page.
 | --- | --- | --- |
 | Animate model | Yes | Turret, seat guns, barrel recoil, wheels, steering, tracks and track links, propellers, rotors and mecha legs move. **No** draws the model at rest. |
 | Doors open | No | Draws doors open. |
-| Landing gear up | No | Draws an aircraft with its gear retracted. |
+| Landing gear | Dynamic | **Down** or **Up** always draws an aircraft's gear that way. **Dynamic** retracts it once the aircraft flies clear of the ground (10 blocks at size 5) and lowers it again below 6 blocks, on the ground and in water. NPCs saved with the gear up keep it up. |
 | Wings in second position | No | Draws variable or folding wings in their second position. |
 | Engine running | Yes | Propellers and rotors turn, at idle while the NPC stands. A killed NPC's engine stops. |
 | Full throttle | No | Draws full throttle with wheels and tracks turning even while the NPC stands. |
@@ -1607,7 +1643,7 @@ whatever its model.
 | Flank | Soldiers | Swings out 70 degrees to one side of the line to its target, at the tactic distance, and attacks from there as an advancing NPC does. |
 | Circle | Vehicles, mechas | Drives round its target at the tactic distance, 30 degrees at a time. |
 | Strafing run | Planes | Flies at its target firing, carries on past it for the tactic distance (at least 24 blocks) with its guns silent, and comes round for another pass. |
-| Orbit | Planes | Circles its target at the tactic distance (at least 16 blocks), firing whenever its guns bear. |
+| Orbit | Planes | Circles its target at the tactic distance (at least 16 blocks), firing whenever its guns bear. Every 10 seconds, when at least three quarters of that distance out, it turns in for a gun pass as a strafing plane does, then carries on, guns silent, until it is back out at its circle. A pass lasts 15 seconds at most. |
 | Strafe | Helicopters | Keeps its distance as a stand-off NPC does and slips 6 blocks sideways, one way and then the other. |
 
 NPCs alternate which way they swing out, circle or slip, so a group spreads
