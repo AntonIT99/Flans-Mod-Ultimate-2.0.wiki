@@ -47,6 +47,8 @@ See [Teams](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams), [Te
 and [NPC Factions and Skirmishes](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/NPC-Factions-and-Skirmishes) for
 what each setting means.
 
+The **Rules → Minecraft** tab lists the current world’s gamerules and their values. Select a rule to toggle it or enter an integer and click **Set**. Changes run through the vanilla `/gamerule` command with the operator’s permissions and validation, and are saved with the world. Arena and survival presets remain on the Teams rule tabs.
+
 ## New commands
 
 Two rotation commands were added for the screen, and work on their own as well:

@@ -68,6 +68,8 @@ The driveable HUD shows speed in km/h by default. Plane vertical speed has a
 separate `driveableVerticalSpeedUnit` setting and defaults to m/s; both units can
 be changed independently in the client options or TOML file.
 
+The common config option `General Settings.forceUncensoredContent` defaults to `false`. Set it to `true` to require uncensored names and textures for connected clients. Operators can also change it under the quick options menu’s **Server** settings. Clients reload resources when enforcement changes and recover their own preference on disconnect.
+
 ### Common settings
 
 Who owns them depends on where you are:
@@ -520,7 +522,7 @@ capture hitches and distant crowds without adding settings or changing model cla
 | `vehicleScreenShake` | `true` or `false` | `true` | Kicks your camera when a nearby driveable that opts into `FancyScreenShake` fires its main or coaxial gun. The kick only changes the view, never your aim. |
 | `gunScreenShake` | `true` or `false` | `true` | Punches your field of view in, and kicks your camera, when you fire a gun that opts into `HasScreenShake`. Only the view changes, never your aim. |
 | `additionalThermalHotParticles` | list of particle type ids | empty | Extra particle types, such as `somemod:plasma`, that thermal sights show hot. An id without a namespace matches that name in any mod. Explosions, fire, muzzle flashes, sparks, tracers and Flan's own blast and smoke particles are hot already. |
-| `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. |
+| `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. **Restore Defaults preserves this preference.** A server can require uncensored content while connected without overwriting the saved preference. |
 | `optionsButtonPlacement` | `OPTIONS_SCREEN`, `PAUSE_MENU`, `BOTH`, or `NONE` | `OPTIONS_SCREEN` | Where the button opening the Flan's Mod options screen is added. With `NONE` the screen stays reachable from the Config button of the Mods list. |
 | `showFlansHud` | `true` or `false` | `true` | Master switch for Flan's Mod's own HUD: ammunition, AA and deployed gun readouts, team information and the kill feed. |
 | `hideCrosshairForGuns` | `true` or `false` | `false` | Personal preference hiding the crosshair while holding a non-melee gun. The server's `disableCrosshairForGuns` hides it for everyone regardless; this option can only hide it, never bring it back. |
