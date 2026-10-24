@@ -404,7 +404,13 @@ The reusable Flan inspection/action API is documented on [API](API).
 NPC saves. When an AA gun, mecha, plane or vehicle model is selected, it reads the
 corresponding loaded content type and applies the properties with meaningful
 Custom NPCs equivalents. Changing model, weapon bank or the switches updates the
-inheritance. A normal NPC model has no inherited properties.
+inheritance. On Forge 1.20.1, other living entity models also supply their maximum
+health, including vanilla mobs and mobs from other mods. Select the entity model
+under **Display**, then use **Wolff's Mod > Inherit from model > Model properties >
+General > Health** to choose **Inherit**, **Custom**, or **Import**. Fractional
+maximum health rounds up, respecting the NPC's maximum-health attribute limit.
+These models supply health only; the NPC keeps its other statistics. The default
+humanoid appearance without a selected entity model has no inherited properties.
 
 | Type property | Custom NPCs control |
 | --- | --- |
@@ -654,7 +660,7 @@ equipment without changing any mode.
 
 The original NPC fields remain its saved defaults in normal saves, clones, presets
 and editor packets. Disabling inheritance, switching a property to Custom or
-selecting a normal model restores them. A health change preserves the NPC's damaged fraction; repeated ticks do not
+selecting a model that does not supply the property restores them. A health change preserves the NPC's damaged fraction; repeated ticks do not
 heal it. Inherited saves record the effective maximum separately, so damaged hulls
 reload correctly and old healthy NPC saves remain healthy when first inheriting HP.
 Properties without a suitable type counterpart remain editable, including
