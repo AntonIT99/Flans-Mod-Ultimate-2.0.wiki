@@ -429,14 +429,14 @@ humanoid appearance without a selected entity model has no inherited properties.
 | Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Idle & movement) |
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
 | Vehicle or plane engine idle and movement sounds | Model properties > Sounds > Engine idle sound and Engine movement sound, the same settings as Sounds > Idle & movement: Inherit plays the model's engine, Custom the NPC's own, for both rows at once |
+| Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response (Forge 1.20.1) | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Terrain & speed > Land speed and Driving; Mass and Engine power are read-only readouts |
+| Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds (Forge 1.20.1) | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Turret aim; an AA gun, plane or mecha shows only Traverse and Elevation |
 
 The main Stats menu keeps its standard labels without an added
 read-only notice banner. Inherited values and their source tooltips remain visible.
 
 Mapped controls display the converted type values in grey, read-only form. Hover
 them for the controlling option. Distinct native mount values are shown with
-| Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response (Forge 1.20.1) | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Terrain & speed > Land speed and Driving; Mass and Engine power are read-only readouts |
-| Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds (Forge 1.20.1) | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Turret aim; an AA gun, plane or mecha shows only Traverse and Elevation |
 ` / ` separators. Weapon readouts are type defaults before ammunition,
 attachments and firing stance modify the shot, rather than a prediction of damage
 to a particular target. Empty sounds and missing velocity declarations keep NPC
@@ -1579,7 +1579,7 @@ whatever its model.
 | --- | --- | --- |
 | Advance | Soldiers, vehicles, mechas | Closes in to the tactic distance, running while more than twice that far, until it is that close and sees its target, then stands. |
 | Hold position | Soldiers, vehicles, mechas, AA guns, helicopters | Stays where it was placed and goes back there when pushed more than 2 blocks away. A target out of range or out of sight does not draw it away. |
-| Cover | Soldiers | Fights from cover within the cover radius: a spot its target cannot see into, with a place a block or two aside where it can. It stands in cover for at least a second, steps out to fire, and goes back in to reload, when hit, or after 3 seconds; firing from the **Projectile** slot, also between bursts. It looks for new cover when the target can see into the old. Without cover, it advances. |
+| Cover | Soldiers | Fights from cover within the cover radius: a spot its target cannot see into, with a place a block or two aside where it can. It stands in cover for at least a second, steps out to fire, and goes back in to reload (a reload carries on out of sight), when hit, or after 3 seconds; firing from the **Projectile** slot, also between bursts. It looks for new cover when the target can see into the old. Without cover, it advances. |
 | Stand-off | Soldiers, vehicles, mechas, helicopters | Keeps between 75% of the tactic distance and 4 blocks beyond it, backing away when the target comes closer and following it when it goes further or out of sight. |
 | Bounding advance | Soldiers | Fires standing for up to 2 seconds, then dashes up to 6 blocks closer, and fires again, until it is within the tactic distance. A reload, or the pause between bursts from the **Projectile** slot, is spent dashing. |
 | Flank | Soldiers | Swings out 70 degrees to one side of the line to its target, at the tactic distance, and attacks from there as an advancing NPC does. |
@@ -1832,12 +1832,8 @@ server to clear the NPC's armour, weapon and inventory slots, then to equip:
 | Projectile | The first ammunition the main-hand gun loads, so that it can reload. Without any, or without a gun, the first grenade or thrown weapon. |
 | Inventory | Every other starting item, in the order the class lists them: other guns and their ammunition, spare magazines, grenades, tools and food. |
 
-On Forge 1.20.1 and NeoForge 1.21.1, an NPC still on the **Custom NPCs** [tactic](#tactics-forge-1201-and-neoforge-1211)
-also takes the tactic its main-hand weapon suits: **Advance** with a shotgun or
-with only a thrown weapon, **Stand-off** with a gun whose sight magnifies 3 times
-or more, **Hold position** with an automatic gun holding 50 rounds or more, and
-**Cover** otherwise. A tactic chosen by hand is kept, and a class that fights in
-melee leaves the tactic alone.
+A class leaves the NPC's [tactic](#tactics-forge-1201-and-neoforge-1211) alone:
+it stays on **Custom NPCs** unless another one is chosen by hand.
 
 A deployable gun, such as a tripod machine gun, is never held: when a class
 lists one first, the NPC holds the next eligible weapon instead, and the deployable gun is
