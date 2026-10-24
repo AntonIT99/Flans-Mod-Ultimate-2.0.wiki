@@ -61,8 +61,57 @@ lists labeled **(20th century)**. Choose a list,
 select male, female or either, and press **Generate**. The existing ten
 Custom NPCs generators remain available. The API display menu offers the same
 lists. Names are generated on the server through the existing permitted editor
-request; choosing a list does not rename other NPCs or automatically assign a
-list from a team or loadout.
+request; choosing a list does not rename other NPCs.
+
+On Forge 1.20.1, the model picker's **Apply class name** Yes/No toggle defaults
+to **Yes**. Selecting a Flan class applies its configured naming list and generates
+a name using the configured association gender (male by default). It also selects that
+generator for later use in the normal Name menu. This works independently of
+**Apply class loadout** and **Apply class skin**. Turning naming on also names the
+currently selected class; turning it off keeps names during later selections.
+The toggle lasts for the builder's client session. Opening an existing NPC alone
+does not rename it, and unmapped classes keep the current name and generator.
+
+The server creates `config/wolffsmodnpcs/soldier-names.json` on first startup.
+Edit it and restart the server, or reopen the single-player world. Its two objects
+map exact, case-sensitive Flan team and class `ShortName` IDs to the existing
+name-list IDs:
+
+```json
+{
+  "teams": { "myTeam": "wolffsmodnpcs:german_20th" },
+  "classes": { "myClass": "wolffsmodnpcs:british_20th", "keepName": "" }
+}
+```
+
+**Classes override teams.** An empty string disables automatic naming, including
+team inheritance when used on a class. Name-list IDs use `wolffsmodnpcs:` followed
+by the bundled list ID, for example `german`, `british`, `american`, `russian`, or
+`german_20th`, `british_20th`, `soviet_20th`, `japanese_20th`. The source
+`names/README.md` and JSON filenames enumerate the lists. Existing config files
+replace the defaults and are never overwritten; malformed JSON or unknown list
+IDs disable automatic naming and log an error. IDs for absent packs are harmless.
+
+Provided defaults cover the official WWII, Warfare 44 and Wolff Germany national
+teams, plus official modern KSK, Marines, SAS, Spetsnaz and SWAT teams.
+Republic clone classes have CT/CC/ARC designation generators. ARC mixes retained
+CT, ARC, Alpha (A-/Alpha-, 1–100) and Null (N-/Null-, 1–12) conventions.
+Separate Alpha, Null, RC, CL and CS choices are also available. Rex and Cody
+classes use fixed Captain Rex and Commander Cody names by default; their associations
+can instead select generic CT/CC generators. Serial generation does not guarantee
+global uniqueness, and ranks do not automatically rename existing NPCs.
+The Imperial team uses TK (including shadow troopers), with optional TD, TS, TB,
+RS and TX lists. TX is labeled as a fan-costuming convention. The optional
+Legends TK list generates 1–10 digits; ordinary Imperial lists use 3–4 digits.
+Separatist teams use mixed B1 identifiers, with commander B1/OOM overrides and
+an invented Droideka serial option for droideka classes. Optional B2, BX, tactical
+and MagnaGuard generators are also available. Proposed formats are labeled invented;
+model series and individual serials remain distinct.
+Both Wolff Rome teams use `customnpcs:roman`, the original Custom NPCs Latin/Roman
+generator. It follows the configured association gender and retains its normal slot-0 save
+format; these are built-in Markov-generated names, not a curated historical pool.
+Other classes without a suitable bundled list remain unmapped. Existing configs
+are preserved: merge new entries from the bundled defaults when upgrading.
 
 These lists combine real given names and surnames rather than inventing
 words. The century suffix identifies the intended setting, not the soldier's
@@ -1657,7 +1706,7 @@ previews its first skin; choosing another row previews and records that skin.
 `..` returns to the class list and restores its scroll position. Classes with
 one or no skin remain direct selections.
 
-Selecting a class changes the NPC's looks only:
+Selecting a class sets the NPC's appearance and records the selection:
 
 - The model becomes the default human, and the skin becomes the class's
   `SkinOverride` texture.
@@ -1680,13 +1729,17 @@ keeps the NPC's current skin, and the human model that skin fits; the class is
 still recorded. The setting is the builder's own, lasts until the game is closed
 and is not saved with the NPC.
 
-The NPC's inventory is never changed by selecting a class. While a class is
-selected, the preview wears the class loadout described below, so you can see
-what the NPC would carry. This is a preview only: until the loadout is applied,
-the NPC in the world keeps its own equipment, and after applying it the preview
-still shows the class loadout rather than later changes made by hand.
+On Forge 1.20.1, **Apply class loadout** is a Yes/No toggle, on by default:
+selecting a class also equips its loadout. Set it to No to keep the NPC's
+equipment. Turning it on also equips the currently selected class. The naming
+toggle described under [Soldier names](#soldier-names) operates independently.
 
-While a class is selected, the picker also shows an **Apply class loadout** button. Pressing it applies
+While a class is selected, the preview wears the class loadout described below,
+so you can see what the NPC would carry. Until the loadout is applied, the NPC
+in the world keeps its own equipment, and after applying it the preview still
+shows the class loadout rather than later changes made by hand.
+
+While a class is selected, the picker also offers **Apply class loadout**. Applying it sets
 the class skin again, with the human model that fits it, in case the skin was changed since the class was
 chosen; a class without a usable skin leaves the current skin alone. The model and skin are saved to the
 server at once, as when the picker is closed. It then asks the
@@ -1797,3 +1850,23 @@ time, traffic is sampled every 10 ticks, and recovery maneuvers bypass traffic.
 Width-aware detection and the forward cone remain; leader-speed matching is not
 added. These options require NPC driving and preserve defaults for old saves.
 They have not been benchmarked or acceptance-tested in a running game.
+
+Association generation defaults to **male**, independently of the NPC Name menu's
+current gender. Optional `teamGenders` and `classGenders` maps accept `male`,
+`female` and `mixed` (equal male/female probability). A class gender overrides its
+team's gender; otherwise the team value applies, then male. Gender and list
+inheritance are independent, so a female-only class can reuse its team's list:
+
+```json
+{
+  "teams": { "gign": "wolffsmodnpcs:french" },
+  "classes": {},
+  "teamGenders": { "gign": "male" },
+  "classGenders": { "myFemaleClass": "female", "myMixedClass": "mixed" }
+}
+```
+
+These options control names generated by class selection. They do not alter the
+NPC Name menu's own gender selection. Serial and fixed-name generators ignore
+gender. GIGN now inherits the bundled modern `french` pool; existing server
+configs need its association merged manually, followed by a restart.
