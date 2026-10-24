@@ -792,6 +792,7 @@ equipped weapons**).
 | Frequent | Thrown now and then beside the NPC's gunfire or melee, at most about every 5 seconds. |
 | Moderate | The same, about every 15 seconds. Grenades wait for two enemies close together or a tough target. |
 | Sparing | The same, about every 30 seconds. Grenades wait for three enemies close together or a tough target. |
+| Cautious | As Sparing, but a grenade is only thrown from beyond its whole reach, fragments included, plus 3 blocks and at least 6 blocks, and allies are kept out of that whole reach too. For other kinds the same as Sparing. |
 
 Defaults: **Moderate** for grenades, **Main weapon** for throwable guns and
 native throwables. Each cooldown varies by a quarter either way, and an NPC
