@@ -52,6 +52,26 @@ They control presentation; item offsets do not move projectile launch points.
 Scripts can read and change the same settings through the `flans` global;
 see [API: held items and scripts](API#held-items-and-arm-rules-api-021-forge-1201-and-neoforge-1211).
 
+## Team factions (Forge 1.20.1)
+
+Open **Wolff's Mod → General → Team factions → Create faction from Flan team**.
+Search by team name, short name or content pack, select a team, and press Create.
+This creates or reuses an ordinary Custom NPCs faction named `Flan Team: <ShortName>`
+with the team's colour. Creating it here does not change the edited NPC's faction.
+
+In the model picker's **Flan Soldier** folder, choose a team and class, then press
+**Apply faction** to assign that team's faction to this NPC. If necessary, the
+button creates the faction first. Classes without a team cannot apply a faction.
+Faction assignment is independent of the class loadout, skin and naming controls.
+
+These factions remain visible and editable in **Global → Factions**. The world
+saves the team association by faction ID: renaming a faction or editing its colour,
+relationships or other settings preserves the association and later applications
+keep those edits. Deleting a faction lets a later Create or Apply request recreate
+it. These factions are separate from the hidden factions used by Teams-round bots.
+Both actions require the NPC wand and Custom NPCs global faction permission;
+applying also requires permission to edit the NPC's advanced settings.
+
 ## Soldier names
 
 On Forge 1.20.1 and NeoForge 1.21.1, the standard NPC **Display → Name** generator selector also
