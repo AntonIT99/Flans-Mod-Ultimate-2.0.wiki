@@ -898,3 +898,9 @@ for the selected driver weapon bank without creating an entity or filling an
 inventory. It returns empty when the bank has no default ammunition. Addons can
 use the stack as an infinite-ammunition template. The NPC module uses it when its
 projectile slot is empty and ammunition consumption is disabled.
+
+## Client: mounted muzzle flashes (API 0.30)
+
+`FlansProjectiles.hasMuzzleFlash(platform, muzzle, secondary)` checks flash availability on either side without loading client models. A mounted gun can supply its own flash; the vehicle's `FlashModel DefaultFlash` supplies a fallback for guns and shells.
+
+On the client render thread, `FlansMuzzleFlashes.render(weapon, platform, frame, scale, poseStack, buffers)` draws the selected flash at the physical muzzle. Put the pose origin at the barrel tip with +X along the barrel and Y up; `scale` is the additional entity-size multiplier. Pass elapsed shot ticks (0â€“2). It respects the client's flash-style setting and the mounted gun's model and flash scale. The caller owns shot synchronization and the short visual lifetime. It emits no particles.

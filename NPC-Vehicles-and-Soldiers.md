@@ -161,7 +161,7 @@ default value, in gold while the setting differs from it.
 **Look & sound**
 
 - **Animations**: weapon and armor animations, gun shot, reload and melee animations
-- **Effects**: hurt flash, death rotation, hide killed body and shooting particles
+- **Effects**: hurt flash, death rotation, hide killed body, shooting particles and muzzle flash models
 - **Sounds**: an **Effective sounds** overview, Flan weapon sound switches on **Weapon**, and idle and movement
   sounds on **Idle & movement**: engine controls for a vehicle or plane, model idle/step sounds for any other NPC
 
@@ -744,6 +744,7 @@ The `Wolff's Mod` tab provides these options:
 | Recognize Flan damage types | Yes | Apply NPC resistances to Flan melee and to damage tagged as projectile or explosion. |
 | Invulnerable | No | Ignore all damage except `/kill` and the void. |
 | Shooting particles | Yes | Emit the selected bank's authored particles at the fired muzzles, or a small muzzle flame when none are defined. |
+| Muzzle flash models | Yes | Show muzzle flash models for the main weapon, additional driver guns, and crewed passenger guns. Uses the mounted gun's `FlashModel` / `MuzzleFlashModel` or the vehicle's `FlashModel DefaultFlash` fallback, respecting the client's flash style. Enabled for existing NPCs too, independently of shooting particles. Only successful shots produce flashes. |
 | Lead moving targets | Yes | Aim ahead using current target velocity and projectile flight time. |
 | Gravity compensation | Yes | Account for Flan gravity, air drag and dimension physics. Indirect attacks prefer a higher arc. |
 | Secondary weapon | No | Select the secondary bank instead of the primary bank for the main ranged attack. |
