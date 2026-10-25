@@ -12,6 +12,8 @@ Mecha NPCs inherit zero melee damage without a sword addon. Their first sword, s
 
 `FlansProjectiles.getDetonationRadii(stack)` reads how far a Flan bullet or grenade reaches round its point of detonation, so that an AI throwing or firing it can keep clear. The `DetonationRadii` record gives four radii in blocks: `explosion` (breaks blocks and pushes entities), `blast` (damages entities), `fragments` (casing fragments still deal at least one point of damage to a player-sized target) and `fire`; `largest()` returns the largest. They follow the server's current explosion settings, including the new explosion system and the maximum explosion radius. Readable on either side after content loading; empty for another item.
 
+Since API 1.3, `FlansProjectiles.hasRoundsLeft(stack)` checks whether ammunition has any usable rounds, including later magazines in a stack. Unlike `isProjectile`, it rejects exhausted magazines. It is read-only on either side. A final magazine may remain a nonempty item after its last round: callers that consume ammunition must test rounds rather than only `ItemStack.isEmpty()`.
+
 `FlansProjectiles.consumeRound(stack)` uses up one round of Flan ammunition that a shooter fired without a gun: one item, or one round of an item that holds several. It returns whether a round was used up. A stack left empty stays where it is kept, for the caller to remove. Server thread.
 
 ## Driveable melee protection (API 0.32)
