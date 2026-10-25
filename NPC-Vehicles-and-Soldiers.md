@@ -199,7 +199,7 @@ default value, in gold while the setting differs from it.
 | **Movement & senses**: Flight & diving | | | ✓ | ✓ | |
 | **Look & sound**: Animations | ✓ | | | | |
 | **Look & sound**: Effects, Sounds | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Advanced**: Performance & debug | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Advanced**: Performance & debug, Diagnosis | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 **Flan model**
 
@@ -236,7 +236,10 @@ default value, in gold while the setting differs from it.
 
 **Advanced**
 
-- **Performance & debug**: target-search cadence, staying active at a distance and movement debug
+- **Performance & debug**: target-search cadence on **Target search** and **Search bands**, staying active at a
+  distance and resting while no player is near on **Activity**, and movement and aim debug on **Debug**
+- **Diagnosis** (Forge 1.20.1): what the server makes of this NPC, refreshed every second (see
+  [Diagnosis page](#diagnosis-page-forge-1201))
 
 The title row also opens two pages:
 
@@ -246,8 +249,10 @@ The title row also opens two pages:
   a vehicle, part hitboxes, flight type and attack altitude for a plane, part hitboxes, gradual aiming and terrain for
   a mecha, and alternating barrels, gradual aiming and firing only when aligned for an AA gun. Each is the same
   setting as on its full page. **Back** from a page opened here returns to Essentials.
-- **Server**: target-search intervals for every NPC, the ranges of new NPCs and applying them to every NPC, the ranges
-  every AA gun, vehicle, plane and mecha model lends the NPC wearing it (128 blocks by default), profiling and benchmarks
+- **Server**: target-search intervals for every NPC and handing them to every NPC, the ranges of new NPCs and applying
+  them to every NPC, the ranges every AA gun, vehicle, plane and mecha model lends the NPC wearing it (128 blocks by
+  default), limits that keep many NPCs from overloading the server, health and ammunition rules for every NPC, the NPC
+  census, profiling and benchmarks (see [Server page and benchmarks](#server-page-and-benchmarks))
 
 Hover a page for what it holds. A page that holds more than fits shows named
 tabs below its title, and the title is the path to the page, for example
@@ -555,7 +560,9 @@ default ammunition instead. A gun with neither does not play a reload.
 
 **Wolff's Mod > Equipment > Use up ammunition** (default No) makes equipped Flan
 guns reload from the real items instead, and makes native Flan throwable guns
-and grenades consume one item per successful throw:
+and grenades consume one item per successful throw. On Forge 1.20.1, the
+server's **Ammunition use** rule can override this switch for every NPC (see
+[Server page and benchmarks](#server-page-and-benchmarks)):
 
 - A reload takes one magazine from the Projectile slot for each empty magazine
   slot of the gun.
@@ -1409,7 +1416,7 @@ skin. The NPC can then be edited like any other.
 These controls are spread over **Terrain & speed** (terrain profile, wade and
 water depth, land and water speed), **Flight & diving** (running depth, flight
 type, attack altitude, plane speed), **Pathfinding** (path searches, detour
-margin, pursuit interval) and **Performance & debug** (movement debug).
+margin, pursuit interval) and **Performance & debug** (movement debug, on its **Debug** tab).
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1516,8 +1523,11 @@ ranges** page; the target-search controls are on **Performance & debug**.
 | Advanced search intervals | No | Enables the six per-band overrides on the Search bands tab. Requires Progressive target search. |
 | Band intervals: 0–32, 32–64, 64–128, 128–256, 256–384, 384–512 blocks | 0 each | With advanced intervals enabled, 1–1200 ticks sets an independent interval; 0 retains that band's calculated near/far interval. Each band is capped by aggro range. |
 | Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics-forge-1201-and-neoforge-1211) that keeps its distance. On NeoForge 1.21.1, the NPC module restores Custom NPCs tactical movements and their target margin. |
+| Aim debug (Forge 1.20.1) | No | Shows, to players within 96 blocks, a line of dust from the NPC's eyes to its target, green while the NPC sees it and red while it does not, a blue mark where it leads its shot to, and its aggro range as a yellow ring and its firing range as an orange one around its feet. A label above its head, seen through walls, names its target with distance and sight, its tactic with step and whether it reloads, its two ranges, and how far it leads and how long its round flies. The lead mark needs **Lead moving targets** and a Flan round to preview. |
 
-On Forge 1.20.1, **Performance & debug** has General and Search bands tabs.
+On Forge 1.20.1, **Performance & debug** has **Target search** (progressive search,
+the near and far intervals and staggering), **Search bands**, **Activity** (staying
+active and the dormant range) and **Debug** (movement and aim debug) tabs.
 Existing NPCs keep near/far interpolation and synchronized nearby searches.
 For example, enabling advanced intervals and entering **5 / 10 / 20 / 40 / 80 / 160**
 uses that nonlinear schedule. An explicit band value overrides its calculated
@@ -1543,32 +1553,88 @@ look through it.
 ### Ranges
 
 **Aggro range** and **Firing range** are on the **Detection & ranges** page; the
-two active-range controls are on **Performance & debug**.
+activity controls are on the **Activity** tab of **Performance & debug**.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
 | Stay active at a distance | No | The NPC keeps simulating while a player is within the active range, even beyond the server's simulation distance. |
 | Active range (blocks) | 128 | Distance to the nearest player within which it stays active. |
+| Dormant range (blocks, Forge 1.20.1) | 0 | Beyond this distance from every player the NPC rests: it looks for no targets and lets the one it has go, so a garrison nobody is near costs the server little. Spectators do not count. It wakes as soon as a player comes within range. 0 never rests. |
 | Aggro range, Firing range (blocks) | | The two Custom NPCs ranges, editable beyond the editor's 256 blocks. An inherited model property replaces them. |
 
 The server's **Flan NPC tracking range** is the upper limit of both ranges, in
 the editor and on NPCs loaded with larger values. The limit is at least 256
 blocks, the standard editor's own. **Stay active at a distance** keeps the NPC's
 chunk ticking with a short-lived ticket renewed once a second; use it for the
-NPCs of a distant battle rather than for every NPC.
+NPCs of a distant battle rather than for every NPC. On Forge 1.20.1 an operator
+can limit how many NPCs it holds at once on the Server page.
+
+### Diagnosis page (Forge 1.20.1)
+
+**Advanced > Diagnosis** shows what the server makes of the NPC being edited. The
+server works it out, because only it knows what the model covers and how the
+server's settings apply to the NPC's own. While the page is open it asks again
+once a second. Anyone who may open the NPC's editor can use it.
+
+- **Effective values** lists what the NPC acts on and where each value comes
+  from: its aggro and firing range (its own, the model's, or held to the server's
+  tracking range), its near and far search intervals (its own or the server's) and
+  the six band intervals they give, whether it stays active and whether Stay active
+  holds it now, its dormant range, the tactic it follows, whether it uses up
+  ammunition and whether that is its own switch or the server's rule, its most
+  health with the server's share, and the server's freeze and per-tick limits
+  where they are set.
+- **Live** shows its target with distance and sight, its tactic step and whether
+  it reloads, whether it is awake, resting, frozen or held by Stay active, and,
+  for the last second, its ticks with their average time, its band searches and
+  path searches with their time, the path searches that found no path, the path
+  it follows, and its attacks. The first second only starts the count. Counting
+  stops a few seconds after the page closes.
+
+**Copy summary** copies the NPC's name, id, position and model, both tabs, and
+every Wolff's Mod setting changed from its default to the clipboard, for a bug
+report or to compare two NPCs.
 
 ### Server page and benchmarks
 
 The **Server** page, opened from the title row of the overview, holds what
-applies to the whole server rather than to the NPC being edited. Anyone may read it; changing it and running the server benchmark
-take an operator (or the owner of a singleplayer world).
+applies to the whole server rather than to the NPC being edited. Anyone may read it, the NPC census and the latest
+benchmarks; changing it, applying it to every NPC and running the server benchmark take an operator (or the owner of a
+singleplayer world). Its settings are saved with the world unless noted otherwise.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
-| Near and Far search interval, all NPCs (ticks) | 10, 60 | The target-search intervals of every NPC that does not set its own on the Performance & debug page. Saved with the world. |
+| Near and Far search interval, all NPCs (ticks) | 10, 60 | The target-search intervals of every NPC that does not set its own on the Performance & debug page. |
+| Band searches per tick, all NPCs (Forge 1.20.1) | 0 | How many distance-band target searches every NPC together may start in one server tick. A search over the limit waits for a later tick; one that has waited a second goes ahead regardless, so no NPC starves. 0: no limit. |
+| Apply search intervals to every NPC (Forge 1.20.1) | | Sets the near, far and band intervals of every NPC in the world back to 0, so each follows the two server intervals: loaded NPCs within a second, the others when they next load, including NPCs spawned from clones saved before. Asks for a second click. |
+| Freeze every NPC (Forge 1.20.1) | No | Holds every NPC still: no AI and no movement, and no flying, driving or manned guns either. It is the switch the Custom NPCs remote calls **Freeze NPCs**, kept in step both ways, but saved with the world. |
+| Stay active NPCs at once (Forge 1.20.1) | 0 | How many NPCs **Stay active at a distance** may keep ticking at once, across every dimension, those nearest a player first. The others wait until a place is free. 0: no limit. |
+| Path searches per tick, all NPCs (Forge 1.20.1) | 0 | How many path searches every NPC together may start in one server tick. An NPC over the limit finds no path this time and tries again later; one that has waited a second searches regardless. Some Custom NPCs goals give up when they find no path, so raise the limit if NPCs stop pursuing. 0: no limit. |
+| Health of every NPC (%) (Forge 1.20.1) | 100 | Every NPC's most health as a share of its own, battle bots included. It applies at once, and a wounded NPC keeps the share of its health it has left. The NPC's own health setting is unchanged. |
+| Ammunition use (Forge 1.20.1) | Each NPC's own switch | **Never used up** makes every NPC fire as if **Use up ammunition** were off, using its weapon's default rounds when it has none. **Always used up** makes every NPC use up its ammunition and switch weapons or stop firing once it has none left. |
 | Profile target searches | No | Counts the searches, candidates, full tests and time of each distance band and writes them to the server log every ten seconds. Not saved. |
 | Run server benchmark (30 s) | | Also `/flansnpcbenchmark [seconds]` and `/flansnpcbenchmark stop`, for operators and the console. |
 | Run client benchmark (30 s) | | Closes the editor first. Also `/flansnpcclientbenchmark [seconds]`. |
+
+On Forge 1.20.1 the controls are spread over **Target search**, **Ranges of new
+NPCs**, **Limits**, **Rules for every NPC**, **NPC census** and **Profiling &
+benchmarks**.
+
+The **NPC census** counts the loaded NPCs of every dimension by kind: standard,
+AA gun, vehicle, plane and mecha. For each dimension it also shows how many have a
+target, how many have **Stay active at a distance** on, how many of those it holds
+and how many wait for a place under the limit, and how many rest beyond their
+dormant range. When a limit put searches off in the last tick, the page says how
+many. **Refresh** counts again.
+
+The **Comparison** tab of **Profiling & benchmarks** shows the latest finished
+server benchmark beside the one before it: the mean and 95th percentile server
+tick, NPC time per tick and its share of the tick, how many NPCs ticked, path
+searches per tick and their time, and target-search time. Each change is green
+when it is better and red when it is worse. Compare runs only when about as many
+NPCs ticked. A run that was cut short is marked with a star. The tab only knows the
+runs finished since the server started; the reports in the logs folder keep the
+rest.
 
 The **server benchmark** leaves out a 5 second warm-up, then records every
 server tick: its duration, the time spent ticking NPCs, in path searches and in
