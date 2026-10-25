@@ -195,7 +195,8 @@ default value, in gold while the setting differs from it.
 
 | Page | Standard NPC | AA gun | Vehicle | Plane | Mecha |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| **Flan model**: Inherit from model, Model display, Turret | | ✓ | ✓ | ✓ | ✓ |
+| **Flan model**: Inherit from model, Model display | | ✓ | ✓ | ✓ | ✓ |
+| **Flan model**: Crew | | | ✓ | ✓ | ✓ |
 | **Combat**: Equipment | ✓ | | | | |
 | **Combat**: Projectiles, Aiming, Damage & armour | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Combat**: Model weapons | | ✓ | ✓ | ✓ | ✓ |
@@ -211,14 +212,14 @@ default value, in gold while the setting differs from it.
 
 - **Inherit from model**: model properties and model weapon statistics, with the **Model properties** page
 - **Model display**: animation, doors, gear, wings, engine, rider seat and culling by model size
-- **Turret & crew**: traverse and elevation, the hull turning to aim, passenger guns and the turret lock on its **Aim** tab; the NPCs crewing the model's seats on its **Crew** tab
+- **Crew**: individual seat selections on **Seats**, and shared crew rules on **Behaviour**
 
 **Combat**
 
 - **Equipment**: equipped weapons/armor and dual wield, with the **Main hand properties**, **Off hand properties** and **Armor properties** pages
 - **Projectiles**: Flan bullets and grenades from the projectile slot, and native throwables, for any NPC
-- **Model weapons**: secondary bank, alternating barrels, reload cycle, model muzzles, muzzles following the turret and eyes at the gun
-- **Aiming**: target leading, target motion tracking, gravity compensation and firing only when aligned
+- **Model weapons**: weapon banks, barrels, reload cycle, driver and manned guns on **Operation**; muzzle positions and eyes at the gun on **Muzzles**
+- **Aiming**: leading, motion tracking, gravity compensation and alignment on **Target tracking**; traverse, elevation, gun locking, seat-gun tracking and hull assistance on **Gun movement**
 - **Damage & armour**: invulnerability, Flan damage types, knockback and minimum hits on **General**; the model damage
   profile and armour on **Model armour**; part hitboxes and part health on **Part hitboxes**, with the **Edit part hitboxes** page
 
@@ -466,7 +467,7 @@ humanoid appearance without a selected entity model has no inherited properties.
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
 | Vehicle or plane engine idle and movement sounds | Model properties > Sounds > Engine idle sound and Engine movement sound, the same settings as Sounds > Idle & movement: Inherit plays the model's engine, Custom the NPC's own, for both rows at once |
 | Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response (Forge 1.20.1) | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Terrain & speed > Land speed and Driving; Mass and Engine power are read-only readouts |
-| Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds (Forge 1.20.1) | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Turret aim; an AA gun, plane or mecha shows only Traverse and Elevation |
+| Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds (Forge 1.20.1) | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Aiming > Gun movement; an AA gun, plane or mecha shows only Traverse and Elevation |
 
 The main Stats menu keeps its standard labels without an added
 read-only notice banner. Inherited values and their source tooltips remain visible.
@@ -512,7 +513,7 @@ model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). On
 Forge 1.20.1, a content-pack model adds **Turning** (traverse and elevation speed,
 plus vehicle type, hull turn rate and turn radius for a ground vehicle), and a ground
 vehicle also **Driving** (top speed, reverse speed, acceleration, braking, coasting,
-mass and engine power). Their rows edit the same values as the Travel and Turret aim
+mass and engine power). Their rows edit the same values as the Travel and Aiming
 pages, where Inherit is the stored 0; Import copies the model's effective value into
 a custom one, and Mass and Engine power are read-only. Each
 row shows the value the NPC uses and one or two buttons:
@@ -1249,8 +1250,8 @@ number fields, 0 usually means "decided by the model".
 
 ### Turret
 
-These controls are on the **Aim** tab of the **Turret & crew** page, except **Fire only when aligned** and
-**Alignment tolerance**, which are on **Aiming**.
+These controls are on **Aiming > Gun movement**, except **Fire only when aligned** and
+**Alignment tolerance**, which are on **Aiming > Target tracking**, and **Manned guns fire**, which is on **Model weapons > Operation**.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1323,20 +1324,40 @@ seats** on **Model display** and **Eyes at the gun** on **Model weapons**.
 A vehicle, plane or mecha NPC can carry other NPCs in the seats of its model: a
 driver in the driver seat, gunners in seats with a gun, and passengers in seats
 without one. The vehicle still drives and fires its main weapons by itself; a
-gunner fires the gun of its seat (**Manned guns fire** on the Aim tab), and the
+gunner fires the gun of its seat (**Manned guns fire** on **Model weapons > Operation**), and the
 rest of the crew is there to be seen and to get out when it is destroyed. An AA gun has
-no seats to crew. The controls are on the **Crew** tab of **Turret & crew**.
+no seats to crew. The **Crew** menu has **Seats** and **Behaviour** tabs.
 
-The tab shows one kind of seat at a time, with the number of such seats the
-model has. For each kind, choose who crews it:
+**Seats** lists every existing seat by number and role. Select a seat and choose who crews it:
 
 | Source | Behavior |
 | --- | --- |
-| Nobody | The seats stay empty. |
+| Nobody | This seat stays empty. |
 | Saved clone | A copy of a clone saved with the Custom NPCs cloner, by tab (1 to 15) and name. |
-| New NPC with a class loadout | A new NPC equipped with the loadout and skin of a Flan's player class, by the team's and the class's short names. Leave the team empty for a class that belongs to no team. |
+| New NPC with a class loadout | Browse teams and classes, then choose the class skin. A fixed skin is reused; **Random on each spawn** chooses independently whenever a new crew member is created. The chosen skin stays with that crew member. |
 
-The line below the names says what the seats will be crewed with, in red when no
+Confirm the picker with **Done**; **Cancel** keeps the previous selection.
+**Copy next seat** copies the source, skin and visibility choices and selects the next seat.
+**Copy to driver seat**, **Copy to all passenger seats** and **Copy to all gunner
+seats** copy those choices to the respective seats. Each button is shown only
+when at least one other seat of that role exists. The driver button is therefore
+hidden while editing the driver seat.
+**Copy all seats** applies that choice to every existing seat, including seats
+of other roles. These choices affect future spawns; existing occupants keep their
+identity. **Crew now** fills only empty seats.
+
+Previously saved selections for drivers, gunners and passengers are retained when
+an older NPC is loaded. Each seat can then be edited independently, including an
+explicit **Nobody** choice. New vehicles start with empty seats. Shared rules
+are on **Behaviour**.
+
+**Crew visible aboard** defaults to **Yes** for every seat. **No** hides the
+assigned NPC completely while aboard, including equipment, name tag, fire and
+shadow. The NPC remains present and follows the same crew rules. Once it gets
+out, including when bailing out after the vehicle is destroyed, it is rendered
+normally again. Copying a seat's settings copies this visibility choice too.
+
+The status line says what the selected seat will be crewed with, in red when no
 such clone name is entered or no such class exists. Every crew member joins the
 vehicle's faction and stays dead once killed; the vehicle crews its seats again
 when it comes back.
@@ -1349,7 +1370,8 @@ when it comes back.
 | Crew on spawn | No | The vehicle crews its empty seats by itself when it spawns, a copy spawned from a saved clone of it included, and each time it comes back after being destroyed. |
 
 **Crew now** crews the empty seats at once with the settings shown, and **Remove
-crew** removes the crew aboard. They need the wand in hand and the Custom NPCs
+crew** removes the crew aboard. The menu displays the server's result, including
+permission failures and requests that boarded nobody. They need the wand in hand and the Custom NPCs
 permissions to edit statistics and to create or to delete NPCs. Crew members sit
 where the model's seats are, face along their seat or its gun, turn with the
 turret where their seat is on it, and breathe aboard a diving submarine. Each
