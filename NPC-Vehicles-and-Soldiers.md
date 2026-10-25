@@ -83,14 +83,20 @@ Custom NPCs generators remain available. The API display menu offers the same
 lists. Names are generated on the server through the existing permitted editor
 request; choosing a list does not rename other NPCs.
 
-On Forge 1.20.1, the model picker's **Apply class name** row provides a **Male / Female** selector
-(default Male) and an **Apply** button, independently of loadout and skin.
-Choosing a class does not rename the NPC. Press Apply to generate a name from the
-selected class/team association with the chosen gender, overriding the JSON gender
-for this request. Apply is disabled without a selected class. The gender choice
-lasts for the builder's client session; repeated Apply requests generate new names.
-The associated generator is saved for later use in the normal Name menu. Unmapped
-classes keep their current name and generator. Names are generated on the server.
+On Forge 1.20.1, choose a class in the model picker and open **NPC Name**.
+**Class name > Apply** uses the full class name as the NPC's name;
+**Class title > Apply** uses it as the title. **Real name > Apply** generates a
+name on the server from the selected class/team association using the **Male /
+Female** choice. Naming is independent of loadout and skin; choosing a class
+alone does not rename the NPC. Unmapped or disabled associations keep the current
+name and generator.
+
+Gender and clone behavior are saved per NPC. **Keep when cloned** is the default.
+Choose **Regenerate when cloned** to generate a new real name from the clone's
+class/team association and selected gender when it is created. This affects clones
+made with the cloning tool, commands, scripts and clone spawners. Ordinary world
+reloads keep the existing name. Save the NPC to clone storage again after changing
+these preferences so future clones inherit them. Titles are retained in either mode.
 
 The server creates `config/wolffsmodnpcs/soldier-names.json` on first startup.
 Edit it and restart the server, or reopen the single-player world. Its two objects
