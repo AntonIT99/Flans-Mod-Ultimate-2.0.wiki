@@ -1009,3 +1009,24 @@ The [Teams Command Centre](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/w
 - `ICommandCentreView` gives the content area, `addWidget` for vanilla widgets, `addField` for text fields whose text and focus survive refreshes (they show their initial value again after a command from the page succeeds), `addList` for selectable rows (`CommandCentreRow`) whose scroll position is kept, `runCommand` (only `/teams` commands are run, with the operator's permissions; the output appears in the status bar), `confirm`, `showMessage`, `showPage`, `rebuild` and `drawPanel`.
 
 The NPC Vehicles & Soldiers module adds its Factions, Skirmishes, Wars and Bots pages this way.
+
+## Repair bridge (API 1.5)
+
+Entities wearing driveable parts can implement
+com.flansmodultimate.api.parts.IFlanRepairTarget in addition to their part-body
+contract. It handles bounded tool repairs, full operator restoration, timed
+session requests and material-backed rebuilding. Implementations must reject
+dead entities, decide eligibility on the server, and keep their entity HP and
+part HP consistent after every mutation.
+
+FlansRepairs provides shared field/crew rates, repair settings, part dependency
+validation, material costs, tool reach/cooldown/durability, carrier support tests,
+nanorepair upgrade inspection and fuel-can consumption. Tool amounts are in the
+content definition's part HP, regardless of an NPC's entity maximum health.
+FlansEntityTypes.repair also dispatches to compatible repair targets; use
+FlansRepairs.useTool when actual carried-tool consumption is required.
+
+The NPC Vehicles & Soldiers module uses this bridge for Blowtorches, engineer
+bots, stationary maintenance, ship damage control, aircraft servicing and
+fuel-backed mecha nanorepair. No Custom NPCs classes are referenced by the main
+mod or the API. Mutating calls belong on the entity level's server thread.
