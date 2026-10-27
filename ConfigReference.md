@@ -94,7 +94,7 @@ Inherited by every concrete type.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `Name` | text line | `""` | Display name read from the full remainder of the line. |
+| `Name` | text line | `""` | Canonical name read from the full remainder of the line; also the runtime display fallback when its derived item, block or itemless-type translation key is missing. |
 | `ShortName` | resource | `~` | Content-pack id for this type entry. |
 | `Description` | text line | `""` | Description text. |
 | `Icon` | resource | `~` | Icon texture/item name used by generated items and paintjobs. |

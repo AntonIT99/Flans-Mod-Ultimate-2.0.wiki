@@ -1,5 +1,25 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Content display names (API 1.4)
+
+`IContentType.getNameTranslationKey()` derives `team.flansmod.<shortname>` for
+pack teams and `class.flansmod.<shortname>` for pack classes. The original
+`ShortName` is lowercased before any registry collision suffix. Other content
+definitions also support the same `Name` fallback: item and block keys retain
+`item.flansmod.<registered-shortname>` / `block.flansmod.<registered-shortname>`
+(including collision aliases), and other itemless types use
+`<type>.flansmod.<original-shortname>`, such as `loadout_pool.flansmod.example`.
+Definitions without an identity and explicit editor names return an empty string. `getNameComponent()` returns a fresh, unstyled component with
+`getName()` as its fallback. Both methods are safe on either side after content
+loading. Keep `getShortName()` for identity and `getName()` for canonical text.
+Send display components to clients without resolving them with `getString()` on
+the server, so each viewer's language and optional resources apply.
+
+`TeamsScoreEntry` also accepts `displayName` and `displayLabel` components after
+its existing five arguments. Canonical `name` and `label` remain available for
+identity and sorting. The original five-argument constructor creates literal
+components and remains supported.
+
 ## Mecha sword equipment (API 1.2)
 
 `FlansEquipment.getMechaMeleeProperties(mechaType, tool)` returns a `MechaMeleeProperties` for an addon with `Type Tool` and `ToolType Sword` (function `SWORD`), or empty for another tool or model. It reads the same effective health-point damage, attack delay in ticks and reach in blocks as player mechas: `max(1, 6 × Speed)`, `max(4, ceil(10 / max(0.1, Speed)))` and `clamp(tool Reach × mecha Reach, 1, 32)`.
