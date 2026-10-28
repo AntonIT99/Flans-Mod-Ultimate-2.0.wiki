@@ -1010,6 +1010,25 @@ The [Teams Command Centre](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/w
 
 The NPC Vehicles & Soldiers module adds its Factions, Skirmishes, Wars and Bots pages this way.
 
+## Carried parachutes (API 1.5)
+
+`FlansEquipment.isUsableParachute(stack)` tells whether a stack is a Flan parachute
+tool with a use left, on either side. On the server,
+`FlansEquipment.deployParachute(entity, stack)` opens a parachute of that tool over
+a living entity, as a player using it does, and spends one of its uses: a tool with
+limited uses is damaged by one, and one destroyed once used up shrinks; a
+creative-mode player spends nothing. It returns false, spending nothing, for another
+stack, on a client, or without room above the entity. Unlike
+`FlansEquipment.deployParachute(entity)`, which takes any loaded parachute tool and
+spends nothing, it needs a parachute the entity carries.
+`FlansEquipment.isUnderParachute(entity)` tells whether a living entity hangs from
+an open parachute. The parachute steers by its rider's forward and strafe movement
+along where the rider faces, so a mod steers a non-player rider by turning it and
+setting that movement.
+
+The NPC Vehicles & Soldiers module opens carried parachutes for falling NPCs and
+for crew jumping from aircraft.
+
 ## Repair bridge (API 1.5)
 
 Entities wearing driveable parts can implement

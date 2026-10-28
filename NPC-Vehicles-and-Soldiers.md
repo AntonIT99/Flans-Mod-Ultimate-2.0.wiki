@@ -1357,6 +1357,19 @@ shadow. The NPC remains present and follows the same crew rules. Once it gets
 out, including when bailing out after the vehicle is destroyed, it is rendered
 normally again. Copying a seat's settings copies this visibility choice too.
 
+**Gets out to fight** chooses whether the seat's crew member leaves the vehicle to
+fight its target on foot. **As its post** follows **Passengers get out** on
+**Behaviour** for a passenger seat, and keeps a driver or gunner aboard; **Yes**
+and **No** decide for this seat alone, a driver or gunner seat included. Copying a
+seat's settings copies this choice too. Once a vehicle on the ground has closed to
+within 32 blocks of a target on the ground, the crew members who get out do so
+beside it, on the side of their seat, and take the vehicle's target as their own.
+An aircraft more than 8 blocks up drops them over a target within 32 blocks across
+the ground: every 10 ticks, the next one that carries a parachute tool jumps and
+opens it. Those without one stay aboard until the aircraft is on the ground. A
+target more than 8 blocks above the ground, such as an aircraft, is not fought on
+foot.
+
 The status line says what the selected seat will be crewed with, in red when no
 such clone name is entered or no such class exists. Every crew member joins the
 vehicle's faction and stays dead once killed; the vehicle crews its seats again
@@ -1366,7 +1379,8 @@ when it comes back.
 | --- | --- | --- |
 | Crew shielded aboard | Yes | The crew take no harm while aboard, and attackers aiming at a crew member aim at the vehicle instead. Only damage that ignores invulnerability, such as `/kill`, reaches them. **No** lets hits, blasts and fire reach crew wherever they sit. |
 | Passengers fight | No | Crew in seats without a gun fight with their own weapons, for example soldiers in an open truck. Drivers and gunners never use their own weapons. |
-| When destroyed | Crew bail out | **Crew bail out**: the crew get out beside the vehicle, on the side of their seat, and fight on foot; from an aircraft more than 4 blocks up they jump with a parachute, or float down when no parachute tool is loaded. **Crew die**: the crew are killed with the vehicle. **Crew vanish**: they are removed. A vehicle that is deleted always takes its crew with it. |
+| Passengers get out | Yes | Crew in seats without a gun get out to fight the vehicle's target on foot, and jump from an aircraft above it with a parachute they carry, as **Gets out to fight** on **Seats** describes. Each seat can choose otherwise there. |
+| When destroyed | Crew bail out | **Crew bail out**: the crew get out beside the vehicle, on the side of their seat, and fight on foot; from an aircraft more than 4 blocks up they jump with a parachute they carry, else the first parachute tool loaded, or float down when none is loaded. **Crew die**: the crew are killed with the vehicle. **Crew vanish**: they are removed. A vehicle that is deleted always takes its crew with it. |
 | Crew on spawn | No | The vehicle crews its empty seats by itself when it spawns, a copy spawned from a saved clone of it included, and each time it comes back after being destroyed. |
 
 **Crew now** crews the empty seats at once with the settings shown, and **Remove
@@ -1857,7 +1871,18 @@ target. Without a target, a vehicle's turret comes back to the front. Turning th
 out of a driveable it got into by itself; one it was put in, it only stops driving. The
 pilot of an aircraft with less than a fifth of its hit points left bails out; an NPC
 that gets out, or is thrown out, more than 4 blocks above the ground opens a parachute,
-or floats down when no parachute tool is loaded.
+its own first, or floats down when no parachute tool is loaded.
+
+## Carried parachutes
+
+An NPC that carries a Flan parachute tool, in a hand, its projectile slot or its
+inventory, opens it as a player would: once it has fallen 3 blocks with more than
+4 blocks still below it, whether it walked off a cliff, was thrown or jumped from an
+aircraft. Opening it spends one of the tool's uses, so a single-use parachute is gone
+afterwards. Under the parachute, an NPC with a target steers toward it. NPCs drawn
+as Flan models and flying NPCs never open one. Class loadouts put a class's
+parachute in the inventory; the pilot and paratrooper classes of the bundled WW2,
+Warfare 44 and Wolff Germany packs carry one.
 
 ## Choosing a model
 
