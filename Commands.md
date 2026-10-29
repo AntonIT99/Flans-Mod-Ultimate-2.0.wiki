@@ -464,9 +464,10 @@ it, and operators use `/teams ai preset ...` for saved bot settings. See
 ### Factions and skirmishes
 
 Outside Teams rounds, `/teams faction ...` manages Custom NPCs factions for battles:
-`create`, `remove`, `hostile` and `peace` between factions, `branch` for the Flan teams
-that serve them and what each fields, `outsiders`, and `member`; players use `join`,
-`leave`, `list` and `info`. `/teams skirmish ...` drafts, starts, pauses, resumes, shows
+`create`, `remove`, `branch` for the Flan teams that serve them and what each fields, and
+`outsiders`. For any Custom NPCs faction, operators set `hostile`, `peace`, `allied` and
+`neutral` between factions, who may join it with `joining`, and make players members with
+`member`; players use `join`, `leave`, `list` and `info`. `/teams skirmish ...` drafts, starts, pauses, resumes, shows
 and stops battles between them, and `/teams skirmish quick <faction> <faction>` starts
 one where the player looks. `/teams war ...` sets up endless wars over territory, whose
 engagements open where players come near the front. See

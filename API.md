@@ -1049,3 +1049,24 @@ The NPC Vehicles & Soldiers module uses this bridge for Blowtorches, engineer
 bots, stationary maintenance, ship damage control, aircraft servicing and
 fuel-backed mecha nanorepair. No Custom NPCs classes are referenced by the main
 mod or the API. Mutating calls belong on the entity level's server thread.
+
+## Client: debug markers and the change-seat key (API 1.6)
+
+On the client thread, `FlansDebugMarkers.isDebugMode()` tells whether Flan's debug
+mode, toggled with the debug key, is on. `FlansDebugMarkers.point(position, ticks,
+red, green, blue)` marks a world position and `FlansDebugMarkers.vector(start,
+offset, ticks, red, green, blue)` draws a line from `start` to `start + offset`, both
+in blocks, with colour channels from 0 to 1. Marks show only while debug mode is
+on and last the given number of client ticks, so renew them each tick to keep
+them. Flan's driveables mark their driver's seat in blue (0, 0.45, 1), other
+seats in magenta (1, 0, 1), each with a line 2 blocks up, and seat-gun muzzles in
+green (0, 1, 0.25) with a line along the barrel.
+
+`FlansDriveableKeys.changeSeat()` returns the bind players set for moving to the
+next free seat. Its conflict context is live only while the local player rides a
+Flan's driveable, so outside one it neither counts clicks nor reports itself
+down: an addon vehicle reads the state of the key or mouse button it is bound to
+instead.
+
+The NPC Vehicles & Soldiers module marks the seats of vehicle NPCs the same way
+and moves players riding them to the next free seat with this key.

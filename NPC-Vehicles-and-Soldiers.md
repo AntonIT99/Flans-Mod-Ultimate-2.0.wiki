@@ -54,7 +54,7 @@ see [API: held items and scripts](API#held-items-and-arm-rules-api-021-forge-120
 
 ## Team factions (Forge 1.20.1)
 
-Open **Wolff's Mod → General → Team factions → Create faction from Flan team**.
+Open **Wolff's Mod → Server → Team factions → Create faction from Flan team**.
 Search by team name, short name or content pack, select a team, and press Create.
 This creates or reuses an ordinary Custom NPCs faction named `Flan Team: <ShortName>`
 with the team's colour. Creating it here does not change the edited NPC's faction.
@@ -71,6 +71,19 @@ keep those edits. Deleting a faction lets a later Create or Apply request recrea
 it. These factions are separate from the hidden factions used by Teams-round bots.
 Both actions require the NPC wand and Custom NPCs global faction permission;
 applying also requires permission to edit the NPC's advanced settings.
+
+The same page lists every Custom NPCs faction except the hidden ones of Teams rounds.
+Choose two or more and press **Make neutral**, **Make allies** or **Make enemies** to
+relate them to each other. Choose one to edit its joining settings in the row below
+the list, the same settings as `/teams faction joining` (see
+[NPC factions and skirmishes](NPC-Factions-and-Skirmishes#players)):
+
+- **Joining** cycles between open, friends only (players the faction is friendly to by
+  their faction points) and invite only.
+- **Penalty** is the faction points a player loses on leaving it or switching to another faction.
+- **Cooldown** is the minutes before a player who left may join it again by themselves.
+- **Join** / **Leave** puts you in the faction or takes you out, whatever its joining rules
+  and without the penalty, as `/teams faction member` does; its tooltip shows the member count.
 
 ## Soldier names
 

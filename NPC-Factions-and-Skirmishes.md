@@ -40,9 +40,12 @@ factions** option (Advanced menu) is on; bots have it on, other NPCs need it set
   Names with spaces go in quotes.
 - `/teams faction create <name> from <team>` makes one named after a Flan team, in its
   colour, with the team as its first branch.
-- `/teams faction remove <faction>` stops managing it; the Custom NPCs faction stays.
+- `/teams faction remove <faction>` stops managing it; the Custom NPCs faction and its
+  members stay.
 - `/teams faction hostile <faction> <other>` puts two factions at war, and `peace` ends
-  it. Either way it goes both ways.
+  it. `allied` makes them allies, ending any war between them, and `neutral` makes them
+  neither at war nor allied. Each goes both ways, and works for any Custom NPCs faction,
+  managed or not.
 - `/teams faction list` and `/teams faction info <faction>` show the factions, their
   branches, members and wars.
 
@@ -99,22 +102,55 @@ factions, and stays usable in Teams rounds.
 
 ### Players
 
-A player belongs to at most one faction: `/teams faction join <faction>` and
-`/teams faction leave`; operators use `/teams faction member <player> <faction|none>`.
-A managed faction treats:
+A player belongs to at most one Custom NPCs faction, managed or not, in Teams rounds or
+not: `/teams faction join <faction>` and `/teams faction leave`. Every faction except
+those of Teams rounds then treats the player, in this order:
 
-- its own members, and members of factions at peace with it, as friends: its NPCs
-  leave them alone and cannot be hurt by them;
-- members of factions at war with it as enemies, which its NPCs attack;
-- players of no faction as neutral, or by their Custom NPCs faction points after
-  `/teams faction outsiders <faction> points` (`neutral` sets it back).
+1. as an **enemy** when the player's own Custom NPCs faction points with it are below
+   its neutral points, whatever faction the player belongs to: killing an ally's
+   soldiers turns the ally against you;
+2. its own members as **friends**: its NPCs leave them alone and cannot be hurt by them;
+3. members of factions **at war** with it as **enemies**, which its NPCs attack, so
+   joining a faction makes its enemies yours;
+4. members of factions **allied** with it as **friends**;
+5. members of factions merely at peace with it by their faction points;
+6. players of no faction by their faction points, or, for a managed faction, as
+   neutral until `/teams faction outsiders <faction> points` (`neutral` sets it back).
 
-No faction attacks a player in creative mode.
+No faction attacks a player in creative mode. Faction points are Custom NPCs' own: an
+NPC's **Faction options** (Advanced menu) say how many points killing it costs or
+gives, and dialog options can change them too.
+
+**Joining.** Operators set who may join a faction by themselves:
+
+- `/teams faction joining <faction> rule open`: anyone it is not hostile to; `rule
+  points`: only players it is friendly to by their points; `rule invite` (the default):
+  nobody by themselves. A faction set up with `/teams faction create` starts open; every
+  other faction, such as those of existing worlds and maps, starts invite-only. Hidden
+  factions take nobody by themselves either.
+- `/teams faction joining <faction> penalty <points>`: the points a player loses with
+  the faction on leaving it, or joining another, by themselves (0 by default). A
+  deserter whose points fall below its neutral points becomes its enemy.
+- `/teams faction joining <faction> cooldown <minutes>`: how long a player who left
+  must wait before joining it again (0 by default).
+
+A member whose points with their own faction fall below its neutral points is thrown
+out of it. `/teams faction member <player> <faction|none>` makes anyone a member, or
+nobody's, whatever the joining rules and without a penalty. A Custom NPCs dialog can run
+it as a recruiter: an option with the command `teams faction member @dp "Red Army"`
+enlists whoever picks it, and the dialog's availability conditions can limit who sees
+it. Custom NPCs runs dialog commands only while command blocks are enabled on the
+server.
+`/teams faction info <faction>` shows a faction's joining rules and allies. Builders can
+also set the joining rules, and join or leave a faction themselves, on the
+[Team factions page](NPC-Vehicles-and-Soldiers#team-factions-forge-1201) of the Wolff's
+Mod tab.
 
 ### At rest during Teams rounds
 
 While a Teams round is played, managed factions are at rest: neutral to every player,
-and their NPCs attack no other NPC. Teams rounds keep their own factions.
+and their NPCs attack no other NPC. Teams rounds keep their own factions. Factions that
+are not managed keep treating players by the faction they belong to.
 
 ## Skirmishes
 
