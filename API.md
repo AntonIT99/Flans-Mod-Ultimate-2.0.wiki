@@ -899,6 +899,13 @@ All of them refuse while a player sits in the seat: a player's input always wins
 An entity that implements `IFlanSeatOccupant` sits in seats as a player does, rather
 than with its feet on the seat anchor; Custom NPCs do so through the NPC module.
 
+Since API 1.8, an occupant whose seat supplies its body yaw can return `true` from
+`IFlanSeatOccupant.flansmodultimateHasSeatBodyRotation()` while aboard. The renderer
+then preserves that body yaw instead of applying vanilla's body clamp towards a
+living mount. Sitting animations and head rotation are preserved. The default is
+`false`; this method is read on the client render thread. The NPC module opts in
+for crew riding vehicle NPCs, so turret and gunner bodies retain their seat angles.
+
 ### Automated drivers (API 0.23, Forge 1.20.1 and NeoForge 1.21.1)
 
 A non-player occupant of the seat that controls a driveable's movement, normally the
