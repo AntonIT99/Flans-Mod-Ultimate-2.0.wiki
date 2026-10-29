@@ -417,6 +417,42 @@ Tracked clients follow the source; other listeners hear a positional clip at
 normal pitch. These methods load no client classes on the server. NPC editor and
 persisted channel settings remain internal to the NPC module.
 
+## One-shot clips and sound radii (API 1.7)
+
+An addon's entities can be heard like the mod's own. Every sound Flan's Mod
+Ultimate plays carries a radius in blocks that both selects the listeners and sets
+the volume: from 16 blocks up the volume is the radius divided by 16, so the sound
+swells as a listener walks up to its source and fades out linearly at its edge.
+Vanilla `Entity.playSound` instead takes a fixed volume, which caps a gun an entity
+fires at 32 blocks however loud the server wants its guns.
+
+`SoundRange` names the roles the mod gives its sounds, each with its server setting:
+`GUN_FIRE` (`gunFireSoundRange`), `GUN_ACTION` (`gunActionSoundRange`), `RELOAD`
+(`reloadSoundRange`), `MELEE` (`meleeSoundRange`), `THROW`
+(`grenadeThrowSoundRange`), `BULLET_HIT` (`bulletHitSoundRange`), `EXPLOSION`
+(`explosionSoundRange`), `VEHICLE` (`vehicleSoundRange`) and `VEHICLE_UTILITY`
+(`vehicleUtilitySoundRange`). `FlansEntitySounds.getRange(role)` reads the current
+radius on either side after common config synchronization;
+`getRange(SoundRange.VEHICLE)` is the same value as `getDefaultEngineRange()`.
+
+`FlansEntitySounds.playClip(source, sound, range, distort)` plays one sound once
+where the source stands and returns whether audio was sent. Unlike
+`playEngineSound` the clip stays where it started rather than following the source,
+as a gun shot does, and `distort = true` varies its pitch from clip to clip the way
+a gun with `DistortSound` does. Unqualified paths use `flansmod`; namespaced events
+from other mods and resource packs work. Invalid IDs, nonpositive or nonfinite
+radii and silent or dead sources do not play. Server thread; no client classes are
+loaded on the server.
+
+## Mod namespaces (API 1.7)
+
+`FlansModApi.getModNamespaces()` returns the unmodifiable set of namespaces Flan's
+Mod Ultimate registers under, so an addon walking a registry or reading an
+identifier can tell the mod's own content from another mod's: `flansmodultimate`
+for the mod itself, `flansmod` for everything the content packs define, items,
+blocks, entities and sounds alike, and `flansmodapocalypse` for the Apocalypse
+module. Readable on either side at any time.
+
 ## License
 
 Unlike the rest of Flan's Mod Ultimate (CC BY-NC-SA 3.0), the API is licensed under the [MIT License](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/blob/master/LICENSE-API). You may compile against it, implement it where allowed, copy from it and distribute addons built on it, including commercially, as long as you keep its copyright notice where you copy its code. Your addon can use any license.
