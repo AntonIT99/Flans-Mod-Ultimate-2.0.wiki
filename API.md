@@ -712,6 +712,14 @@ ammunition the gun takes; it is 0 for a gun that takes none. It is empty for any
 item that is not a Flan gun. The NPC module sorts held guns into tactic roles with
 it; the roles and their tactics stay in the NPC module.
 
+API **1.9** adds `FlansEquipment.getWeaponKind(weapon)`, which tells whether a Flan
+gun item attacks at range, is thrown or is a shield, as a `WeaponKind` record read
+from the gun's definition alone. Its three flags agree with those of
+`getWeaponProperties`, but it neither copies the stack nor works out any statistic
+from its attachments and ammunition, so it is cheap enough to ask every tick what
+an entity holds. It is empty for any item that is not a Flan gun. The NPC module
+uses it wherever its AI only needs to know what kind of weapon an NPC holds.
+
 Living entities may implement `IEquipmentPolicy` to gate Flan armor effects,
 held-shield behavior, weapon poses and armor limb animation separately. All four
 policies default to enabled. API 0.9 adds a fifth,
@@ -835,7 +843,7 @@ and -1 means no side.
 
 | Type | Gives |
 |---|---|
-| `FlansTeams` | `getRounds()`, `getRunningRound()`, `setRoundExtensionData(round, key, tag)`, `getTeam(entity)` for players and combatants, `assignCombatant(entity, team[, captureWeight])`, `releaseCombatant`, `isCombatant`, `getCaptureWeight`, `areEnemies`, `addListener`/`removeListener`, `addRespawnRule`/`removeRespawnRule`, `addSpawnProvider`/`removeSpawnProvider`. |
+| `FlansTeams` | `getRounds()`, `getRunningRound()`, `setRoundExtensionData(round, key, tag)`, `getTeam(entity)` for players and combatants, `assignCombatant(entity, team[, captureWeight])`, `releaseCombatant`, `isCombatant`, `applyDeathDropRules(drops)` to give a dying combatant the Teams `weaponDrops` and `armourDrops` rules (API 1.9), `getCaptureWeight`, `areEnemies`, `addListener`/`removeListener`, `addRespawnRule`/`removeRespawnRule`, `addSpawnProvider`/`removeSpawnProvider`. |
 | `ITeamsRound` | A rotation entry: id, map, game type id, teams, `getSideOf(team)`, `getTeamsOfSide(side)`, `areTeamsAllied`, time and score limits, `getAttackingSide()` for a Domination or Conquest round played attacker against defender, and `getExtensionData(key)`. |
 | `ITeamsLiveRound` | One playing of an entry: `getInstanceId()`, `isRunning()`, the dimension, `getScore(side)`, the clock, `getAttackingSide()`/`getDefendingSide()` in Assault, `getCapturePoints()`, `getSpawnPositions(team)`, `getSpawners()`, and `mayCapture(side)`, false for the defenders of a round played attacker against defender. |
 | `TeamsCapturePoint` | A capture point as read: letter, name, position, radius, owner and capturing side, progress, whether it is contested and whether it is a spawn point. |
