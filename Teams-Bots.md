@@ -262,7 +262,7 @@ blue garrison posts, red sniper posts, yellow AA positions and cyan naval points
 
 ## Orders and command
 
-Press **P** (Squad orders, in the controls) to order the allied squads around you, or
+Press **O** (Squad orders, in the controls) to order the allied squads around you, or
 use `/teams ai order follow|hold|release` and `/teams ai order attack|defend <point>`.
 Squads whose leader is within 24 blocks hear you. **Hold** holds the block you look at,
 up to 128 blocks away, or your own position. An order lasts five minutes, or until you

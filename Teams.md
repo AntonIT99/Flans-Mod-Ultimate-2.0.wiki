@@ -12,7 +12,7 @@ vehicles, see [Teams Bots](Teams-Bots).
 ## Joining a game
 
 1. Join a server with an active Teams round. The team selection screen may open
-   automatically; otherwise press **U**.
+   automatically; otherwise press **U** and choose **Choose a Team**.
 2. Choose a playable team. If the server rejects the choice, try the smaller side:
    team balancing can prevent joining the larger team.
 3. Choose a class. Hover over the equipment icons to inspect its starting kit.
@@ -23,18 +23,18 @@ vehicles, see [Teams Bots](Teams-Bots).
 4. You enter the round at a spawn belonging to your team. Fight for the objective
    shown by the current game type.
 
-On a server using ranked loadouts, **U** opens the loadout hub instead. Use
-**Play >>**, pick a team, and then choose an unlocked loadout.
+On a server using ranked loadouts, **Choose a Team** opens the loadout hub
+instead. Use **Play >>**, pick a team, and then choose an unlocked loadout.
 
 | Default control | Action |
 | --- | --- |
-| **U** | Open team selection, or the ranked loadout hub when one is active. |
-| **I** | Open the round scoreboard. |
-| **O** | Open class selection for your selected team. |
+| **U** | Open the Teams menu: **Choose a Team** (or the ranked loadout hub when one is active), **Choose a Class** for your selected team, and **Teams Scores** for the round scoreboard. Press **U** again to close it. |
 | **Right-click** a flag or flagpole | Interact with the CTF objective. |
 
-These keys can be changed in Minecraft's **Options → Controls**. Open the menus
-with no other screen open. Teams screens do not pause the game.
+These keys can be changed in Minecraft's **Options → Controls**, which also lists
+**Select Player Class** and **Teams Scoreboard**: unbound by default, they open
+those screens directly once given a key. Open the menus with no other screen open.
+Teams screens do not pause the game.
 
 Useful player commands:
 
@@ -383,7 +383,7 @@ A ranked **loadout pool** provides up to five saved custom loadouts, with slots
 for **Primary**, **Secondary**, **Special**, **Melee**, and **Armour**. Different
 slots, items, and classes can require different ranks.
 
-1. Press **U** or run `/teams loadouts` to open the hub.
+1. Press **U** and choose **Choose a Team**, or run `/teams loadouts`, to open the hub.
 2. Click **Edit** under an unlocked loadout.
 3. Choose a slot and an unlocked item. Use the page arrows to browse more choices,
    **Clear** to empty a slot, and **Done** to return to the hub. Compatible
