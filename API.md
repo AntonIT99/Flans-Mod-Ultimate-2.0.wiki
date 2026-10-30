@@ -453,6 +453,22 @@ for the mod itself, `flansmod` for everything the content packs define, items,
 blocks, entities and sounds alike, and `flansmodapocalypse` for the Apocalypse
 module. Readable on either side at any time.
 
+## Prone postures (API 1.9)
+
+`FlansPostures.isProne(entity)` tells whether a living entity lies prone: a player who
+went prone with the **Go Prone** key, any entity in the vanilla crawling pose on land, or one
+an addon's rule calls prone. A prone entity standing still fires with its gun's
+`ProneSpreadModifier`, recovers from recoil faster than a sneaking one, takes recoil and
+knockback as a sneaking one does, and holds its gun forward along its lying body. Readable
+on either side.
+
+An addon whose entities lie down another way, such as through their own animation, registers
+a rule with `FlansPostures.addProneRule(predicate)` during common setup, on both sides: the
+server tests it for accuracy, the client to pose the arms of an entity holding a gun, which
+is drawn as if its renderer laid it flat on its front, head forward. Rules are tested on the
+server and render threads, so keep them cheap and free of side effects. The NPC module
+registers one for Custom NPCs' crawling animation. `removeProneRule` takes a rule back.
+
 ## License
 
 Unlike the rest of Flan's Mod Ultimate (CC BY-NC-SA 3.0), the API is licensed under the [MIT License](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/blob/master/LICENSE-API). You may compile against it, implement it where allowed, copy from it and distribute addons built on it, including commercially, as long as you keep its copyright notice where you copy its code. Your addon can use any license.

@@ -90,7 +90,7 @@ to take effect, however they were changed.
 
 The quick screen keeps these within reach without opening the full list:
 `disableCrosshairForGuns`, `disableCrosshairWhileScoped`, `explosionBreakBlocks`, `flanExplosionsDropBlocks`,
-`driveableCollisionsBreakBlocks`, `shootablesCanBreakGlass`, `playerAimPose`,
+`driveableCollisionsBreakBlocks`, `shootablesCanBreakGlass`, `playerAimPose`, `allowProne`,
 `entityAimPose`, `driveableTrackingRange` and `flanNpcTrackingRange` (with Wolff's NPCs
 installed). A separate Server Sound Ranges section lists every setting of the Sound Settings
 below, `overridePackSoundRanges` included. Its range sliders move by one block up to
@@ -236,6 +236,7 @@ when `forceDefenseAsModernArmor` is enabled.
 | `enableSightDownwardMovement` | `true` or `false` | `true` | Allows the sight to move downward after shooting. |
 | `playerAimPose` | `"FREE_CHOICE"`, `"ENFORCED"` or `"DYNAMIC"` | `"FREE_CHOICE"` | How players hold guns. `FREE_CHOICE` lets each player pick with their own `aimPose` client setting; the other two apply to every player. See [Aim Pose](#aim-pose). |
 | `entityAimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"DYNAMIC"` | How humanoid mobs, such as apocalypse survivors, hold guns. Mobs cannot aim, so in `DYNAMIC` only firing raises a gun. |
+| `allowProne` | `true` or `false` | `true` | Whether players can lie prone with the **Go Prone** key. Turning it off stands up everyone who lies prone. See [Prone](#prone). |
 
 For broad balancing, start with global multipliers. For per-weapon tuning, use the
 [Category System](Category-System.md) or edit the weapon's content-pack file.
@@ -768,6 +769,7 @@ client config drops those two entries and starts from the new defaults.
 | `shootButtonOffhand` | Mouse button enum | `"MOUSE_RIGHT"` | Offhand gun shooting or primary function. |
 | `aimButton` | Mouse button enum | `"MOUSE_RIGHT"` | Aiming or secondary function. An offhand gun held with an empty main hand aims with `shootButton` instead while `aimButton` and `shootButtonOffhand` are the same button, so by default it fires with right click and aims with left click. |
 | `aimType` | `"HOLD"` or `"TOGGLE"` | `"TOGGLE"` | Whether aiming is held while pressing the button or toggled on/off. |
+| `holdToProne` | `true` or `false` | `false` | Lies prone only while the **Go Prone** key is held. When `false`, each press lies down or stands up. Also on the quick options screen. See [Prone](#prone). |
 | `predictDriveableMovement` | `true` or `false` | `true` | Simulates the vehicle or plane you are driving on your own client, so it answers the controls at once instead of a network round trip later. The server stays authoritative and corrects any difference. `false` shows only the movement the server reports. See [Driveable Controls](Driveable-Controls#responsive-driving-in-multiplayer). |
 
 Allowed mouse button values:
@@ -830,6 +832,26 @@ they see your arms the way you chose. The server's hit detection follows the sam
 so a lowered arm is hit where it is drawn. Mobs follow `entityAimPose` instead: mob
 renderers that reset their own arm poses every frame, such as vanilla skeletons, keep
 their own animation.
+
+#### Prone
+
+The **Go Prone** key (default **Z**) lays the player down in the crawling pose, and pressing it
+again stands them up; with `holdToProne` the player lies only while the key is held. Jumping
+also stands up a prone player instead of jumping. Where there is no room to stand, the player
+crouches or keeps crawling, as under a low ceiling. Riding, swimming, flying, gliding and
+sleeping end prone, and the server refuses to lay a player down again for half a second after
+they stood up. The server decides and tells everyone who can see the player.
+
+Lying still on the ground multiplies a gun's spread by its `ProneSpreadModifier`, which
+defaults to its `SneakSpreadModifier` squared (`0.63` becomes about `0.40`). Crawling along
+counts as walking, as moving while sneaking does. The ground supports the gun, so the sight
+returns from recoil faster than when sneaking: by the gun's `CounterRecoilForceProne`, which
+defaults to its `CounterRecoilForceSneaking` squared (`0.7` becomes `0.49`), and by attachments'
+`RecoilControlMultiplierProne`. The recoil kick itself and knockback are reduced as when
+sneaking. Gun tooltips list the prone recoil control after the sneaking one. Guns are held
+forward along the lying body towards where the player
+looks, and the server's hitboxes follow the same pose. Players crawling under low blocks
+without the key, and Custom NPCs soldiers playing the crawling animation, count as prone too.
 
 ### Translucent Rendering Defaults
 

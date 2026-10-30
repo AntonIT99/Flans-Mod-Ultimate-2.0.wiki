@@ -519,6 +519,7 @@ Inherits `PaintableType` and `InfoType`.
 | `RecoilMultiplier` | float | `1.0` | Multiplies recoil. |
 | `RecoilControlMultiplier` | float | `1.0` | Multiplies recoil return-to-center force. Lower is stronger control. |
 | `RecoilControlMultiplierSneaking` | float | `1.0` | Sneaking recoil-control multiplier. |
+| `RecoilControlMultiplierProne` | float | `RecoilControlMultiplierSneaking` | Prone recoil-control multiplier. |
 | `RecoilControlMultiplierSprinting` | float | `1.0` | Sprinting recoil-control multiplier. |
 | `BulletSpeedMultiplier` | float | `1.0` | Multiplies bullet speed. |
 | `ShootDelayMultiplier` | float | `1.0` | Multiplies shoot delay. |
@@ -866,6 +867,7 @@ Inherits `PaintableType` and `InfoType`.
 | `RandomRecoilYawRange` | float | `0.3` | Random yaw recoil range. |
 | `CounterRecoilForce` | float | `0.8` | Return-to-center coefficient. Higher means slower return. |
 | `CounterRecoilForceSneaking` | float | `0.7` | Sneaking return coefficient. |
+| `CounterRecoilForceProne` | float | `CounterRecoilForceSneaking` squared | Prone return coefficient; lower returns faster, so lying prone recovers from recoil quicker than sneaking by default. |
 | `CounterRecoilForceSprinting` | float | `0.9` | Sprinting return coefficient. |
 | `DecreaseRecoil` | float | `0.0` | Deprecated sneaking recoil reduction. |
 | `DecreaseRecoilYaw` | float | `0.5` if absent or non-positive | Deprecated yaw reduction/divisor. |
@@ -897,6 +899,7 @@ Inherits `PaintableType` and `InfoType`.
 | `Knockback` | float | `0.0` | Shooter knockback per shot. |
 | `WalkSpreadModifier` / `WalkSpreadMultiplier` | float | `1.8` | Spread multiplier while walking. |
 | `SneakSpreadModifier` / `SneakSpreadMultiplier` | float | `0.63` | Spread multiplier while sneaking. |
+| `ProneSpreadModifier` / `ProneSpreadMultiplier` | float | `SneakSpreadModifier` squared | Spread multiplier while lying prone and still. The amount of recoil while prone uses the sneaking values; see `CounterRecoilForceProne` for recoil control. |
 | `SprintSpreadModifier` / `SprintSpreadMultiplier` | float | `7.0` | Spread multiplier while sprinting. |
 | `AirborneSpreadModifier` / `AirborneSpreadMultiplier` | float | `1.5` | Spread multiplier while airborne. |
 | `AllowRearm` | bool | `true` | Allows ammo from ammo magazines/supply behavior. |
