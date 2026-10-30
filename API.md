@@ -430,7 +430,7 @@ fires at 32 blocks however loud the server wants its guns.
 `GUN_FIRE` (`gunFireSoundRange`), `GUN_ACTION` (`gunActionSoundRange`), `RELOAD`
 (`reloadSoundRange`), `MELEE` (`meleeSoundRange`), `THROW`
 (`grenadeThrowSoundRange`), `BULLET_HIT` (`bulletHitSoundRange`), `EXPLOSION`
-(`explosionSoundRange`), `VEHICLE` (`vehicleSoundRange`) and `VEHICLE_UTILITY`
+(`explosionSoundRange`), `VEHICLE` (`vehicleSoundRange`), `PLANE` (`planeSoundRange`) and `VEHICLE_UTILITY`
 (`vehicleUtilitySoundRange`). `FlansEntitySounds.getRange(role)` reads the current
 radius on either side after common config synchronization;
 `getRange(SoundRange.VEHICLE)` is the same value as `getDefaultEngineRange()`.

@@ -273,21 +273,22 @@ values can increase network and client particle load on busy servers.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `reloadSoundRange` | Decimal number, blocks | `64.0` | Reload sounds of guns, AA guns, NPC weapons and vehicle weapons, shell inserts and `ShootReloadSound` included. |
+| `reloadSoundRange` | Decimal number, blocks | `64.0` | Reload sounds of guns, AA guns, NPC weapons and vehicle weapons, shell inserts, `ShootReloadSound` and vehicle placement sounds included. |
 | `gunActionSoundRange` | Decimal number, blocks | `48.0` | Bolt and pump action sounds, idle sounds, and minigun warm-up, loop and cool-down sounds. |
 | `meleeSoundRange` | Decimal number, blocks | `48.0` | Melee swing, hit and shield block sounds. |
 | `grenadeThrowSoundRange` | Decimal number, blocks | `48.0` | Grenade throw sounds. |
 | `gunLockOnSoundRange` | Decimal number, blocks | `10.0` | Lock-on sound of a hand-held launcher locking onto a target. |
 | `gunFireSoundRange` | Decimal number, blocks | `128.0` | Range for gunfire sounds. |
 | `explosionSoundRange` | Decimal number, blocks | `1024.0` | Maximum hearing range for explosions. Each explosion is heard at 6 blocks per block of blast radius (at least 48 blocks), up to this cap. |
-| `vehicleSoundRange` | Decimal number, blocks | `50.0` | Default for vehicle engine, reverse, movement, seat traversal and mecha footstep sounds, and vehicle placement sounds. |
-| `vehicleUtilitySoundRange` | Decimal number, blocks | `64.0` | Mecha tool, ore detector and rocket-pack sounds. |
+| `vehicleSoundRange` | Decimal number, blocks | `128.0` | Engine start, running and reverse sounds of ground vehicles, ships and mechas, and walker and mecha footsteps. |
+| `planeSoundRange` | Decimal number, blocks | `256.0` | Engine start, running and reverse sounds of planes and helicopters. |
+| `vehicleUtilitySoundRange` | Decimal number, blocks | `64.0` | Mecha tool, ore detector, rocket-pack and turret traverse sounds. |
 | `vehicleFlareSoundRange` | Decimal number, blocks | `96.0` | Vehicle flare sounds. |
 | `vehicleLockOnSoundRange` | Decimal number, blocks | `10.0` | Lock-on cue heard by the vehicle operator. |
 | `vehicleLockedOnSoundRange` | Decimal number, blocks | `5.0` | Incoming lock warning heard in a targeted vehicle. |
 | `bulletHitSoundRange` | Decimal number, blocks | `64.0` | Bullet hit sounds. |
 | `grenadeStickSoundRange` | Decimal number, blocks | `10.0` | Sound of a grenade sticking to a surface. |
-| `grenadeFlashSoundRange` | Decimal number, blocks | `16.0` | Sound of a flash grenade going off. |
+| `grenadeFlashSoundRange` | Decimal number, blocks | `64.0` | Sound of a flash grenade going off. |
 | `overridePackSoundRanges` | Boolean | `true` | When enabled, the ranges above replace every content-pack `*SoundRange` line (`GunSoundRange`, `ReloadSoundRange`, `IdleSoundRange`, `MeleeSoundRange`, `DistantSoundRange`, `HitSoundRange`, `StickSoundRange`, `FlashSoundRange`, `StartSoundRange`, `EngineSoundRange`, `BackSoundRange`, `LockedOnSoundRange`), so sounds are consistent across packs. Disable it to let packs set their own ranges. `DistantSoundRange` falls back to 1.5 times `gunFireSoundRange`. |
 
 Every range of 16 blocks or more also sets loudness: the sound fades out linearly at that
