@@ -246,7 +246,7 @@ The same damage inheritance rules used for direct-hit damage also apply to blast
 | `SmokeTime` | int ticks | `0` | Keeps a detonated bullet or grenade as a smoke source for this duration. A bullet shell stops at its impact point while smoking. |
 | `SmokeParticles` / `SmokeParticleType` | string | `explode` | Particle type emitted by the active smoke source. |
 | `SmokeParticlesCount` | int | common config `smokeParticlesCount` | Particles emitted by the smoke source each tick. |
-| `SmokeRadius` | float | `5.0` | Radius in which the smoke applies its effects. |
+| `SmokeRadius` | float | `5.0` | Effect radius in blocks, also scaling the visual cloud. Visual sizing is bounded to 0.25–16 blocks; the gameplay radius is not clamped by that visual limit. A zero radius is hidden from item tooltips. |
 | `SmokeEffect` | effect line, repeatable | none | Potion effect applied to unprotected living entities within `SmokeRadius`; ambient/visible default to `false`. |
 
 These smoke keys are shared by bullets and grenades. A smoke shell should use a physical projectile
