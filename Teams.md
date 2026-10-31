@@ -269,13 +269,16 @@ spawners connected to a capture point serve whichever team holds it.
 ### Domination
 
 Every point starts neutral. A point only moves while one team stands on it alone, and
-faster the more of them there are; a single enemy on the point freezes it. Once a
-second, the team holding more points gains one point of score for each point it holds
-more than the other side, and every enemy kill is worth five. The top bars show how far
+faster the more of them there are; a single enemy on the point freezes it. Every five
+seconds by default, the team holding more points gains one point of score for each point it holds
+more than the next best side, and every enemy kill is worth one. New rounds default to
+a score limit of 60, keeping the same relative value of kills and objective control as
+the former 300-ticket, five-tickets-per-kill defaults. Saved game type settings and round
+limits are kept. The top bars in two-sided rounds show how far
 each team still is from losing: the score limit minus the enemy's score.
 
 Players come back at any base their team owns, captured points included. Operators can tune `captureticks` (ticks one player needs for a neutral
-point, default 400), `ticketdraininterval`, `killticketvalue`, `friendlyfire` and
+point, default 400), `ticketdraininterval` (ticks, default 100), `killticketvalue` (default 1), `friendlyfire` and
 `autobalance` with `/teams admin setvariable`.
 
 ### Conquest
