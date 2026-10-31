@@ -317,6 +317,7 @@ All commands in this section require **Operator** permission.
 | `/teams bullets <true\|false>` | Allows or forbids firing bullets. `/teams bulletsEnabled` is an alias. |
 | `/teams canBreakGuns <true\|false>` | Controls whether deployed guns and AA guns can be broken. |
 | `/teams canBreakGlass <true\|false>` | Controls whether shots break glass. |
+| `/teams restoreBlocks <true\|false>` | Restores map block changes when rounds end, stop or switch (default `false`). |
 | `/teams survivalCanBreakVehicles <true\|false>` | Controls whether survival players can break vehicles. |
 | `/teams survivalCanPlaceVehicles <true\|false>` | Controls whether survival players can place vehicles. |
 | `/teams armourDrops <true\|false>` | Controls whether Flan's armour drops when a player dies. `/teams armorDrops` is an alias. |
@@ -351,6 +352,14 @@ All commands in this section require **Operator** permission.
 | `/teams movieProp <true\|false>` | While on, every driveable runs at full throttle on its own and needs no fuel, for filming. |
 | `/teams seaLevel <y\|default>` | Overrides the sea level that depth charges measure their depth from; `default` restores each dimension's own. A bullet's `DepthChargeSeaLevel` still wins. |
 | `/teams shake <strength>` | Shakes your own screen like an explosion of that strength, to try out `powerShake` values. |
+
+### Round terrain restoration
+
+Enable `/teams restoreBlocks true` before starting a round to allow destructive weapons without permanently damaging the arena. The server records the original state of each changed block, including block-entity data, and restores it when the round ends, is stopped, or is replaced by another round. It also records intermission damage and restores that before the next round. The journal is saved with the world, so normal server restarts retain it.
+
+Restoration covers the current map's bounds, including their boundary blocks. Without bounds it covers the entire map dimension; define bounds to keep unrelated builds outside the rollback area. Explosions, shot-out glass, vehicle damage, fire, fluid changes and player block placement or breaking are covered when they use normal world block changes. Enabling the rule mid-round only protects subsequent changes. Disabling it stops recording new changes; already recorded changes are still restored.
+
+This restores terrain, not a complete world snapshot: player inventories, dropped items, entities, and container inventory changes that do not change a block state are not rolled back. Use it for arenas rather than survival economies. Restoration is synchronous, so extensive destruction can briefly delay the server at round end. Normal world saves persist the journal; abrupt crashes retain the usual world-save limitations.
 
 `getOpKit` is player-only. It gives one operator stick, 16 each of flagpoles,
 player spawners, item spawners, and vehicle spawners, and five capture points; overflow
