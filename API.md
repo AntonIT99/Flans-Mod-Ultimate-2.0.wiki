@@ -469,6 +469,29 @@ is drawn as if its renderer laid it flat on its front, head forward. Rules are t
 server and render threads, so keep them cheap and free of side effects. The NPC module
 registers one for Custom NPCs' crawling animation. `removeProneRule` takes a rule back.
 
+## Humanoid limb hitboxes (API 1.10)
+
+A living entity drawn with the vanilla humanoid model implements `IFlanHumanoidBody` to be
+hit limb by limb, as players are. Flan rounds then meet its head, body, arm and leg boxes,
+posed as the player model poses them (walking, crouching, riding, aiming a gun or bow,
+swinging), and the part struck sets the hit zone damage modifier from the common config,
+headshots included, and which worn armour piece resists the round. A round that crosses the
+entity's box between its limbs misses.
+
+`flansmodultimateHumanoidBody()` returns the `HumanoidBody` the entity is drawn with right
+now, or empty to be hit as one box, for example while it wears another mob's model or plays a
+pose the player model has not. A `HumanoidBody` gives the scale the renderer draws the whole
+model at (`HumanoidBody.PLAYER_SCALE` for a player), how far it raises the model in blocks,
+and for each part a `HumanoidBody.Part`: the offset of its pivot in model pixels (Y down) and
+its scale about that pivot. `HumanoidBody.standard(scale, offsetY)` gives the vanilla
+proportions.
+
+The method is only asked for an entity whose box a round crosses, on the server thread and on
+a client following a round, so it must answer on both sides and stay cheap. The limbs are
+built once per round and entity, in their current pose, and tested where the shooter saw the
+entity. With Flan's debug mode on, the limb boxes are outlined. The NPC module implements it
+for Custom NPCs drawn with the player model, following their per-part scales and model size.
+
 ## License
 
 Unlike the rest of Flan's Mod Ultimate (CC BY-NC-SA 3.0), the API is licensed under the [MIT License](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/blob/master/LICENSE-API). You may compile against it, implement it where allowed, copy from it and distribute addons built on it, including commercially, as long as you keep its copyright notice where you copy its code. Your addon can use any license.

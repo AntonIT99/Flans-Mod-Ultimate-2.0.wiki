@@ -360,10 +360,12 @@ The individual rules are the same ones the `arena` and `survival` presets set al
 once; each command changes one of them and keeps the others. They are saved with the
 world.
 
-**Lag compensation.** A bullet checks players where they were a few ticks earlier, to
-make up for the shooter's ping: it uses the player position from
-`min + ping / divisor` ticks ago, with the ping in milliseconds. A `divisor` of `0`
-ignores the ping. `min` is `0..100` and `divisor` `0..1000`; the defaults are `0` and
+**Lag compensation.** A player sees other players and NPCs a little behind the server:
+by their ping, and by the 3 ticks the client takes to glide each one to the position
+the server sent. A player's shot therefore checks its targets where they were
+`min + ping / divisor + 3` ticks ago, with the ping in milliseconds, and also accepts a
+hit one tick either side. Shots fired by NPCs and automated weapons check targets
+where they are. A `divisor` of `0` ignores the ping. `min` is `0..100` and `divisor` `0..1000`; the defaults are `0` and
 `50`. The values are stored as `bulletSnapshotMin` and `bulletSnapshotDivisor` in the
 common config, so they also survive restarts.
 

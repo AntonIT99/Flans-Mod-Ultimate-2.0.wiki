@@ -153,8 +153,8 @@ use RF power, and include the relevant driveable kind in `WorksWith`.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `bulletSnapshotMin` | Integer ticks, `0` to `100` | `0` | Lag compensation: how many ticks back every bullet checks players' positions before the shooter's ping is considered. |
-| `bulletSnapshotDivisor` | Integer milliseconds, `0` to `1000` | `50` | Lag compensation: milliseconds of shooter ping per extra tick of rewind. A bullet uses the player positions from `bulletSnapshotMin + ping / bulletSnapshotDivisor` ticks ago. `0` ignores the ping. |
+| `bulletSnapshotMin` | Integer ticks, `0` to `100` | `0` | Lag compensation: extra ticks every player's shot rewinds its targets by, before the shooter's ping is considered. |
+| `bulletSnapshotDivisor` | Integer milliseconds, `0` to `1000` | `50` | Lag compensation: milliseconds of shooter ping per extra tick of rewind. A player's shot tests players and NPCs where they were `bulletSnapshotMin + ping / bulletSnapshotDivisor + 3` ticks ago. `0` ignores the ping. |
 
 Operators can also change both in game with `/teams bltss <min> <divisor>`; see
 [Commands](Commands#operator-shortcuts-and-compatibility-commands).
