@@ -238,7 +238,7 @@ default value, in gold while the setting differs from it.
 
 **Movement & senses**
 
-- **Detection & ranges**: aggro and firing range beyond the editor limit, sight through transparent blocks and target retention
+- **Detection & ranges**: aggro and firing range beyond the editor limit, firing range from the weapon held, sight through transparent blocks and target retention
 - **Terrain & speed**: terrain profile, wade and water depth, land and water speed
 - **Driving**: how a ground vehicle accelerates, brakes, steers, corners, reverses and keeps its distance, on the
   **Handling**, **Steering** and **Reversing & distance** tabs
@@ -765,6 +765,29 @@ these two defaults on the **Server** page, where **Apply ranges to every NPC**
 (clicked twice) hands them to every NPC of the world: loaded NPCs within a
 second, the others, including NPCs spawned from older clones, when they next
 load.
+
+On Forge 1.20.1, **Firing range from weapon** (**Detection & ranges**, off by
+default, on for Teams bots made from a class) replaces the firing range of an NPC
+holding a ranged weapon with the distance at which the spread it fires with still
+hits a man-sized target about two times in five: one standard deviation of the
+spread may put the round half a block off the aim line there, a little more for a
+weapon firing several pellets. The NPC also notices enemies at least that far out.
+Each kind of weapon has a limit, and no weapon reaches less than 16 blocks:
+
+| Weapon | Limit (blocks) | Example |
+| --- | --- | --- |
+| Gun whose sight magnifies 3 times or more | 256 | A sniper rifle of 0.10 to 0.15 degrees reaches 190 to 256 blocks |
+| Other guns, automatic guns holding 50 rounds or more | 128 | A Kar98k of 0.15 degrees reaches 128 blocks, a BAR about 110, an MG 42 or Thompson about 70 |
+| Single-shot explosive launcher | 96 | |
+| Shotgun | 48 | About 40 blocks with 8 pellets of 2 degrees |
+
+A gun fires with its own spread while it inherits its accuracy, otherwise with the
+NPC's, so a lower Teams difficulty, which lowers the accuracy a bot takes from its
+gun, shortens its range: an Elite bot reaches 128 blocks with a Kar98k, a Regular
+one about 53. Suppression shortens it while it lasts. Thrown weapons, and NPCs with
+no ranged weapon in hand, keep the firing range set above; the range never exceeds
+the server's NPC tracking range. The Diagnosis page and **Aim debug** show the
+ranges the NPC acts on.
 
 ### Reload cycle (Forge 1.20.1 and NeoForge 1.21.1)
 
@@ -1781,6 +1804,23 @@ tactic other than **Custom NPCs**, an NPC firing from its **Projectile** slot,
 such as a vehicle or plane model with its weapon bank, keeps firing while it
 manoeuvres; Custom NPCs' own tactical variants still stop it firing while they
 move it. **Movement debug** writes the tactic and its step to the server log.
+
+### Return fire (Forge 1.20.1)
+
+Custom NPCs makes an NPC that is hit target its attacker, but lets the target go
+within two seconds once it is beyond the NPC's aggro range, so an NPC could be
+picked off from beyond that range without fighting back. The **Return fire** tab of
+the **Tactics** page (its other tab, **Fighting**, holds the controls above)
+changes that for an NPC whose **AI > On attack** is Retaliate:
+
+| Control | Default | Behavior |
+| --- | --- | --- |
+| Remember attackers for (seconds) | 15 | An enemy that hits the NPC, or fires a Flan round close past it, stays its target this long after its last shot, however far beyond the aggro range, as far as NPCs see. A round fired past an NPC that has nobody else to fight makes it turn on the shooter. 0 lets the enemy go as Custom NPCs does. |
+| Call out attackers within (blocks) | 0 | NPCs of the same faction within this distance learn of the enemy, whether or not this NPC fights back: each that retaliates remembers it as its own attacker and takes it on unless busy, and one fighting a target it cannot reach turns on the enemy when it can reach that, as a marksman or a vehicle can. Custom NPCs' **Defend faction members** still works beside it, within 32 blocks and only for NPCs that see the fight. Teams bots call out within 48 blocks. |
+| Take cover when outranged | Yes | A soldier with a ranged weapon whose remembered attacker is beyond its firing range takes the nearest cover from that enemy within the cover radius, instead of walking up to it in the open. It waits there 2 to 5 seconds, then moves up to the nearest hidden spot at least 4 blocks nearer the enemy that a search a cover radius ahead finds, or, where it finds none, dashes 8 blocks along its path. Once the enemy is within reach its tactic takes over again; with **Hold position** it only takes cover. It checks once a second whether the enemy sees it. |
+
+The Diagnosis page shows these settings and, on its live tab, the enemy the NPC
+remembers; **Aim debug** labels it too.
 
 ## Driving Flan's driveables (Forge 1.20.1 and NeoForge 1.21.1)
 
