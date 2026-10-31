@@ -584,3 +584,12 @@ administration options, and [Mod Config](Mod-Config) for broader server settings
 ## Editing teams and classes
 
 Operators and explicitly authorized editors can create or override definitions in game. See [Teams and Classes Editor](Teams-Editor) for the GUI, commands, server-wide JSON persistence, LAN access and NPC integration.
+
+
+### Passive regeneration and stopping rounds
+
+`/teams regeneration true` enables passive healing for players and bot soldiers during rounds; `false` disables it. The rule is also available in the command centre. Healing restores 1 HP (half a heart) every five seconds, regardless of full saturation from the hunger override. Players need at least 18 food points, and the Minecraft `naturalRegeneration` gamerule must allow regeneration. Medical items, potion effects and vehicle repairs remain independent. Outside rounds, ordinary regeneration applies.
+
+`/teams stop` is an operator shortcut for `/teams admin stop`: it stops the round, cleans up its objects and bots, closes round screens and clears intermission/voting without starting another round.
+
+Holding a healing tool in either hand displays the name and current/maximum health of the living target within five blocks and clear line of sight, including players, mobs and Flan soldiers, whether or not a round is active. Vehicle models use repair tools instead.

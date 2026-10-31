@@ -1137,3 +1137,8 @@ instead.
 
 The NPC Vehicles & Soldiers module marks the seats of vehicle NPCs the same way
 and moves players riding them to the next free seat with this key.
+
+
+`FlansTeams.usesRoundRegeneration(LivingEntity)` (API 1.10) tells an addon, on the server thread, whether Teams owns a player's or combatant soldier's passive regeneration. When true, skip native automatic healing even if regeneration is disabled in the round; Teams supplies the configured rule's healing. Explicit medical healing, potion effects and vehicle repairs remain independent.
+
+`FlansEntityTypes.collisionDamageSource(vehicle, controller)` (API 1.10) creates server-side impact damage that retains a vehicle or NPC vehicle model name for death messages and credits the driver. Pass `null` for an unmanned vehicle.
