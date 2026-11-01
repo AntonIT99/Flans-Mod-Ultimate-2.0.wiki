@@ -858,6 +858,8 @@ unchanged.
 
 ## Teams rounds and combatants (API 0.20, Forge 1.20.1 and NeoForge 1.21.1)
 
+On Forge 1.20.1, API 1.12 adds `FlansTeams.findShipSpawn(level, origin)` for server-thread ship placement. It returns the nearest clear water surface within a three-dimensional radius of 64 blocks, searching loaded chunks only (including underground water), or an empty `Optional` when spawning must wait. The position is the bottom centre of the block above water; apply the vehicle's placement offset afterward. Teams vehicle spawners and NPC ship bots share this rule. This checks the water surface, not the clearance or depth of the entire hull.
+
 `FlansTeams` opens the Teams game modes to addons: the rotation, the round being
 played, its events, and **combatants**, non-player entities that fight for a team.
 Everything is for the server thread; elsewhere queries return nothing and changes
