@@ -89,9 +89,10 @@ used, and a template may name its own soldier name list.
 ```
 
 Each entry is a vehicle type and how many of it the team fields at once. Vehicles
-appear at the vehicle spawners the team holds, or at its spawn points when it holds
-none. Planes and helicopters fly, ships keep to water, and AA guns stay where they
+appear at eligible vehicle spawners the team holds; if none permits the vehicle, it waits for an eligible spawner. Planes and helicopters fly, ships keep to water, and AA guns stay where they
 spawned. Vehicles are loaded with the default ammunition of every gun they mount.
+
+Operators can right-click a vehicle spawner with an empty hand to assign its base, choose permitted NPC categories or definitions, and select **Spawn all** (default) or **One after another**. Spawn all spreads ready vehicles into clear nearby spaces, within the normal per-tick spawn budget. One after another waits for the preceding NPC vehicle to clear its own deployment area or die. Both modes avoid occupied or obstructed spaces and retry when no safe position exists. Vehicles spread across eligible vehicle spawners, and soldiers across the team's player spawners; explicit vehicle assignments and squad rally points are kept.
 
 The full form is `vehicle <type> <count> [budget] [respawn seconds] [ticket cost]`.
 

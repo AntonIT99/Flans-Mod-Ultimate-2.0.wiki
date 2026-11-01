@@ -1,10 +1,18 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## NPC spawner deployment (API 1.14)
+
+`TeamsSpawner.npcSpawnAll()` exposes the server-side vehicle deployment preference. It defaults to `true`, including snapshots built with either older constructor. With `true`, ready NPC vehicles deploy into separate clear nearby spaces. With `false`, the next NPC vehicle waits until the previous one leaves its deployment area (eight blocks around its actual spawn position) or dies. This is independent of the replacement rule for item-template vehicles. Addons must still check ownership, dimension and `npcPolicy()` and validate placement before adding an entity.
+
+Operators can open every spawner's settings with an empty hand, inspect its assigned base, and select or disconnect a loaded base in the same dimension. Changes apply with Done; Cancel and Escape discard them. Spawner plates use the same pre-round team-color resolution as their bases: the configured rounds for that map must identify the owner consistently. Color does not grant gameplay ownership outside a round.
+
+The NPC module distributes successful vehicle and soldier deployments across eligible spawn origins before reusing one, while keeping explicit vehicle assignments and squad rally points. It searches loaded nearby terrain and checks complete vehicle bounds against blocks, existing NPC vehicles, driveables and other bodies. It tries another eligible origin when one is blocked, then retries later if none can fit. Ships still require clear water. The existing per-tick spawn budget remains in effect.
+
 ## Vehicle spawner permissions (API 1.13)
 
 `TeamsSpawner.npcPolicy()` exposes an immutable `SpawnerNpcPolicy` snapshot. Addons allocating NPC vehicles must check `allows(IContentType)` as well as ownership and spawner kind. Modes are `NONE`, `ALL` (default), `CATEGORIES` and `DEFINITIONS`. Categories are the disjoint keys `vehicles`, `planes`, `mechas`, `aa_guns` and `ships`; categories and exact definition short names both support multiple selections. The original six-argument `TeamsSpawner` constructor remains available and defaults to `ALL`. The policy does not spawn NPCs or bypass team, budget or placement rules.
 
-Empty-handed operator interaction opens the item/vehicle spawner settings. Vehicle replacement defaults to waiting for the previous vehicle to be destroyed or leave the connected base's configured map bounds. Without bounds, the whole dimension is used. Last-known positions survive chunk unloading and restarts, so unloading alone does not permit duplicates. Nearby-only mode instead checks roughly eight blocks around the plate (also the water placement for ships). The delay remains a periodic check interval, default 20 seconds. The NPC selection button controls which configured NPC vehicles may use that plate; it does not create a random NPC force.
+Empty-handed operator interaction opens the player/item/vehicle spawner settings. Vehicle replacement defaults to waiting for the previous vehicle to be destroyed or leave the connected base's configured map bounds. Without bounds, the whole dimension is used. Last-known positions survive chunk unloading and restarts, so unloading alone does not permit duplicates. Nearby-only mode instead checks roughly eight blocks around the plate (also the water placement for ships). The delay remains a periodic check interval, default 20 seconds. The NPC selection button controls which configured NPC vehicles may use that plate; it does not create a random NPC force.
 
 ## Content display names (API 1.4)
 
