@@ -1,5 +1,11 @@
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
+## Vehicle spawner permissions (API 1.13)
+
+`TeamsSpawner.npcPolicy()` exposes an immutable `SpawnerNpcPolicy` snapshot. Addons allocating NPC vehicles must check `allows(IContentType)` as well as ownership and spawner kind. Modes are `NONE`, `ALL` (default), `CATEGORIES` and `DEFINITIONS`. Categories are the disjoint keys `vehicles`, `planes`, `mechas`, `aa_guns` and `ships`; categories and exact definition short names both support multiple selections. The original six-argument `TeamsSpawner` constructor remains available and defaults to `ALL`. The policy does not spawn NPCs or bypass team, budget or placement rules.
+
+Empty-handed operator interaction opens the item/vehicle spawner settings. Vehicle replacement defaults to waiting for the previous vehicle to be destroyed or leave the connected base's configured map bounds. Without bounds, the whole dimension is used. Last-known positions survive chunk unloading and restarts, so unloading alone does not permit duplicates. Nearby-only mode instead checks roughly eight blocks around the plate (also the water placement for ships). The delay remains a periodic check interval, default 20 seconds. The NPC selection button controls which configured NPC vehicles may use that plate; it does not create a random NPC force.
+
 ## Content display names (API 1.4)
 
 `IContentType.getNameTranslationKey()` derives `team.flansmod.<shortname>` for
