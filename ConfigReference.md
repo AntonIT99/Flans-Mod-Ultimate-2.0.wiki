@@ -756,9 +756,10 @@ Grenades use the same per-tick simplified projectile drag as bullets: velocity i
 | `PenetratesBlocks` | bool | `false` | Whether thrown grenade penetrates blocks. |
 | `BounceSound` | sound | `""` | Sound played on bounce. |
 | `Bounciness` | float | `0.9` if absent | Overrides inherited bounciness. If the key is absent or has no value, grenade bounciness becomes `0.9`. |
-| `HoldToThrow` | bool | `false` | Labjac Edition hold-to-throw. Hold and release attack to throw overhand, hold and release use to toss underhand. The grenade is spent only on release, which the server validates, so its fuse starts then. Switching items, opening a screen or entering a vehicle puts it away without throwing. Right-click does not throw these grenades. |
-| `OverhandThrowSpeedMultiplier` | float | `1.0` | Speed multiplier of an overhand throw, which also lobs half again as high as an ordinary throw. |
-| `UnderhandThrowSpeedMultiplier` | float | `0.45` | Speed multiplier of an underhand toss, which climbs at 0.6 times the rate plus `0.08 x ThrowSpeed`. |
+| `HoldToThrow` | bool | `false` | Labjac Edition hold-to-throw. Hold and release attack to throw overhand, hold and release use to toss underhand. A quick click (up to 4 ticks) throws at full speed; holding longer charges the throw from no speed up to full speed over `ThrowChargeTime`, like a bow, shown by a bar under the crosshair. The grenade is spent only on release, which the server validates, so its fuse starts then. Switching items, opening a screen or entering a vehicle puts it away without throwing. Right-click does not throw these grenades. |
+| `OverhandThrowSpeedMultiplier` | float | `1.0` | Speed multiplier of an overhand throw, which is aimed half again as high as an ordinary throw. |
+| `UnderhandThrowSpeedMultiplier` | float | `0.45` | Speed multiplier of an underhand toss, which is aimed at 0.6 times the climb plus `0.08 x ThrowSpeed`. The aim of either throw only steers it: its speed is `ThrowSpeedMs` times the multiplier times the charge. |
+| `ThrowChargeTime` | int, ticks | `20` | With `HoldToThrow`: ticks of holding past a quick click for a charged throw to reach full speed. `0` makes every throw full speed; negative values become `0`. |
 | `GrenadeGroundFriction` | float | `1.0` | Horizontal speed kept after bouncing off a floor or ceiling. |
 | `GrenadeAirDrag` | float | `1.0` | Extra speed kept per tick in flight and after bouncing off a wall, on top of the normal drag. |
 | `GrenadeStopSpeed` | float | `0.03` with `HoldToThrow`, else `0` | A grenade slower than this after a bounce comes to rest. |
