@@ -1,3 +1,9 @@
+## Model ground attitude (API 1.20, Forge 1.20.1)
+
+`FlansEntityTypes.sampleTerrainAttitude(entity, type, modelToWorld, scale, current)` samples collision shapes below a driveable model's authored wheels and returns a `TerrainAttitude` with nose-down pitch and right-down bank, in degrees. Call once per server tick on the level thread while grounded. The callback maps preview points (blocks, Y up, forward -Z, right +X) into world positions using the current pose, resting height and body offset. `scale` is the additional entity scale; the sampler already applies the definition's horizontal `ModelScale` and preserves legacy unscaled wheel-anchor heights.
+
+The result uses the normal driveable suspension angle limits and smoothing, `WheelSpringStrength` and `CanRoll`. Missing support retains the previous angle without loading chunks; unsupported definitions or definitions without wheels return level. The caller owns yaw, vertical movement and synchronization. NPC ground vehicles apply the result before solving their shot, and use the same tilted transform for model rendering, muzzles, turret and seat-gun aiming, crew seats and part hitboxes.
+
 ## Blood effects (API 1.18, Forge 1.20.1)
 
 `ILivingVisualEffects.flansmodultimateBloodEffects()` opts a living entity into
