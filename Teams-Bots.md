@@ -29,14 +29,27 @@ during a round.
 
 Operators can set everything on this page in a screen: `/teams ai editor`, or
 `/teams ai editor <round>`. Its pages hold the round's own settings, each team's
-infantry, each team's squads and vehicles, and the squad templates. Lists are edited
-as one line of text: class weights as `rifleman:3, mg:1`, class roles as `sani:medic`, squads as
-`template:count[:budget]`, vehicles as
-`type:count[:budget[:respawn seconds[:ticket cost[:carried template]]]]` and template
-members as `class:count`. **Save round** keeps the round's settings; templates are saved
+infantry, each team's squads and vehicles, and the squad templates. Every setting
+explains itself in its tooltip.
+
+A team's **clone**, **class weights**, **squads**, **class roles** and the **crew class** of
+each kind of seat are chosen in pickers: click the setting's button to open one. A picker
+lists what may be chosen, with a search box and pages (the mouse wheel turns them), and
+previews the entry under the mouse: the clone as it was saved, the class in its skin and
+loadout with what it carries and the role that suggests, or a squad template's leader with
+its members. The clone picker browses the tabs of the Custom NPCs Cloner and also chooses
+whether bots keep the clone's gear; the class weight and squad pickers have a number per
+entry, typed or set with `-` and `+` (Shift: by 10), and show each class's share or the
+squads and soldiers fielded. **Done** takes the choice into the editor, **Cancel** leaves it
+as it was. Entries a setting names that the team does not offer, or templates that no
+longer exist, are listed last and marked. Vehicles are still typed as one line,
+`type:count[:budget[:respawn seconds[:ticket cost[:carried template]]]]`, and template
+members as `class:count`.
+
+**Save round** keeps the round's settings; templates are saved
 with their own button. Unsaved changes are marked with a `*` on **Save round**, and
 switching rounds or closing the editor with some asks first. Its **Rules** page holds difficulty, the rules below and **Vehicle crews**,
-its forces page has a box per kind of seat for the crew classes, and its **Presets** page saves
+and its **Presets** page saves
 the round's settings as a preset, applies a preset, and copies another round's
 settings. On saving, the editor
 lists anything that will not work as written: a vehicle type without an NPC model, a
@@ -53,6 +66,12 @@ means:
 | `fixed` (default) | the exact number of bots | team 1: 13, team 2: 40 |
 | `share` | a weight; `total` is shared out by the weights | `total 90`, weights 1 and 2: 30 and 60 |
 | `fill` | the fighters the team should have, players included | bots leave as players join |
+
+The count is for loose infantry only: squads and vehicles come on top in every mode. In
+the editor, **Count mode** is on the **Round** page and beside each team's count on the
+**Infantry** page, where the count is named after what it means (**Soldiers**, **Share
+weight** or **Fill up to**) and a line below says how many soldiers the team fields;
+**Total** can only be typed in `share` mode.
 
 There is no fixed size and no limit: any total, any ratio, and different targets per
 team in `fill` mode. Large numbers cost server time; `/flansnpcbenchmark` measures it.

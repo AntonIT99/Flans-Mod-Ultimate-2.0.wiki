@@ -2180,3 +2180,24 @@ configs need its association merged manually, followed by a restart.
 Team/class IDs and gender-map keys are matched without case sensitivity, as Flan
 normalizes loaded shortnames to lowercase. Existing mixed-case source IDs remain
 valid. Entries that differ only by case within the same map are rejected as duplicates.
+
+## Combat survival and vehicle tactics (Forge 1.20.1 development)
+
+Ordinary Custom NPCs and Teams bots share cover under fire, hiding to reload, withdrawal from known ineffective vehicle engagements, collision evasion, ally spacing and opportunistic anti-tank flanking. These change decisions and positions without modifying health, armour, damage, accuracy or movement speed. Unknown hull protection is not treated as immunity, and directly targeted occupants are not assumed protected.
+
+Open **Wolff's Mod > Tactics > Survival**, **Movement limits** and **Vehicle tactics**. **Equipment > Choose weapon for target** lets a soldier exchange actual carried weapons when a materially better one is available, while respecting ammunition supply, reloads and firing recovery.
+
+| General-purpose default | Value |
+| --- | --- |
+| Shared survival switches and adaptive vehicle combat | Enabled |
+| Additional combat movement | Local, within 24 blocks |
+| Withdrawal step | 16 blocks |
+| Preferred ally spacing | 3 blocks |
+| Health retreat threshold | 30% |
+| Allied attacker call-outs | 24 blocks |
+
+The local anchor follows an owner, uses home for Return to start, or starts where the engagement began. Hold forbids additional movement; Free allows longer manoeuvres for independent NPCs. Explicit Hold tactics remain stationary. Saved choices remain respected. Balanced, Cautious and Aggressive profiles fill in behaviour settings only, with individual controls still editable.
+
+Vehicle NPCs choose useful main weapon groups, keep spacing against infantry and try short lateral firing positions before closing on a blocked shot. NPC drivers receive corresponding positioning and weapon choices for real Flan vehicles. Independent seat guns can search without a main vehicle target; empty seats still require the existing unmanned-firing permission.
+
+The bot editor Rules page can temporarily apply a behaviour profile for a battle or use each NPC or clone's own settings. It does not overwrite the saved clone. The Diagnosis page shows evade, retreat, hide, peek, flank or spacing movement. Cover searches are bounded, try another candidate after a route fails, and use last reported positions for unseen attackers. Terrain, speed and movement limits can still prevent escape.

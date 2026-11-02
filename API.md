@@ -1183,3 +1183,9 @@ and moves players riding them to the next free seat with this key.
 `FlansEntityTypes.collisionDamageSource(vehicle, controller)` (API 1.10) creates server-side impact damage that retains a vehicle or NPC vehicle model name for death messages and credits the driver. Pass `null` for an unmanned vehicle.
 
 `FlansTeams.applyBotHealthOverride(LivingEntity, boolean)` (API 1.11) applies the global `botHealth` maximum in hit points on the server thread, independently of active rounds. Addons call it after updating their own health attributes and when membership changes, passing `true` for bots and `false` when an entity leaves their forces. It preserves the remaining health percentage and saves its own attribute modifier with the entity; `0` restores the native maximum without changing the base attribute.
+
+## Armour inspection (API 1.15, Forge 1.20.1 development)
+
+`IDriveableType.getPartArmor(part, outwardNormal)` reads an optional authored nominal plate in millimetres, with separate kinetic and HEAT thickness. The semantic part frame is front -Z, right +X and roof +Y. Missing plate data stays unknown; slope, impact angle and live entity overrides are excluded. `getModelScale()` exposes the definition scale for geometry queries.
+
+`FlansProjectiles.getArmorPerformance(ammunition, sequence)` returns optional nominal penetration at 100 metres and whether the round uses HEAT protection. The sequence selects a round from a mixed belt. Both queries are read-only and usable on either side after content loading. They do not predict an exact damage result. The NPC module uses them for equipment and movement decisions; the AI itself remains in the NPC module.
