@@ -1,3 +1,12 @@
+## Blood effects (API 1.18, Forge 1.20.1)
+
+`ILivingVisualEffects.flansmodultimateBloodEffects()` lets a living entity opt
+into temporary ground blood splatters. It defaults to `false` and is queried
+on the server thread. Players participate automatically. The Teams
+`bloodEffects` rule must also be enabled. Death creates one splatter; damage
+over 40 HP creates seven more when the entity is not riding. This changes
+presentation only, with no bleeding, damage or health consequences.
+
 ## Model entity knockback (API 1.17)
 
 `FlansEntityTypes.scaleExternalImpulse(type, impulse)` weighs a velocity change in blocks per tick against the definition's effective impulse mass. It accepts driveable and AA-gun definitions and shares real vehicles' mass fallbacks, dead zone, `vehicleKnockbackReferenceMassKg` and `forceLegacyVehicleKnockback` settings. Unsupported types keep the input. Call on the level thread after content loading and apply the result on the server only. Supply only the outside velocity change, excluding propulsion and gravity; do not scale an impulse twice.

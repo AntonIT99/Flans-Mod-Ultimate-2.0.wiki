@@ -291,6 +291,16 @@ while **Sight** lets the NPC see and fire through transparent blocks.
 See [Vehicle simulation](#vehicle-simulation-forge-1201-and-neoforge-1211) and
 [Behaviour and senses](#behaviour-and-senses-forge-1201-and-neoforge-1211) for the simulation pages.
 
+**Wolff's Mod → Effects → Blood Effects** allows temporary ground blood
+splatters on death and hits dealing more than 40 HP after armour and absorption.
+The **Player** and **Human NPC** presets enable it; other presets disable it.
+Generated soldier bots also enable it, while clone bots keep their saved setting.
+The server's default-on Teams **Rules → Combat → Blood Effects** switch
+(`/teams bloodEffects true|false`) gates effects for both players and NPCs.
+Splatters use six texture variants, last about 35 seconds and disappear when
+the supporting block changes. They are client visuals and are not saved with
+the world. Heavy-hit bursts are suppressed while riding.
+
 Use **Back** to return to the containing interface. All presentation controls
 remain inside the Wolff's Mod tab.
 

@@ -57,6 +57,13 @@ The **Rules → Minecraft** tab lists the current world’s gamerules and their 
 - **Body-part damage modifiers** (`/teams bodyPartDamageModifiers <true|false>`) starts enabled. Turning it off uses 1x damage for head, torso, arm and leg hits on players and humanoid NPCs. Armour and penetration still work normally.
 - **Player maximum HP** and **Bot maximum HP** (`/teams playerHealth <HP>` and `/teams botHealth <HP>`) are independent. `0`, the default, keeps the existing configuration, loadout, NPC settings and difficulty scaling. Values from `1` to `1024` override maximum health; two HP equal one heart. Bot health covers Teams, skirmish and war bots. Changing or clearing an override keeps the remaining health percentage, and new spawns start at full health.
 
+**Rules → Combat → Blood Effects** (`/teams bloodEffects <true|false>`) starts
+enabled and applies immediately, even outside rounds. It allows temporary ground
+splatters from player deaths and heavy hits, and from NPCs whose Wolff's Mod
+**Effects → Blood Effects** setting is enabled. It gates players and bots alike;
+turning it off prevents new splatters. Existing splatters expire after about
+35 seconds. The rule is saved with the server's Teams data.
+
 **Rules → Cleanup** also offers **Restore round blocks** (`restoreBlocks`), which restores blocks changed during a round when it ends. Arena and survival preset tooltips show compact summaries, with confirmation before applying.
 
 ## New commands
