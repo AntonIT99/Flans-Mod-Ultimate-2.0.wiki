@@ -1,3 +1,9 @@
+## Model entity knockback (API 1.17)
+
+`FlansEntityTypes.scaleExternalImpulse(type, impulse)` weighs a velocity change in blocks per tick against the definition's effective impulse mass. It accepts driveable and AA-gun definitions and shares real vehicles' mass fallbacks, dead zone, `vehicleKnockbackReferenceMassKg` and `forceLegacyVehicleKnockback` settings. Unsupported types keep the input. Call on the level thread after content loading and apply the result on the server only. Supply only the outside velocity change, excluding propulsion and gravity; do not scale an impulse twice.
+
+The NPC module uses this policy by default for every Flan model. Its Knockback setting keeps explicit Normal and Immune overrides; Immune also discards direct explosion pushes. Infantry keeps its usual movement. The module records its own end-of-tick velocity and scales outside changes before its next movement tick.
+
 The `com.flansmodultimate.api` package is the supported way for other mods to interact with Flan's Mod Ultimate. Everything outside it is internal and may change without notice.
 
 ## NPC spawner deployment (API 1.14)
