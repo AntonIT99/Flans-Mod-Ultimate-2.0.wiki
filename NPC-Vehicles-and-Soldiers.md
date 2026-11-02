@@ -211,15 +211,15 @@ default value, in gold while the setting differs from it.
 | **Flan model**: Inherit from model, Model display | | ✓ | ✓ | ✓ | ✓ |
 | **Flan model**: Crew | | | ✓ | ✓ | ✓ |
 | **Combat**: Equipment | ✓ | | | | |
-| **Combat**: Projectiles, Aiming, Damage & armour | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Combat**: Model weapons | | ✓ | ✓ | ✓ | ✓ |
-| **Movement & senses**: Detection & ranges, Terrain & speed, Pathfinding | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Movement & senses**: Driving | | | ✓ | | |
-| **Movement & senses**: Driveables | ✓ | | | | |
-| **Movement & senses**: Flight & diving | | | ✓ | ✓ | |
+| **Combat**: Projectiles, Detection & ranges, Aiming, Damage | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Combat**: Model weapons, Model armour | | ✓ | ✓ | ✓ | ✓ |
+| **Combat**: Part hitboxes | | | ✓ | ✓ | ✓ |
+| **Behaviour**: Tactics, Pathfinding, Movement | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Behaviour**: Vehicle handling | | | ✓ | | |
+| **Behaviour**: Boarding & piloting | ✓ | | | | |
 | **Look & sound**: Animations | ✓ | | | | |
 | **Look & sound**: Effects, Sounds | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Advanced**: Performance & debug, Diagnosis | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Advanced**: Target search, Activity, Effective values, Live state, Debug overlays | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 **Flan model**
 
@@ -232,19 +232,19 @@ default value, in gold while the setting differs from it.
 - **Equipment**: equipped weapons/armor and dual wield, with the **Main hand properties**, **Off hand properties** and **Armor properties** pages
 - **Projectiles**: Flan bullets and grenades from the projectile slot, and native throwables, for any NPC
 - **Model weapons**: weapon banks, barrels, reload cycle, driver and manned guns on **Operation**; muzzle positions and eyes at the gun on **Muzzles**
-- **Aiming**: leading, motion tracking, gravity compensation and alignment on **Target tracking**; traverse, elevation, gun locking, seat-gun tracking and hull assistance on **Gun movement**
-- **Damage & armour**: invulnerability, Flan damage types, knockback and minimum hits on **General**; the model damage
-  profile and armour on **Model armour**; part hitboxes and part health on **Part hitboxes**, with the **Edit part hitboxes** page
-
-**Movement & senses**
-
 - **Detection & ranges**: aggro and firing range beyond the editor limit, firing range from the weapon held, sight through transparent blocks and target retention
-- **Terrain & speed**: terrain profile, wade and water depth, land and water speed
-- **Driving**: how a ground vehicle accelerates, brakes, steers, corners, reverses and keeps its distance, on the
-  **Handling**, **Steering** and **Reversing & distance** tabs
-- **Flight & diving**: flight type, attack altitude, plane speed and submarine running depth
+- **Aiming**: leading, motion tracking, gravity compensation and alignment on **Target tracking**; traverse, elevation, gun locking, seat-gun tracking and hull assistance on **Gun movement**
+- **Damage**: invulnerability, Flan damage types, limb hitboxes, knockback and the minimum hit of each kind of damage
+- **Model armour**: whether a Flan model takes damage the way its type does, and the armour of that type
+- **Part hitboxes**: which parts can be hit, their health and effects, and repairs, with the **Edit part hitboxes** page in the title row
+
+**Behaviour**
+
+- **Tactics**: how an NPC that fights at range moves while it fights, how close it gets, where it takes cover, how it answers fire it cannot reach, and what a soldier does for its allies
 - **Pathfinding**: path search range, detour margin and pursuit interval; optional return-home teleport recovery
-- **Driveables**: whether a standard NPC gets into Flan's vehicles, mechas and aircraft nearby and drives or flies them, and how far it
+- **Movement**: terrain profile, wade and water depth, land and water speed, submarine depth, and flight type, attack altitude and plane speed
+- **Vehicle handling**: how a ground vehicle accelerates, brakes, steers, corners, reverses and keeps its distance
+- **Boarding & piloting**: whether a standard NPC gets into Flan's vehicles, mechas and aircraft nearby and drives or flies them, and how far it
   looks for one (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201-and-neoforge-1211))
 
 **Look & sound**
@@ -256,10 +256,11 @@ default value, in gold while the setting differs from it.
 
 **Advanced**
 
-- **Performance & debug**: target-search cadence on **Target search** and **Search bands**, staying active at a
-  distance and resting while no player is near on **Activity**, and movement and aim debug on **Debug**
-- **Diagnosis** (Forge 1.20.1): what the server makes of this NPC, refreshed every second (see
-  [Diagnosis page](#diagnosis-page-forge-1201))
+- **Target search**: target-search cadence, with the per-distance intervals on **Search bands**
+- **Activity**: staying active far from any player, and resting while none is near
+- **Effective values** and **Live state** (Forge 1.20.1): what the server makes of this NPC, refreshed every second (see
+  [Diagnosis pages](#diagnosis-pages-forge-1201))
+- **Debug overlays**: movement, aim and part hitbox debug, and the client benchmark
 
 The title row also opens two pages:
 
@@ -288,7 +289,7 @@ choice, named with the page and tab that hold it. For example, **Part health**
 does nothing while **Part hitboxes** is No, and **Fire through blocks** only acts
 while **Sight** lets the NPC see and fire through transparent blocks.
 See [Vehicle simulation](#vehicle-simulation-forge-1201-and-neoforge-1211) and
-[Movement and senses](#movement-and-senses-forge-1201-and-neoforge-1211) for the simulation pages.
+[Behaviour and senses](#behaviour-and-senses-forge-1201-and-neoforge-1211) for the simulation pages.
 
 Use **Back** to return to the containing interface. All presentation controls
 remain inside the Wolff's Mod tab.
@@ -479,7 +480,7 @@ humanoid appearance without a selected entity model has no inherited properties.
 | Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Idle & movement) |
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
 | Vehicle or plane engine idle and movement sounds | Model properties > Sounds > Engine idle sound and Engine movement sound, the same settings as Sounds > Idle & movement: Inherit plays the model's engine, Custom the NPC's own, for both rows at once |
-| Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response (Forge 1.20.1) | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Terrain & speed > Land speed and Driving; Mass and Engine power are read-only readouts |
+| Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response (Forge 1.20.1) | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Movement > Land speed and Vehicle handling; Mass and Engine power are read-only readouts |
 | Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds (Forge 1.20.1) | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Aiming > Gun movement; an AA gun, plane or mecha shows only Traverse and Elevation |
 
 The main Stats menu keeps its standard labels without an added
@@ -1040,7 +1041,7 @@ Custom NPCs' item-projectile wrapper. Flan handles their impacts and explosions.
 
 ## Damage and armour (Forge 1.20.1 and NeoForge 1.21.1)
 
-**Wolff's Mod > Damage & armour** decides how the NPC takes damage. The settings are
+**Wolff's Mod > Damage**, **Model armour** and **Part hitboxes** decide how the NPC takes damage. The settings are
 saved with the NPC, clones and presets, and NPCs saved before them keep the
 defaults below.
 
@@ -1150,7 +1151,7 @@ hit, red once it is broken. What is drawn is what rounds hit. Flan's
 
 #### Edit part hitboxes
 
-**Damage & armour > Part hitboxes > Edit part hitboxes** changes the parts of this
+**Part hitboxes > Edit part hitboxes** changes the parts of this
 NPC without touching the content pack. It shows one part at a time; **<** and
 **>** step through the parts of the selected model.
 
@@ -1450,7 +1451,7 @@ plain hull steering of the Steering tab remains.
 
 A vehicle that pushes without moving, or keeps steering hard without coming
 round, backs up for a moment while its hull keeps turning toward the path, then
-asks for a new path. The top speed is the **Land speed** of the Terrain & speed page,
+asks for a new path. The top speed is the **Land speed** of the Movement page,
 the vehicle model's top speed when it inherits one, or the NPC's walking speed. A
 fast vehicle steers further along straights and looks along its path as far as it
 needs to brake for the next corner. Custom NPCs still decides where the vehicle goes and
@@ -1487,14 +1488,14 @@ Every model is a summonable entity: `/summon wolffsmodnpcs:model/<short name>`,
 or a spawner set to it, places a Custom NPC wearing the model with its default
 skin. The NPC can then be edited like any other.
 
-## Movement and senses (Forge 1.20.1 and NeoForge 1.21.1)
+## Behaviour and senses (Forge 1.20.1 and NeoForge 1.21.1)
 
 ### Movement
 
-These controls are spread over **Terrain & speed** (terrain profile, wade and
-water depth, land and water speed), **Flight & diving** (running depth, flight
-type, attack altitude, plane speed), **Pathfinding** (path searches, detour
-margin, pursuit interval) and **Performance & debug** (movement debug, on its **Debug** tab).
+These controls are spread over **Movement** (terrain profile, wade and
+water depth, land and water speed, running depth, flight
+type, attack altitude and plane speed), **Pathfinding** (path searches, detour
+margin, pursuit interval) and **Debug overlays** (movement debug).
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1522,7 +1523,7 @@ NPCs' flying movement still supplies the rest.
 
 ### Water-depth authoring (Forge 1.20.1)
 
-On **Terrain & speed**, **Wade depth** accepts 0–64 blocks and **Minimum water
+On **Movement > Terrain**, **Wade depth** accepts 0–64 blocks and **Minimum water
 depth** accepts 1–64 blocks. Both still default to 1. Ground checks the deepest
 water under its whole footprint; Watercraft requires sufficient depth under every
 hull column. It rejects a path node as soon as any column is too shallow.
@@ -1571,7 +1572,7 @@ those vehicles' controls and physics.
 
 ### Physical return home (Forge 1.20.1 and NeoForge 1.21.1)
 
-**Movement & senses > Pathfinding > Allow return-home teleport** defaults to
+**Behaviour > Pathfinding > Allow return-home teleport** defaults to
 **Yes**, preserving Custom NPCs’ automatic recovery when its return-home goal
 times out or gets stuck. With **No**, the NPC must physically travel back.
 It keeps an active path and retries a finished or failed path at most once every
@@ -1588,7 +1589,7 @@ The choice is saved per NPC; existing saves keep teleport recovery enabled.
 ### Senses
 
 The sight controls and **Keep target beyond aggro** are on the **Detection &
-ranges** page; the target-search controls are on **Performance & debug**.
+ranges** page; the target-search controls are on **Target search**.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1603,9 +1604,9 @@ ranges** page; the target-search controls are on **Performance & debug**.
 | Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics-forge-1201-and-neoforge-1211) that keeps its distance. On NeoForge 1.21.1, the NPC module restores Custom NPCs tactical movements and their target margin. |
 | Aim debug (Forge 1.20.1) | No | Shows, to players within 96 blocks, a line of dust from the NPC's eyes to its target, green while the NPC sees it and red while it does not, a blue mark where it leads its shot to, and its aggro range as a yellow ring and its firing range as an orange one around its feet. A label above its head, seen through walls, names its target with distance and sight, its tactic with step and whether it reloads, its two ranges, and how far it leads and how long its round flies. The lead mark needs **Lead moving targets** and a Flan round to preview. |
 
-On Forge 1.20.1, **Performance & debug** has **Target search** (progressive search,
-the near and far intervals and staggering), **Search bands**, **Activity** (staying
-active and the dormant range) and **Debug** (movement and aim debug) tabs.
+On Forge 1.20.1, **Target search** holds progressive search,
+the near and far intervals and staggering, with per-band intervals on its **Search bands** tab; **Activity** holds staying
+active and the dormant range, and **Debug overlays** the movement and aim debug.
 Existing NPCs keep near/far interpolation and synchronized nearby searches.
 For example, enabling advanced intervals and entering **5 / 10 / 20 / 40 / 80 / 160**
 uses that nonlinear schedule. An explicit band value overrides its calculated
@@ -1631,7 +1632,7 @@ look through it.
 ### Ranges
 
 **Aggro range** and **Firing range** are on the **Detection & ranges** page; the
-activity controls are on the **Activity** tab of **Performance & debug**.
+activity controls are on the **Activity** page.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -1647,9 +1648,9 @@ chunk ticking with a short-lived ticket renewed once a second; use it for the
 NPCs of a distant battle rather than for every NPC. On Forge 1.20.1 an operator
 can limit how many NPCs it holds at once on the Server page.
 
-### Diagnosis page (Forge 1.20.1)
+### Diagnosis pages (Forge 1.20.1)
 
-**Advanced > Diagnosis** shows what the server makes of the NPC being edited. The
+**Advanced > Effective values** and **Live state** show what the server makes of the NPC being edited. The
 server works it out, because only it knows what the model covers and how the
 server's settings apply to the NPC's own. While the page is open it asks again
 once a second. Anyone who may open the NPC's editor can use it.
@@ -1682,7 +1683,7 @@ singleplayer world). Its settings are saved with the world unless noted otherwis
 
 | Control | Default | Behavior |
 | --- | --- | --- |
-| Near and Far search interval, all NPCs (ticks) | 10, 60 | The target-search intervals of every NPC that does not set its own on the Performance & debug page. |
+| Near and Far search interval, all NPCs (ticks) | 10, 60 | The target-search intervals of every NPC that does not set its own on the Target search page. |
 | Band searches per tick, all NPCs (Forge 1.20.1) | 0 | How many distance-band target searches every NPC together may start in one server tick. A search over the limit waits for a later tick; one that has waited a second goes ahead regardless, so no NPC starves. 0: no limit. |
 | Apply search intervals to every NPC (Forge 1.20.1) | | Sets the near, far and band intervals of every NPC in the world back to 0, so each follows the two server intervals: loaded NPCs within a second, the others when they next load, including NPCs spawned from clones saved before. Asks for a second click. |
 | Freeze every NPC (Forge 1.20.1) | No | Holds every NPC still: no AI and no movement, and no flying, driving or manned guns either. It is the switch the Custom NPCs remote calls **Freeze NPCs**, kept in step both ways, but saved with the world. |

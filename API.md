@@ -176,7 +176,7 @@ the wearer's model armour and driveable damage profile are enabled. Call on the
 body's level thread on both server and client. The owner saves and synchronizes
 the overrides separately from `saveState()`, which carries part health.
 
-In the NPC editor, **Damage & armour > Part hitboxes > Edit part hitboxes**
+In the NPC editor, **Part hitboxes > Edit part hitboxes**
 offers **Override armour**, **mm** and **vsHEAT** for the selected part. The
 switch defaults to **No**, including for existing NPCs. Since API 0.30, the fields
 show the model part's front-face kinetic and HEAT thicknesses while off, and
