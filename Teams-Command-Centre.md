@@ -48,7 +48,7 @@ See [Teams](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams), [Te
 and [NPC Factions and Skirmishes](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/NPC-Factions-and-Skirmishes) for
 what each setting means.
 
-The **Rules → Minecraft** tab lists the current world’s gamerules and their values. Select a rule to toggle it or enter an integer and click **Set**. Changes run through the vanilla `/gamerule` command with the operator’s permissions and validation, and are saved with the world. Arena and survival presets remain on the Teams rule tabs.
+The **Rules → Minecraft** tab lists the current world’s gamerules and their values. Select a rule to toggle it or enter an integer and click **Set**. Changes run through the vanilla `/gamerule` command with the operator’s permissions and validation, and are saved with the world. Teams rule presets are available through **Manage presets** on the Teams rule tabs.
 
 ## Global health and hit zones
 
@@ -64,7 +64,7 @@ splatters from player deaths and heavy hits, and from NPCs whose Wolff's Mod
 turning it off prevents new splatters. Existing splatters expire after about
 35 seconds. The rule is saved with the server's Teams data.
 
-**Rules → Cleanup** also offers **Restore round blocks** (`restoreBlocks`), which restores blocks changed during a round when it ends. Arena and survival preset tooltips show compact summaries, with confirmation before applying.
+**Rules → Cleanup** also offers **Restore round blocks** (`restoreBlocks`), which restores blocks changed during a round when it ends. The preset manager previews changes before applying Arena, Survival or custom rule presets.
 
 ## New commands
 
@@ -108,3 +108,34 @@ The last command reads the effective saved value. Configuration and enforcement 
 
 Addons can add their own pages to the screen through the API; see
 [API → Teams command centre](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/API#teams-command-centre-api-031).
+
+
+## Share settings with preset files
+
+Open **Rules → Manage presets** for global Teams rules, or **Bots → Manage presets** for the selected rotation round's full bot configuration. **Save current** captures the server's current settings under a name of 1–32 lower-case letters, digits, hyphens or underscores. Existing names require confirmation before replacement. The built-in **arena** and **survival** rule presets cannot be overwritten or deleted and keep their existing behaviour: each changes only its predefined subset of rules.
+
+Select a preset and click **Preview** to see its changes, then **Apply** and confirm. For bots, **Preview all** previews every round; the subsequent **Apply** targets all of them. Bot previews show source-to-destination team mapping and missing classes, vehicles, squad templates or NPC clones. Referenced content packs, squad templates and clones must also exist on the destination server; preset files do not bundle them. Matching team identifiers keep their forces; other teams take the source force at the same position in the round's team list.
+
+**Import** selects a JSON file on your computer and adds its validated settings to the server's preset library. It does not apply the settings. **Export** downloads the selected server preset to a JSON file on your computer. Both work when connected to a dedicated server. File dialogs start in these folders inside your Minecraft instance, and let you choose another location:
+
+- Global Teams rules: `config/flansmodultimate/presets/teams/`
+- Bot settings: `config/wolffsmodnpcs/presets/bots/`
+
+**Open folder** opens that local folder. The server stores its own libraries independently: Teams custom presets under `config/flansmodultimate/presets/teams/.library/`, and bot presets in the existing `config/wolffsmodnpcs/bot-presets.json`. Files have an explicit type and format version and are limited to 256 KiB. Wrong types, unsupported versions and invalid settings are rejected without applying them. Rule snapshots include global protection, combat, health, cleanup and sea-level settings; Minecraft gamerules, game-type variables and Round Rules are separate.
+
+Server-console equivalents use `/teams preset <library> <action>`. Libraries are `flansmodultimate:teams` and, with the NPC module, `wolffsmodnpcs:bots`:
+
+```text
+/teams preset flansmodultimate:teams list
+/teams preset flansmodultimate:teams save my-rules
+/teams preset flansmodultimate:teams preview my-rules
+/teams preset flansmodultimate:teams apply my-rules
+/teams preset flansmodultimate:teams export my-rules
+/teams preset flansmodultimate:teams import shared-rules
+/teams preset wolffsmodnpcs:bots save my-bots 0
+/teams preset wolffsmodnpcs:bots preview my-bots all
+/teams preset wolffsmodnpcs:bots apply my-bots all
+/teams preset wolffsmodnpcs:bots remove my-bots
+```
+
+Command import/export uses `<name>.json` inside the corresponding **server** preset folder. For an intentional overwrite, append a target and `replace`; use `global` as the placeholder target for global rules, for example `/teams preset flansmodultimate:teams save my-rules global replace`. Bot save requires a round index or `current`; apply and preview also accept `all`. Commands require operator permission level 2 and can apply directly, without the GUI's preview confirmation.
