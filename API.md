@@ -1,11 +1,28 @@
 ## Blood effects (API 1.18, Forge 1.20.1)
 
-`ILivingVisualEffects.flansmodultimateBloodEffects()` lets a living entity opt
-into temporary ground blood splatters. It defaults to `false` and is queried
-on the server thread. Players participate automatically. The Teams
-`bloodEffects` rule must also be enabled. Death creates one splatter; damage
-over 40 HP creates seven more when the entity is not riding. This changes
-presentation only, with no bleeding, damage or health consequences.
+`ILivingVisualEffects.flansmodultimateBloodEffects()` opts a living entity into
+airborne wound puffs, severe-injury spray and temporary ground splatters. It defaults
+to `false` and is queried on the server thread. Players participate automatically;
+the Teams `bloodEffects` rule must also allow blood. Only accepted positive damage
+produces wound feedback. Heavy damage over 40 HP, vehicle impacts and lethal blasts
+can produce spray when the victim is not riding. A fatal heavy hit does not also
+produce another death splatter. These are cosmetic effects without ongoing bleeding.
+
+## Firing effects (API 1.18, Forge 1.20.1)
+
+`FlansProjectiles.firingEffects(shooter, weapon, origin, direction, scale, heavy)`
+broadcasts one successful mounted shot's smoke and casing ejection. A heavy cannon
+shot also gets the layered Nu bloom, muzzle core and sparks. Call once per fired
+barrel on the server thread, after launching successfully, independently of authored
+shooting particles. `weapon` is the gun definition or `null` for a platform barrel;
+`origin` is the world muzzle in blocks, `direction` is its outward direction, and
+`scale` is a positive size multiplier. It never consumes ammunition or deals damage.
+The NPC module calls this API for its model barrels; NPC policy and transforms remain
+inside the NPC module. See [Particle effects](ParticleEffects) for legacy names.
+
+`IDriveableType.hasCartridgeEjection(secondary)` identifies gun and shell banks
+where cartridge effects are suitable. It excludes missiles, bombs and mines.
+Read it on either side after content loading; `secondary` selects the weapon bank.
 
 ## Model entity knockback (API 1.17)
 
