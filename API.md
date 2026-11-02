@@ -590,6 +590,8 @@ An `IContentPack` gives the pack's name, the path it is loaded from (read it, ne
 
 `IDriveableType` measures in blocks, in the driveable's local frame before rotation, with the origin at the entity position and Y up. X is the lateral axis and Z the fore-aft one; which end of Z is the front differs between planes and other driveables, so use extents rather than signs.
 
+`IDriveableType.hasBarrelRecoil(secondary)` tells whether the selected weapon bank fires shells and starts the main barrel's recoil stroke (`false` for primary, `true` for secondary). Read it on either side after content loading. This is independent of camera shake and the authored recoil duration; MG fire does not start a cannon recoil stroke. AA barrel and mecha firing animations are separate.
+
 - `getRestingHeight()`: the height of the origin above level ground when the driveable rests on its wheels, as its suspension places it, or its `YOffset` when it has no wheels. It can be negative when the wheels sit above the origin, as with some flying boats.
 - `getCoreBounds()`: the collision box of the core part, which is the main body.
 - `getBounds()`: the box enclosing every part's collision box.
