@@ -189,15 +189,26 @@ is. It is off (0) by default and never applies in Assault, whose score counts lo
 
 Each side has a commander that gives every squad a task every two seconds:
 
+The commander weighs surviving squad strength, health, ammunition and suppression,
+and sends suitable weapons against reported armour. Ready squads take the harder
+assignments; depleted squads can guard held ground while they recover. Larger squads
+count for more when deciding whether an objective already has enough support.
+
+Enemy positions come from bots' sightings and incoming-fire reports. A lost contact
+stays at its last reported position and expires after 30 seconds without a fresh
+report; the commander and armour radio calls do not track its movement through cover.
+Capture-point and flag information still comes from the round's objective rules.
+
 - **Domination and Conquest**: squads go to the capture points worth most to them:
   points the side does not hold, held points the enemy is taking or closing in on, and
   quiet held points last. Squads spread over the points rather than crowd one, and
   tanks lean towards attacking.
-- **Assault**: the attackers push the objective in play. Two thirds of the defenders
-  hold it and the rest hold the next one.
+- **Assault**: ready attackers push the objective in play; depleted squads can guard
+  already-held points. Roughly two thirds of the defenders' combat strength holds the
+  active objective and the rest holds the next one.
 - **Capture the Flag**: a squad carrying the enemy flag takes it home; when the side's
   own flag is stolen, a third of the squads chase its carrier, and a dropped flag is
-  brought back by one squad; half the others raid the enemy flag and the rest guard
+  brought back by one squad; the stronger half of the others raid the enemy flag and the rest guard
   their own. Bots take, return and capture flags by touching them.
 - **Deathmatch, Team Deathmatch and Zombies**: squads hunt the nearest enemy they
   know of, or head for the enemy's spawn.
@@ -207,6 +218,12 @@ Each side has a commander that gives every squad a task every two seconds:
 A squad keeps the objective it is heading for unless another one is clearly worth
 more, so squads do not turn back and forth. Soldiers spawn at the spawn points nearest
 their squad's task, spread over the three nearest and over free room around each.
+
+Infantry squadmates with covering fire enabled coordinate short moves while another
+member can shoot, cover allies during reloads, and reserve separate cover positions.
+Dead, unloaded or retargeting members lose their reservations, and unused claims
+expire. A soldier does not wait for covering fire from an ally who has no shot or
+loaded weapon; necessary reloads retain their normal timing.
 
 On the way, a bot that meets an enemy fights with the tactics the NPC module gives its
 weapon, then carries on. Bots seek out the enemy teams' bots as they do players, and
