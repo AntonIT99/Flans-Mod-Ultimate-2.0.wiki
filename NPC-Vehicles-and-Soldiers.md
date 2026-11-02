@@ -2198,6 +2198,41 @@ Open **Wolff's Mod > Tactics > Survival**, **Movement limits** and **Vehicle tac
 
 The local anchor follows an owner, uses home for Return to start, or starts where the engagement began. Hold forbids additional movement; Free allows longer manoeuvres for independent NPCs. Explicit Hold tactics remain stationary. Saved choices remain respected. Balanced, Cautious and Aggressive profiles fill in behaviour settings only, with individual controls still editable.
 
+### Advancing under fire (Forge 1.20.1 development)
+
+**Wolff's Mod > Tactics > Advancing** controls infantry with equipped ranged
+weapons and the default Custom NPCs **Rush** variant. **Advance under fire**
+is enabled by default. Soldiers retain their battle destination, ordinary medic
+or support duty, or followed owner while fighting. With Return to start, home
+remains their movement anchor. Independent soldiers without an order approach
+a visible or remembered enemy to their weapon's preferred distance, within their
+existing local movement limit. Explicit Flan tactics and specialist Custom NPCs
+variants keep their own movement.
+
+Soldiers favour cover that makes progress toward their destination, sprint short
+bounds if **Can sprint** permits it, and stop to aim and return fire. Reloads can
+be spent repositioning. Once inside an assigned objective or defensive area,
+voluntary combat movement stays inside it; authored defensive posts outside the
+area remain valid. Ordered travel can cross successive local areas, while
+unassigned pursuit retains its engagement anchor. Health retreat, collision
+evasion and withdrawal from ineffective vehicle engagements take precedence.
+
+| Behaviour profile | Advance per bound | Fire between bounds |
+| --- | --- | --- |
+| Balanced / individual defaults | 6 blocks | 40 ticks (2 seconds) |
+| Cautious | 4 blocks | 70 ticks (3.5 seconds) |
+| Aggressive | 8 blocks | 20 ticks (1 second) |
+
+Both values remain editable. **Cover advancing allies**, also enabled by
+default, keeps an infantry soldier firing while an allied NPC within 16 blocks
+bounds against the same target, provided the covering soldier sees the enemy,
+can reach it with its weapon and is not reloading. It uses ordinary weapon shots,
+ammunition, cadence and aim. Pinned soldiers can dash into cover, including cover
+ahead, but do not start an exposed advance. These behaviours also apply outside
+Teams rounds. Terrain and unavailable routes can still prevent progress.
+
+### Vehicle tactics
+
 Vehicle NPCs choose useful main weapon groups, keep spacing against infantry and try short lateral firing positions before closing on a blocked shot. NPC drivers receive corresponding positioning and weapon choices for real Flan vehicles. Independent seat guns can search without a main vehicle target; empty seats still require the existing unmanned-firing permission.
 
 With adaptive vehicle combat enabled, each model weapon bank uses compatible ammunition: MG ammunition in the projectile slot cannot replace the cannon's shells. MGs hold fire when their current round cannot penetrate either the known hull or turret plate facing them, including turretless hulls and when an independent gunner targets shielded crew inside an NPC vehicle. When targeting a rider of a real driveable, they check the actual vehicle part between their muzzle and the rider; exposed occupants and unknown protection remain eligible. Independently aimed MG gunners can take another suitable enemy, such as infantry, while the cannon keeps its vehicle target; every gun still waits for its actual barrel to align. After three confirmed frontal shell impacts stopped by hull or turret armour, a ground vehicle tries reachable waypoints around the target toward its side. A successful penetration, another target or thirty seconds without a failed hit clears that memory. Generated Teams bots use Wandering rather than Standing, including bots already saved in an active battle; enlisted NPCs and seated crew retain their movement settings. An NPC explicitly set to Standing remains stationary. Hold orders, local roaming limits, terrain and available paths still govern movement. These behaviours are enabled for ordinary NPCs as well as Teams bots.
