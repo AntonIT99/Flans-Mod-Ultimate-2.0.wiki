@@ -402,3 +402,38 @@ Bots belong to their round: they are removed when it ends. A server that stops d
 a round keeps its bots with the world: when the same round resumes, it takes them back
 with their names, scores and squads, and with the tickets and budgets already spent.
 Bots of any other round are removed.
+
+## Physical commanders and squad titles
+
+In Teams Command Center, open **Bots > Bot editor > Command** to enable commander
+bots, choose a class for each team with the class picker, and set the disruption
+in seconds. The feature is disabled by default. Classes must be offered by their
+team; an empty class leaves that team without a commander candidate. Each side
+fields one extra commander, using its first team with a valid configured class.
+The command equivalents are:
+
+```
+/teams ai round current team germany commanderclass officer
+/teams ai round current commanderbot on
+/teams ai round current commanderdisruption 20
+```
+
+Use `commanderclass none` to clear a team's choice, `commanderbot off` to disable
+the feature, or disruption `0` to disable the penalty. Settings are saved with the
+round and travel with bot presets and copied round settings.
+
+The commander stays towards home, about 48 blocks behind the nearest friendly
+squad objective (or the front in battles with a defined front), falls back towards
+spawn when an enemy gets close, and can fight and use normal survival movement.
+It receives no assault orders or class support errands. Killing it makes its
+side's AI squads hold their current positions for the configured time (20 seconds
+by default), delaying new strategic attacks. Combat and player orders continue.
+The commander respawns using the normal bot respawn delay and side tickets;
+respawning does not shorten the disruption. A player commander seat is independent
+of this physical bot and does not cancel the penalty.
+
+Physical commanders show **Commander** as their NPC title. The first living bot of
+an infantry squad shows **Squad Leader** while no player leads it; the title passes
+to the next living member after a casualty. Both titles follow the NPC name tag's
+visibility rules, including allies-only names. A bot losing its leadership role
+gets its previous title back.
