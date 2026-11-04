@@ -2211,6 +2211,23 @@ The local anchor follows an owner, uses home for Return to start, or starts wher
 
 ### Advancing under fire (Forge 1.20.1 development)
 
+Infantry do not pursue airborne targets along the ground. They retain their orders
+or hold nearby, while **Prefer suited targets** reserves fire for engagements
+within weapon range with a plausible projectile intercept and no known impenetrable
+hull plate. Landed aircraft remain ordinary targets. Hand grenades are not thrown
+at airborne aircraft.
+
+With **Take cover under fire** enabled, incoming aircraft fire and visible nearby
+attack approaches temporarily interrupt travel. Soldiers favour concealment from
+the approach with a nearby roof, or move sideways out of the approach corridor
+when no cover is found. They stay sheltered for five seconds after the last
+observed danger before resuming their orders. Explicit movement limits and Hold
+tactics remain respected. Unrelated level flyovers do not trigger this response.
+Teams infantry report these attacks for fighter interception and for nearby AA
+or manned emplacements with a visible target inside their firing arc. Reports
+retain the last reported position; hidden aircraft are not tracked. The attack
+priority expires after five seconds without a fresh attack report.
+
 **Wolff's Mod > Tactics > Advancing** controls infantry with equipped ranged
 weapons and the default Custom NPCs **Rush** variant. **Advance under fire**
 is enabled by default. Soldiers retain their battle destination, ordinary medic
