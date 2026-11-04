@@ -1742,3 +1742,11 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `ActionEndSound` (gun) | sound | unset | Optional sound at native bolt/pump closing, authorized separately from opening and insertions. |
 | `DistantDetonateSound` (shootable) | sound | unset | Optional distant detonation report outside near explosion audio reach. |
 | `DistantDetonateSoundRange` (shootable) | float blocks | `900` | Outer reach of the distant report; zero disables, invalid/negative restores default. |
+
+### Layered impacts, tool regeneration and grenade scatter
+
+| Parameter | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `DynamicHitSoundEnable` (bullet) | bool | unset | With `HitSoundEnable`, true layers material feedback with custom hit sound; false disables material feedback. Unset retains material fallback when custom sound is absent. |
+| `HealStrength` (tool) | int amplifier | unset | Presence opts native healing into regeneration, with `HealAmount` as duration in ticks. Clamped 0–255; nonpositive durations apply no effect. Repair amounts remain repair points. |
+| `RandomDirection` (grenade) | bool | false | Server-selected upward scatter, rolled pose and randomized launch speed for effect entities; respects throw speed and spin settings. |

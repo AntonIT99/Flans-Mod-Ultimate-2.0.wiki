@@ -272,3 +272,30 @@ range and inside the distant range, in the same dimension. If the distant range
 is no larger than the near range, no distant report is sent. Zero disables it;
 invalid or negative ranges restore 900. Missing sound names remain silent. The
 near explosion sound, damage and blast calculations are unchanged.
+
+## Layered impacts, regeneration tools and scattered effects
+
+Bullet `DynamicHitSoundEnable true` adds material-specific block feedback alongside
+an authored `HitSound`. `HitSoundEnable` must still be true. Identical material and
+custom sound names play once. An explicit `DynamicHitSoundEnable false` disables
+the material layer; omitting the flag keeps the existing material fallback when
+no custom hit sound is set. Entity hit sounds retain their separate gate. This
+also applies to native NPC-fired ammunition; shared equipment impact properties
+retain both the authored sound and the material-layer flag.
+
+A healing tool can opt into regeneration with `HealStrength <amplifier>`. When
+present, `HealAmount` is effect duration in ticks, not an instant health amount;
+zero amplifier means Regeneration I, one means II, and so on. Amplifiers are
+clamped to 0–255. A nonpositive duration applies no regeneration. For example,
+`Heal true`, `HealAmount 100`, `HealStrength 2` gives five seconds of Regeneration
+III to the living target of the native tool use. Without `HealStrength`, native
+tool healing remains instant. Driveable repairs continue using `RepairAmount` /
+`HealAmount` as repair points and are unaffected by regeneration settings.
+
+Grenade `RandomDirection true` is intended for debris and effect entities. The
+server chooses a random yaw, a pitch between -66 and -88 degrees in legacy launch
+axes, 90-degree roll, and a speed multiplier from zero up to 1.5. It retains the
+authored `ThrowSpeed` and `SpinWhenThrown`; normal hand-throw shaping still applies
+when applicable. The chosen movement and full spawn orientation are sent to
+clients rather than randomized again there. Saved grenade orientation includes
+roll. Without this flag, the normal aimed launch is unchanged.
