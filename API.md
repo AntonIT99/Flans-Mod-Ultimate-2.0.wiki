@@ -1,3 +1,9 @@
+## Aircraft damage and crashes (API 1.22, Forge 1.20.1)
+
+`AircraftDamage` describes what is left of the parts that keep an aircraft in the air, each as a share of its hit points from 0 (lost) to 1 (whole or absent). `FlansAircraftCrashes.crashMode(damage, mode)` says how it comes down (`CrashMode`), or `NONE` while it still flies; `wreckMode` never returns `NONE`, for an aircraft nobody flies any more. `crashMode(entity)` reads a Flan's aircraft directly. `thrustFraction`, `vibration` and `fallLift` expose the progressive damage model, and `realisticDamageEnabled()` mirrors the server's `enableRealisticAircraftDamage`.
+
+To bring anything drawn as an aircraft down the way Flan's aircraft come down, start with `CrashMotion.of(velocity)`, call `fall(motion, attitude, mode, lift, gravity, mirrored)` each tick and apply the returned world-space rotation vector (axis by the right-hand rule, length in degrees) with `rotate`. `DriveableAttitude.of(heading, pitch, roll)` builds an attitude from angles, and `heading()`, `pitch()` and `roll()` read them back. Everything but `crash(level, position, radius, water)`, which shows a fireball or a splash to nearby players on the server, is a pure function safe on either side.
+
 ## Model ground attitude (API 1.20, Forge 1.20.1)
 
 `FlansEntityTypes.sampleTerrainAttitude(entity, type, modelToWorld, scale, current)` samples collision shapes below a driveable model's authored wheels and returns a `TerrainAttitude` with nose-down pitch and right-down bank, in degrees. Call once per server tick on the level thread while grounded. The callback maps preview points (blocks, Y up, forward -Z, right +X) into world positions using the current pose, resting height and body offset. `scale` is the additional entity scale; the sampler already applies the definition's horizontal `ModelScale` and preserves legacy unscaled wheel-anchor heights.

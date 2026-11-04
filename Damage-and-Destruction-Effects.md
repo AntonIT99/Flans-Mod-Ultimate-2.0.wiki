@@ -10,6 +10,7 @@ visual, apart from wrecks: they are real entities that block movement.
 - [Part Effects](#part-effects)
 - [Parts Shot Off](#parts-shot-off)
 - [Death by Machine Type](#death-by-machine-type)
+- [Damaged and Crashing Aircraft](#damaged-and-crashing-aircraft)
 - [Wrecks](#wrecks)
 - [NPC Vehicles](#npc-vehicles)
 - [Settings](#settings)
@@ -70,6 +71,45 @@ Content packs can turn the cook-off off with `CookOff false` and set the turret-
 Each death leaves a scorch mark on the ground, and so does an aircraft crash; scorch marks fade over about two
 minutes.
 
+## Damaged and Crashing Aircraft
+
+With `enableRealisticAircraftDamage` on (the default), aircraft damage is progressive rather than all-or-nothing, and
+it is the same for player-flown planes and for NPCs drawn as aircraft:
+
+| Damaged part | Effect in flight |
+| --- | --- |
+| Wing | Lifts less, up to about a third less just before it breaks, and rolls the aircraft toward itself; the pilot can hold it level until the wing is lost. Below 60% health its tank leaks fuel, faster the worse the damage. |
+| Tail | The elevators and rudder answer more slowly, down to about a third of their authority. |
+| Engine (engine rooms, or the parts carrying the propellers) | Loses power slowly at first, then faster; below 40% it misfires with puffs of black smoke and a bang. |
+| Rotor blades | Lift less, and the airframe shakes. |
+| Tail rotor or tail boom | Holds the fuselage against the rotor's torque less well. |
+
+A helicopter whose engine is lost, switched off or out of fuel can **autorotate**: air rising through the rotor
+keeps it turning, so lowering the collective holds rotor speed in a steady descent. Raising the collective near
+the ground spends that speed on lift to cushion the landing, but it cannot be held for long. A plane that lands
+without its gear, or with its main wheels shot off, slides to a stop on its belly; a gentle belly landing is
+survivable but scrapes a little off the airframe, and leaves a furrow of scorched ground.
+
+An aircraft that can no longer be flown, or that dies in the air, comes down as an airframe instead of tumbling:
+
+| Lost | How it comes down |
+| --- | --- |
+| Nothing (pilot dead or core destroyed) | Nose into the wind, along a steepening dive. |
+| One wing | Rolls over toward the stump into a spiral. |
+| Tail | A flat spin that falls slowly and almost level. |
+| Both wings, or a wing and the tail | Tumbles. |
+| Tail rotor | Spins about the mast, slowed by what the rotor still lifts. |
+| Main rotor | Drops, nose tucking under. |
+
+A burning aircraft trails black smoke that can be followed across the sky from up to 320 blocks. One blown apart in
+the air by a large blast may lose its tail or a wing as a separate piece; flat pieces such as wings, tailplanes and
+blades flutter down like leaves. A falling aircraft screams louder and higher as it speeds up, its crash is heard
+with a delay over distance, and one that goes into water throws up a column of spray and steam instead of a fireball.
+
+The pilot of a damaged aircraft sees warnings under the aircraft readout (red ones blink and sound an alarm), feels
+the airframe shake through the view when `vehicleScreenShake` is on, and gets oil thrown across the view by a badly
+hit engine. Turning `enableRealisticAircraftDamage` off restores the previous behaviour.
+
 ## Wrecks
 
 With `driveableWreckLifetime` above `0`, a destroyed driveable stays where it died as a wreck instead of vanishing:
@@ -95,6 +135,9 @@ use the same part effects, parts shot off and deaths, read from the part state t
 parts are no longer drawn on them, and scorched parts are drawn darker. Their load is not known, so their deaths assume
 ammunition and fuel about 60% full. An NPC dies as the entity it is and leaves no
 wreck, apart from what [Teams Bots](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams-Bots) put in place.
+An NPC aircraft that loses a wing, its tail, its rotor or its airframe in the air is not killed at once: it comes down
+as described in [Damaged and Crashing Aircraft](#damaged-and-crashing-aircraft), holding its fire, and dies with a
+fireball or a splash when it strikes. Its crew, if set to bail out, jump while there is height left.
 
 ## Settings
 
