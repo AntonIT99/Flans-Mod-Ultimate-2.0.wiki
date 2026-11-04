@@ -183,8 +183,9 @@ Driveable definitions accept repeatable `invisiblePassenger <seat> <true|false>`
 and its alias `SetPassengerInvisible`. They hide the entire occupant, including
 armor and held items, while seated. These rules add to `SetPlayerInvisible` and
 the door-dependent rules; a false seat flag does not override whole-vehicle
-hiding. NPC vehicle crews inherit the same definition settings, in addition to
-their explicit hidden-seat choices.
+hiding. NPC vehicle occupants, including assigned crews, ordinary NPC riders and players,
+inherit the same definition settings. Explicit hidden-crew-seat choices remain
+additional hiding rules for assigned crew.
 
 Gun definitions accept `IronSightOffset <x> <y> <z>` in legacy first-person render
 units (not model pixels) and `IronSightPitch <degrees>`. The translation applies
