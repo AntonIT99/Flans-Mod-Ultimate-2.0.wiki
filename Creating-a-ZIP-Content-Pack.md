@@ -219,3 +219,30 @@ These are feedback categories only and do not change damage or reflect the round
 The ricochet range is `bounceSoundRange` (default 25 blocks); minor and successful
 penetration sounds reach 35 and 50 blocks respectively. Missing sounds stay
 silent. Hits on NPC driveable models use the same rules, including hitscan shots.
+
+## Legacy speed, lock-on and handling controls
+
+Bullet `speedMultiplier` is an alias of `BulletSpeedMultiplier`; the canonical
+spelling takes precedence if both are present. It scales inherited weapon speed
+or the default speed only when the bullet declares neither `MuzzleVelocity` nor
+`BulletSpeed`. A declared velocity in an `AddRound` belt or an ammunition-specific
+weapon override (`AmmoMuzzleVelocity` / `AmmoRound`) also bypasses it. Weapon
+attachment speed multipliers remain independent. Invalid, zero or negative
+ammunition multipliers fall back to one; they cannot turn a hitscan shot into a
+projectile.
+
+Guns accept `CanLockOnAngle` as an alias of `CanLockAngle`. Guns and bullets accept
+`LockOnToVehicle` as an alias of `LockOnToVehicles`. The canonical spelling wins
+when both occur, regardless of line order.
+
+Gun `AimTimeConstant` is the fraction of the remaining aiming transition kept
+each tick, applied both while raising and lowering the sights. Lower values
+transition faster; zero is instant. The default is 0.66 and the supported range
+is 0 through 0.95. Invalid or negative values restore the default.
+
+Gun `RunPosTime` specifies ticks to enter or leave the sprint pose. It respects
+the model's fancy-stance setting and the client's sprint-stance toggle, reverses
+smoothly when sprinting stops, and is independent of render frame rate. Zero
+switches instantly; absent or invalid values retain the original model animation.
+Values above 1200 ticks are capped. These controls affect presentation, not server
+accuracy, firing permissions or movement speed.

@@ -360,7 +360,7 @@ Per field, highest first:
 ```
 
 A weapon may therefore override one field and leave the rest of the round untouched. The
-ammunition's `BulletSpeedMultiplier` still applies on top of an overridden velocity.
+ammunition's `BulletSpeedMultiplier` / `speedMultiplier` does not apply on top of an overridden velocity.
 
 ## Removing Ammunition
 
@@ -571,7 +571,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | --- | --- | --- | --- |
 | `BulletSpeed` | float | `0.0` | Bullet speed override. Runtime fallback may use `3.0` when a default speed is required. |
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
-| `BulletSpeedMultiplier` | float | `1.0` | Multiplies projectile speed. |
+| `BulletSpeedMultiplier` / `speedMultiplier` | float | `1.0` | Scales inherited/default speed only when the bullet has no `BulletSpeed` / `MuzzleVelocity`; explicit belt-round and weapon ammunition-speed overrides bypass it. |
 | `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration rating used at every range. The historical key name is retained for pack compatibility. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
 | `HEAT` | bool | `false` | Marks a shaped-charge (HEAT) warhead. `PenetrationAt100m` is then tested against a face's protection against HEAT, the round stops at the first vehicle part it strikes, and on realistic-health vehicles a penetration deals damage from the explosive charge rather than the round's speed. Same key as the Labjac edition. See [HEAT ammunition](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage#heat-ammunition). |
 | `HESH` | bool | `false` | Squash-head explosive ammunition. Stops at the first driveable part or entity using driveable armour; uses kinetic protection and existing direct damage, without a HEAT jet. Existing explosion settings still apply. See [Special ammunition](Special-Ammunition). |
@@ -656,7 +656,7 @@ budget.
 | `Missile` | optional bool | `false` | Sets `WeaponType` to `MISSILE`. A key with no value counts as true. |
 | `WeaponType` | enum | `GUN` | One of `MISSILE`, `BOMB`, `SHELL`, `MINE`, `GUN`. Overrides the legacy bool keys. |
 | `LockOnToDriveables` | bool | `false` | Sets plane, vehicle, and mecha lock-on flags together. |
-| `LockOnToVehicles` | bool | `false` | Lock on to vehicles. |
+| `LockOnToVehicles` / `LockOnToVehicle` | bool | `false` | Lock on to vehicles; plural spelling wins if both occur. |
 | `LockOnToPlanes` | bool | `false` | Lock on to planes. |
 | `LockOnToMechas` | bool | `false` | Lock on to mechas. |
 | `LockOnToPlayers` | bool | `false` | Lock on to players. |
@@ -889,9 +889,9 @@ Inherits `PaintableType` and `InfoType`.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
-| `CanLockAngle` | int | `5` | Lock-on angle setting. |
+| `CanLockAngle` / `CanLockOnAngle` | int | `5` | Lock-on angle; `CanLockAngle` wins if both occur. |
 | `LockOnToDriveables` | bool | `false` | Sets planes, vehicles, and mechas together after reading. |
-| `LockOnToVehicles` | bool | `false` | Allows vehicle lock-on. |
+| `LockOnToVehicles` / `LockOnToVehicle` | bool | `false` | Allows vehicle lock-on; plural spelling wins if both occur. |
 | `LockOnToPlanes` | bool | `false` | Allows plane lock-on. |
 | `LockOnToMechas` | bool | `false` | Allows mecha lock-on. |
 | `LockOnToPlayers` | bool | `false` | Allows player lock-on. |
@@ -921,6 +921,8 @@ Inherits `PaintableType` and `InfoType`.
 | `MoveSpeedModifier` / `Slowness` | float | `1.0` | Movement speed modifier while held. |
 | `KnockbackReduction` / `KnockbackModifier` | float | `0.0` | Knockback resistance modifier while held. |
 | `SwitchDelay` | float | `0.0` | Delay when switching to the gun. |
+| `AimTimeConstant` | float | `0.66` | Per-tick aiming transition retention, clamped to 0–0.95; zero is instant. |
+| `RunPosTime` | float ticks | unset | Sprint-pose entry/recovery duration, 0–1200; zero is instant. Unset/invalid retains original model animation. |
 
 ### Deployable And Melee
 

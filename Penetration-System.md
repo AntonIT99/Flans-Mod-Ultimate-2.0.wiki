@@ -107,12 +107,17 @@ and is blunted by body armour, which is the intended shape of the curve.
 The velocity used is the one the projectile is actually fired at, resolved in
 this order:
 
-1. The `muzzleVelocityMps` field of the round selected from an `AddRound` belt.
-2. The ammunition's own `BulletSpeed` or `MuzzleVelocity`, multiplied by
-   `BulletSpeedMultiplier`.
-3. The speed the firing weapon gives the projectile, including grip secondary
-   fire and attachment multipliers.
-4. The default bullet speed of `3.0` blocks per tick, that is `60 m/s`.
+1. The matching scalar ammunition speed override on the firing weapon or platform.
+2. The speed of the selected round in the weapon's ammunition-specific belt.
+3. The `muzzleVelocityMps` field of the selected ammunition `AddRound` belt entry.
+4. The ammunition's own `BulletSpeed` or `MuzzleVelocity`.
+5. The speed the firing weapon gives the projectile, including grip secondary fire.
+6. The default bullet speed of `3.0` blocks per tick, that is `60 m/s`.
+
+Ammunition `BulletSpeedMultiplier` / `speedMultiplier` scales only inherited/default
+speed when the ammunition declares neither `BulletSpeed` nor `MuzzleVelocity`.
+Explicit belt and per-ammunition weapon speed overrides bypass it. Attachment
+speed multipliers apply independently after velocity selection.
 
 One block is one metre and twenty ticks are one second, so a speed in blocks per
 tick is twenty times smaller than the same speed in metres per second.
