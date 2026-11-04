@@ -1023,3 +1023,26 @@ These are known and deliberate for the current implementation.
   ahead of the vehicle, and collision resolution above roughly 8 blocks per tick
   have not been verified in a running game. Reduce `realisticPlaneSpeedScale`,
   or set `maxPlaneSpeedKmh`, if fast aircraft behave poorly on your server.
+
+## Air-brake tuning
+
+Both fixed-wing flight models use the same additional air-brake deceleration:
+
+```text
+physical = 0.5 * airDensity * brakeArea * 1.2 * actualSpeedMs² / massKg * airBrakeEffectiveness
+assist = airBrakeAssistDeceleration * min(actualSpeedKmh / airBrakeAssistReferenceSpeedKmh, 1)²
+braking = max(physical, assist) * AirBrakeStrengthMultiplier * dimensionDragFactor
+```
+
+The defaults are physical effectiveness `1`, assistance `4 m/s²`, and reference
+speed `150 km/h`. Assistance makes brakes useful at Minecraft flying speeds;
+set `airBrakeAssistDeceleration = 0` for physical braking only. Engine thrust
+continues to oppose braking. There is no universal air-brake deceleration cap;
+a tick cannot brake velocity past zero.
+
+Content-pack plane definitions may set `AirBrakeStrengthMultiplier 1.0` to scale
+both contributions (`0` disables braking; negative or non-finite values fall back
+to `1`). `HasAirBrake False` disables deployment. `RealAirBrakeAreaM2` remains the
+physical area, falling back to 2.5% of real wing area. Missing mass or area removes
+the physical contribution but still permits assistance. The legacy gameplay
+`WingArea` is not interpreted as square metres.
