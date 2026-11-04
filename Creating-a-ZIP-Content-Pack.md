@@ -246,3 +246,29 @@ smoothly when sprinting stops, and is independent of render frame rate. Zero
 switches instantly; absent or invalid values retain the original model animation.
 Values above 1200 ticks are capped. These controls affect presentation, not server
 accuracy, firing permissions or movement speed.
+
+## Rate, description and additional sound aliases
+
+Gun `RPM` is a fallback spelling of `RoundsPerMin`. If `RoundsPerMin` exists,
+including a value applied by categories, it takes priority over `RPM` regardless
+of text line order. For example, pack `RPM 700` with category `RoundsPerMin 600`
+fires at 600 rounds per minute. Existing category replacement, exception and
+if-absent rules still decide which `RoundsPerMin` value reaches the parser.
+
+All content definitions accept `Descriptions` as an alias of `Description`, with
+the same underscore-separated tooltip lines. `Description` takes priority if
+both occur, including when categories supply it.
+
+Gun `ActionEndSound` optionally adds a sound when the native bolt/pump cycle
+closes. It uses the model's bolt or pump motion; it does not require glTF clips.
+`ActionSound` remains the opening sound. Closing has its own finite, server-checked
+permission from an accepted shot or reload and does not consume the opening or
+insertion allowance. A gun without `ActionEndSound` keeps its previous audio.
+
+Bullet and grenade definitions accept `DistantDetonateSound <sound>` and
+`DistantDetonateSoundRange <blocks>` (default 900). At detonation, the server
+sends this report only to listeners beyond the calculated near explosion sound
+range and inside the distant range, in the same dimension. If the distant range
+is no larger than the near range, no distant report is sent. Zero disables it;
+invalid or negative ranges restore 900. Missing sound names remain silent. The
+near explosion sound, damage and blast calculations are unchanged.

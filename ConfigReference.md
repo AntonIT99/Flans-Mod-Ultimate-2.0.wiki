@@ -96,7 +96,7 @@ Inherited by every concrete type.
 | --- | --- | --- | --- |
 | `Name` | text line | `""` | Canonical name read from the full remainder of the line; also the runtime display fallback when its derived item, block or itemless-type translation key is missing. |
 | `ShortName` | resource | `~` | Content-pack id for this type entry. |
-| `Description` | text line | `""` | Description text. |
+| `Description` / `Descriptions` | text line | `""` | Description text; canonical `Description` wins if both occur. |
 | `Icon` | resource | `~` | Icon texture/item name used by generated items and paintjobs. |
 | `Texture` | resource | `~` | Main skin or item texture name. |
 | `Overlay` | resource | `~` | GUI/scope overlay texture. |
@@ -840,7 +840,7 @@ Inherits `PaintableType` and `InfoType`.
 | `ConsumeBulletType` | int | `1` | Digital ammo type consumed by reloads. |
 | `BulletsPerReload` | double | `30.0` | Digital ammo amount consumed per reload. |
 | `ShootDelay` | float ticks | `0.0` | Legacy delay between shots. Falls back to 2 ticks (600 RPM) when neither this nor `RoundsPerMin` is stated. |
-| `RoundsPerMin` | float RPM | `0.0` | Fire rate in RPM; overrides `ShootDelay` as `1200 / RPM` ticks. Fractional delays are kept, so rates above 1200 RPM fire more than once per tick. |
+| `RoundsPerMin` / `RPM` | float RPM | `0.0` | `RPM` is a fallback alias; explicit or category `RoundsPerMin` wins. Fire rate in RPM; overrides `ShootDelay` as `1200 / RPM` ticks. Fractional delays are kept, so rates above 1200 RPM fire more than once per tick. |
 | `NumBullets` | int | `1` | Projectiles fired per shot. |
 | `NumAmmoSlots` / `NumAmmoItemsInGun` / `LoadIntoGun` | int | `1` | Number of ammo stacks loaded into the gun. |
 | `NumBurstRounds` | int | `3` | Shots per burst. |
@@ -1734,3 +1734,11 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `LegAnimSpeed` | float | `0.0` | Leg animation speed. |
 | `RestrictInventoryInput` | bool | `false` | Restricts item insertion into the mecha inventory. |
 | `AllowMechaToolsInRestrictedInv` | bool | `true` | Still permits mecha tools when inventory input is restricted. |
+
+### Additional native weapon and detonation audio
+
+| Parameter | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `ActionEndSound` (gun) | sound | unset | Optional sound at native bolt/pump closing, authorized separately from opening and insertions. |
+| `DistantDetonateSound` (shootable) | sound | unset | Optional distant detonation report outside near explosion audio reach. |
+| `DistantDetonateSoundRange` (shootable) | float blocks | `900` | Outer reach of the distant report; zero disables, invalid/negative restores default. |
