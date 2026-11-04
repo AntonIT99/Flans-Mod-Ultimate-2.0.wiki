@@ -513,6 +513,8 @@ Inherits `PaintableType` and `InfoType`.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
+| `Bayonet` | bool | `false` | On a grip attachment, enables bayonet mode through the normal secondary-fire mode toggle. While active, the fire button launches the grip's configured `SecondaryAmmo` using its secondary damage, speed and delay, and plays the gun's `AddNode` stabbing animation. Ammunition is virtual: cartridges are not required or consumed, and neither gun magazine is modified. Define short-lived melee ammunition, as TaP does. This does not also apply ordinary custom-melee path damage. |
+| `BayonetMeleeTime` | int ticks | `10` | Bayonet stabbing-animation duration, clamped to `1`–`1200`. Attack cooldown uses the grip's secondary shoot delay. Ordinary melee retains the gun's `MeleeTime`. |
 | `MeleeDamageMultiplier` | float | `1.0` | Multiplies melee damage. |
 | `DamageMultiplier` | float | `1.0` | Multiplies gun damage. |
 | `SpreadMultiplier` | float | `1.0` | Multiplies spread. |
@@ -662,6 +664,8 @@ budget.
 | `LockOnToPlayers` | bool | `false` | Lock on to players. |
 | `LockOnToLivings` | bool | `false` | Lock on to living entities. |
 | `MaxLockOnAngle` | float | `45.0` | Maximum lock-on acquisition angle. |
+| `ProportionalNavigation` | bool | `false` | Opt-in server-authoritative interception guidance, using line-of-sight rotation and target velocity rather than pursuit. Keeps projectile speed, existing homing delay, seeker cone, SACLOS validation and `LockOnForce` / `TurningForce` turn budget. Also works through the shared projectile API for NPC and vehicle weapons. |
+| `ProNavGain` | float | `3.5` | Navigation gain, clamped to `0`–`10`; `0` applies no PN correction. Existing pursuit behavior remains unchanged when `ProportionalNavigation` is false. |
 | `LockOnForce` / `TurningForce` | float | `1.0` | Homing turn force. |
 | `MaxDegreeOfLockOnMissile` | int | `20` | Maximum lock-on missile turn degree. |
 | `TickStartHoming` | int | `5` | Tick when homing begins. |
@@ -1308,7 +1312,7 @@ for controls, rendering behavior, examples, and the HUD editor.
 | `PilotOptics` / `DriverOptics` / `GunnerOptic` | bool | `false` | Applies the same optics-mode setting to seat `0`. |
 | `SeatOpticsCamera` / `OpticsCameraSeat` | `<seat> <x> <y> <z>` | none | Enables and positions a seat camera anchor. |
 | `PilotOpticsCamera` / `DriverOpticsCamera` / `GunnerOpticCamera` | `<x> <y> <z>` | none | Enables and positions the seat `0` camera anchor. |
-| `PassengerZoom` | `<seat> <float>` | `1` | Fallback seat magnification, clamped to at least `1`. |
+| `PassengerZoom` | `<seat> <float>` | `1` | Fallback seat magnification, clamped to at least `1`. Values above `1` enable scope support unless `SeatHasScope` / `PassengerHasScope` explicitly disables it. Ordered `SeatGunsightZoom` values take precedence. |
 | `SeatHasScope` / `PassengerHasScope` | `<seat> <bool>` | `false` | Enables scope availability for a seat. |
 | `SeatAutoScope` / `PassengerAutoScope` | `<seat> <bool>` | `false` | Keeps the seat scope up while occupied; the occupant cannot lower it. |
 | `SeatNightSight` / `PassengerNightSight` | `<seat> <bool>` | `false` | Enables optical night vision for a seat. |
@@ -1415,6 +1419,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `BulletSpeed` / `BulletSpread` | float | `3.0` / `0.0` | Driveable projectile speed and spread. |
 | `RangingGun` | bool | `false` | Enables ranging-gun behavior. |
 | `RecoilTime` | float ticks, at least `0` | `5.0` | Driveable weapon recoil duration. |
+| `cannonRecoil` | float | `0` | Legacy main-gun camera-kick intensity, clamped to `0`–`599`. A positive value enables screen shake and supplies the primary intensity. Explicit `FancyScreenShake` and `FancyScreenShakePrimaryIntensity` override these defaults. |
 | `FancyScreenShake` | bool | `false` | Kicks the camera of every player within `FancyScreenShakeRange` when the driveable fires. Shells and missiles from either bank, and guns on the primary bank, use the primary settings. Guns on the secondary bank use the coax settings, and only when `CoaxRecoil` is set. Bombs and mines never kick. The kick pitches the view up, peaks early and fades out with a slight sideways tremor. A new kick replaces the running one only when it is at least as strong. Players can turn it off with the client setting `vehicleScreenShake`. Ported from the Labjac Edition. |
 | `FancyScreenShakePrimaryIntensity` / `FancyScreenShakePrimaryDuration` | float, at least `0` / float seconds, at least `0` | `1.0` / `0.18` | Strength and length of the main-gun kick. At intensity `1.0` the view rises about a quarter of a degree at its peak, and the rise scales linearly with intensity. Durations are capped at two seconds. `0` disables the kick. |
 | `FancyScreenShakeCoaxIntensity` / `FancyScreenShakeCoaxDuration` | float, at least `0` / float seconds, at least `0` | `0.25` / `0.08` | Strength and length of the coaxial-gun kick. |
@@ -1422,6 +1427,10 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `CoaxRecoil` | bool | `false` | Lets the secondary gun bank kick the camera with the coax settings when `FancyScreenShake` is set. |
 | `ShootPointPrimary` / `ShootPointSecondary` | `<x> <y> <z> [part] [gun] [offsetVector]`, repeatable | none | Authored firing points. Position comes first; `part` defaults to `core`, and naming a `gun` shortname mounts that gun here and adds it to the vehicle recipe, as `AddGun` does. The muzzle is position plus offset. Positions are divided by `16`. |
 | `ShootParticlesPrimary` / `ShootParticlesSecondary` / `ShootParticleSecondary` | particle definition, repeatable | none | Particles emitted when a bank fires. |
+| `barrels` / `SeatGuns` | `<seat> <int>` | measured model barrels, otherwise `1` | Overrides automatic barrel geometry with `1`–`64` centered passenger barrels, fired in turn at the gun's normal cadence. Positions use the authored `GunOrigin`; automatic muzzle measurements do not replace this explicit layout. Applies to native driveables and NPC vehicle crews. |
+| `barrelSpread` / `SeatGunSpread` | `<seat> <float>` | `2` | Lateral spacing in blocks between authored passenger barrels. The layout follows the seat aim. |
+| `PassengerHasParticles` | `<seat> <bool>` | `false` | Enables the legacy `PassengerShootParticles` list for that seat. Does not disable modern `ShootParticlesPassenger` or normal muzzle flashes. |
+| `PassengerShootParticles` | `<seat> <particle> <forwardOffset> <upOffset> <vx> <vy> <vz>`, repeatable | none | Legacy passenger particles with offsets in blocks and velocities in blocks per tick, using +X forward, +Y up and +Z lateral. Emitted at each fired barrel and transformed with seat aim and vehicle rotation, including NPC vehicle crews. Requires `PassengerHasParticles true`. |
 | `ShootParticlesPassenger` | `<seatId> <particle> <x> <y> <z>`, repeatable | none | Per-seat muzzle particles for passenger guns on vehicles and planes. Positive passenger seat IDs only. Each successful shot emits the configured set once at its fired barrel, using the projectile muzzle origin and current seat aim. Vectors are velocity in the legacy model basis (+x forward), transformed by the gun aim and driveable rotation. Independent of primary/secondary particles and flash-model opt-in; omitted seats retain their existing visuals. |
 | `AddGun` | legacy gun mount, repeatable | none | Adds a mounted passenger or pilot gun. |
 | `BombPosition` / `BarrelPosition` | `<x> <y> <z> [offsetVector]`, repeatable | none | Legacy bomb and shell firing positions, added to the primary bank. `BombPosition` mounts on `core` and `BarrelPosition` on `turret`; neither takes a part. Declaring either also sets `Primary` to `Bomb` or `Shell` respectively. Positions are divided by `16`. |
@@ -1686,6 +1695,10 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
 | `PropSound` / `ShootSound` / `BombSound` | sound | none | Propeller, generic firing, and bomb fallback sounds. For a bomb bank, an explicit bank sound wins, followed by `BombSound`, then `ShootSound`; gun banks ignore `BombSound`. `PropSound` takes priority over inherited `EngineSound`; without an idle sound, it loops at the lowest engine pitch while the running plane is at zero throttle. |
+| `StukaSound` | sound | none | Speed-triggered aircraft siren, emitted on the server while speed exceeds `StukaSpeed`. A dive attitude is not required. |
+| `StukaSpeed` | float mph | `9000` | Siren activation threshold, clamped to at least `0`. |
+| `StukaSoundLength` | int ticks | `1` | Minimum interval between siren plays, clamped to at least one tick. Set this to the sample length to avoid overlapping playback. |
+| `StukaSoundRange` | int blocks | `50` | Siren hearing range, clamped to at least `0`. |
 | `PropSoundLength` | int ticks | `0` | Propeller sound length. |
 | `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
 | `HasDoor` | bool | `true` | Door-control hint. |

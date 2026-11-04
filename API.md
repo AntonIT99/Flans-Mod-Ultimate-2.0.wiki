@@ -410,6 +410,13 @@ move. The result matches where the driveable entity itself puts them, except
 that the gun elevates round `TurretOrigin`: the barrel pivot of the loaded model
 is only known to clients.
 
+**Particle positions.** `WeaponMuzzle.Particle(name, velocity, offset)` carries an
+optional position relative to the muzzle, in the same model preview frame and
+in blocks. The two-argument constructor still places particles at the muzzle.
+`FlansProjectiles.shootParticles` rotates and scales both the velocity and offset
+with the holder. Seat muzzle queries preserve legacy passenger particle offsets
+and authored barrel spacing for NPC vehicle crews.
+
 **Models in motion.** `FlansModelPreviews.renderWorld(..., pose)` draws a world
 model from a `ModelPose`: turret aim, one aim per seat, throttle, blocks
 travelled along the hull this tick, degrees the hull turned this tick, doors,
