@@ -294,6 +294,10 @@ that has a player spawner. A point marked *Under Attack* can still be chosen. If
 point is lost before you arrive you come back at headquarters. The **Class** button
 opens the class menu without leaving the map.
 
+Vehicle spawners at bases your selected team may use also appear as vehicle-shaped markers when they contain a driveable or AA-gun template item. NPC-only spawners do not appear. Choose **Spawn in vehicle** to deploy directly into a free seat of a vehicle produced by that plate: the driver seat first, then the remaining seats in their configured order. Boarding uses the vehicle's current location, even after it has driven away from the plate, provided it remains loaded and inside the map. Vehicle locks, entry permissions, enemy occupants and destroyed seats can prevent boarding.
+
+Unavailable markers show **Vehicle active and full**, **Delay: Xs**, **No vehicle available** or **Vehicle access denied**. The delay counts down in real time between server updates. An existing vehicle with a free seat can be boarded while its plate's replacement cooldown runs; boarding does not spawn another vehicle or restart that cooldown. The server checks the plate and seat again after respawn. If they are no longer available, it tells you and uses your normal spawn without displacing anyone. Player deployment delays, respawn waves, lives and tickets still apply.
+
 Variables: `captureticks` (default 500), `ticketdraininterval`, `killticketvalue`,
 `deploydelay` (seconds, default 5), `precaptureendpoints` (start each team with the
 point at its end of the line), `friendlyfire` and `autobalance`.
@@ -477,11 +481,12 @@ the Connecting mode. As an operator, right-click an item spawner with the stack
 you want it to produce, or a vehicle spawner with a driveable or AA-gun item. The
 held stack is copied as a template. Adding another template adds another output.
 
-Right-click with an empty hand to increase the delay in 10-second steps, cycling
-from five minutes back to 10 seconds. The initial delay is 20 seconds. A spawner
-waits while an earlier output from that same plate is nearby, so move the vehicle
-away or collect the items before expecting a replacement. Item and vehicle
-spawners can continue operating outside a running round.
+Right-click with an empty hand to open the settings and enter the spawn delay in
+seconds (default 20). Vehicle plates share that cooldown between successful template
+and NPC deployments. By default, a template vehicle is replaced only after it is
+destroyed or leaves the connected map; the nearby-only option permits replacement
+once it moves away. Item plates wait while their earlier output is nearby. Item and
+vehicle spawners can continue operating outside a running round.
 
 Items from an item spawner float in a small circle above the plate instead of
 falling. They cannot be destroyed and never despawn. While the plate's base is

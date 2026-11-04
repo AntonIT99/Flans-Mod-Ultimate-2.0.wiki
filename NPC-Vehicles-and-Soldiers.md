@@ -477,7 +477,7 @@ humanoid appearance without a selected entity model has no inherited properties.
 | Velocity the round leaves the selected bank at: the Flan ammunition the NPC carries and the model can fire, else the model's default ammunition, else the weapon's own (an AA gun's is the Flan default, 3 blocks/tick) | Projectile properties > Speed, when the bank has one weapon |
 | AA gun model | AI > Movement > Walking speed 0 |
 | AA gun, vehicle or plane model | Melee properties > Strength 0; the NPC never fights in melee |
-| Mecha model | Strength 0 without a sword addon. A tool-slot addon with `ToolType Sword` supplies Strength `max(1, 6 × Speed)`, Speed `max(4, ceil(10 / max(0.1, Speed)))` ticks, and Range `clamp(tool Reach × mecha Reach, 1, 32)` blocks. The first sword in main hand, off hand, projectile slot or inventory order is mounted on the right arm; individual Custom overrides remain available |
+| Mecha model | Strength 0 without a sword addon. A tool-slot addon with `ToolType Sword` supplies Strength `max(1, 6 × Speed)`, Speed `max(4, ceil(10 / max(0.1, Speed)))` ticks, and Range `clamp(tool Reach × mecha Reach, 1, 32)` blocks. The sword with the greatest reach, then damage per tick and damage, is mounted on the right arm; inventory order breaks ties; individual Custom overrides remain available |
 | Selected bank's ShootDelay/RoundsPerMin, with mounted-gun timing resolution | Ranged properties > Minimum delay, Maximum delay and Burst delay |
 | Reload cycle (the Flan ammunition the NPC carries, else the model's default ammunition): reload time and magazine | Ranged properties > Minimum and Maximum delay show the reload time, Burst count the triggers per magazine |
 | Native Flan attack trigger | Ranged properties > Burst count and Shot count are one; Flan supplies the actual barrels and pellets |
@@ -926,6 +926,32 @@ only** (default No, next to **Use up ammunition**), ammunition in the slot that 
 not fit is passed over as inventory ammunition is. A model NPC with nothing it can
 fire, and infinite ammunition, fires the AA gun's or selected bank's default
 ammunition, so an AA gun NPC fires with an empty inventory as a vehicle does.
+
+**Mines, remote charges and supply bags (Forge 1.20.1).** With **Flan grenades**
+enabled, NPCs on foot also use these carried devices without throwing them as
+ordinary combat grenades. A mine is matched to infantry or machinery by its
+proximity triggers; living NPC vehicle models count as machinery. An NPC plants a
+mine or remote charge in a visible ground enemy's approach, only with a reachable
+withdrawal route that respects its movement orders, then moves away from the blast.
+It avoids nearby friendly mines too. Very wide triggers need enough authored arming
+time for the NPC to get clear; unsafe placements are refused. Normal server
+proximity friendly-fire rules still apply.
+
+Only the living owner detonates a remote charge, after it arms, with a visible enemy
+inside its effective reach and the owner and nearby allies clear. Each NPC checks
+loaded devices within 32 blocks, limits itself to three nearby mines or one remote
+charge, and waits 30 seconds between deployments even with infinite ammunition.
+**Use up ammunition** spends one carried item only after successful placement.
+
+An NPC deploys a supply bag when it or an allied NPC within six blocks needs its
+healing, effects or ammunition, and avoids duplicating a friendly bag nearby. NPCs
+visit useful friendly bags within 12 blocks and use them within three blocks,
+respecting movement orders. Health, effects, ammunition quantities and finite uses
+come from the bag definition. Ammo is accepted only when needed, fits in spare
+inventory slots and the held gun permits rearming; infinite-ammo NPCs do not consume
+bag uses for ammunition. Players can still interact with the same bags normally.
+An unsuccessful delivery spends no use, and a used bag retains its remaining uses
+across saves.
 
 The `Wolff's Mod` tab provides these options:
 
@@ -1514,6 +1540,8 @@ margin, pursuit interval) and **Debug overlays** (movement debug).
 | Running depth (blocks) | 0 | A Watercraft with a running depth is a submarine: it runs that far below the surface, higher over shallows, and never runs out of air. Its paths are laid along the surface and it follows them from below. 0 floats. |
 | Land speed, Water speed (0.1 blocks/s) | 0 | Approximate speed in tenths of a block per second: 45 is 4.5 blocks per second. 0 keeps the NPC's own speed. On Forge 1.20.1, a ground vehicle model with the driving controller and model properties on offers Inherit for Land speed instead: its definition's top speed, with the active speed scale and maximum vehicle speed. A fast watercraft also takes longer to speed up and to stop. |
 | Flight type | Normal | For NPCs with the Flying movement type. **Plane** never stops, turns in circles as wide as its wandering range and loiters round its home. **Helicopter** may hover and turns its hull toward its target. |
+| Aircraft combat role | Automatic | **Fighter** prioritizes interception of aircraft attacking allies, then other airborne enemies, then close air support. **Bomber** prioritizes ground support. **Ground attack** supports the ground with whatever it carries and turns on aircraft only where one threatens its own side. Automatic treats aircraft with bombs but no forward guns as bombers, gun-armed helicopters as ground attack, and other aircraft as fighters. Override multirole aircraft explicitly. Applies to flying NPCs outside battles too. |
+| Aircraft search range (blocks) | 192 | Extends a shorter aggro range, up to the visibility limit. Once a second aircraft compare visible enemies across distance bands, consider suitable supplied weapons, prefer useful ground targets near the battle patrol centre, and spread attacks among allies. |
 | Attack altitude (blocks) | 20 | Height above the terrain a plane or helicopter climbs to. Below it the NPC keeps its target and makes no attack of any kind: not with its model's guns, not with held items, not in melee and not from a script. |
 | Plane speed (0.1 blocks/s) | 0 | 0 keeps a plane between 2.6 and 8.4 blocks per second. |
 | Efficient path searches | Yes | A path search reaches its goal plus the detour margin instead of the whole aggro range, and a pursuit keeps its path for the pursuit interval. |
@@ -1525,6 +1553,10 @@ Custom NPCs stores the aggro range where Minecraft keeps the path search range,
 so without **Efficient path searches** a 512-block sniper searches a square
 kilometre for every path, and the combat goals ask for a new path on every tick
 while their target moves. Terrain profiles apply to the ground movement type.
+
+Team-generated machines receive their full vehicle, ship, aircraft or turret preset. Existing generated bots are repaired once when battle upkeep finds them; hand-enlisted NPCs retain their authored settings. Aircraft follow their assigned patrol or reported contact directly, independently of walking paths. Fighters can investigate a teammate's last reported air threat beyond their own detection radius; reports expire and never reveal a hidden enemy's current position. Firing still requires local acquisition and the normal alignment, ammunition and friendly-fire checks.
+
+Aircraft switch between supplied forward guns for interception and bombs for suitable ground missions without changing the saved weapon-bank preference. Fighters lead an airborne target's flight path and match its altitude above terrain clearance. Bombers cross the release line before extending for another pass, maintain clearance from their own blast, and let their seat gunners select defensive air targets independently.
 
 An aircraft measures the terrain under it every half second: a helicopter also
 3 blocks to each side, a plane also 8, 16 and 24 blocks ahead. It settles a few
@@ -1841,7 +1873,7 @@ the **Wolff's Mod** tab: getting in and driving on the **Boarding & driving** ta
 
 | Control | Default | Behavior |
 | --- | --- | --- |
-| Drive Flan's driveables | No | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
+| Drive Flan's driveables | Yes in Forge 1.20.1 development; No in earlier versions | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
 | Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
 | Driveables it takes | Its side's | **Its side's**: those no player owns, and those whose owner is about and on the NPC's side: the player it follows, one on its Teams team, or one its faction is friendly to. **Any free one**: any that no enemy of it rides. **Nobody's**: only those no player owns. A player owns the driveables they placed or first locked with a key. One locked with a key is never taken. |
 | Keep distance (blocks) | 5 | Distance a vehicle the NPC drives keeps to a driveable someone drives, or a vehicle NPC, ahead. 0 ignores them. |
@@ -2266,3 +2298,25 @@ Vehicle NPCs choose useful main weapon groups, keep spacing against infantry and
 With adaptive vehicle combat enabled, each model weapon bank uses compatible ammunition: MG ammunition in the projectile slot cannot replace the cannon's shells. MGs hold fire when their current round cannot penetrate either the known hull or turret plate facing them, including turretless hulls and when an independent gunner targets shielded crew inside an NPC vehicle. When targeting a rider of a real driveable, they check the actual vehicle part between their muzzle and the rider; exposed occupants and unknown protection remain eligible. Independently aimed MG gunners can take another suitable enemy, such as infantry, while the cannon keeps its vehicle target; every gun still waits for its actual barrel to align. After three confirmed frontal shell impacts stopped by hull or turret armour, a ground vehicle tries reachable waypoints around the target toward its side. A successful penetration, another target or thirty seconds without a failed hit clears that memory. Generated Teams bots use Wandering rather than Standing, including bots already saved in an active battle; enlisted NPCs and seated crew retain their movement settings. An NPC explicitly set to Standing remains stationary. Hold orders, local roaming limits, terrain and available paths still govern movement. These behaviours are enabled for ordinary NPCs as well as Teams bots.
 
 The bot editor Rules page can temporarily apply a behaviour profile for a battle or use each NPC or clone's own settings. It does not overwrite the saved clone. The Diagnosis page shows evade, retreat, hide, peek, flank or spacing movement. Cover searches are bounded, try another candidate after a route fails, and use last reported positions for unseen attackers. Terrain, speed and movement limits can still prevent escape.
+
+## Deployable and AA guns (Forge 1.20.1 development)
+
+**Man deployable and AA guns**, under **Movement > Boarding > Boarding**, is enabled by default for ordinary soldier NPCs, including those outside a bot battle. During combat they look within 16 blocks for a free placed deployable or manually operated AA gun that can engage their target. They can also place a carried deployable gun on suitable nearby support. Vehicle NPCs and their assigned crews do not use this behavior. **Drive Flan's driveables** remains a separate setting, enabled by default. Explicit saved choices are preserved.
+
+The operator walks to the gun, observes its firing arc, line of sight and allied soldiers in the line of fire, and fires with the mount's native cadence and reload timing. Handheld attacks stop while mounted. After five seconds without a usable target, or when the feature is disabled, the NPC leaves. Sentry AA guns keep their existing automatic behavior.
+
+Ammo follows the handheld weapon policy. With **Consume Ammo** on, compatible carried magazines transfer into the gun and run out normally. With it off, carried ammunition is copied; if none fits, **Default Ammo** supplies the gun's default ammunition. These temporary magazines still simulate reloads, but never become saved or dropped ammunition. Disable **Default Ammo** to require an ammunition template in the NPC's inventory even with infinite ammunition.
+
+Teams and skirmish bot settings additionally expose **Deployable and AA guns** in the Combat page. It defaults to on, including for older rounds and presets. `/teams ai round <round> emplacements off` disables the behavior for a round; `on` enables it. An individual NPC's own switch must also be enabled.
+
+### Allied player priority
+
+An allied player who right-clicks an NPC-occupied seat or uses the change-seat key gets priority: the NPC moves to a free gunner/passenger seat, or gets out if none is available. The same applies to deployable and manually operated AA guns. Entry permissions, locks and cancellable seat-entry events still apply. Players and enemy NPCs are not displaced. A displaced NPC waits before boarding again and avoids immediately reclaiming the same vehicle or gun.
+
+**Players deploy into my seat** is enabled by default. It additionally allows allied players using Teams vehicle-spawner deployment to take this NPC's seat in a real Flan driveable or AA gun. Teams bot settings offer **Player seat deployment**, also on by default, and `/teams ai round <round> playerseatdeployment off` disables that takeover for the round. Turn the individual NPC setting off to prevent deployment takeover outside bot configuration. Direct mount requests and seat cycling retain player priority independently of this setting. Deployment previews and selection never move an occupant; the server rechecks availability when the player actually respawns.
+
+### Mecha arms, addons and drivers
+
+Mecha-model NPCs synchronize both arms: the best sword goes on the right, and the equipped ranged gun or a spare hand tool goes on the left. A single tool is never duplicated across both arms. With **Type properties** enabled, carried mecha addons supply fall-damage protection, automatic repair in health points per second, light and darkness effects, and landing block damage. Removing the addon or disabling inheritance removes its effect. Landing damage respects driveable block breaking, mob griefing and protection events. Inherited stomp sounds follow the model's authored walking cycle; custom Step sounds retain their own behaviour.
+
+NPCs driving real mechas use sword arms at their effective reach, keep semi-automatic guns cycling and finish each burst before starting another. Sword mechas close for melee rather than keeping vehicle engagement spacing; ranged mechas use their configured firing range without the generic 16-block minimum. Drivers jump for raised path nodes and obstacles before stuck recovery, and use installed rocket packs to reach higher routes while fuel lasts. An effective mining tool clears reachable obstacles through the normal mining system when block-breaking rules permit; protected or unbreakable obstacles still lead to normal recovery and eventual abandonment.

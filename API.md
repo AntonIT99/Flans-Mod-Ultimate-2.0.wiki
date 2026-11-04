@@ -4,11 +4,68 @@
 
 To bring anything drawn as an aircraft down the way Flan's aircraft come down, start with `CrashMotion.of(velocity)`, call `fall(motion, attitude, mode, lift, gravity, mirrored)` each tick and apply the returned world-space rotation vector (axis by the right-hand rule, length in degrees) with `rotate`. `DriveableAttitude.of(heading, pitch, roll)` builds an attitude from angles, and `heading()`, `pitch()` and `roll()` read them back. Everything but `crash(level, position, radius, water)`, which shows a fireball or a splash to nearby players on the server, is a pure function safe on either side.
 
+## Automated mecha controllers (API 1.21, Forge 1.20.1)
+
+`ISeat.getDriverMeleeProperties(secondary)` describes an intact sword arm; `getDriverMiningReach(secondary)` describes an intact mining arm. Primary is the left arm, secondary the right. Tool origins and directions are available through the existing driver weapon queries, using the operator's eyes for tools. `canDriverMineBlock(secondary, position)` checks tool effectiveness, hardness and server rules; actual mining still uses protection events. `getDriverMiningProgress(position)` reports accumulated mining progress, and `aimDriverWeapon(secondary, target)` aims from the selected arm or weapon origin. Automated mining respects both driveable block breaking and mob griefing.
+
+`getDriverTriggerState(secondary)` supplies `WeaponTriggerState` with `HELD`, `SEMIAUTOMATIC` or `BURST` mode and whether a burst is active. Release a held trigger when `needsRelease()` is true, then press again when safe. Keep automatic and spinning weapons held; never restart an unfinished burst. `hasDriverRocketPack()` reports installed mecha flight equipment; physics still enforces fuel and damage. `MechaWalking.toward(off, distance, arrival)` gives shared torso-relative movement controls, with angles clockwise in degrees and distances in blocks.
+
+`FlansEquipment.isMechaHandTool(stack)` distinguishes tools from upgrades. `getMechaUpgrades(stacks)` combines passive fall protection, landing damage, repair, light and darkness effects without consuming or modifying stacks. Flags combine by OR; repair and light take their maximum. Model entities can expose synchronized light through the default `IMechaEquipment` light and darkness methods. `FlansEntityTypes.getMechaGait(type)` supplies authored stomp timing, and `applyMechaLanding(entity, type, force, descent)` applies protected landing block damage using pre-landing vertical velocity in blocks per tick. Gameplay mutations run on the server thread.
+
+## Grenade devices (API 1.21, Forge 1.20.1)
+
+`FlansGrenadeDevices` exposes grenade-based mines, remote charges and supply bags.
+`properties(stack)` and `properties(entity)` return optional trigger radii in blocks,
+arming delay in ticks, remote-control status and supply-bag status. `find(level, box)`
+returns loaded devices without loading chunks; `radii(entity)` reads their detonation
+reach. `ownedBy` compares the saved owner UUID even before owner resolution after
+loading, while `owner` returns the resolved living owner when available.
+
+`place(operator, stack, support, facing, sound)` validates a loaded solid support,
+free space and 4.5-block reach, then creates a stationary device facing the supplied
+world direction. It does not consume the item: consume one only after success.
+`canDetonate` and `detonate` restrict remote detonation to a live owner's armed charge
+in the same level. These operations do not judge enemies or protect nearby allies;
+that policy belongs to the addon. Mutations require the server thread.
+
+`needsSupply(bag, recipient, weapon, ammunitionNeeded)` accepts a carried stack or
+deployed entity and previews useful healing, effects or permitted rearming.
+`useSupply(entity, recipient, weapon, receiver)` requires three-block reach for
+non-player recipients and consumes one bag use only after an actual benefit.
+The receiver must store the whole offered fresh ammunition stack before returning
+true; false refuses it. Effects are copied; active effects are refreshed only when
+weaker or below half the authored duration. Ammo follows `AllowRearm`, `NumClips`
+and the gun's ammunition-slot count. Remaining bag uses survive saving.
+
+A living machine may implement `IProximityTarget` and return true from
+`flansmodultimateDriveableProximityTarget()` on the server thread to use vehicle
+fuses instead of infantry fuses. NPC Flan models implement this automatically.
+
+## Grenade purpose (API 1.20)
+
+`FlansProjectiles.getGrenadeProperties(stack)` returns an optional `GrenadeProperties`
+with the definition's primary `use` and additional `effectRadius` in blocks. Read it
+on either side after content loading. Non-grenade items return empty. Classification
+uses behavior rather than names or particle colors: explosives, incendiaries,
+flashbangs, smoke, effect-bearing gas, placeable devices, remote charges and utility
+items. Placeable and remote devices need separate placement or detonation logic;
+utility includes supply bags, thrower-attached devices and grenades without an
+automatic fuse or impact trigger. Proximity triggers take precedence over effects.
+The effect radius covers flash and persistent smoke effects; combine it with
+`getDetonationRadii` when checking safety. Mixed explosive/smoke grenades retain
+their offensive purpose. This query does not decide targets or spawn anything.
+
 ## Model ground attitude (API 1.20, Forge 1.20.1)
 
 `FlansEntityTypes.sampleTerrainAttitude(entity, type, modelToWorld, scale, current)` samples collision shapes below a driveable model's authored wheels and returns a `TerrainAttitude` with nose-down pitch and right-down bank, in degrees. Call once per server tick on the level thread while grounded. The callback maps preview points (blocks, Y up, forward -Z, right +X) into world positions using the current pose, resting height and body offset. `scale` is the additional entity scale; the sampler already applies the definition's horizontal `ModelScale` and preserves legacy unscaled wheel-anchor heights.
 
 The result uses the normal driveable suspension angle limits and smoothing, `WheelSpringStrength` and `CanRoll`. Missing support retains the previous angle without loading chunks; unsupported definitions or definitions without wheels return level. The caller owns yaw, vertical movement and synchronization. NPC ground vehicles apply the result before solving their shot, and use the same tilted transform for model rendering, muzzles, turret and seat-gun aiming, crew seats and part hitboxes.
+
+## Vehicle spawner cooldowns (API 1.19, Forge 1.20.1)
+
+`FlansTeams.isVehicleSpawnerReady(TeamsSpawner)` resolves the live plate and checks its shared cooldown on the server thread. It returns false for missing, removed or mismatched plates and off the server thread. Check it immediately before addon deployment; snapshots do not retain live readiness. Ownership, `npcPolicy()` and placement still need separate checks.
+
+After a successful addon vehicle spawn, immediately call `FlansTeams.recordVehicleSpawnerSpawn(TeamsSpawner)` on the server thread. This starts the same configured delay used by template vehicles. Failed attempts must not call it. The shared timer runs even when a plate has no item templates, is persisted with the plate, and blocks NPC deployments in both deployment modes. Failed template attempts do not consume the shared cooldown.
 
 ## Blood effects (API 1.18, Forge 1.20.1)
 
@@ -56,7 +113,7 @@ The NPC module distributes successful vehicle and soldier deployments across eli
 
 `TeamsSpawner.npcPolicy()` exposes an immutable `SpawnerNpcPolicy` snapshot. Addons allocating NPC vehicles must check `allows(IContentType)` as well as ownership and spawner kind. Modes are `NONE`, `ALL` (default), `CATEGORIES` and `DEFINITIONS`. Categories are the disjoint keys `vehicles`, `planes`, `mechas`, `aa_guns` and `ships`; categories and exact definition short names both support multiple selections. The original six-argument `TeamsSpawner` constructor remains available and defaults to `ALL`. The policy does not spawn NPCs or bypass team, budget or placement rules.
 
-Empty-handed operator interaction opens the player/item/vehicle spawner settings. Vehicle replacement defaults to waiting for the previous vehicle to be destroyed or leave the connected base's configured map bounds. Without bounds, the whole dimension is used. Last-known positions survive chunk unloading and restarts, so unloading alone does not permit duplicates. Nearby-only mode instead checks roughly eight blocks around the plate (also the water placement for ships). The delay remains a periodic check interval, default 20 seconds. The NPC selection button controls which configured NPC vehicles may use that plate; it does not create a random NPC force.
+Empty-handed operator interaction opens the player/item/vehicle spawner settings. Vehicle replacement defaults to waiting for the previous vehicle to be destroyed or leave the connected base's configured map bounds. Without bounds, the whole dimension is used. Last-known positions survive chunk unloading and restarts, so unloading alone does not permit duplicates. Nearby-only mode instead checks roughly eight blocks around the plate (also the water placement for ships). The delay is a shared cooldown after successful template or NPC deployments, default 20 seconds. The NPC selection button controls which configured NPC vehicles may use that plate; it does not create a random NPC force.
 
 ## Content display names (API 1.4)
 
@@ -84,7 +141,7 @@ components and remains supported.
 
 An entity drawn through `FlansModelPreviews.renderWorld` can implement `IMechaEquipment.flansmodultimateMechaTool(left)` to supply each arm's tool. Return an empty stack for a bare arm and synchronize the equipment to tracking clients. The preview uses the live mecha's attachment transforms, model and held-item scales, textures, and arm pitch; destroyed arms omit their tools. These common equipment contracts are safe to read on either side; rendering remains client-only.
 
-Mecha NPCs inherit zero melee damage without a sword addon. Their first sword, searched in main hand, off hand, projectile slot and then inventory order, supplies inherited melee damage, speed and reach and is drawn on the right arm. Individual Custom overrides remain available in the NPC editor. An ordinary held weapon cannot grant a mecha melee damage.
+Mecha NPCs inherit zero melee damage without a sword addon. Their sword with the greatest reach, then damage per tick and damage, supplies inherited melee damage, speed and reach and is drawn on the right arm; inventory order breaks exact ties. The left arm displays the equipped ranged gun, or a spare hand tool. Individual Custom overrides remain available in the NPC editor. An ordinary held weapon cannot grant a mecha melee damage.
 
 ## Detonation radii and used-up rounds (API 1.1)
 
@@ -1248,5 +1305,15 @@ Register an `IArmorImpactListener` with `FlansProjectiles.addArmorImpactListener
 An addon registers a server-thread `ISettingsPresets` implementation with `FlansCommandCentre.addPresets(libraryId, implementation)` during setup. The contract exposes named snapshots, capture, validation, durable save/remove, preview and application. The common command-centre service checks operator permission for every network request and provides `/teams preset <library> ...` command equivalents. Implementations must validate their configuration before changing anything, protect built-in entries, and throw on persistence errors. Tags describe configuration, never live entities or world state.
 
 On the client thread, call `FlansCommandCentreClient.openPresets(libraryId, target)` to open the shared manager over the current screen. The target is a library-specific string: the NPC module uses a rotation index, `current` or `all`. Client-side files use versioned JSON envelopes and start in `config/<namespace>/presets/<path>/`; library IDs must have a single path segment. Imports add presets to the server library without applying them, and exports download to the operator's computer. The NPC module retains ownership of bot settings, dependency checks and its existing preset storage; it has no dependency on the main mod's implementation classes.
+
+## Placed gun control (API 1.21, Forge 1.20.1 development)
+
+Placed deployable and AA gun entities implement `IEmplacement`. Addons can inspect the weapon, live ammunition, muzzle and operator position, test the mechanical firing arc, aim a mounted living operator, and renew non-player firing intent each server tick. The mount retains its own traverse speed, reload timing, cadence, projectiles and firing effects. Sentry AA guns do not offer an operator position.
+
+`reloadEmplacement(operator, supplier, virtual)` requests compatible magazines only when the mount needs them. Each supplier result transfers ownership: remove finite magazines from the supplying inventory. Virtual magazines still run dry and reload, but are excluded from saves and drops and disappear when their operator leaves. Intent expires when not renewed or when the operator changes. All mutations run on the server thread.
+
+`FlansEmplacements.deploy(operator, weapon, supportBlock, facing)` validates solid support, clear space and an operator position before placing a carried deployable gun. It removes one item only after successful placement. Target choice, navigation and the choice of finite or virtual supplies belong to the addon.
+
+`IFlanSeatOccupant.flansmodultimateMayYieldSeat(player, deployment)` offers an occupied seat without changing state; `flansmodultimateYieldSeat(player, deployment)` performs a cooperative server-side handoff after entry checks. Both default to false for compatibility. `deployment` distinguishes vehicle-spawner deployment from direct mounting and seat cycling. Implementations validate alliances, move aside or dismount, and prevent immediate reboarding. The NPC module uses these hooks for real seats, deployable guns and AA guns; the core mod never references Custom NPCs classes.
 
 `FlansEntityTypes.spawnDriveableWreck(level, type, position, yaw, paintjob)` creates a non-repairable wreck on the server level thread without another death explosion or item drops. It uses `driveableWreckLifetime`, respects `NoWreck`, and returns empty when disabled or placement fails. The NPC module uses this for destroyed Teams vehicle bots whose repairable-wreck roll fails.

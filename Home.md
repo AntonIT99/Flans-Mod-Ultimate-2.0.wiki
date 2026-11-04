@@ -1,5 +1,7 @@
 Updated for version 2.2.
 
+See [Optional Mod Compatibility](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Optional-Mod-Compatibility) for external mod integrations, supported Minecraft versions, features and download/source links.
+
 ## Gameplay
 
 - [Teams](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams): player guide to joining teams, classes, respawning, Deathmatch, Team Deathmatch, Capture the Flag, Zombies, voting, ranked loadouts, rewards, and in-game arena setup.

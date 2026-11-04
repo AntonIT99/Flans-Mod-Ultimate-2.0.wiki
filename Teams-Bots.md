@@ -115,6 +115,19 @@ Operators can right-click a vehicle spawner with an empty hand to assign its bas
 
 The full form is `vehicle <type> <count> [budget] [respawn seconds] [ticket cost]`.
 
+Each vehicle spawner has one shared cooldown for template vehicles and NPC vehicles. A successful deployment starts the plate's configured delay (20 seconds by default); no NPC may deploy from that plate until it expires, including in **Spawn all** mode. Failed placement attempts leave it available. NPC-only spawners count down too.
+
+NPC vehicles also have their own replacement wait after destruction, independently for each slot. Set the round-wide default with `/teams ai round current vehiclerespawn 30`, or use **Command Center > Bots > Vehicle respawn (s)**. New rounds default to 10 seconds; existing rounds inherit their previous bot respawn delay when first loaded. Infantry continues to use `respawn`. A vehicle must satisfy both its replacement wait and its chosen spawner's shared cooldown; neither timer starts the other.
+
+For a per-vehicle override, open **Bot editor > Forces > Vehicles**, choose the vehicle and open **Settings**. Its respawn value `0` inherits the round's vehicle default. The delay-only command preserves the rest of its allocation, for example Warfare 44's Tiger II, once allocated to `germany`:
+
+```text
+/teams ai round current team germany vehiclerespawn 44_Tiger2 120
+/teams ai round current team germany vehiclerespawn 44_Tiger2 inherit
+```
+
+The override applies to every slot of that team's vehicle entry. The first deployment has no replacement wait. A round-wide vehicle delay of `0` disables that wait for entries without an override; spawner cooldowns and placement checks still apply. Changed delays affect subsequent deaths.
+
 ### Transports and paradrops
 
 `team <team> carry <type> <template>` makes a vehicle entry a transport: each time one
@@ -122,7 +135,7 @@ of those vehicles spawns, it takes a squad of the template on board, heads for a
 objective like infantry, and puts the squad down when it gets there. A truck or a
 landing craft unloads it beside itself; a plane or a helicopter more than 8 blocks up
 drops it by parachute, using the first parachute tool of the content packs, or lets it
-float down when none is loaded. The squad costs a ticket per soldier and does not come
+float down when none is loaded. When a bot respawn budget applies, the squad costs a ticket per soldier and does not come
 back once lost: the next transport brings another. `carry <type> none` stops it.
 
 ### Crews
@@ -164,20 +177,22 @@ Respawns are unlimited by default. Two limits can be set, alone or together:
   many squads of it are raised (a budgeted squad fights until it is wiped out and its
   members do not come back one by one); a vehicle entry's budget caps how many of that
   vehicle appear.
-- **Tickets**, as in the original Star Wars Battlefront. `tickets <n>` gives every
-  side a pool of respawns. Each respawn of a soldier costs one ticket and each vehicle
-  its ticket cost (1 by default). The force a round starts with costs nothing. With no
-  tickets left, no bot comes back.
+- **Bot respawn budget**. In modes without match tickets, `tickets <n>` gives every
+  side an optional pool for bot respawns only. Each soldier respawn costs one and
+  each vehicle its configured ticket cost (1 by default). The initial force is free.
+  At zero remaining, bots stop coming back; `tickets 0` means unlimited.
 
-Players share their side's tickets: once the round has a ticket limit, each player
-respawn costs one ticket, and so does joining the side again after having fought.
-Taking the field when the round starts, and the first time a player joins, are free.
-A player whose side has no tickets left stays on the team as a spectator until the
-round ends. `playertickets off` keeps player respawns unlimited.
+Conquest, Domination and Assault use only their gamemode's match tickets or
+reinforcements, accounting for both players and bots through the normal kill and
+objective rules. These modes ignore saved bot `tickets` limits, and the bot editor
+disables that field. Configure the match limit in Teams settings. Explicit infantry,
+squad and vehicle budgets still limit which bots can be fielded.
 
-While a limit is set, a side that has fought and has no player in the field, no bot
-alive and nothing left to bring in is worn out. When only one side is left standing,
-it wins the round.
+The gamemode alone decides victory and defeat in Teams rounds. Exhausting a bot
+respawn budget or losing every bot does not declare a winner. Bot settings never
+restrict player respawns; the former `playertickets` setting is ignored in old saves
+and its command and editor toggle have been removed. Standalone skirmishes and wars
+retain their own ticket pools and attrition rules.
 
 ### Rubber band
 
@@ -210,9 +225,9 @@ Capture-point and flag information still comes from the round's objective rules.
   own flag is stolen, a third of the squads chase its carrier, and a dropped flag is
   brought back by one squad; the stronger half of the others raid the enemy flag and the rest guard
   their own. Bots take, return and capture flags by touching them.
-- **Deathmatch, Team Deathmatch and Zombies**: squads hunt the nearest enemy they
-  know of, or head for the enemy's spawn.
-- **Aircraft** patrol over the point most squads were sent to. **AA guns** hold.
+- **Deathmatch, Team Deathmatch and Zombies**: squads divide reported enemy groups
+  and enemy spawn areas between them, weighing travel distance and squads already committed.
+- **Aircraft** patrol over the point most squads were sent to. **AA guns** hold. Aircraft roles are set in **Vehicles > Allocations > Settings > Aircraft combat role**, or with `/teams ai round current team <team> aircraftrole <type> auto|fighter|bomber|attacker`. Roles persist through replacements and allocation edits. Fighters prioritize reported interceptions and air superiority before close air support; bombers prioritize ground contacts near the front; ground attack aircraft, which Automatic assigns to gun-armed helicopters, support the ground and turn on aircraft only where one threatens their own side. Aircraft investigate last reported contact positions and return to patrol when reports expire; they must acquire a visible target before attacking. The same role is available for an individual flying NPC under **Wolff's Mod > Movement > Flight**.
   **Ships** patrol the naval marker nearest the front.
 
 A squad keeps the objective it is heading for unless another one is clearly worth
@@ -223,7 +238,27 @@ Infantry squadmates with covering fire enabled coordinate short moves while anot
 member can shoot, cover allies during reloads, and reserve separate cover positions.
 Dead, unloaded or retargeting members lose their reservations, and unused claims
 expire. A soldier does not wait for covering fire from an ally who has no shot or
-loaded weapon; necessary reloads retain their normal timing.
+loaded weapon; necessary reloads retain their normal timing. Squads of four or more
+use alternating assault and support elements, which may cover different visible
+enemies occupying the same position.
+
+AI squad leaders regroup scattered soldiers at nearby occupied cover or their own
+position, establish supporting fire before an assault, and distribute defenders
+across sectors. Assault troops stay close to the capture area, support weapons face
+the approach and medics stay farther back. Squads sharing an attack objective use
+direct and flanking approaches, preferring authored route markers.
+
+Heavy casualties, poor ammunition readiness and sustained pinning can trigger a
+coordinated withdrawal toward a friendly objective or spawn, with a short rear guard
+before regrouping. Regrouping, supporting-fire waits and withdrawals have time limits
+so an unreachable soldier or absent shooter cannot stall the whole squad. Player
+orders and flag returns take precedence over autonomous squad leadership.
+
+Leaders report prolonged pinning and route failures to their commander. A failed
+route gets another approach; repeated failures temporarily favour another objective
+when the mode allows one, and pinned squads can attract ready reinforcements.
+Leadership uses the existing commander cadence and cached squad observations,
+without extra world scans or navigation searches.
 
 On the way, a bot that meets an enemy fights with the tactics the NPC module gives its
 weapon, then carries on. Bots seek out the enemy teams' bots as they do players, and
@@ -344,9 +379,30 @@ it up.
 
 ## Bots in your vehicle
 
-While you drive a vehicle, `/teams ai board` sends the nearest allied bots within 16
-blocks into its free gunner seats. They man the seat guns against enemies the gun can
-see. `/teams ai dismount` has them get off again.
+Soldiers can automatically board real Flan driveables within their boarding range
+(16 blocks by default). While travelling to a squad task, they prefer a free gunner
+seat with their squad, a squad with a nearby destination, or a player their squad
+follows, before taking an empty driver's seat. Automatic drivers and gunners use at
+most half the living squad, or one soldier for a lone survivor, and keep to one
+vehicle. Stationed, fighting and pinned soldiers keep their foot duties.
+
+Passenger seats carry soldiers with their own squad driver or followed player.
+Passengers unload near their task once the vehicle is grounded and moving slowly.
+Drivers continue receiving objective routes; gunners operate the seat gun and leave
+their handheld weapons alone. Gunners leave after five seconds without a driver.
+
+In Bot settings > Vehicles > Real vehicles, `Drive real vehicles`, `Man real vehicle
+guns` and `Ride real transports` independently control these jobs; all default to on.
+Commands are `/teams ai round <round> driverealvehicles on|off`,
+`gunrealvehicles on|off` and `riderealvehicles on|off`. These are separate from the
+`vehicles` and `vehiclecrews` switches for generated vehicle NPCs. The NPC's own
+`Drive Driveables` switch still applies. Boarding respects ownership, locks and
+hostile occupants; drivers also need a usable, fuelled vehicle.
+
+While you drive a vehicle, `/teams ai board` sends eligible allied bots within 16
+blocks into its free gunner seats, even without a matching travel task. It uses the
+same ownership and round switches. `/teams ai dismount` has them get off again and
+prevents them immediately boarding the same vehicle.
 
 ## Name tags, names and the scoreboard
 
@@ -378,10 +434,10 @@ armour the clone was saved with.
 | `enable`, `disable` | switch the round's bots on or off |
 | `mode <fixed\|share\|fill>` | how `count` is read |
 | `total <n>` | bots shared out in `share` mode |
-| `respawn <seconds>` | wait before a fallen bot comes back, 10 by default |
-| `tickets <n>` | respawns per side, 0 for unlimited |
+| `respawn <seconds>` | wait before a fallen infantry bot comes back, 10 by default |
+| `vehiclerespawn <seconds>` | default wait after each NPC vehicle is destroyed, 10 by default; 0 disables it |
+| `tickets <n>` | bot-only respawn budget per side in modes without match tickets; 0 for unlimited; ignored in Conquest, Domination and Assault |
 | `squadsize <n>` | loose infantry per squad |
-| `playertickets <on\|off>` | whether player respawns spend the side's tickets, on by default |
 | `difficulty <default\|recruit\|regular\|veteran\|elite>` | how well bots fight |
 | `radio <on\|off>`, `suppression <on\|off>`, `rallypoints <on\|off>` | bot radio calls, suppression, rally points; all on by default |
 | `retreat <percent>` | health below which a soldier falls back, 30 by default |
@@ -397,6 +453,7 @@ armour the clone was saved with.
 | `team <team> class <class> <weight>` | class weight |
 | `team <team> squad <template> <count> [budget]`, `removesquad <template>` | squads |
 | `team <team> vehicle <type> <count> [budget] [respawn] [ticket cost]`, `removevehicle <type>` | vehicles |
+| `team <team> vehiclerespawn <type> <seconds\|inherit>` | change only the allocated vehicle's respawn override; 0 or `inherit` uses the vehicle default |
 | `team <team> carry <type> <template|none>` | the squad a vehicle entry carries |
 | `vehiclecrews <on\|off>` | whether vehicle bots spawn with a crew, off by default |
 | `team <team> crew <driver\|gunner\|passenger> <class\|any\|none>` | the class crewing a kind of seat |
@@ -445,7 +502,7 @@ spawn when an enemy gets close, and can fight and use normal survival movement.
 It receives no assault orders or class support errands. Killing it makes its
 side's AI squads hold their current positions for the configured time (20 seconds
 by default), delaying new strategic attacks. Combat and player orders continue.
-The commander respawns using the normal bot respawn delay and side tickets;
+The commander respawns using the normal bot respawn delay and the bot respawn budget where applicable;
 respawning does not shorten the disruption. A player commander seat is independent
 of this physical bot and does not cancel the penalty.
 
@@ -454,3 +511,11 @@ an infantry squad shows **Squad Leader** while no player leads it; the title pas
 to the next living member after a casualty. Both titles follow the NPC name tag's
 visibility rules, including allies-only names. A bot losing its leadership role
 gets its previous title back.
+
+## Manning placed guns (Forge 1.20.1 development)
+
+Soldiers use free deployable and manually operated AA guns within 16 blocks during combat, and can place carried deployable guns on suitable nearby support. **Combat > Deployable and AA guns** defaults to on. Set `/teams ai round <round> emplacements off` to disable it, or `on` to enable it. Existing rounds and saved bot presets inherit the enabled default. The individual NPC switch **Man deployable and AA guns** also applies, independently of **Drive Flan's driveables**, which now also defaults to on; explicit saved choices are preserved.
+
+Operators use compatible carried ammunition. **Consume Ammo** spends magazines transferred to the mount; infinite ammunition copies carried magazines and falls back to the gun's default rounds when none are carried and **Default Ammo** is on. Temporary magazines cannot be saved or dropped. Soldiers leave after five seconds without a usable target. Ordinary NPCs outside Teams battles can use the same feature; see [NPC Vehicles & Soldiers](NPC-Vehicles-and-Soldiers#deployable-and-aa-guns-forge-1201-development).
+
+Allied players have priority when they right-click an occupied seat or use the change-seat key, including deployable and AA guns. An NPC moves to another free seat or gets out, then delays reboarding. Vehicle-spawner deployment may also use allied NPC-occupied seats in real Flan driveables and AA guns: **Combat > Player seat deployment** defaults to on. `/teams ai round <round> playerseatdeployment off` disables deployment takeover for the round while retaining direct seat-request priority. The per-NPC **Players deploy into my seat** switch also applies. Deployment availability is rechecked at respawn, and previews never displace occupants.
