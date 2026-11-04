@@ -236,3 +236,30 @@ The client option `predictDriveableMovement` turns prediction off; see
   flares, smoke, sights and alternate flight modes individually.
 - If an old zoom key is still saved, reset **Toggle Vehicle Scope** to restore
   its current default.
+
+## Weapon heat
+
+Content packs can enable shared weapon heat with `OverheatLimit <positive integer>`.
+Without it (or with zero), overheating is disabled. Each muzzle that fires adds
+five heat; primary, secondary and passenger weapons share the pool, including
+weapons operated by NPC crews in real driveables. A multi-barrel volley finishes
+before its heat is applied. Failed firing attempts add nothing.
+
+Heat falls by `1 + CoolingBonus` each server tick (`CoolingBonus` defaults to 1).
+Crossing above the limit blocks mounted weapons for `OverheatPenalty` ticks
+(default 75), and until heat has cooled back to the limit. `OverheatSound` is an
+optional pack sound played once when a lockout starts. These directives also
+accept the legacy lowercase initial spelling.
+
+The driver HUD shows heat as a percentage and turns red with an overheat warning
+while firing is blocked. Heat and the warning come from the server. Heat is
+transient, like firing cooldowns, and resets when the entity reloads.
+
+For example:
+
+```text
+OverheatLimit 250
+OverheatPenalty 75
+CoolingBonus 1
+OverheatSound weapon_overheat
+```
