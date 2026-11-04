@@ -1319,3 +1319,18 @@ Placed deployable and AA gun entities implement `IEmplacement`. Addons can inspe
 `FlansEntityTypes.spawnDriveableWreck(level, type, position, yaw, paintjob)` creates a non-repairable wreck on the server level thread without another death explosion or item drops. It uses `driveableWreckLifetime`, respects `NoWreck`, and returns empty when disabled or placement fails. The NPC module uses this for destroyed Teams vehicle bots whose repairable-wreck roll fails.
 
 `FlansEntityTypes.hidesOccupants(type, doorsOpen)` (API 1.23) reads the definition's unconditional and door-dependent occupant hiding rules on either side after content loading. Non-driveables return false. Addons should suppress the entire rider, including equipment, while true. NPC vehicle crews use the same doors state as their animated model; explicitly hidden seats remain hidden.
+
+## Occupant visibility and reload pouches (API 1.24)
+
+`FlansEntityTypes.hidesOccupants(type, doorsOpen, seatIndex)` adds the seat's authored
+hiding rule to unconditional and door-dependent hiding. Seat indices are those of
+the definition, including zero for the driver. The two-argument overload continues
+to query only the whole vehicle's hiding rules. Both are read-only and available
+on either side after content loading.
+
+`FlansEquipment.getReloadTimeMultiplier(holder, weapon)` reads the wearer's matching
+armor pouches on the holder's level thread. It returns the fastest applicable
+positive duration multiplier, or one without a match; pouches do not stack. NPC
+held-gun reloads apply it when starting the reload, while native player reloads
+apply it before the single-round reload/cadence rule. Addons should multiply their base
+held-gun reload duration once and retain their existing cadence rules.

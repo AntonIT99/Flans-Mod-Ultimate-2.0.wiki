@@ -176,3 +176,45 @@ For multiplayer, install the same pack and compatible main mod on the server and
 | `UnsupportedClassVersionError` | Compile the model for the Java version required by your target game/mod version. |
 | Translation key shown as the name | Valid `en_us.json`, matching `item.flansmod.<shortname>` key, and matching item ID. |
 
+
+## Legacy seat, sight, pouch and armor-hit settings
+
+Driveable definitions accept repeatable `invisiblePassenger <seat> <true|false>`
+and its alias `SetPassengerInvisible`. They hide the entire occupant, including
+armor and held items, while seated. These rules add to `SetPlayerInvisible` and
+the door-dependent rules; a false seat flag does not override whole-vehicle
+hiding. NPC vehicle crews inherit the same definition settings, in addition to
+their explicit hidden-seat choices.
+
+Gun definitions accept `IronSightOffset <x> <y> <z>` in legacy first-person render
+units (not model pixels) and `IronSightPitch <degrees>`. The translation applies
+to the held first-person gun, and the rotation blends in while aiming. Left-hand
+rendering mirrors the corrections with the gun. Neither changes the projectile
+origin, direction, server accuracy or third-person model.
+
+Armor definitions accept `reloadMultiplier <positive number>` (`pouchMultiplier`
+is an alias), defaulting to one. It needs a matching pouch flag:
+
+| Armor flag | Matching gun definition |
+| --- | --- |
+| `hasPouch` / `hasMagPouch` | Any Flan gun |
+| `hasBowPouch` | `Bow true` |
+| `hasOldGunPouch` | `OldGun true` |
+| `hasGunPouch` | `RepeatingGun true` |
+| `hasHeavyPouch` | `Heavy true` |
+
+The fastest matching worn pouch wins; bonuses do not stack. Values below one
+shorten reloads and values above one lengthen them. Invalid or nonpositive values
+fall back to one. This applies to player and NPC held-gun reloads, not mounted
+vehicle weapons. A quiver might use `hasBowPouch true` and `reloadMultiplier 0.9`.
+
+Bullet definitions accept optional `ricochetSound`, `minorPenSound`,
+`penetrateSound` and `overPenSound`. They use the current armor solver on the
+server: successful penetrations above three times the effective plate thickness
+use the over-penetration sound, other successful penetrations use the penetration
+sound, blocked hits above 90% of the required penetration use the minor sound,
+and other blocked hits use the ricochet sound. No armor gate means no armor sound.
+These are feedback categories only and do not change damage or reflect the round.
+The ricochet range is `bounceSoundRange` (default 25 blocks); minor and successful
+penetration sounds reach 35 and 50 blocks respectively. Missing sounds stay
+silent. Hits on NPC driveable models use the same rules, including hitscan shots.
