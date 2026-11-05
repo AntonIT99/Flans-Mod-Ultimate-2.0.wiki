@@ -1211,6 +1211,21 @@ retain the definition's original authored HP weight when copying geometry.
 These commands edit damageable part boxes; movement collision meshes and vanilla
 entity bounding boxes have separate behavior.
 
+## Gun placement previews
+
+These client commands preview placement without changing pack files. For commands affecting a held gun, hold one in either hand.
+
+| Command | Effect |
+| --- | --- |
+| `/flansdebug aimoffset [x y z \| reset \| clear]` | Show or preview `animAimOffset` in model units; reset the held gun or clear all previews. |
+| `/flansdebug thirdPersonOffset [x y z \| reset \| clear]` | Show or preview the final `animThirdPersonOffset`; reset the held gun or clear all previews. |
+| `/flansdebug viewFrame <1.7.10 \| 1.12.2 \| tap \| reset>` | Preview first-person placement for every gun; reset restores `preferredGunFirstPersonFrame`. |
+| `/flansdebug authoredFrame [1.7.10 \| 1.12.2 \| reset \| clear]` | Show or preview the held gun's authored `FirstPersonFrame`; reset the held gun or clear all previews. |
+
+`animThirdPersonOffset` overrides the Java model's third-person offset when present.
+`FirstPersonFrame` defaults to `1.7.10`; legacy `Tap` property values alias it.
+The chosen view frame shifts guns sideways while aiming to keep their sights centred.
+
 ## Crafting Ingredients
 
 ### `/craftingparts`

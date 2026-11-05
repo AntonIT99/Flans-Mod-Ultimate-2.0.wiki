@@ -1341,3 +1341,14 @@ positive duration multiplier, or one without a match; pouches do not stack. NPC
 held-gun reloads apply it when starting the reload, while native player reloads
 apply it before the single-round reload/cadence rule. Addons should multiply their base
 held-gun reload duration once and retain their existing cadence rules.
+
+`FlansEntityTypes.getHullFootprint(type)` returns an optional `HullFootprint(length, width, height)`
+in blocks, from the definition's collision hull without turret or barrels. Dimensions are centred
+on the entity position, so an offset hull counts twice its furthest reach. Read on either side
+after content loading; unsupported definitions or missing hull shapes return empty.
+
+`FlansTeams.getBotCorpseLife()` reads the Teams corpse rules on the server thread: empty means
+normal removal, a positive value is seconds after the death animation, and zero keeps the body
+until the battle ends. Addons own body removal. Hold `deathTime` at
+`FlansCorpses.DEATH_ANIMATION_TICKS` (20) or above to retain the fallen pose;
+`FlansCorpses.hurtFlashing(entity)` excludes the lingering body from the red hurt tint.

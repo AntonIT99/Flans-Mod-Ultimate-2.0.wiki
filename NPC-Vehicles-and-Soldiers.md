@@ -297,9 +297,16 @@ The **Player** and **Human NPC** presets enable it; other presets disable it.
 Generated soldier bots also enable it, while clone bots keep their saved setting.
 The server's default-on Teams **Rules → Combat → Blood Effects** switch
 (`/teams bloodEffects true|false`) gates effects for both players and NPCs.
-Splatters use six texture variants, last about 35 seconds and disappear when
-the supporting block changes. They are client visuals and are not saved with
+Splatters use six texture variants and last for the client `bloodSplatterSeconds`
+setting (35 seconds by default), overridden by a positive Teams `bloodLife` rule during rounds.
+They disappear when the supporting block changes. They are client visuals and are not saved with
 the world. Heavy-hit bursts are suppressed while riding.
+
+**Effects → Death** offers **Keep corpse** and **Corpse time** (60 seconds by default,
+`0` until removed). These keep the body of an NPC that does not respawn after its death
+animation, in its fallen pose without the red hurt tint. Hidden bodies and vehicle wrecks
+keep their separate rules. Teams bots follow the server's **Keep corpses** and **Corpse time**
+rules instead; keeping corpses is off by default there.
 
 Use **Back** to return to the containing interface. All presentation controls
 remain inside the Wolff's Mod tab.

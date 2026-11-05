@@ -61,8 +61,14 @@ The **Rules → Minecraft** tab lists the current world’s gamerules and their 
 enabled and applies immediately, even outside rounds. It allows temporary ground
 splatters from player deaths and heavy hits, and from NPCs whose Wolff's Mod
 **Effects → Blood Effects** setting is enabled. It gates players and bots alike;
-turning it off prevents new splatters. Existing splatters expire after about
-35 seconds. The rule is saved with the server's Teams data.
+turning it off prevents new splatters. Splatters last for the client `bloodSplatterSeconds` setting (35 seconds by default),
+overridden during an active round by a positive **Ground blood time** (`bloodLife`) rule. The rule is saved with the server's Teams data.
+
+**Rules → Cleanup** offers **Keep corpses** (`/teams corpses true|false`, off by default)
+and **Corpse time** (`/teams corpseLife <seconds>`). Fallen bot bodies stay in their death
+pose without the red hurt tint; `0` keeps them until the battle ends. **Ground blood time**
+(`/teams bloodLife <seconds>`, `0` to `3600`) sets a shared splatter lifetime during rounds;
+`0` keeps each client's own setting.
 
 **Rules → Cleanup** also offers **Restore round blocks** (`restoreBlocks`), which restores blocks changed during a round when it ends. The preset manager previews changes before applying Arena, Survival or custom rule presets.
 

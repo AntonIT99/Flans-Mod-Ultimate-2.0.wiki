@@ -463,7 +463,7 @@ Vehicles that do not opt into those definition features remain unaffected.
 | `maxArmorImpactAngleDeg` | decimal from `0.0` to `89.9` | `80.0` | Caps the angle used for line-of-sight armour at grazing impact angles. |
 | `armoredBlastResistanceKPaPerMm` | decimal from `0.1` to `100000.0` | `150.0` | Gameplay blast-pressure threshold per millimetre of nominal armour. |
 | `minimumBlastDistanceMeters` | decimal from `0.01` to `100.0` | `0.5` | Minimum distance used by armoured overpressure calculations, preventing singular pressure at zero distance. |
-| `heatDamageReference` | decimal from `0.0` to `100000.0` | `1100.0` | Damage a HEAT round deals behind armour it penetrates, for a 1 kg TNT charge, on realistic-health vehicles. Grows with the square root of the charge. The default makes a Panzerfaust 60 take about nine tenths of a Panzer IV hull per penetrating hit. |
+| `heatDamageReference` | decimal from `0.0` to `100000.0` | `1100.0` | Damage a HEAT round deals behind armour it penetrates, for a 1 kg TNT charge, on vehicles and aircraft regardless of `UseRealisticVehicleHealth`. Grows with the square root of the charge; unarmoured targets take full jet damage and armoured faces require penetration. Higher kinetic or authored damage still applies. The default makes a Panzerfaust 60 take about nine tenths of a Panzer IV hull per penetrating hit. |
 | `heatCrewSpallDamage` | decimal from `0.0` to `1000.0` | `10.0` | Damage dealt to each occupant of a realistic-health vehicle part a HEAT jet penetrates. `0` disables crew spall. |
 
 All of these values are server-authoritative and synchronized to clients. The blast
@@ -752,6 +752,7 @@ not settings; `particleDistanceScale` scales all of them together.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
+| `bloodSplatterSeconds` | Integer, `1` to `3600` | `35` | Seconds ground blood stays. During an active Teams round, a positive `bloodLife` rule overrides it; `0` leaves each client's setting in force. |
 | `particleDistanceScale` | Number, `0.125` to `4` | `1.0` | Multiplies every effect's natural drawing distance. `0.5` halves them all; `2` doubles them. Effects are still limited by how far the server sends them. |
 | `fullParticleDensityShare` | Number, `0` to `1` | `0.25` | Share of each effect's drawing distance within which it keeps full density. Beyond it, particles are gradually dropped until only `distantParticleDensity` remain at the edge. Large explosion layers are never thinned, because gaps in a few big puffs are visible. |
 | `distantParticleDensity` | Number, `0` to `1` | `0.25` | Fraction of particles kept at the edge of an effect's drawing distance. |
@@ -807,6 +808,7 @@ settings decide for them.
 | `enableArms` | `true` or `false` | `true` | Renders player arms with guns. |
 | `muzzleFlashStyle` | `"FMU_1_7_10"` or `"MC_1_12_2"` | `"FMU_1_7_10"` | Preferred muzzle flash: **FMU 1.7.10 Style** uses `FlashModel`; **1.12.2 Style** uses `MuzzleFlashModel`. Available under **Weapon Visuals** in Quick Options and applies immediately to held, deployed and mounted guns. If a pack supplies only one model, that model remains visible under either preference. The official firearm definitions declare both; switching preserves the muzzle position. |
 | `aimPose` | `"ENFORCED"` or `"DYNAMIC"` | `"DYNAMIC"` | How your arms hold a gun, as other players see you. Also on the quick options screen, and switched while playing with the **Toggle Aim Pose** key (default **N**). A server whose `playerAimPose` is not `FREE_CHOICE` overrides it. See [Aim Pose](#aim-pose). |
+| `preferredGunFirstPersonFrame` | `"FLANS_1710"`, `"FLANS_1122"` or `"FLANS_TAP"` | `"FLANS_1710"` | First-person placement for every gun, also in Quick Options. A gun's `FirstPersonFrame` says which placement its model was authored for; aiming shifts it sideways to keep its sights centred in the chosen placement. |
 | `enableGunAnimationsInThirdPerson` | `true` or `false` | `true` | Shows reload, melee, and other gun animations in third person, including on other players. |
 | `enableWeaponSprintStance` | `true` or `false` | `true` | Lowers weapons while sprinting. |
 | `enableRandomSprintStance` | `true` or `false` | `false` | Generates a unique sprint stance per weapon using the weapon name as a seed. |
