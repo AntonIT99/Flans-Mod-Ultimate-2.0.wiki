@@ -484,6 +484,8 @@ Inherits `InfoType`.
 | `NegateFallDamage` | bool | `false` | Prevents fall damage. |
 | `FireResistance` | bool | `false` | Prevents fire damage. |
 | `WaterBreathing` / `Submarine` | bool | `false` | Allows breathing underwater. |
+| `AirSupply` | float | `0` | Extra seconds of underwater air. Values of all worn pieces add up; air loss is skipped with the chance `bonus / (15 + bonus)`, stretching vanilla's 15 seconds like Respiration. |
+| `SnorkelDepth` | float | `0` | Lets the wearer breathe, refilling air as on land, while open air is at most this many blocks above their eyes. The deepest worn snorkel counts. |
 | `SmokeProtection` | bool | `false` | Protects from smoke grenade effects. |
 | `OnWaterWalking` | bool | `false` | Lets the wearer stand and walk on the surface of still (source) water. A wearer who is already deeper than ankle-deep swims normally. |
 | `Hunger` | bool | `false` | Applies hunger debuff behavior. |
@@ -1010,6 +1012,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `MinZoom` | float | `1.0` | Minimum variable zoom. |
 | `MaxZoom` | float | `4.0` | Maximum variable zoom. |
 | `ZoomAugment` | float | `1.0` | Variable zoom step/change. |
+| `EjectCasings` | boolean | `true` | Whether shots eject spent casings: both the `CasingModel` animation and the default casing particle. Set `false` for blasters, energy weapons, launchers, revolvers and other weapons that do not throw out a case. |
 | `CasingModel` | string | `""` | Casing model. |
 | `CasingTexture` | resource | `""` | Casing texture. |
 | `FlashModel` | string | `""` | Three-frame flash model drawn at the muzzle for two ticks after each shot, including on `Deployable` guns whose `DeployedModel` has measurable gun geometry. `DefaultFlash` selects the built-in flash (Warfare 44 geometry), which needs no `FlashTexture`; its frames are centred on the origin, so `animMuzzleFlashPoint` is the hand-held muzzle position divided by the flash scale. Deployable placement is measured automatically. |
