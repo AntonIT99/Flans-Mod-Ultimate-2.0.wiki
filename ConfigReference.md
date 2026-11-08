@@ -1706,6 +1706,16 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
 | `HasDoor` | bool | `true` | Door-control hint. |
 | `HasAirBrake` / `AirBrake` | bool | `true` for fixed-wing modes, `false` for `HELI` | Enables the air-brake toggle and its drag in both legacy and modern flight physics; the latter alias wins. |
+| `HasAfterBurner` | bool | `false` | Adds an afterburner or war emergency power switch. Once armed it lights near full throttle, raising thrust and fuel use. |
+| `AfterBurnName` | string | `Afterburner` | Name shown on the HUD and in the toggle message. |
+| `AfterBurnFuelPenalty` | float, at least `0` | `1.5` | Fuel flow while lit, relative to the same throttle without it. |
+| `RealDryThrustKn`, `RealDryPowerKw`, `RealDryPowerHp`, `RealDryPowerPS` | float, greater than `0` | ~ | Unboosted rating. The main engine rating and `RealMaxSpeedKmh` are then the boosted maxima. Without it, `cruiseSpeed` and `maxSpeed` or the configured default ratio set the unboosted share. |
+| `cruiseSpeed` | float | ~ | Unboosted cruise speed, in the same unit as `maxSpeed`. Only used for `HasAfterBurner` aircraft. |
+| `particleAfterBurn` / `particleTrailBurner` | `<particle> <rate> <origin> <extents> <velocity> <part>` | ~ | Exhaust particles drawn while the afterburner is lit. |
+| `AfterburnWing` / `AfterburnWingFlipped` | bool | `false` | Moves the wings when the afterburner is armed, or the opposite way when flipped. |
+| `WheelCoverPosition1/2`, `WheelCoverRotation1/2`, `WheelCoverRate`, `WheelCoverRotRate` | vector | zero | Wheel cover animation between gear down (`1`) and gear up (`2`). |
+| `WingFlapPosition1/2`, `WingFlapRotation1/2`, `WingFlapRate`, `WingFlapRotRate` | vector | zero | Landing flap animation between retracted (`1`) and lowered (`2`). A non-zero rate enables the flap toggle and its drag. |
+| `GearCoverPriority` | bool | `false` | Opens wheel covers before lowering wing wheels, and closes them after raising them. |
 | `HasWing` / `FoldWingForLand` / `FlyWithOpenDoor` | bool | `false` | Folding-wing and door flight behavior. |
 | `AutoOpenDoorsNearGround` / `AutoDeployLandingGearNearGround` | bool | `true` | Automatic near-ground door and gear behavior. |
 | `RestingPitch` | float | `0.0` | Pitch used while resting on the ground. |
