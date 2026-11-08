@@ -207,8 +207,8 @@ Values above `1.0` increase damage. Values below `1.0` reduce damage.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `breakableArmor` | `0`, `1`, or `2` | `2` | Controls armor durability behavior. `0` means armor does not break, `1` makes all armor breakable, `2` uses each armor's own config. |
-| `defaultArmorDurability` | Integer | `500` | Durability used when `breakableArmor = 1`. |
+| `breakableArmor` | `UNBREAKABLE`, `ALL_BREAKABLE`, or `CONTENT_PACK` | `CONTENT_PACK` | Controls armor durability behavior: no armor breaks, all armor uses default durability, or each armor uses its content definition. Legacy numeric values `0`, `1`, and `2` remain accepted, respectively. |
+| `defaultArmorDurability` | Integer | `500` | Durability used when `breakableArmor = ALL_BREAKABLE`. |
 | `defaultArmorEnchantability` | Integer | `0` | Default enchantability for armor. `0` means not enchantable. Higher values give better enchantment rolls. |
 | `forceDefenseAsModernArmor` | `true` or `false` | `false` | Makes `Defence` / `Defense` in armor content files behave like modern Minecraft armor points instead of the legacy ratio-based armor system. |
 | `ambientMobArmorSpawnRate` | Integer `0`-`100` | `20` | Percentage chance for naturally spawning zombies and skeletons to wear armor from loaded content packs or team outfits. `0` disables it. |
@@ -240,6 +240,23 @@ when `forceDefenseAsModernArmor` is enabled.
 
 For broad balancing, start with global multipliers. For per-weapon tuning, use the
 [Category System](Category-System.md) or edit the weapon's content-pack file.
+
+### Combat Visual Settings
+
+These common settings belong to the server and are synchronized to connected clients.
+Operators can change them in the quick options screen under **Server**. Previous
+client values no longer override them; set the values in the common config instead.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `vehicleScreenShake` | `true` or `false` | `true` | Camera kick from nearby driveable weapons and damaged aircraft. |
+| `gunScreenShake` | `true` or `false` | `true` | Camera and field-of-view kick from guns using `HasScreenShake`. |
+| `explosionScreenShake` | `true` or `false` | `true` | Camera shake from explosive ammunition and grenades. |
+| `explosionShakeIntensity` | Decimal, `0` to `5` | `1` | Explosion movement multiplier; zero disables movement. |
+| `explosionShakeDuration` | Seconds, `0.05` to `5` | `0.5` | Explosion impulse recovery time. |
+| `suppressionDuration` | Seconds, `0.1` to `10` | `2` | Recovery time for a full suppression impulse. |
+| `suppressionCameraRoll` | Degrees, `0` to `10` | `3.5` | Maximum suppression camera roll; zero keeps only darkening. |
+| `suppressionVignette` | Decimal, `0` to `1` | `0.82` | Maximum suppression darkening; zero keeps only camera movement. |
 
 ### Shootable Settings
 
@@ -525,11 +542,11 @@ capture hitches and distant crowds without adding settings or changing model cla
 | `showHitMarker` | `true` or `false` | `true` | Shows a hit marker when one of your shots hits. |
 | `hitMarkerRed`, `hitMarkerGreen`, `hitMarkerBlue` | Decimal number, `0.0` to `1.0` | `1.0` | Colour of the hit marker whenever `fancyHitMarker` does not colour it by the kind of hit. |
 | `hitMarkerAlpha` | Decimal number, `0.0` to `1.0` | `1.0` | Opacity of the hit marker in every style. |
-| `vehicleScreenShake` | `true` or `false` | `true` | Kicks your camera when a nearby driveable that opts into `FancyScreenShake` fires its main or coaxial gun. The kick only changes the view, never your aim. |
-| `gunScreenShake` | `true` or `false` | `true` | Punches your field of view in, and kicks your camera, when you fire a gun that opts into `HasScreenShake`. Only the view changes, never your aim. |
 | `additionalThermalHotParticles` | list of particle type ids | empty | Extra particle types, such as `somemod:plasma`, that thermal sights show hot. An id without a namespace matches that name in any mod. Explosions, fire, muzzle flashes, sparks, tracers and Flan's own blast and smoke particles are hot already. |
 | `enableUncensoredContent` | `true` or `false` | `false` | Loads optional encrypted replacement names and textures supplied by packaged content modules. Changing it reloads client resources. **Restore Defaults preserves this preference.** A server can require uncensored content while connected without overwriting the saved preference. |
 | `optionsButtonPlacement` | `OPTIONS_SCREEN`, `PAUSE_MENU`, `BOTH`, or `NONE` | `OPTIONS_SCREEN` | Where the button opening the Flan's Mod options screen is added. With `NONE` the screen stays reachable from the Config button of the Mods list. |
+| `killFeedLines` | Integer, `1` to `20` | `3` | Maximum recent kills displayed; older entries are discarded. |
+| `killFeedScale` | Decimal, `0.1` to `2` | `0.65` | Scale of kill-feed text, icons and spacing. |
 | `showFlansHud` | `true` or `false` | `true` | Master switch for Flan's Mod's own HUD: ammunition, AA and deployed gun readouts, team information and the kill feed. |
 | `hideCrosshairForGuns` | `true` or `false` | `false` | Personal preference hiding the crosshair while holding a non-melee gun. The server's `disableCrosshairForGuns` hides it for everyone regardless; this option can only hide it, never bring it back. |
 | `showCrosshairWhileScoped` | `true` or `false` | `false` | Keeps the vanilla crosshair visible while aiming down gun sights or scopes in private singleplayer worlds, or in multiplayer if the server sets `disableCrosshairWhileScoped=false`. Server, gun definition, vehicle optics and `hideCrosshairForGuns` restrictions still apply. |
@@ -995,7 +1012,7 @@ category tuning supplied by the mod.
 
 ## Explosion and Near-Miss Feedback
 
-The quick options screen exposes these controls in **HUD**. All client settings below are in `General Settings`. Operators can change the server suppression options under **Server Settings**; the common TOML section is `Shootable Settings`.
+Operators control suppression and screen shake under **Server** in the quick options screen. Suppression impulses and fly-by delivery use the common `Shootable Settings` section; camera movement and darkening use [Combat Visual Settings](#combat-visual-settings). Client fly-by sound preferences remain in `General Settings` and the quick **HUD** options.
 
 | Common setting | Default | Meaning |
 | --- | --- | --- |
@@ -1008,20 +1025,12 @@ The quick options screen exposes these controls in **HUD**. All client settings 
 
 | Client setting | Default | Meaning |
 | --- | --- | --- |
-| `explosionScreenShake` | `true` | Allows shake from explosive ammunition and grenades. Defaults are strength 10 and radius 32 blocks; pack authors can override or disable either value. |
-| `explosionShakeIntensity` | `1` | Explosion movement multiplier (0–5); zero removes movement. |
-| `explosionShakeDuration` | `0.5` | Explosion recovery time in seconds (0.05–5). |
-| `nearMissSuppression` | `true` | Displays server-authored suppression. Disable to remove the effect locally. |
-| `suppressionIntensity` | `1` | Local visual multiplier (0–5); zero removes the effect. |
-| `suppressionDuration` | `2` | Recovery time for a full suppression impulse in seconds (0.1–10). Repeated near misses accumulate up to a fixed ceiling. |
-| `suppressionCameraRoll` | `3.5` | Camera-roll scale in degrees (0–10); zero removes camera movement while retaining the vignette. |
-| `suppressionVignette` | `0.82` | Maximum darkening opacity (0–1); zero removes the vignette while retaining camera movement. |
 | `bulletFlybySounds` | `true` | Allows generic and per-ammunition near-miss sounds. |
 | `bulletFlybyVolume` | `10` | Near-miss sound volume (0–10); zero mutes it. |
 
-Pack authors can choose `FlyBySound` (alias `missNoise`), `FlyBySoundRange`, `Suppression`, and `SuppressionRange` for each ammunition type. An omitted fly-by sound retains the generic sound; an empty value or `None` silences it. Both ammunition and grenades accept the explosion shake keys; omitted values enable strength 10 within 32 blocks, and an explicit zero disables shake. No bundled definitions are changed by this port. These effects are independent of the source entity: players, NPCs, mounted weapons and ownerless mod projectiles use the same feedback paths.
+Pack authors can choose `FlyBySound` (alias `missNoise`), `FlyBySoundRange`, `Suppression`, and `SuppressionRange` for each ammunition type. An omitted fly-by sound retains the generic sound; an empty value or `None` silences it. Both ammunition and grenades accept the explosion shake keys; omitted values enable strength 10 within 32 blocks, and an explicit zero disables shake. These effects are independent of the source entity: players, NPCs, mounted weapons and ownerless mod projectiles use the same feedback paths.
 
-The server checks the actual travelled segment and sends each round's sound and suppression impulse at most once per player. The shooter, its owner entities, direct-hit players, spectators and players behind intervening solid cover are excluded. Near misses beyond a terminal impact are excluded. Effects are cosmetic: they never change player aim, damage, accuracy, turret orientation or apply potion effects. Suppression darkness respects the hidden-HUD setting; camera effects remain independently configurable.
+The server checks the actual travelled segment and sends each round's sound and suppression impulse at most once per player. The shooter, its owner entities, direct-hit players, spectators and players behind intervening solid cover are excluded. Near misses beyond a terminal impact are excluded. Effects are cosmetic: they never change player aim, damage, accuracy, turret orientation or apply potion effects. Suppression remains visible with the HUD hidden. Server combat visual settings control camera effects and darkening; vanilla view bobbing does not disable gun kick.
 
 ## Melee attacks on riders
 
