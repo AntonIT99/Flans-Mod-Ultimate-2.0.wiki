@@ -165,8 +165,9 @@ are one side:
   of your own side; a player moved by the autobalancer joins the smallest team of
   the smaller side.
 - **Spawns.** Each team comes back at its own bases and at the capture points its
-  side holds. With `/teams alliedSpawns true` allied teams also use each other's
-  bases. A team that was given no base of its own on the map always shares those
+  side holds. Allied teams also use each other's bases by default; set
+  `/teams alliedSpawns false` to restrict this. Existing saved settings are retained.
+  A team that was given no base of its own on the map always shares those
   of its allies, so an alliance can be played on a map with one headquarters per
   side.
 

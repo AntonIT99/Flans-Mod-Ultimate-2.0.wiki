@@ -1535,6 +1535,12 @@ skin. The NPC can then be edited like any other.
 
 ### Movement
 
+Ground vehicle models rest and tilt on the terrain under their authored wheels.
+When less than half the wheels find support, the hull slides toward the hanging
+side; when none find support, it drops off the ledge. The NPC's small central
+collision box therefore cannot keep a mostly unsupported hull perched on a roof
+or ledge. This wheel-support response belongs to the NPC model controller.
+
 These controls are spread over **Movement** (terrain profile, wade and
 water depth, land and water speed, running depth, flight
 type, attack altitude and plane speed), **Pathfinding** (path searches, detour
