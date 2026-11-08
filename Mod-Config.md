@@ -298,8 +298,8 @@ values can increase network and client particle load on busy servers.
 | `gunLockOnSoundRange` | Decimal number, blocks | `10.0` | Lock-on sound of a hand-held launcher locking onto a target. |
 | `gunFireSoundRange` | Decimal number, blocks | `128.0` | Range for gunfire sounds. |
 | `explosionSoundRange` | Decimal number, blocks | `1024.0` | Maximum hearing range for explosions. Each explosion is heard at 6 blocks per block of blast radius (at least 48 blocks), up to this cap. |
-| `vehicleSoundRange` | Decimal number, blocks | `128.0` | Engine start, running and reverse sounds of ground vehicles, ships and mechas, and walker and mecha footsteps. |
-| `planeSoundRange` | Decimal number, blocks | `256.0` | Engine start, running and reverse sounds of planes and helicopters. |
+| `vehicleSoundRange` | Decimal number, blocks | `256.0` | Engine start, running and reverse sounds of ground vehicles, ships and mechas, and walker and mecha footsteps. |
+| `planeSoundRange` | Decimal number, blocks | `512.0` | Engine start, running and reverse sounds of planes and helicopters. |
 | `vehicleUtilitySoundRange` | Decimal number, blocks | `64.0` | Mecha tool, ore detector, rocket-pack and turret traverse sounds. |
 | `vehicleFlareSoundRange` | Decimal number, blocks | `96.0` | Vehicle flare sounds. |
 | `vehicleLockOnSoundRange` | Decimal number, blocks | `10.0` | Lock-on cue heard by the vehicle operator. |

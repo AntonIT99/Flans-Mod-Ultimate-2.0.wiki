@@ -1497,7 +1497,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `StartEngineSoundLength` | int ticks | `20` | Time before the continuous loop begins after `StartEngineSound`; measured sound metadata may replace it. Planes use `StartSoundLength` when `StartSound` supplies the startup instead. |
 | `StartSoundLength` / `EngineSoundLength` / `BackSoundLength` / `SoundTime` | int ticks | `0` | Legacy sound timing. |
 | `IdleEngineSoundLength` / `IdleSoundLength` / `ExitSoundLength` | int ticks | `50` | Idle and exit sound lengths. `IdleEngineSoundLength` is an alias of `IdleSoundLength`. |
-| `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | Mod config `vehicleSoundRange` (`128` by default), or `planeSoundRange` (`256` by default) for planes and helicopters | Sound ranges; missing or nonpositive values use the mod config default. Ignored while `overridePackSoundRanges` is enabled. |
+| `StartSoundRange` / `EngineSoundRange` / `BackSoundRange` | int | Mod config `vehicleSoundRange` (`256` by default), or `planeSoundRange` (`512` by default) for planes and helicopters | Sound ranges; missing or nonpositive values use the mod config default. Ignored while `overridePackSoundRanges` is enabled. |
 | `YawSound` / `PitchSound` | sound | none | Driver traverse sounds. |
 | `YawSoundLength` / `PitchSoundLength` | int ticks | `0` | Driver traverse sound lengths. |
 | `ShootMainSound` / `ShootSoundPrimary` | sound | none | Primary firing sound aliases. |
