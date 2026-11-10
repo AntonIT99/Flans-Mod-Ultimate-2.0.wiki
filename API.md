@@ -1354,3 +1354,18 @@ normal removal, a positive value is seconds after the death animation, and zero 
 until the battle ends. Addons own body removal. Hold `deathTime` at
 `FlansCorpses.DEATH_ANIMATION_TICKS` (20) or above to retain the fallen pose;
 `FlansCorpses.hurtFlashing(entity)` excludes the lingering body from the red hurt tint.
+
+## Melee blocking (API 2.3, Forge 1.20.1)
+
+`FlansEquipment.getBlockProperties(weapon)` reads a Flan weapon that can block, such as a lightsaber,
+as an `EquippedBlockProperties` record: the longest a block lasts in ticks, whether a player's block
+lasts only while the key is held, the holder's movement speed multiplier while blocking, the chance
+to deflect a frontal projectile, and the strongest frontal melee hit the block still stops. It is
+empty for any other item.
+
+`FlansEquipment.raiseMeleeBlock(holder, hand)` raises a block with the weapon in that hand for its
+block time, unless one is already raised with that hand, and returns whether a block is up afterwards.
+`lowerMeleeBlock(holder)` lowers it early, and `isMeleeBlocking(holder)` reads it on either side. While a
+block is up the holder is slowed, cannot strike, blocks frontal melee hits and may deflect projectiles;
+nearby clients show the guard. Raise and lower on the server level thread. The NPC module raises the
+guard of melee soldiers against ranged enemies in view and melee enemies in reach, and lowers it to strike.
