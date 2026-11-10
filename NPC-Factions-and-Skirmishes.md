@@ -201,6 +201,12 @@ A skirmish is drafted, then started.
 | `protection` | `on`: resting bots cannot be hurt; `off` | `on` |
 | `markers` | `<map>`: the bots use the route and naval markers placed for that map name with `/teams ai marker <map> ...`, as round bots do; `none` | `none` |
 
+`/teams skirmish era <skirmish> <window>` gives a draft an [era window](Era-Restrictions), such as
+`between WW2 1946`, and `clear` removes it. Its bots then play only classes and vehicles of that period,
+falling back to another allowed class of their team, and the members of its factions are held to it
+while it is fought; a skirmish with a team left without any allowed class does not start. A war's
+window, set with `/teams war era <war> <window>`, applies to its engagements from the next one on.
+
 Sides, forces, `respawn`, `tickets` and `difficulty` are fixed once the skirmish starts;
 `intent`, `end`, `protection` and `markers` can change at any time.
 

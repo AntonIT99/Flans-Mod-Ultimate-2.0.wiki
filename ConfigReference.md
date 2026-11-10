@@ -121,6 +121,15 @@ Inherited by every concrete type.
 
 Both maintained versions use the same `.txt` recipe generator and write both JSON layouts: `data/<namespace>/recipes/` for 1.20.1 and `data/<namespace>/recipe/` for 1.21.1. The compatibility layer writes legacy crafting outputs as `result.item` and smelting outputs as a string; modern outputs use `result.id` and a smelting result object with `id`. Modern crafting counts are limited to the output item's stack size; legacy counts preserve `RecipeOutput`. Loading an existing content pack fills missing counterparts without replacing authored recipes and regenerates definition-backed recipes when a generated layout is missing or the modern crafting count is invalid.
 
+### Service Dates
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `IssueDate` | text line: a month (`1944-06`), year (`1944`, `~1944`, `480BC`), century (`20C`), era (`WW2`) or `Future` | none | When the type entered service. Without it the type is undated and never era-restricted unless a restriction blocks undated items. |
+| `RetirementDate` | text line, as `IssueDate` | none | When the type left service. Ignored without an `IssueDate`, and dropped if it ends before the introduction. |
+
+Categories set both through `properties`; their value replaces the pack's unless the category declares `ifAbsent` for the key, and a server override replaces both. See [Era Restrictions](Era-Restrictions).
+
 ## `PaintableType`
 
 Inherited by `AttachmentType`, `GunType`, and the currently unregistered `DriveableType`.

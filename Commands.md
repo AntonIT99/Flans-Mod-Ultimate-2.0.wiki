@@ -389,7 +389,7 @@ are preferred for server administration.
 | --- | --- |
 | `/teams admin enabled <true\|false>` | Enables or disables the teams system. |
 | `/teams admin voting <true\|false>` | Enables or disables round voting. |
-| `/teams admin start [index]` | With no index, starts the next round. With a zero-based index, starts that configured round. |
+| `/teams admin start [index] [force]` | With no index, starts the next round. With a zero-based index, starts that configured round; `force` starts it even when an era window leaves one of its teams without a class. |
 | `/teams admin next` | Advances to the next configured round. |
 | `/teams admin setnext <index>` | Makes the round at the given index the next one played, as `/teams setRound`. |
 | `/teams admin ping` | Lists every player's ping and the average. |
@@ -483,6 +483,14 @@ and stops battles between them, and `/teams skirmish quick <faction> <faction>` 
 one where the player looks. `/teams war ...` sets up endless wars over territory, whose
 engagements open where players come near the front. See
 [NPC Factions and Skirmishes](NPC-Factions-and-Skirmishes).
+
+## Era Restrictions
+
+`/flansmodultimate era ...` dates items and limits equipment to a period: `date set|clear|show|list`,
+`server set|clear`, `dimension <dimension> set|clear`, `check [player] [item]`, `bypass [on|off]`,
+`untag` and `eras list|reload`. Rounds use the `eraWindow` round rule, skirmishes
+`/teams skirmish era <skirmish> <window>|clear` and wars `/teams war era <war> <window>|clear`. See
+[Era Restrictions](Era-Restrictions) for the date and window syntax and what each blocks.
 
 ## Try a Player Class
 

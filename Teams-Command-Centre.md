@@ -33,6 +33,8 @@ Destructive actions, such as removing a map with its rounds or stopping a skirmi
 | **Maps** | Create a map in the dimension you are in, rename it, set its deployment image, and set or clear its playing area from two corners (**Here** fills in the block you stand in). **+ Round on this map** opens the round builder with the map chosen. |
 | **Rules** | Every Teams rule as a switch, grouped into Protection and Combat, weapon drops, how long abandoned driveables last, the sea level, the arena and survival presets, and the score limit and variables of the game type being played. |
 | **Round Rules** | Optional rules for a round or server defaults, with explicit inheritance and value bounds. Also opens from each rotation entry. Changes apply at the next round start. |
+| **Eras** | Gives the server, a dimension, the round defaults or a round an [era window](Era-Restrictions): the boundary, the dates and the policies, with a live count of the dated items it blocks. |
+| **Timeline** | The items by service dates against the chosen window, under the era bands; drag its brackets to move the window, and set or clear an item's date override. |
 | **Server** | Voting, the rounds generator, the length of each stage of the break between rounds, autobalance, the message of the day, the experience multiplier, the ranked loadout pool and bullet lag compensation. |
 
 With the NPC Vehicles & Soldiers module installed on the server, four more pages appear:
@@ -96,6 +98,7 @@ All new restrictions start disabled. On **Round Rules**, select **Server default
 | `warmupSeconds`, `minimumPlayers`, `requireReady` | Hold the clock, combat and objectives until preparation finishes. Countdown waits for enough players to choose a side and, optionally, one ready player per side. Use **U > Ready** or `/teams ready [true|false]`. `0` disables numeric requirements; readiness starts off. |
 | `teamSwitchSeconds`, `preventLeadingSideJoin` | Cooldown after entering a side, and an optional restriction against making a leading side larger than the smallest side. Spectating does not reset the cooldown. Operators can still force moves. |
 | `flagNoVehicles`, `flagNoFlight`, `flagBannedItems` | Prevent carriers riding mounts, flying or gliding, or using listed items. Enter comma-separated registry IDs, such as `minecraft:bow,minecraft:crossbow`; empty permits all equipment. |
+| `eraWindow` | Limits the round's participants, its bots and what its spawners create to equipment of a period, such as `between WW2 1946`. Empty allows all equipment. See [Era Restrictions](Era-Restrictions). |
 | `showEnemyNameplates`, `hideAllNameplates`, `hideKillMessages`, `restrictSpectators` | Optional visibility rules. Hide-all overrides show-enemy names. Kill suppression covers the mod feed and vanilla death announcements. Restricted non-operator spectators follow living allies or remain at headquarters; free movement and spectator teleports are disabled. |
 
 Commands use rotation indexes starting at `0`:

@@ -1369,3 +1369,27 @@ block time, unless one is already raised with that hand, and returns whether a b
 block is up the holder is slowed, cannot strike, blocks frontal melee hits and may deflect projectiles;
 nearby clients show the guard. Raise and lower on the server level thread. The NPC module raises the
 guard of melee soldiers against ranged enemies in view and melee enemies in reach, and lowers it to strike.
+
+## Era restrictions (API 2.3, Forge 1.20.1)
+
+`FlansEras` exposes [era restrictions](Era-Restrictions), which limit equipment to a period of history.
+`isAllowed(subject, type)` and `isClassAllowed(subject, playerClass)` say whether every restriction
+covering an entity lets it have and use a content type, or everything a Teams class grants; an
+operator who bypasses them is always allowed. Off the server they allow everything.
+
+To judge what an entity will be given before it exists, such as a bot's class and vehicle,
+`contextAt(level, roundCombatant)` returns an immutable `IEraContext` holding the level's server and
+dimension restrictions and, for a combatant of the running Teams round, the round's. `with(key,
+restriction)` adds one more, such as a battle's, and `allows(type)` and `allowsClass(playerClass)`
+judge against all of them.
+
+An addon adds restrictions of its own by registering an `IEraScope` once with `addScope`. Its
+`restrictionsFor(subject)` returns the `EraScopeRestriction` records covering an entity, each a key
+shown to operators, such as a battle's name, and a restriction in its one-line form. Name only the
+entities the scope's battle or game spawned: a Flan's entity that one of its restrictions blocks is
+despawned. `validateRestriction(text)` returns a restriction's canonical form, or throws
+`IllegalArgumentException` with a message fit for an operator when it cannot be read, names an unknown
+era, has reversed bounds or asks to despawn, which only server and dimension restrictions may. Call
+`restrictionsChanged(server)` after a scope's restrictions change, such as when a battle starts or
+ends, so clients are told and blocked entities are despawned. Every method is for the server thread.
+The NPC module uses this for skirmishes and wars.
