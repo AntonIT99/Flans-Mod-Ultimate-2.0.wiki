@@ -21,6 +21,7 @@ an independent setting.
 | Build/upload vertices | Cache miss, subject to upload budget | Existing polygon expansion and normal behavior are reused. Additional large flattened heap meshes are not retained. |
 | Draw | Up to 768 geometries sharing at most 96 transform entries | Fully visible batches use one VBO draw; partially visible batches use one `glMultiDrawElements` call with adjacent visible ranges coalesced. Entirely size-culled batches skip upload and draw. Consecutive GPU batches avoid redundant global buffer flushes. Batches split at the upload size limit. |
 | CPU fallback | Per unsupported polygon/vertex | Existing legacy vertex expansion and bone/transform-group behavior are retained. |
+| Direct rigid drawing | Per rigid part, where cached meshes cannot be drawn | The same rigid submission paths as the GPU cache, written to the ordinary buffer from one flat array per geometry; see [Direct rigid drawing](#direct-rigid-drawing). |
 
 For supported fancy tank tracks, the distance LOD also reduces the number of
 rendered links. Once a source link is at most eight physical screen pixels across
@@ -256,13 +257,50 @@ available.
 
 While a shader pack is active:
 
-- The GPU model cache falls back to the standard path, including in the shadow pass.
-  The pack replaces Minecraft's programs and vertex formats and blocks the output of
-  shaders it does not know, so the cache's own shader cannot draw there.
+- The GPU model cache cannot draw its meshes, including in the shadow pass. The pack
+  replaces Minecraft's programs and vertex formats and blocks the output of shaders it
+  does not know, so the cache's own shader cannot draw there. Models are written to the
+  pack's ordinary entity buffers instead, through
+  [direct rigid drawing](#direct-rigid-drawing), so the pack shades them like any entity.
 - Glowing model parts, muzzle flashes and instant-hit bullet trails use the pack's
   glowing-entity program (`gbuffers_spidereyes`), like vanilla spider eyes. They stay
   full-bright at night and can receive the pack's bloom. Without a pack they look
   as before.
+
+### Direct rigid drawing
+
+Where cached meshes cannot be drawn (an active shader pack, OptiFine, Fabulous graphics,
+sorted transparency, a failed or missing cache shader), every vertex still has to be
+transformed on the CPU and written to the renderer's buffer each frame, twice with a
+shadow pass. With `enableGpuModelCache` on, these scopes use a direct sink that keeps
+everything of the cache except the mesh:
+
+- Parts take the same rigid submission paths: part-array caches, baked static parts
+  sized and drawn against their parent pose, and the shared rotation of animated
+  arrays. Size-culled parts write nothing.
+- Each rigid geometry keeps one flat array of its quads in local space (normal, then
+  four positions and texture coordinates), built the first time it is drawn this way.
+  Drawing is one loop over that array instead of a walk through polygon objects, with
+  the colour packed once per part and the normal once per quad. Geometry drawn from a
+  cached mesh never builds the array.
+- With a bulk vertex writer (see [Sodium and Embeddium](#sodium-and-embeddium)),
+  vertices go straight into the batch's native memory and one batch stays open across
+  parts, so a model takes a few writes of up to 512 vertices instead of one per part.
+  Element-wise writes and nested model scopes close the batch first, so order is kept.
+
+The vertices are the ones the plain path writes, in the same order; tests compare them
+value for value and, through the bulk writer, byte for byte against Minecraft's buffer
+builder. Animated arrays compose their poses as the GPU cache does. Deforming or custom
+geometry, glow passes, GUI previews and the thermal mask keep the plain path, as does
+everything with `enableGpuModelCache` off.
+
+A local benchmark of 54 vehicles from 15 models, 1,100 boxes each, measured the CPU
+time of the plain path against the direct sink, excluding OpenGL and the renderer's own
+vertex conversion: 68.8 ms per frame fell to 44.7 ms into Minecraft's buffer builder, and
+58.1 ms to 25.7 ms through a bulk vertex writer. Per-vertex memory traffic sets the rest.
+Set `FLANS_RENDER_BENCHMARK=true` and run `test --tests '*DirectRigidSinkBenchmarkTest'`
+to repeat it. `/flansrenderstats` reports the rigid parts written directly, those
+size-culled, and their vertices.
 
 ### Shadow pass
 
@@ -330,7 +368,8 @@ Flan's Mod looks for their public bulk vertex writer at runtime; neither is a de
   renderer's bulk vertex writer a few hundred at a time, the same API they use for
   vanilla entity models. The written data is byte for byte what the normal path writes.
   This covers ordinary and glowing model passes, guns in hand, and the GPU model cache's
-  CPU fallback and mesh uploads.
+  CPU fallback and mesh uploads. [Direct rigid drawing](#direct-rigid-drawing) keeps one
+  batch open across a model's parts.
 - With Iris and Sodium on NeoForge 1.21.1, a bulk write converts a whole batch to the
   shader pack's extended vertex format in one pass, instead of extending every vertex
   separately. This speeds up the path that models take while a shader pack keeps the

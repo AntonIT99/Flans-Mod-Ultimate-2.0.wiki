@@ -668,9 +668,12 @@ rather than reserving it. The cache must hold every distinct model drawn in a fr
 raise the cap if `/flansrenderstats` reports evictions of meshes drawn in the last two
 frames. A changed value applies without a restart, evicting meshes beyond a lower cap.
 Uploads are limited to 2 MiB per client tick. Resource reload, disconnect and toggling the option release cached
-buffers. Glowing or bone-deformed geometry, GUI previews, glint, thermal masks,
-sorted transparency, Fabulous graphics, OptiFine and an active Oculus or Iris shader
-pack use the standard path. With Oculus or Iris installed but shaders turned off, the
+buffers. Glowing or bone-deformed geometry, GUI previews, glint and thermal masks
+use the standard path. Sorted transparency, Fabulous graphics, OptiFine and an active
+Oculus or Iris shader pack cannot draw cached meshes; with the option on, they write
+models to the ordinary buffers through the faster
+[direct rigid drawing](Rendering-Performance#direct-rigid-drawing). With Oculus or Iris
+installed but shaders turned off, the
 cache stays available. See [Rendering Performance](Rendering-Performance#shader-packs-oculus-and-iris)
 for how shader packs are handled. Translucent models need `enableFastTranslucentRendering`
 enabled to use the cache. Armor and other renderers are currently unchanged.
