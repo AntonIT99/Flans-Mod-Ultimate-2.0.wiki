@@ -1843,6 +1843,7 @@ whatever its model.
 | Flank | Soldiers | Swings out 70 degrees to one side of the line to its target, at the tactic distance, and attacks from there as an advancing NPC does. |
 | Charge | Soldiers | Runs straight at its target firing as it goes, whatever the distance, and never stops to stand and fire. It takes no cover, neither from fire nor from an enemy that outranges it, and fire that pins it down does not slow it; it still gets clear of grenades. Within its melee range it fights as Custom NPCs says, so a melee range on the Ranged page makes it a bayonet charge. The tactic distance does not apply. |
 | Assault position | Soldiers, vehicles, mechas | Takes the points of its Custom NPCs **moving path**, set with the moving path tool, one after another, and holds the last as a holding NPC holds where it was placed. It runs on past enemies beyond its tactic distance or out of sight, and stands to fight those it sees within it. Between fights it walks on along the path and never back: Custom NPCs' **Return to start** and moving type do not take it home. Teams bots and enlisted NPCs follow their squad's orders instead. Without a path of two points or more, it advances. |
+| Hold line | Soldiers | Fights from cover as a cover NPC does, but only from cover within the cover radius of where it was placed, and never leaves that ground: without cover there it holds where it was placed, and an enemy that outranges it does not draw it out. Defenders placed along a trench spread along it. |
 | Circle | Vehicles, mechas | Drives round its target at the tactic distance, 30 degrees at a time. |
 | Strafing run | Planes | Flies at its target firing, carries on past it for the tactic distance (at least 24 blocks) with its guns silent, and comes round for another pass. |
 | Orbit | Planes | Circles its target at the tactic distance (at least 16 blocks), firing whenever its guns bear. Every 10 seconds, when at least three quarters of that distance out, it turns in for a gun pass as a strafing plane does, then carries on, guns silent, until it is back out at its circle. A pass lasts 15 seconds at most. |
@@ -1850,6 +1851,19 @@ whatever its model.
 
 NPCs alternate which way they swing out, circle or slip, so a group spreads
 round its target.
+
+**Wait for the start signal** (Tactics page, off by default) holds an NPC where
+it was placed, firing from there, until it carries the entity tag `fmu_go`; from
+then on it fights by its tactic, an Assault position route included. Giving the
+tag from a command block on a button or a timer sends a whole line at once:
+
+```
+/tag @e[type=customnpcs:customnpc,distance=..64] add fmu_go
+```
+
+Taking the tag away again sends the NPCs back to wait where they were placed. A
+soldier that fights in melee strikes enemies that reach it while it waits.
+Teams bots follow their squad's orders instead.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
