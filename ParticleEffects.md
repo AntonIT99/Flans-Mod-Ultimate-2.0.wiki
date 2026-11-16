@@ -69,4 +69,4 @@ in thermal sights; the Nu flash, muzzle and sparks are hot. Explicit thermal
 configuration can override particle type classification.
 
 Addon authors can broadcast mounted firing effects through
-[`FlansProjectiles.firingEffects`](API#firing-effects-api-118-forge-1201).
+[`FlansProjectiles.firingEffects`](API#firing-effects-api-118).

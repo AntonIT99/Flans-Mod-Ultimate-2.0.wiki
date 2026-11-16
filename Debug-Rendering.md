@@ -161,13 +161,13 @@ Debug mode also outlines hitboxes:
   head-on effective thickness calculated by the projectile armour resolver,
   including the configured impact-angle cap. A shot from another direction
   can have a different effective thickness.
-- **NPC vehicles (Forge 1.20.1 and NeoForge 1.21.1):** Custom NPCs drawn as a vehicle, plane or
+- **NPC vehicles:** Custom NPCs drawn as a vehicle, plane or
   mecha with **Part hitboxes** on show their part boxes the same way: yellow
   while a part can be hit, red once it is broken. The gold armour readout works
   on them too, and shows nothing while the NPC's **Model armour** or **Model
   damage profile** is off, since its armour then stops no round. A single NPC
   can also outline its boxes outside debug mode with **Outline hitboxes**; see
-  [NPC Vehicles & Soldiers](NPC-Vehicles-and-Soldiers#part-hitboxes-and-part-health-forge-1201-and-neoforge-1211).
+  [NPC Vehicles & Soldiers](NPC-Vehicles-and-Soldiers#part-hitboxes-and-part-health).
 - **AA guns:** a yellow wireframe outlines the single collision box. It follows
   gun yaw and shows the shape used for hits, walking into it, and standing on it.
 - **Players:** red head, orange body, yellow arms, green legs, blue held items.

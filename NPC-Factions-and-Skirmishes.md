@@ -51,7 +51,7 @@ factions** option (Advanced menu) is on; bots have it on, other NPCs need it set
 
 The factions of Teams rounds (named `Flan Teams ...`) cannot be managed.
 
-### Default faction for newly created NPCs (Forge 1.20.1)
+### Default faction for newly created NPCs
 
 Operators can choose the faction for NPCs they create with the NPC wand, spawn
 directly with the cloning tool, or create with `/noppes npc <name> create`,
@@ -143,7 +143,7 @@ it. Custom NPCs runs dialog commands only while command blocks are enabled on th
 server.
 `/teams faction info <faction>` shows a faction's joining rules and allies. Builders can
 also set the joining rules, and join or leave a faction themselves, on the
-[Team factions page](NPC-Vehicles-and-Soldiers#team-factions-forge-1201) of the Wolff's
+[Team factions page](NPC-Vehicles-and-Soldiers#team-factions) of the Wolff's
 Mod tab.
 
 ### At rest during Teams rounds

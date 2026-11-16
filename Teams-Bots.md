@@ -346,7 +346,7 @@ colours and you from above. Click a squad to pick it, a capture point to send th
 picked squad at it (to attack, or to defend a point your side holds), or anywhere else
 to have the squad hold that place.
 
-### Recovering and redeploying a squad (Forge 1.20.1)
+### Recovering and redeploying a squad
 
 Select an individual infantry squad in **O**, then click the transport selector to
 choose a nearby stopped ground transport and press **Board transport**. Bring the
@@ -540,6 +540,6 @@ gets its previous title back.
 
 Soldiers use free deployable and manually operated AA guns within 16 blocks during combat, and can place carried deployable guns on suitable nearby support. **Combat > Deployable and AA guns** defaults to on. Set `/teams ai round <round> emplacements off` to disable it, or `on` to enable it. Existing rounds and saved bot presets inherit the enabled default. The individual NPC switch **Man deployable and AA guns** also applies, independently of **Drive Flan's driveables**, which now also defaults to on; explicit saved choices are preserved.
 
-Operators use compatible carried ammunition. **Consume Ammo** spends magazines transferred to the mount; infinite ammunition copies carried magazines and falls back to the gun's default rounds when none are carried and **Default Ammo** is on. Temporary magazines cannot be saved or dropped. Soldiers leave after five seconds without a usable target. Ordinary NPCs outside Teams battles can use the same feature; see [NPC Vehicles & Soldiers](NPC-Vehicles-and-Soldiers#deployable-and-aa-guns-forge-1201-development).
+Operators use compatible carried ammunition. **Consume Ammo** spends magazines transferred to the mount; infinite ammunition copies carried magazines and falls back to the gun's default rounds when none are carried and **Default Ammo** is on. Temporary magazines cannot be saved or dropped. Soldiers leave after five seconds without a usable target. Ordinary NPCs outside Teams battles can use the same feature; see [NPC Vehicles & Soldiers](NPC-Vehicles-and-Soldiers#deployable-and-aa-guns).
 
 Allied players have priority when they right-click an occupied seat or use the change-seat key, including deployable and AA guns. An NPC moves to another free seat or gets out, then delays reboarding. Vehicle-spawner deployment may also use allied NPC-occupied seats in real Flan driveables and AA guns: **Combat > Player seat deployment** defaults to on. `/teams ai round <round> playerseatdeployment off` disables deployment takeover for the round while retaining direct seat-request priority. The per-NPC **Players deploy into my seat** switch also applies. Deployment availability is rechecked at respawn, and previews never displace occupants.

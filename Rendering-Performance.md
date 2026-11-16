@@ -64,7 +64,7 @@ is bounded to 16 idle nesting levels.
 
 ## Flan models used by Custom NPCs
 
-On Forge 1.20.1 and NeoForge 1.21.1, NPC Vehicles & Soldiers routes the ordinary body of a Flan-based
+NPC Vehicles & Soldiers routes the ordinary body of a Flan-based
 NPC through the shared world-model renderer. Vehicle and plane models can use GPU
 mesh batching, cached static transforms, projected-size part culling, distance detail
 reduction, fancy-track envelopes/grouping and distant impostors. Mechas use the

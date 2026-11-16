@@ -4,14 +4,7 @@ The separate NPC Vehicles & Soldiers mod requires Flan's Mod Ultimate and Custom
 NPCs. It makes AA guns, mechas, planes and vehicles from loaded content packs
 available as Custom NPC models.
 
-Forge 1.20.1 and NeoForge 1.21.1 now share the editor pages, held-item controls,
-melee dual wield, soldier names, physical return home, Flan tactics, driveable
-drivers and crews described here. Teams bots, skirmishes and wars are also
-available on both versions.
-The NeoForge Custom NPCs dependency has no native tactical variants; Flan's own
-tactics remain available, and their distance still extends target retention.
-
-On Forge 1.20.1 and NeoForge 1.21.1, the Mob Cloner's **Entities** tab hides the generated Flan NPC
+The Mob Cloner's **Entities** tab hides the generated Flan NPC
 model entries. Ordinary entity types remain available there. Select Flan NPC
 models through the NPC model picker; saved NPCs remain available in the cloner's
 clone tabs.
@@ -35,7 +28,7 @@ firing condition remains active. To make an always-aiming NPC, choose an aim
 preset for each condition; to raise a gun only during firing, use Relaxed for
 idle, moving and target, and an aim preset for firing.
 
-On Forge 1.20.1 and NeoForge 1.21.1, **Equipment → Gun aim pose** chooses **Server mob setting**,
+**Equipment → Gun aim pose** chooses **Server mob setting**,
 **Dynamic**, or **Always raised** for this NPC. The default inherits
 `entityAimPose`, whose default is Dynamic. An explicit choice overrides the
 general setting; per-hand arm rules still apply. Legacy 64×32 skins use the same
@@ -50,7 +43,7 @@ empty arms. Reset hand on this tab clears that hand's arm rules and hold time.
 Settings save with the NPC, survive model changes, and synchronize to clients.
 They control presentation; item offsets do not move projectile launch points.
 Scripts can read and change the same settings through the `flans` global;
-see [API: held items and scripts](API#held-items-and-arm-rules-api-021-forge-1201-and-neoforge-1211).
+see [API: held items and scripts](API#held-items-and-arm-rules-api-021).
 
 ## Team factions
 
@@ -87,7 +80,7 @@ the list, the same settings as `/teams faction joining` (see
 
 ## Soldier names
 
-On Forge 1.20.1 and NeoForge 1.21.1, the standard NPC **Display → Name** generator selector also
+The standard NPC **Display → Name** generator selector also
 offers **German (21st century)**, **British (21st century)**,
 **American (21st century)**, and **Russian (21st century)**, plus 32 historical
 lists labeled **(20th century)**. Choose a list,
@@ -96,7 +89,7 @@ Custom NPCs generators remain available. The API display menu offers the same
 lists. Names are generated on the server through the existing permitted editor
 request; choosing a list does not rename other NPCs.
 
-On Forge 1.20.1, choose a class in the model picker and open **NPC Name**.
+Choose a class in the model picker and open **NPC Name**.
 **Class name > Apply** uses the full class name as the NPC's name;
 **Class title > Apply** uses it as the title. **Real name > Apply** generates a
 name on the server from the selected class/team association using the **Male /
@@ -186,7 +179,7 @@ data in the NPC mod; it does not yet load datapack lists. See the source
 
 ## NPC editor tab
 
-On Forge 1.20.1 and NeoForge 1.21.1, the NPC editor includes a `Wolff's Mod` tab with per-NPC ranged
+The NPC editor includes a `Wolff's Mod` tab with per-NPC ranged
 weapon options. Switching to it saves
 the previous editor page in the same way as the standard tabs. The standard
 tabs, Delete and Close remain available. If the tab labels fill the top row,
@@ -245,7 +238,7 @@ default value, in gold while the setting differs from it.
 - **Movement**: terrain profile, wade and water depth, land and water speed, submarine depth, and flight type, attack altitude and plane speed
 - **Vehicle handling**: how a ground vehicle accelerates, brakes, steers, corners, reverses and keeps its distance
 - **Boarding & piloting**: whether a standard NPC gets into Flan's vehicles, mechas and aircraft nearby and drives or flies them, and how far it
-  looks for one (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201-and-neoforge-1211))
+  looks for one (see [Driving Flan's driveables](#driving-flans-driveables))
 
 **Look & sound**
 
@@ -258,8 +251,8 @@ default value, in gold while the setting differs from it.
 
 - **Target search**: target-search cadence, with the per-distance intervals on **Search bands**
 - **Activity**: staying active far from any player, and resting while none is near
-- **Effective values** and **Live state** (Forge 1.20.1): what the server makes of this NPC, refreshed every second (see
-  [Diagnosis pages](#diagnosis-pages-forge-1201))
+- **Effective values** and **Live state**: what the server makes of this NPC, refreshed every second (see
+  [Diagnosis pages](#diagnosis-pages))
 - **Debug overlays**: movement, aim and part hitbox debug, and the client benchmark
 
 The title row also opens two pages:
@@ -288,8 +281,8 @@ for other kinds of NPC, or a setting it depends on is off or set to another
 choice, named with the page and tab that hold it. For example, **Part health**
 does nothing while **Part hitboxes** is No, and **Fire through blocks** only acts
 while **Sight** lets the NPC see and fire through transparent blocks.
-See [Vehicle simulation](#vehicle-simulation-forge-1201-and-neoforge-1211) and
-[Behaviour and senses](#behaviour-and-senses-forge-1201-and-neoforge-1211) for the simulation pages.
+See [Vehicle simulation](#vehicle-simulation) and
+[Behaviour and senses](#behaviour-and-senses) for the simulation pages.
 
 **Wolff's Mod → Effects → Blood Effects** allows temporary ground blood
 splatters on death and hits dealing more than 40 HP after armour and absorption.
@@ -321,7 +314,7 @@ Equipment is authoritative. The NPC executes item attacks and the native armor
 damage pipeline; editor readouts are display only and never become copied combat
 settings. Saved NPC fields remain intact. Disabling an equipment switch exposes
 the saved NPC behavior again, and
-[Main hand, Off hand and Armor properties](#main-hand-off-hand-and-armor-properties-forge-1201-and-neoforge-1211) lets the NPC keep its
+[Main hand, Off hand and Armor properties](#main-hand-off-hand-and-armor-properties) lets the NPC keep its
 own value for single statistics while the switch stays on. Equipped weapons take
 precedence over model weapon inheritance; model health, movement and other
 unrelated properties still apply.
@@ -358,7 +351,7 @@ With **Use equipped weapons**, a Flan weapon's `MeleeSpeed` supplies the melee
 attack speed: the delay is rounded up from `20 / MeleeSpeed` ticks (for example,
 a gladius at `1.6` uses 13 ticks, a spear at `1.0` uses 20 ticks). An authored
 `MeleeTime` is a minimum delay: a custom animation cannot shorten the weapon's recovery.
-On Forge 1.20.1 and NeoForge 1.21.1, an effective melee delay below 10 ticks follows Custom NPCs' rapid-hit
+An effective melee delay below 10 ticks follows Custom NPCs' rapid-hit
 policy, so the victim's usual hurt-immunity window does not discard those fast strikes.
 This uses the weapon's delay or the NPC's own delay when that statistic is **Custom**.
 A cancelled or rejected item strike keeps the victim's previous immunity.
@@ -368,7 +361,7 @@ uses it directly. Custom melee damage paths keep their authored geometry.
 Custom NPCs' configured melee damage and potion effects do not drive these attacks,
 unless the statistic is switched to **Custom** in **Main hand properties**.
 
-On Forge 1.20.1 and NeoForge 1.21.1, **Equipment > Melee dual wield** (default No) lets the NPC
+**Equipment > Melee dual wield** (default No) lets the NPC
 alternate melee weapons between hands. Each attempt uses one weapon's damage,
 reach, recovery, enchantments, hit effects and durability, and swings that hand.
 There is one shared AI cooldown: a sword with 13 ticks of recovery waits those
@@ -396,13 +389,13 @@ damage absorption, including against Flan rounds.
 With **Use equipped weapons**, an NPC with a ranged weapon in hand fights at
 range even with an empty **Projectile** slot. With **Rush** or **None** as its
 **AI > Tactical variant**, it closes in until its target is within firing range
-and in sight, then stands to fire; within melee range it switches to melee. On
-Forge 1.20.1 the other tactical variants apply to it as to any ranged NPC, and it
+and in sight, then stands to fire; within melee range it switches to melee. The
+other tactical variants apply to it as to any ranged NPC, and it
 keeps aiming and firing while it moves: **Dodge** side-steps once it has fired,
 **Surround** circles at its firing range, **Hit & Run** falls back after firing,
 **Ambush** waits in cover until the target comes within its distance, and
 **Stalk** hides while watched and closes in while not. A
-[tactic](#tactics-forge-1201-and-neoforge-1211) of the mod's own can replace the tactical variant. A
+[tactic](#tactics) of the mod's own can replace the tactical variant. A
 melee weapon in hand always fights in melee, whatever the **Projectile** slot holds.
 
 Flan guns fire their **loaded magazines**, consuming rounds and preserving
@@ -454,8 +447,8 @@ arbitrary player-only weapon controllers are not automatically emulated.
 Enforced melee, ranged, projectile and armor controls are grey and read-only with
 source tooltips; a statistic the NPC keeps its own value for stays editable. Weapon damage previews use a generic target and loaded ammunition;
 actual impacts can vary by target or belt round. Values without a reliable scalar
-equivalent show **Item behavior**. On NeoForge 1.21.1, conditional enchantment
-damage, knockback and armor protection also show **Item behavior**, because their
+equivalent show **Item behavior**. Conditional enchantment
+damage, knockback and armor protection may also show **Item behavior**, because their
 effects require the actual server target and damage source. Turning animations off preserves protection,
 attacks and equipment rendering: armor uses its resting pose, and added weapon
 aiming, charging and blocking poses are suppressed.
@@ -468,7 +461,7 @@ The reusable Flan inspection/action API is documented on [API](API).
 NPC saves. When an AA gun, mecha, plane or vehicle model is selected, it reads the
 corresponding loaded content type and applies the properties with meaningful
 Custom NPCs equivalents. Changing model, weapon bank or the switches updates the
-inheritance. On Forge 1.20.1, other living entity models also supply their maximum
+inheritance. Other living entity models also supply their maximum
 health, including vanilla mobs and mobs from other mods. Select the entity model
 under **Display**, then use **Wolff's Mod > Inherit from model > Model properties >
 General > Health** to choose **Inherit**, **Custom**, or **Import**. Fractional
@@ -497,8 +490,8 @@ humanoid appearance without a selected entity model has no inherited properties.
 | Driveable EngineSound; mecha StompSound | Advanced > Sounds > Step (vehicle/plane engines use Sounds > Idle & movement) |
 | Selected bank or mounted gun firing sound | Ranged properties > Firing sound |
 | Vehicle or plane engine idle and movement sounds | Model properties > Sounds > Engine idle sound and Engine movement sound, the same settings as Sounds > Idle & movement: Inherit plays the model's engine, Custom the NPC's own, for both rows at once |
-| Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response (Forge 1.20.1) | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Movement > Land speed and Vehicle handling; Mass and Engine power are read-only readouts |
-| Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds (Forge 1.20.1) | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Aiming > Gun movement; an AA gun, plane or mecha shows only Traverse and Elevation |
+| Ground vehicle top and reverse speed, engine power, mass, brakes and throttle response | Model properties > Driving > Top speed, Reverse speed, Acceleration, Braking and Coasting, the same settings as Movement > Land speed and Vehicle handling; Mass and Engine power are read-only readouts |
+| Ground vehicle `Tank` flag, turn rate and turning radius; driver seat traverse and elevation speeds | Model properties > Turning > Vehicle type, Hull turn, Turn radius, Traverse and Elevation, the same settings as Driving and Aiming > Gun movement; an AA gun, plane or mecha shows only Traverse and Elevation |
 
 The main Stats menu keeps its standard labels without an added
 read-only notice banner. Inherited values and their source tooltips remain visible.
@@ -523,13 +516,12 @@ its sound and animations. A held gun's statistics are governed under
 
 Values are converted to Custom NPCs units and limits: accuracy is derived from
 spread, projectile speed is ten times blocks/tick, and walking speed is twenty
-times blocks/tick. Integer values are rounded up, except NeoForge 1.21.1 melee
-range, which rounds to the nearest whole block. Health respects the live maximum
+times blocks/tick. Integer values are rounded up. Health respects the live maximum
 health attribute's bound (normally 1024 HP). The native firing loop carries
 fractional intervals between shots but can fire at most once per game tick.
 Magazine capacity and reload time become burst settings while **Reload cycle** is
 enabled; see
-[Reload cycle](#reload-cycle-forge-1201-and-neoforge-1211). Ammunition remains a reusable template
+[Reload cycle](#reload-cycle). Ammunition remains a reusable template
 either way: the projectile slot is never consumed.
 
 ### Inherit, keep or import each property
@@ -540,8 +532,8 @@ while Custom uses the preset's value. Undo restores the previous value and mode.
 Vehicle presets allow fall and landing damage, matching Flan vehicle behavior.
 
 **Wolff's Mod > Inherit from model > Model properties** lists every value the selected
-model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). On
-Forge 1.20.1, a content-pack model adds **Turning** (traverse and elevation speed,
+model offers, in four tabs (**General**, **Weapon**, **Timing**, **Sounds**). A
+content-pack model adds **Turning** (traverse and elevation speed,
 plus vehicle type, hull turn rate and turn radius for a ground vehicle), and a ground
 vehicle also **Driving** (top speed, reverse speed, acceleration, braking, coasting,
 mass and engine power). Their rows edit the same values as the Travel and Aiming
@@ -598,7 +590,7 @@ default ammunition instead. A gun with neither does not play a reload.
 
 **Wolff's Mod > Equipment > Use up ammunition** (default No) makes equipped Flan
 guns reload from the real items instead, and makes native Flan throwable guns
-and grenades consume one item per successful throw. On Forge 1.20.1, the
+and grenades consume one item per successful throw. The
 server's **Ammunition use** rule can override this switch for every NPC (see
 [Server page and benchmarks](#server-page-and-benchmarks)):
 
@@ -659,7 +651,7 @@ itself when ammunition is added later.
 ### Main hand, off hand and armor properties
 
 **Wolff's Mod > Equipment** opens three pages that work like
-[Model properties](#inherit-keep-or-import-each-property-forge-1201-and-neoforge-1211),
+[Model properties](#inherit-keep-or-import-each-property),
 for the NPC's equipment instead of its model: **Main hand properties**, with the
 **Melee**, **Ranged**, **Firing** and **Projectile** tabs; **Off hand properties**,
 with the **Gun** and **Shield** tabs; and **Armor properties**, with the **Armor**
@@ -741,9 +733,9 @@ Properties without a suitable type counterpart remain editable, including
 respawn, dialogue, factions, regeneration, hurt/death sounds, targeting policy and
 armor resistance controls when equipped-armor authority is disabled. Plane flight physics and vehicle drivetrain speed do
 not translate directly to a living NPC's walking speed. Inheritance does not turn
-the NPC into a live driveable or add its fuel, inventory or animation. On Forge
-1.20.1 the model's hull armour and damage profile do protect the NPC; see
-[Damage and armour](#damage-and-armour-forge-1201-and-neoforge-1211).
+the NPC into a live driveable or add its fuel, inventory or animation. The
+model's hull armour and damage profile do protect the NPC; see
+[Damage and armour](#damage-and-armour).
 
 ## Flan ranged attacks
 
@@ -768,7 +760,7 @@ properties** controls range, delay, burst count, burst spacing and shot count.
 Editable shot count repeats the weapon's shot at each selected
 muzzle, including its configured pellets. Ammunition is a reusable template
 unless **Use up ammunition** is on and the NPC has no Flan model; see
-[Throwing strategies](#throwing-strategies-forge-1201). An NPC without a model
+[Throwing strategies](#throwing-strategies). An NPC without a model
 holds a grenade until its target is beyond the grenade's reach.
 Mixed ammunition belts advance their round selection as the NPC fires; the
 transient sequence restarts when the NPC is loaded.
@@ -784,7 +776,7 @@ these two defaults on the **Server** page, where **Apply ranges to every NPC**
 second, the others, including NPCs spawned from older clones, when they next
 load.
 
-On Forge 1.20.1, **Firing range from weapon** (**Detection & ranges**, off by
+**Firing range from weapon** (**Detection & ranges**, off by
 default, on for Teams bots made from a class) replaces the firing range of an NPC
 holding a ranged weapon with the distance at which the spread it fires with still
 hits a man-sized target about two times in five: one standard deviation of the
@@ -852,7 +844,7 @@ ranged strength does not: these items do what they do in vanilla. Other items,
 snowballs included, stay with Custom NPCs, whose projectile deals the NPC's
 ranged damage.
 
-On Forge 1.20.1 and NeoForge 1.21.1, **Projectiles > Projectile slot properties** offers **Launch
+**Projectiles > Projectile slot properties** offers **Launch
 speed (blocks/tick)** with the usual **Inherit/Custom** modes. **Inherit** is the
 default and keeps each item's existing native launch speed. **Custom** starts
 at that exact item default the first time it is selected, then accepts a decimal
@@ -868,7 +860,7 @@ independent of **Use equipped weapons** and held-item speed settings. Fire
 charges retain their powered flight and offer no launch-speed import; turning
 off **Native throwables** leaves the ordinary Custom NPCs projectile behavior.
 
-### Throwing strategies (Forge 1.20.1)
+### Throwing strategies
 
 An NPC without a Flan model may throw grenades, throwable Flan guns (throwing
 knives, javelins and the like) and native throwables from **any** of its slots,
@@ -934,7 +926,7 @@ not fit is passed over as inventory ammunition is. A model NPC with nothing it c
 fire, and infinite ammunition, fires the AA gun's or selected bank's default
 ammunition, so an AA gun NPC fires with an empty inventory as a vehicle does.
 
-**Mines, remote charges and supply bags (Forge 1.20.1).** With **Flan grenades**
+**Mines, remote charges and supply bags.** With **Flan grenades**
 enabled, NPCs on foot also use these carried devices without throwing them as
 ordinary combat grenades. A mine is matched to infantry or machinery by its
 proximity triggers; living NPC vehicle models count as machinery. An NPC plants a
@@ -1006,7 +998,7 @@ The `Wolff's Mod` tab provides these options:
 | Secondary weapon | No | Select the secondary bank instead of the primary bank for the main ranged attack. |
 | Driver guns alongside main weapon | Yes | Also fire driver-controlled gun mounts in the other bank and a separate driver-seat gun at their own cadence and reload. |
 
-On Forge 1.20.1 and NeoForge 1.21.1, **Weapons > Model weapons > Driver guns alongside main weapon**
+**Weapons > Model weapons > Driver guns alongside main weapon**
 lets a vehicle, plane or mecha NPC fire its mounted driver guns alongside the
 selected main weapon. This is enabled by default and by the vehicle presets;
 an existing saved No remains No until changed or a vehicle preset is applied.
@@ -1256,8 +1248,8 @@ rotation independently controls tipping over. With rotation disabled and Hide
 killed body enabled, the body disappears immediately; otherwise it remains
 upright. Hide killed body edits Custom NPCs' existing setting. Damage, timers,
 invulnerability, knockback, hurt/death sounds, scripts, drops and respawn remain
-unchanged. Flan models support these controls with ordinary rendering and, on
-NeoForge 1.21.1, simple rendering; the 64x32 skin renderer also honors hurt flash.
+unchanged. Flan models support these controls with ordinary and simple
+rendering; the 64x32 skin renderer also honors hurt flash.
 
 **Sounds > Idle & movement** holds the looped idle and movement sounds of every NPC:
 the enable switches, variable pitch, and editors for the sound, range and repeat
@@ -1393,7 +1385,7 @@ seats** on **Model display** and **Eyes at the gun** on **Model weapons**.
 | Control | Default | Behavior |
 | --- | --- | --- |
 | Hull follows travel | Yes | A vehicle drives where its hull points, and its hull turns toward where it wants to go at a limited rate while the turret stays on target. An AA gun's base keeps its facing. Planes and mechas turn like any NPC. |
-| Hull turn rate (°/s) | 0 | On Forge 1.20.1, 0 selects Inherit from compatible vehicle handling; missing data uses 90 (54 for Heavy tracked driving). Positive values are Custom. NeoForge 1.21.1 retains its existing 90-degree fallback. |
+| Hull turn rate (°/s) | 0 | 0 selects Inherit from compatible vehicle handling; missing data uses 90 (54 for Heavy tracked driving). Positive values are Custom. |
 | Slow down while turning | Yes | Above 20° between hull and wanted direction the vehicle slows down, to its slowest at 90° or more. |
 | Slowest while turning (%) | 15 | 0 makes the vehicle turn on the spot before it drives off. |
 | Riders sit in the seats | Yes | Entities riding the NPC sit in the model's seats, the driver seat first, as many as the model has, carried round with the turret where a seat is on it. **No** uses the NPC's mount point; crew always sit in their seats. |
@@ -1482,12 +1474,12 @@ plain hull steering of the Steering tab remains.
 | --- | --- | --- |
 | Preset | Custom | Car, Truck, Bus, Light tank, Heavy tank or APC fill in type, acceleration, braking, coasting, turn radius, lookahead, corner speed and hull turn rate. The values stay editable; editing one switches back to Custom. |
 | Vehicle type | Automatic | **Wheeled** has to roll to turn, on its turn radius. **Tracked** turns on the spot. **Heavy tracked** stops to turn sharply and turns more slowly. **Automatic** is Tracked for a tank model and Wheeled otherwise. |
-| Acceleration, Braking, Coasting (%/s) | Inherit | Share of full throttle gained, shed while braking, and shed with nowhere to go, per second. On Forge 1.20.1, Inherit follows the vehicle model's own engine and brakes at its current speed, as a player-driven vehicle of that definition does: engine power against mass under a real-world profile, otherwise its legacy throttle response. Without a ground vehicle model, or with model properties off, they are 100, 250 and 60. A vehicle brakes ahead of the end of its path and of corners, early enough to halt or make the corner; one whose path is taken away at speed, such as by coming into range of its target, rolls out at the coasting rate. |
-| Turn radius (0.1 blocks) | 0 | On Forge 1.20.1, Inherit derives the rolling radius from compatible definition values, falling back to 3 blocks. Custom and fallback radii widen with speed, to twice the radius at full throttle; inherited radii stay constant. NeoForge 1.21.1 retains its existing behavior. |
+| Acceleration, Braking, Coasting (%/s) | Inherit | Share of full throttle gained, shed while braking, and shed with nowhere to go, per second. Inherit follows the vehicle model's own engine and brakes at its current speed, as a player-driven vehicle of that definition does: engine power against mass under a real-world profile, otherwise its legacy throttle response. Without a ground vehicle model, or with model properties off, they are 100, 250 and 60. A vehicle brakes ahead of the end of its path and of corners, early enough to halt or make the corner; one whose path is taken away at speed, such as by coming into range of its target, rolls out at the coasting rate. |
+| Turn radius (0.1 blocks) | 0 | Inherit derives the rolling radius from compatible definition values, falling back to 3 blocks. Custom and fallback radii widen with speed, to twice the radius at full throttle; inherited radii stay constant. |
 | Path lookahead (blocks) | 4 | How far ahead on its path the vehicle steers and looks for corners. It steers past nodes only while the path runs straight and level. |
 | Corner speed (%) | 45 | Share of its speed kept through a right-angle corner; gentler corners slow it less. |
 | Allow reversing | Yes | A nearby goal behind the vehicle is reached in reverse instead of by turning round. |
-| Reverse speed (%) | Inherit on Forge 1.20.1; 40 on NeoForge 1.21.1 | On Forge, Inherit uses a compatible definition reverse/forward speed ratio or falls back to 40%; positive saved values remain Custom. |
+| Reverse speed (%) | Inherit | Inherit uses a compatible definition reverse/forward speed ratio or falls back to 40%; positive saved values remain Custom. |
 | Reverse angle (°), Reverse distance (blocks) | 110, 10 | A goal further off the hull than the angle and no further away than the distance is reached in reverse. |
 | Stop distance (blocks) | 0 | The vehicle stops this far from the end of its path. 0 drives all the way. |
 | Following distance (blocks) | 5 | Distance kept to a vehicle NPC ahead; the vehicle stops at half of it. 0 ignores other vehicles. |
@@ -1551,7 +1543,7 @@ margin, pursuit interval) and **Debug overlays** (movement debug).
 | Terrain profile | Default | **Ground** avoids water deeper than the wade depth. **Watercraft** paths only through water at least the minimum depth, and floats. **Amphibious** treats land and water alike, and floats. |
 | Wade depth, Minimum water depth (blocks) | 1 | Limits of the Ground and Watercraft profiles, measured under the whole width of the NPC: a Ground NPC keeps every part of itself out of deeper water, and a Watercraft needs the minimum depth under all of its hull. |
 | Running depth (blocks) | 0 | A Watercraft with a running depth is a submarine: it runs that far below the surface, higher over shallows, and never runs out of air. Its paths are laid along the surface and it follows them from below. 0 floats. |
-| Land speed, Water speed (0.1 blocks/s) | 0 | Approximate speed in tenths of a block per second: 45 is 4.5 blocks per second. 0 keeps the NPC's own speed. On Forge 1.20.1, a ground vehicle model with the driving controller and model properties on offers Inherit for Land speed instead: its definition's top speed, with the active speed scale and maximum vehicle speed. A fast watercraft also takes longer to speed up and to stop. |
+| Land speed, Water speed (0.1 blocks/s) | 0 | Approximate speed in tenths of a block per second: 45 is 4.5 blocks per second. 0 keeps the NPC's own speed. A ground vehicle model with the driving controller and model properties on offers Inherit for Land speed instead: its definition's top speed, with the active speed scale and maximum vehicle speed. A fast watercraft also takes longer to speed up and to stop. |
 | Flight type | Normal | For NPCs with the Flying movement type. **Plane** never stops, turns in circles as wide as its wandering range and loiters round its home. **Helicopter** may hover and turns its hull toward its target. |
 | Aircraft combat role | Automatic | **Fighter** prioritizes interception of aircraft attacking allies, then other airborne enemies, then close air support. **Bomber** prioritizes ground support. **Ground attack** supports the ground with whatever it carries and turns on aircraft only where one threatens its own side. Automatic treats aircraft with bombs but no forward guns as bombers, gun-armed helicopters as ground attack, and other aircraft as fighters. Override multirole aircraft explicitly. Applies to flying NPCs outside battles too. |
 | Aircraft search range (blocks) | 192 | Extends a shorter aggro range, up to the visibility limit. Once a second aircraft compare visible enemies across distance bands, consider suitable supplied weapons, prefer useful ground targets near the battle patrol centre, and spread attacks among allies. |
@@ -1560,7 +1552,7 @@ margin, pursuit interval) and **Debug overlays** (movement debug).
 | Efficient path searches | Yes | A path search reaches its goal plus the detour margin instead of the whole aggro range, and a pursuit keeps its path for the pursuit interval. |
 | Path detour margin (blocks) | 24 | Raise it where NPCs must go round large obstacles. |
 | Pursuit path interval (ticks) | 10 | 1 searches a new path every tick, as Custom NPCs does. |
-| Movement debug | No | Shows the remaining path as red dust, the steering target of the driving controller as green sparks and the path's end as a flame, to players within 96 blocks, and writes the NPC's movement state to the server log once a second. At the controls of a Flan's driveable (see [Driving Flan's driveables](#driving-flans-driveables-forge-1201-and-neoforge-1211)), the sparks mark the point it steers or flies for, and the log adds the keys it holds and, flying, its phase (parked, taxi, take-off, cruise, circle, attack, dive, extend, pull-up, approach, final, flare, roll-out, travel, hover, landing) with the pitch, bank, heading and throttle it wants against what it has. Getting in, getting out and giving up a driveable are logged as they happen. |
+| Movement debug | No | Shows the remaining path as red dust, the steering target of the driving controller as green sparks and the path's end as a flame, to players within 96 blocks, and writes the NPC's movement state to the server log once a second. At the controls of a Flan's driveable (see [Driving Flan's driveables](#driving-flans-driveables)), the sparks mark the point it steers or flies for, and the log adds the keys it holds and, flying, its phase (parked, taxi, take-off, cruise, circle, attack, dive, extend, pull-up, approach, final, flare, roll-out, travel, hover, landing) with the pitch, bank, heading and throttle it wants against what it has. Getting in, getting out and giving up a driveable are logged as they happen. |
 
 Custom NPCs stores the aggro range where Minecraft keeps the path search range,
 so without **Efficient path searches** a 512-block sniper searches a square
@@ -1576,7 +1568,7 @@ An aircraft measures the terrain under it every half second: a helicopter also
 blocks above its attack altitude and descends only when far above it. Custom
 NPCs' flying movement still supplies the rest.
 
-### Water-depth authoring (Forge 1.20.1)
+### Water-depth authoring
 
 On **Movement > Terrain**, **Wade depth** accepts 0–64 blocks and **Minimum water
 depth** accepts 1–64 blocks. Both still default to 1. Ground checks the deepest
@@ -1587,10 +1579,9 @@ Choosing a larger limit can increase pathfinding work for that NPC. Each scan
 stops once it can establish whether the requested depth is met, and the default
 settings retain their existing scan bounds. No water-depth cache persists between
 checks. This extends the existing terrain rules; submarine running depth and
-rising over shallows remain separate behavior. The NeoForge 1.21.1 branch retains
-its existing 16-block terrain-depth limits until separately ported.
+rising over shallows remain separate behavior.
 
-### Vehicle-model handling inheritance (Forge 1.20.1)
+### Vehicle-model handling inheritance
 
 On **Driving**, hull turn rate, turn radius and reverse-speed percentage offer
 **Inherit / Custom**. Inherit is stored as zero; saved positive values remain
@@ -1615,7 +1606,7 @@ integer editor units. Heavy tracked keeps its 0.6 custom turn-rate multiplier;
 the initial copy compensates for it. Switching to Inherit clears the numeric
 override. Presets continue to supply their positive authored overrides.
 
-On Forge 1.20.1, acceleration, braking and coasting inherit the model's
+Acceleration, braking and coasting inherit the model's
 longitudinal physics as well. A heavier hull on the same engine picks up speed more
 slowly, and a real-world profile gains less the nearer it is to its top speed. The
 inherited Acceleration readout is the steady rate that reaches 90% of top speed as
@@ -1656,10 +1647,10 @@ ranges** page; the target-search controls are on **Target search**.
 | Stagger nearby searches | No | Gives each NPC its own nearby-search phase, including its first search. Disables shared nearby timing; works independently of advanced intervals. Requires Progressive target search. |
 | Advanced search intervals | No | Enables the six per-band overrides on the Search bands tab. Requires Progressive target search. |
 | Band intervals: 0–32, 32–64, 64–128, 128–256, 256–384, 384–512 blocks | 0 each | With advanced intervals enabled, 1–1200 ticks sets an independent interval; 0 retains that band's calculated near/far interval. Each band is capped by aggro range. |
-| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics-forge-1201-and-neoforge-1211) that keeps its distance. On NeoForge 1.21.1, the NPC module restores Custom NPCs tactical movements and their target margin. |
-| Aim debug (Forge 1.20.1) | No | Shows, to players within 96 blocks, a line of dust from the NPC's eyes to its target, green while the NPC sees it and red while it does not, a blue mark where it leads its shot to, and its aggro range as a yellow ring and its firing range as an orange one around its feet. A label above its head, seen through walls, names its target with distance and sight, its tactic with step and whether it reloads, its two ranges, and how far it leads and how long its round flies. The lead mark needs **Lead moving targets** and a Flan round to preview. |
+| Keep target beyond aggro (blocks) | 0 | An NPC keeps a target it already has this far past its aggro range. A tactical movement (surround, hit and run, ambush, stalk, dodge) always adds at least its own radius, as does a [tactic](#tactics) that keeps its distance. |
+| Aim debug | No | Shows, to players within 96 blocks, a line of dust from the NPC's eyes to its target, green while the NPC sees it and red while it does not, a blue mark where it leads its shot to, and its aggro range as a yellow ring and its firing range as an orange one around its feet. A label above its head, seen through walls, names its target with distance and sight, its tactic with step and whether it reloads, its two ranges, and how far it leads and how long its round flies. The lead mark needs **Lead moving targets** and a Flan round to preview. |
 
-On Forge 1.20.1, **Target search** holds progressive search,
+**Target search** holds progressive search,
 the near and far intervals and staggering, with per-band intervals on its **Search bands** tab; **Activity** holds staying
 active and the dormant range, and **Debug overlays** the movement and aim debug.
 Existing NPCs keep near/far interpolation and synchronized nearby searches.
@@ -1674,8 +1665,7 @@ search as well, which can delay initial acquisition. It can spread search work,
 but NPC phases can coincide and no measured performance gain is claimed.
 Shorter intervals mean more frequent searches. Keep defaults unless the scene
 needs a different response/load balance. These controls do nothing with
-Progressive target search off. The separate NeoForge 1.21.1 checkout does not yet
-have these controls.
+Progressive target search off.
 
 The see-through blocks are those of the `wolffsmodnpcs:see_through` block tag,
 which a data pack can extend. An NPC that fires through such blocks launches its
@@ -1693,17 +1683,17 @@ activity controls are on the **Activity** page.
 | --- | --- | --- |
 | Stay active at a distance | No | The NPC keeps simulating while a player is within the active range, even beyond the server's simulation distance. |
 | Active range (blocks) | 128 | Distance to the nearest player within which it stays active. |
-| Dormant range (blocks, Forge 1.20.1) | 0 | Beyond this distance from every player the NPC rests: it looks for no targets and lets the one it has go, so a garrison nobody is near costs the server little. Spectators do not count. It wakes as soon as a player comes within range. 0 never rests. |
+| Dormant range (blocks) | 0 | Beyond this distance from every player the NPC rests: it looks for no targets and lets the one it has go, so a garrison nobody is near costs the server little. Spectators do not count. It wakes as soon as a player comes within range. 0 never rests. |
 | Aggro range, Firing range (blocks) | | The two Custom NPCs ranges, editable beyond the editor's 256 blocks. An inherited model property replaces them. |
 
 The server's **Flan NPC tracking range** is the upper limit of both ranges, in
 the editor and on NPCs loaded with larger values. The limit is at least 256
 blocks, the standard editor's own. **Stay active at a distance** keeps the NPC's
 chunk ticking with a short-lived ticket renewed once a second; use it for the
-NPCs of a distant battle rather than for every NPC. On Forge 1.20.1 an operator
+NPCs of a distant battle rather than for every NPC. An operator
 can limit how many NPCs it holds at once on the Server page.
 
-### Diagnosis pages (Forge 1.20.1)
+### Diagnosis pages
 
 **Advanced > Effective values** and **Live state** show what the server makes of the NPC being edited. The
 server works it out, because only it knows what the model covers and how the
@@ -1739,18 +1729,18 @@ singleplayer world). Its settings are saved with the world unless noted otherwis
 | Control | Default | Behavior |
 | --- | --- | --- |
 | Near and Far search interval, all NPCs (ticks) | 10, 60 | The target-search intervals of every NPC that does not set its own on the Target search page. |
-| Band searches per tick, all NPCs (Forge 1.20.1) | 0 | How many distance-band target searches every NPC together may start in one server tick. A search over the limit waits for a later tick; one that has waited a second goes ahead regardless, so no NPC starves. 0: no limit. |
-| Apply search intervals to every NPC (Forge 1.20.1) | | Sets the near, far and band intervals of every NPC in the world back to 0, so each follows the two server intervals: loaded NPCs within a second, the others when they next load, including NPCs spawned from clones saved before. Asks for a second click. |
-| Freeze every NPC (Forge 1.20.1) | No | Holds every NPC still: no AI and no movement, and no flying, driving or manned guns either. It is the switch the Custom NPCs remote calls **Freeze NPCs**, kept in step both ways, but saved with the world. |
-| Stay active NPCs at once (Forge 1.20.1) | 0 | How many NPCs **Stay active at a distance** may keep ticking at once, across every dimension, those nearest a player first. The others wait until a place is free. 0: no limit. |
-| Path searches per tick, all NPCs (Forge 1.20.1) | 0 | How many path searches every NPC together may start in one server tick. An NPC over the limit finds no path this time and tries again later; one that has waited a second searches regardless. Some Custom NPCs goals give up when they find no path, so raise the limit if NPCs stop pursuing. 0: no limit. |
-| Health of every NPC (%) (Forge 1.20.1) | 100 | Every NPC's most health as a share of its own, battle bots included. It applies at once, and a wounded NPC keeps the share of its health it has left. The NPC's own health setting is unchanged. |
-| Ammunition use (Forge 1.20.1) | Each NPC's own switch | **Never used up** makes every NPC fire as if **Use up ammunition** were off, using its weapon's default rounds when it has none. **Always used up** makes every NPC use up its ammunition and switch weapons or stop firing once it has none left. |
+| Band searches per tick, all NPCs | 0 | How many distance-band target searches every NPC together may start in one server tick. A search over the limit waits for a later tick; one that has waited a second goes ahead regardless, so no NPC starves. 0: no limit. |
+| Apply search intervals to every NPC | | Sets the near, far and band intervals of every NPC in the world back to 0, so each follows the two server intervals: loaded NPCs within a second, the others when they next load, including NPCs spawned from clones saved before. Asks for a second click. |
+| Freeze every NPC | No | Holds every NPC still: no AI and no movement, and no flying, driving or manned guns either. It is the switch the Custom NPCs remote calls **Freeze NPCs**, kept in step both ways, but saved with the world. |
+| Stay active NPCs at once | 0 | How many NPCs **Stay active at a distance** may keep ticking at once, across every dimension, those nearest a player first. The others wait until a place is free. 0: no limit. |
+| Path searches per tick, all NPCs | 0 | How many path searches every NPC together may start in one server tick. An NPC over the limit finds no path this time and tries again later; one that has waited a second searches regardless. Some Custom NPCs goals give up when they find no path, so raise the limit if NPCs stop pursuing. 0: no limit. |
+| Health of every NPC (%) | 100 | Every NPC's most health as a share of its own, battle bots included. It applies at once, and a wounded NPC keeps the share of its health it has left. The NPC's own health setting is unchanged. |
+| Ammunition use | Each NPC's own switch | **Never used up** makes every NPC fire as if **Use up ammunition** were off, using its weapon's default rounds when it has none. **Always used up** makes every NPC use up its ammunition and switch weapons or stop firing once it has none left. |
 | Profile target searches | No | Counts the searches, candidates, full tests and time of each distance band and writes them to the server log every ten seconds. Not saved. |
 | Run server benchmark (30 s) | | Also `/flansnpcbenchmark [seconds]` and `/flansnpcbenchmark stop`, for operators and the console. |
 | Run client benchmark (30 s) | | Closes the editor first. Also `/flansnpcclientbenchmark [seconds]`. |
 
-On Forge 1.20.1 the controls are spread over **Target search**, **Ranges of new
+The controls are spread over **Target search**, **Ranges of new
 NPCs**, **Limits**, **Rules for every NPC**, **NPC census** and **Profiling &
 benchmarks**.
 
@@ -1781,7 +1771,7 @@ drawing Custom NPCs. It reports the average frame rate, the rate of the slowest
 1% of frames, and the NPC share of the frame. It stops early when a screen
 opens, the game pauses or the world is left.
 
-On Forge 1.20.1 and NeoForge 1.21.1, both commands also accept `[seconds] [warmup] [label]`.
+Both commands also accept `[seconds] [warmup] [label]`.
 Warm-up may be 0 to 60 seconds; the label follows an explicit warm-up value and
 may contain spaces. For example, `/flansnpcbenchmark 45 0 busy road` starts a
 45-second server measurement without warm-up. The editor buttons and commands
@@ -1814,17 +1804,16 @@ the Essentials page of every kind of NPC that moves, chooses how an NPC moves
 while it fights at range: with a ranged weapon in hand and **Use equipped
 weapons** on, or with a projectile in its **Projectile** slot. It keeps aiming
 and firing as it moves. **Custom NPCs**, the default, leaves the NPC's movement
-to **AI > Tactical variant**. On NeoForge 1.21.1, the NPC module restores this
-control and its movements: **Rush**, **Dodge**, **Surround**, **Hit & Run**,
+to **AI > Tactical variant**. The movements are **Rush**, **Dodge**, **Surround**, **Hit & Run**,
 **Ambush**, **Stalk**, and **None**. Dodge changes to a zig-zag approach for
 melee NPCs; Surround closes its circle for melee NPCs and circles at firing
 range for ranged NPCs. Ambush seeks cover; Stalk approaches through cover when
 the enemy looks away. Rush and None use ordinary attack movement.
 
 Any Flan tactic replaces that variant: the AI page then shows the chosen tactic
-and locks the variant button, preserving its saved value for later. The restored
-NeoForge settings use Custom NPCs' existing AI permissions, editor packets and
-save keys, so saved tactical choices can also be read by the Forge build. The
+and locks the variant button, preserving its saved value for later. The
+settings use Custom NPCs' existing AI permissions, editor packets and
+save keys. The
 upstream scripting methods `getTacticalType`, `setTacticalType`,
 `getTacticalRange` and `setTacticalRange` are restored too.
 Within melee range, and for an NPC that fights in melee, Custom NPCs decides.
@@ -1877,7 +1866,7 @@ such as a vehicle or plane model with its weapon bank, keeps firing while it
 manoeuvres; Custom NPCs' own tactical variants still stop it firing while they
 move it. **Movement debug** writes the tactic and its step to the server log.
 
-### Return fire (Forge 1.20.1)
+### Return fire
 
 Custom NPCs makes an NPC that is hit target its attacker, but lets the target go
 within two seconds once it is beyond the NPC's aggro range, so an NPC could be
@@ -1902,7 +1891,7 @@ the **Wolff's Mod** tab: getting in and driving on the **Boarding & driving** ta
 
 | Control | Default | Behavior |
 | --- | --- | --- |
-| Drive Flan's driveables | Yes in Forge 1.20.1 development; No in earlier versions | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
+| Drive Flan's driveables | Yes | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
 | Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
 | Driveables it takes | Its side's | **Its side's**: those no player owns, and those whose owner is about and on the NPC's side: the player it follows, one on its Teams team, or one its faction is friendly to. **Any free one**: any that no enemy of it rides. **Nobody's**: only those no player owns. A player owns the driveables they placed or first locked with a key. One locked with a key is never taken. |
 | Keep distance (blocks) | 5 | Distance a vehicle the NPC drives keeps to a driveable someone drives, or a vehicle NPC, ahead. 0 ignores them. |
@@ -2011,7 +2000,7 @@ Warfare 44 and Wolff Germany packs carry one.
 
 ## Choosing a model
 
-On Forge 1.20.1 and NeoForge 1.21.1, the Custom NPCs entity model picker groups
+The Custom NPCs entity model picker groups
 Flan models into folders at the top of the list:
 
 - Flan AA Gun
@@ -2019,7 +2008,7 @@ Flan models into folders at the top of the list:
 - Flan Plane
 - Flan Vehicle
 - Flan Ship
-- Flan Soldier, see [Flan's Soldiers](#flans-soldiers-forge-1201-and-neoforge-1211)
+- Flan Soldier, see [Flan's Soldiers](#flans-soldiers)
 
 Ships use the same classification as **FMU: Ships**: water-only boats and legacy
 plane-based ships with disabled flight controls, plus definitions marked `EpicShip`.
@@ -2046,7 +2035,7 @@ the NPC and its presets. Paintjobs use the NPC's selected skin with ordinary
 rendering on both maintained versions.
 Models with only their default appearance are selected directly.
 
-On Forge 1.20.1 and NeoForge 1.21.1, Flan AA gun, mecha, plane, vehicle and ship model entities always
+Flan AA gun, mecha, plane, vehicle and ship model entities always
 use ordinary rendering. Their **Basic Limited Renderer** toggle is hidden, and
 saved or scripted attempts to enable it are ignored. NPC size, skins, tint,
 overlays, vehicle animation and rendering optimizations remain available. Class
@@ -2081,7 +2070,7 @@ alphabetical order, then a team's classes in the order the team lists them. `..`
 goes back one level and restores the parent list's scroll position, as in the
 other Flan folders.
 
-On Forge 1.20.1 and NeoForge 1.21.1, classes with multiple `SkinOverride` textures open another level,
+Classes with multiple `SkinOverride` textures open another level,
 listing the skins in definition order, like vehicle paintjobs. Opening the class
 previews its first skin; choosing another row previews and records that skin.
 `..` returns to the class list and restores its scroll position. Classes with
@@ -2098,7 +2087,7 @@ Selecting a class sets the NPC's appearance and records the selection:
 - The team and class are saved with the model, including in clones and presets.
   Choosing any other model, or **Reset To NPC**, forgets them.
 
-On Forge 1.20.1 and NeoForge 1.21.1, the selected skin is saved with the team and class and is reused
+The selected skin is saved with the team and class and is reused
 by **Apply class loadout**. Older saved selections use the first skin, as do
 selections whose skin index no longer exists. Players using the class in Teams
 receive a random skin on each class application or respawn; NPCs retain the
@@ -2110,7 +2099,7 @@ keeps the NPC's current skin, and the human model that skin fits; the class is
 still recorded. The setting is the builder's own, lasts until the game is closed
 and is not saved with the NPC.
 
-On Forge 1.20.1, **Apply class loadout** is a Yes/No toggle, on by default:
+**Apply class loadout** is a Yes/No toggle, on by default:
 selecting a class also equips its loadout. Set it to No to keep the NPC's
 equipment. Turning it on also equips the currently selected class. The naming
 controls described under [Soldier names](#soldier-names) operates independently.
@@ -2134,7 +2123,7 @@ server to clear the NPC's armour, weapon and inventory slots, then to equip:
 | Projectile | The first ammunition the main-hand gun loads, so that it can reload. Without any, or without a gun, the first grenade or thrown weapon. |
 | Inventory | Every other starting item, in the order the class lists them: other guns and their ammunition, spare magazines, grenades, tools and food. |
 
-A class leaves the NPC's [tactic](#tactics-forge-1201-and-neoforge-1211) alone:
+A class leaves the NPC's [tactic](#tactics) alone:
 it stays on **Custom NPCs** unless another one is chosen by hand.
 
 A deployable gun, such as a tripod machine gun, is never held: when a class
@@ -2146,7 +2135,7 @@ the off hand. The first Flan grenade or throwable gun has priority for the proje
 slot; additional throwable guns can be held in the main hand. A class with no
 eligible main-hand weapon leaves that hand empty.
 
-On Forge 1.20.1 and NeoForge 1.21.1, a throwable Flan gun in either the main hand or the projectile
+A throwable Flan gun in either the main hand or the projectile
 slot launches the same recoverable weapon entity as a player's throw, using its
 throw damage, velocity, spread, charge time and cooldown. With **Use up ammunition**
 enabled, the NPC consumes one weapon only after the entity enters the world,
@@ -2184,7 +2173,7 @@ default chance. Items beyond the nine slots are left out. The button replaces
 whatever the armour, weapon and inventory slots held before, including their
 drop chances.
 
-The server then runs all three [equipment imports](#import-equipment-statistics-forge-1201-and-neoforge-1211),
+The server then runs all three [equipment imports](#import-equipment-statistics),
 so the NPC's Custom NPCs melee, ranged and resistance statistics match the new
 equipment. The request is refused unless the player is editing that NPC with the
 NPC wand in hand and holds the Custom NPCs `npc.inventory` and `npc.stats`
@@ -2202,7 +2191,7 @@ model list. NeoForge 1.21.1 loads the NPC mixin configuration from the module's
 `neoforge.mods.toml`, so its development runs need no extra launch argument.
 
 
-### Optional steering and traffic policy (Forge 1.20.1)
+### Optional steering and traffic policy
 
 The existing **Driving > Steering** tab includes **Steering build-up (ticks)**
 and **Stationary turning**. Build-up defaults to 0 (immediate steering); 1–100
@@ -2253,7 +2242,7 @@ Team/class IDs and gender-map keys are matched without case sensitivity, as Flan
 normalizes loaded shortnames to lowercase. Existing mixed-case source IDs remain
 valid. Entries that differ only by case within the same map are rejected as duplicates.
 
-## Combat survival and vehicle tactics (Forge 1.20.1 development)
+## Combat survival and vehicle tactics
 
 Ordinary Custom NPCs and Teams bots share cover under fire, hiding to reload, withdrawal from known ineffective vehicle engagements, collision evasion, ally spacing and opportunistic anti-tank flanking. These change decisions and positions without modifying health, armour, damage, accuracy or movement speed. Unknown hull protection is not treated as immunity, and directly targeted occupants are not assumed protected.
 
@@ -2270,7 +2259,7 @@ Open **Wolff's Mod > Tactics > Survival**, **Movement limits** and **Vehicle tac
 
 The local anchor follows an owner, uses home for Return to start, or starts where the engagement began. Hold forbids additional movement; Free allows longer manoeuvres for independent NPCs. Explicit Hold tactics remain stationary. Saved choices remain respected. Balanced, Cautious and Aggressive profiles fill in behaviour settings only, with individual controls still editable.
 
-### Advancing under fire (Forge 1.20.1 development)
+### Advancing under fire
 
 Infantry do not pursue airborne targets along the ground. They retain their orders
 or hold nearby, while **Prefer suited targets** reserves fire for engagements
@@ -2328,7 +2317,7 @@ With adaptive vehicle combat enabled, each model weapon bank uses compatible amm
 
 The bot editor Rules page can temporarily apply a behaviour profile for a battle or use each NPC or clone's own settings. It does not overwrite the saved clone. The Diagnosis page shows evade, retreat, hide, peek, flank or spacing movement. Cover searches are bounded, try another candidate after a route fails, and use last reported positions for unseen attackers. Terrain, speed and movement limits can still prevent escape.
 
-## Deployable and AA guns (Forge 1.20.1 development)
+## Deployable and AA guns
 
 **Man deployable and AA guns**, under **Movement > Boarding > Boarding**, is enabled by default for ordinary soldier NPCs, including those outside a bot battle. During combat they look within 16 blocks for a free placed deployable or manually operated AA gun that can engage their target. They can also place a carried deployable gun on suitable nearby support. Vehicle NPCs and their assigned crews do not use this behavior. **Drive Flan's driveables** remains a separate setting, enabled by default. Explicit saved choices are preserved.
 

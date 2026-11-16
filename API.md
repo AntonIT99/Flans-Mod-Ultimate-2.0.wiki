@@ -1,10 +1,10 @@
-## Aircraft damage and crashes (API 1.22, Forge 1.20.1)
+## Aircraft damage and crashes (API 1.22)
 
 `AircraftDamage` describes what is left of the parts that keep an aircraft in the air, each as a share of its hit points from 0 (lost) to 1 (whole or absent). `FlansAircraftCrashes.crashMode(damage, mode)` says how it comes down (`CrashMode`), or `NONE` while it still flies; `wreckMode` never returns `NONE`, for an aircraft nobody flies any more. `crashMode(entity)` reads a Flan's aircraft directly. `thrustFraction`, `vibration` and `fallLift` expose the progressive damage model, and `realisticDamageEnabled()` mirrors the server's `enableRealisticAircraftDamage`.
 
 To bring anything drawn as an aircraft down the way Flan's aircraft come down, start with `CrashMotion.of(velocity)`, call `fall(motion, attitude, mode, lift, gravity, mirrored)` each tick and apply the returned world-space rotation vector (axis by the right-hand rule, length in degrees) with `rotate`. `DriveableAttitude.of(heading, pitch, roll)` builds an attitude from angles, and `heading()`, `pitch()` and `roll()` read them back. Everything but `crash(level, position, radius, water)`, which shows a fireball or a splash to nearby players on the server, is a pure function safe on either side.
 
-## Automated mecha controllers (API 1.21, Forge 1.20.1)
+## Automated mecha controllers (API 1.21)
 
 `ISeat.getDriverMeleeProperties(secondary)` describes an intact sword arm; `getDriverMiningReach(secondary)` describes an intact mining arm. Primary is the left arm, secondary the right. Tool origins and directions are available through the existing driver weapon queries, using the operator's eyes for tools. `canDriverMineBlock(secondary, position)` checks tool effectiveness, hardness and server rules; actual mining still uses protection events. `getDriverMiningProgress(position)` reports accumulated mining progress, and `aimDriverWeapon(secondary, target)` aims from the selected arm or weapon origin. Automated mining respects both driveable block breaking and mob griefing.
 
@@ -12,7 +12,7 @@ To bring anything drawn as an aircraft down the way Flan's aircraft come down, s
 
 `FlansEquipment.isMechaHandTool(stack)` distinguishes tools from upgrades. `getMechaUpgrades(stacks)` combines passive fall protection, landing damage, repair, light and darkness effects without consuming or modifying stacks. Flags combine by OR; repair and light take their maximum. Model entities can expose synchronized light through the default `IMechaEquipment` light and darkness methods. `FlansEntityTypes.getMechaGait(type)` supplies authored stomp timing, and `applyMechaLanding(entity, type, force, descent)` applies protected landing block damage using pre-landing vertical velocity in blocks per tick. Gameplay mutations run on the server thread.
 
-## Grenade devices (API 1.21, Forge 1.20.1)
+## Grenade devices (API 1.21)
 
 `FlansGrenadeDevices` exposes grenade-based mines, remote charges and supply bags.
 `properties(stack)` and `properties(entity)` return optional trigger radii in blocks,
@@ -55,7 +55,7 @@ The effect radius covers flash and persistent smoke effects; combine it with
 `getDetonationRadii` when checking safety. Mixed explosive/smoke grenades retain
 their offensive purpose. This query does not decide targets or spawn anything.
 
-## Model ground attitude (API 1.20, Forge 1.20.1)
+## Model ground attitude (API 1.20)
 
 `FlansEntityTypes.sampleTerrainAttitude(entity, type, modelToWorld, scale, current)` samples collision shapes below a driveable model's authored wheels and returns a `TerrainAttitude` with nose-down pitch and right-down bank, in degrees, and model lift in blocks. Call once per server tick on the level thread. The callback maps preview points (blocks, Y up, forward -Z, right +X) into world positions using the current pose, lift, resting height and body offset. `scale` is the additional entity scale; the sampler already applies the definition's horizontal `ModelScale` and preserves legacy unscaled wheel-anchor heights.
 
@@ -63,13 +63,13 @@ The result uses the normal driveable suspension angle limits and smoothing, `Whe
 
 `FlansEntityTypes.sampleTerrainSupport(entity, type, modelToWorld, scale, current)` also returns the wheel footprint in a `TerrainSupport` record, alongside the same attitude. Its `WheelSupport` reports the grounded and total wheel counts, their supported share, and a horizontal world-space vector from the supported wheels toward the hanging ones. `UNKNOWN` means no usable sample and reads as fully supported. Tilt looks ahead along movement, while support samples where the wheels currently stand. Call this method instead of sampling twice when both results are needed. The NPC module owns the response: a ground vehicle with less than half its wheels supported slides toward its overhang, and one with no wheel support drops off its remaining central collision support.
 
-## Vehicle spawner cooldowns (API 1.19, Forge 1.20.1)
+## Vehicle spawner cooldowns (API 1.19)
 
 `FlansTeams.isVehicleSpawnerReady(TeamsSpawner)` resolves the live plate and checks its shared cooldown on the server thread. It returns false for missing, removed or mismatched plates and off the server thread. Check it immediately before addon deployment; snapshots do not retain live readiness. Ownership, `npcPolicy()` and placement still need separate checks.
 
 After a successful addon vehicle spawn, immediately call `FlansTeams.recordVehicleSpawnerSpawn(TeamsSpawner)` on the server thread. This starts the same configured delay used by template vehicles. Failed attempts must not call it. The shared timer runs even when a plate has no item templates, is persisted with the plate, and blocks NPC deployments in both deployment modes. Failed template attempts do not consume the shared cooldown.
 
-## Blood effects (API 1.18, Forge 1.20.1)
+## Blood effects (API 1.18)
 
 `ILivingVisualEffects.flansmodultimateBloodEffects()` opts a living entity into
 airborne wound puffs, severe-injury spray and temporary ground splatters. It defaults
@@ -79,7 +79,7 @@ produces wound feedback. Heavy damage over 40 HP, vehicle impacts and lethal bla
 can produce spray when the victim is not riding. A fatal heavy hit does not also
 produce another death splatter. These are cosmetic effects without ongoing bleeding.
 
-## Firing effects (API 1.18, Forge 1.20.1)
+## Firing effects (API 1.18)
 
 `FlansProjectiles.firingEffects(shooter, weapon, origin, direction, scale, heavy)`
 broadcasts one successful mounted shot's smoke and casing ejection. A heavy cannon
@@ -159,7 +159,7 @@ Since API 1.3, `FlansProjectiles.hasRoundsLeft(stack)` checks whether ammunition
 
 `FlansMelee.source(attacker, weapon)` retains the striking weapon, including an offhand weapon, in a Flan melee damage source. The overload `FlansMelee.source(originalSource, weapon)` preserves an existing melee damage type and attribution. Pass unscaled melee damage to the target. Driveables and NPC driveable models use `FlansMelee.againstVehicle(source, amount)` once, before thresholds and resistances, to apply `MeleeDamageVsDriveables` or the legacy multiplier. `FlansMelee.isMelee(source)` excludes projectiles and explosions. `FlansMelee.protectRider(rider, source, amount)` forwards melee to a real driveable's seat or hull and reports whether the rider's own hit must be cancelled; call once per incoming hit on the server, before rider resistances.
 
-## Per-entity aim preference (API 0.28, Forge 1.20.1 and NeoForge 1.21.1)
+## Per-entity aim preference (API 0.28)
 
 `IEquipmentPolicy.flansmodultimateDynamicAimPose()` returns `Optional.empty()`
 to inherit the general aim rules, `Optional.of(true)` for dynamic aim, or
@@ -171,7 +171,7 @@ it under **Wolff's Mod → Animations → Equipment → Gun aim pose**.
 `FlansEquipmentRender.applyWeaponPose(model, holder)` preserves the striking
 arm's melee swing when applying an aiming pose after a custom animation pipeline.
 
-## Held items and arm rules (API 0.21, Forge 1.20.1 and NeoForge 1.21.1)
+## Held items and arm rules (API 0.21)
 
 `FlansItemAnimations.get(holder, hand)`, `set(holder, hand, settings)` and
 `reset(holder, hand)` read or change one living entity's hand. Mutations belong
@@ -282,7 +282,7 @@ including inherited hull or turret plates, independently of overrides. Other
 faces may differ; custom armour still applies uniformly to all faces. Switching
 back to **No**, **Reset part** or **Reset all** restores the model's armour.
 
-## Part hitboxes for other entities (API 0.14, Forge 1.20.1 and NeoForge 1.21.1)
+## Part hitboxes for other entities (API 0.14)
 
 An entity that is not a driveable can be hit as one: by the part, with the box,
 hit points and armour each part of a driveable definition has, turned with the
@@ -321,7 +321,7 @@ clients, which need the broken parts to follow rounds faithfully.
 driveable's hull: they walk into them, stand on them and are carried along. The
 wearer, its riders and what it rides pass through.
 
-## Teams and player classes (API 0.13, Forge 1.20.1 and NeoForge 1.21.1)
+## Teams and player classes (API 0.13)
 
 `FlansModApi.getTeams()` lists the teams the loaded content packs define, and
 `getTeam(String shortName)` looks one up. Both leave out the built-in spectators.
@@ -341,7 +341,7 @@ The texture is not validated: it may be missing, and may use the square skin
 layout or the old 2:1 one. The NPC module uses these types for the **Flan Soldier**
 folder of its model picker.
 
-Forge 1.20.1 and NeoForge 1.21.1 API **0.16** add `IPlayerClass.getSkinOverrideVariants()`, an
+API **0.16** add `IPlayerClass.getSkinOverrideVariants()`, an
 unmodifiable list of `SkinOverrideVariant(name, texture)` in definition order.
 Names are available on both sides; texture locations are client only and null
 on a dedicated server. An empty list means no override. The existing
@@ -368,7 +368,7 @@ a vehicle or mecha whose definition declares `SquashMobs` deals each living enti
 runs into at a speed across the ground in blocks per tick, as its own entity deals
 it, or empty when it squashes nothing or is too slow (0.12 blocks a tick or less).
 
-## Ship classification (API 0.12, Forge 1.20.1 and NeoForge 1.21.1)
+## Ship classification (API 0.12)
 
 `IDriveableType.isShip()` exposes the classification shared by the Ships creative
 tab and NPC model browser. It recognizes water-only hulls, legacy plane-based ships
@@ -376,13 +376,13 @@ with disabled pitch and roll controls, and definitions marked `EpicShip`. Amphib
 ground vehicles and seaplanes with flight controls remain in their usual groups.
 This read-only query is safe on either side and leaves `getDriveableKind()` unchanged.
 
-## Tracked driveables (API 0.11, Forge 1.20.1 and NeoForge 1.21.1)
+## Tracked driveables (API 0.11)
 
 `IDriveableType.isTracked()` tells whether a driveable runs on tracks and can
 turn on the spot, as a tank does. It is false for wheeled vehicles, planes and
 mechas. The NPC module uses it to pick how a vehicle NPC steers.
 
-## Mounts, aimed muzzles and models in motion (API 0.10, Forge 1.20.1 and NeoForge 1.21.1)
+## Mounts, aimed muzzles and models in motion (API 0.10)
 
 These additions let an entity that is not a Flan vehicle aim, fire from and be
 drawn as one in motion. The NPC module is their first consumer; none of them
@@ -441,7 +441,7 @@ set by the server and synchronised to clients, within which NPCs using the Flan
 distance settings are sent to clients. Addons use it as the upper limit of NPC
 combat ranges.
 
-## Damage stand-ins, reload cycles and holder animations (API 0.9, Forge 1.20.1 and NeoForge 1.21.1)
+## Damage stand-ins, reload cycles and holder animations (API 0.9)
 
 These additions let an entity that is not a Flan vehicle be damaged, reload and
 animate like one. The NPC module is their first consumer; none of them depends on
@@ -506,7 +506,7 @@ All four act on the server thread and do nothing when the hand holds no Flan gun
 the shot animation while keeping its aim pose, which stays governed by
 `flansWeaponAnimations()`.
 
-## Living presentation and engine audio (API 0.8, Forge 1.20.1 and NeoForge 1.21.1)
+## Living presentation and engine audio (API 0.8)
 
 `ILivingVisualEffects` is an optional living-entity rendering policy. Implement
 `flansmodultimateHurtFlash()` and `flansmodultimateDeathRotation()` to control the
@@ -663,7 +663,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Forge 1.20.1 and NeoForge 1.21.1 both have source API `0.29`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+Both maintained versions have source API `0.29`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -724,7 +724,7 @@ A rider's seat is the entity it rides: `player.getVehicle() instanceof ISeat sea
 
 Projectiles fired by Flan's weapons implement `IBullet`, which gives who fired them, their ammunition definition and, when known, the definition of the weapon that fired them. In a damage handler, check `source.getDirectEntity() instanceof IBullet bullet` to tell Flan's shots apart from other projectiles.
 
-### Addon projectile launches (API 0.6, Forge 1.20.1 and NeoForge 1.21.1)
+### Addon projectile launches (API 0.6)
 
 `FlansProjectiles` lets another mod launch real Flan bullets and grenades without
 depending on internal weapon, type or entity classes. All mutations require the
@@ -770,10 +770,10 @@ empty result. The API does not consume inventory or choose attack timing.
 The NPC module is the first consumer. Its switches, Custom NPCs mixins, editor,
 attack timing and targeting remain module-specific. The reusable projectile
 construction and content presentation live behind this API. The API remains
-experimental; these additions are present on Forge 1.20.1 and NeoForge 1.21.1.
+experimental.
 Each branch's API artifact requires a separate publication before use.
 
-### AA and driveable property inspection (API 0.6, Forge 1.20.1 and NeoForge 1.21.1)
+### AA and driveable property inspection (API 0.6)
 
 `FlansEntityTypes.getProperties(type, secondary)` returns an optional immutable
 `EntityTypeProperties` snapshot after content loading, on either logical side.
@@ -794,7 +794,7 @@ reversible server-owned overlay, and retains stored NPC defaults in save/menu
 data. Widget IDs, switch precedence, numeric limits and NPC cadence adaptation
 remain in the NPC module because they are specific to Custom NPCs.
 
-## Equipped-item actions and inspection (API 0.6, Forge 1.20.1 and NeoForge 1.21.1)
+## Equipped-item actions and inspection (API 0.6)
 
 `FlansEquipment` inspects Flan item stacks through `EquippedWeaponProperties` and
 `EquippedArmorProperties`. API 0.15 adds `invisibility` to the
@@ -819,7 +819,7 @@ reload and trigger cadence; `hasLoadedRound` provides a nonconsuming availabilit
 and honors spent-magazine drops. `playReloadSound` broadcasts the native reload
 sound. Firing honors muzzle-flash settings and suppressed/last-round/distant audio.
 
-Forge 1.20.1 and NeoForge 1.21.1 API **0.17** adds `FlansEquipment.prepareThrow(holder, weapon)` for
+API **0.17** adds `FlansEquipment.prepareThrow(holder, weapon)` for
 throwable guns carried in any inventory slot. It returns a `ProjectileShot` with
 the native throw's velocity, dimension gravity and air drag. A successful launch
 creates a recoverable `ThrownGun` containing a copy of one weapon, with the
@@ -838,7 +838,7 @@ synchronizes a transient display stack through entity data and never moves real
 inventory to animate a projectile-slot throw. NPC slot choice, wind-up timing and
 display cleanup remain in the NPC module.
 
-Forge 1.20.1 and NeoForge 1.21.1 API **0.18** adds an overload,
+API **0.18** adds an overload,
 `FlansEquipment.fire(holder, hand, origin, direction, sounds, particles, overrides)`.
 A `WeaponOverrides` record replaces some of the held gun's own statistics for that
 shot: damage per round, spread in Flan units, launch speed in blocks per tick and
@@ -860,7 +860,7 @@ defense only reduce a hit for which it returns true; by default it returns
 for single equipment statistics while equipment authority stays on; its
 statistic list, readouts and editor locks stay in the NPC module.
 
-Forge 1.20.1 and NeoForge 1.21.1 API **0.19** adds `FlansEquipment.getWeaponTraits(weapon, ammunition)`,
+API **0.19** adds `FlansEquipment.getWeaponTraits(weapon, ammunition)`,
 which reads what a Flan gun is built for as a `WeaponTraits` record: the
 magnification of the sight in use, the attached scope's or else the gun's own, and
 the rounds the gun holds when fully loaded. The magazine is measured with the
@@ -902,7 +902,7 @@ public API have no Custom NPCs dependency.
 - `render(type, poseStack, vertexConsumer, light, overlay, red, green, blue, alpha)` draws the model with its origin at the pose origin, facing -Z like a vanilla entity model, with Y up. The model is at rest: turrets face forward, doors are closed and gear is down. Lift a driveable by its resting height to stand it on the ground. The tint is multiplied with the definition's own colour. All render passes go to the one buffer given, so glowing parts are drawn like the others. It returns false when the definition has no model to preview.
 - `getRenderType(type, texture)` returns the render type the model should be drawn with, honouring the client's rendering options.
 
-API `0.3` on Forge 1.20.1 and NeoForge 1.21.1 also provides `renderWorld(type, entity, partialTick, entityPose, renderOffset, texture, poseStack, buffers, light, overlay, red, green, blue, alpha)` for a static model used as an entity's ordinary body. It uses the shared GPU cache, projected-size detail reduction, supported fancy-track envelopes and eligible distant driveable impostors. The model origin and facing match `render`.
+API `0.3` also provides `renderWorld(type, entity, partialTick, entityPose, renderOffset, texture, poseStack, buffers, light, overlay, red, green, blue, alpha)` for a static model used as an entity's ordinary body. It uses the shared GPU cache, projected-size detail reduction, supported fancy-track envelopes and eligible distant driveable impostors. The model origin and facing match `render`.
 
 Pass the actual body skin, including custom skins, and preserve the packed overlay for damage flashes. `entityPose` is a snapshot taken on entry to the renderer, before living-model rotation, scale and offsets; `renderOffset` is the renderer's displacement from the interpolated entity position, in world blocks. `poseStack` holds the restored model origin, with Y up and facing -Z. History uses weak entity keys and is cleared on model reload.
 
@@ -963,11 +963,10 @@ tracking on the next server tick after an addon changes distance classification.
 Both methods belong on the server thread; distance queries are safe on either
 entity-owning thread. Custom NPCs classes remain entirely in the NPC module.
 
-These distance contracts were introduced in API `0.4`. Forge 1.20.1 and NeoForge
-1.21.1 now have source API `0.26`. API artifacts still require an explicit
+These distance contracts were introduced in API `0.4`. API artifacts still require an explicit
 separate publication before depending on their new Maven coordinates.
 
-## Internal registry source migration (Forge 1.20.1 and NeoForge 1.21.1)
+## Internal registry source migration
 
 The mod entry point delegates registry definitions and startup helpers to smaller
 classes. Internal entity suppliers formerly accessed as `FlansMod.bulletEntity`
@@ -984,15 +983,15 @@ must update their imports and field owners. Registry IDs, saved-world identities
 content-pack formats, and the supported `com.flansmodultimate.api` contracts are
 unchanged.
 
-## Server-edited teams and classes (API 0.19, Forge 1.20.1 and NeoForge 1.21.1)
+## Server-edited teams and classes (API 0.19)
 
 `getTeams()` and `getTeam(String)` return effective server-edited definitions, excluding disabled entries. `FlansModApi.getPlayerClasses()` enumerates every effective class, including unassigned custom classes; `getPlayerClass(String)` resolves one. Clients see the server definitions after login synchronization; server-thread queries use server state independently of an integrated client.
 
 `IPlayerClass.usesTeamArmour(EquipmentSlot)` defaults to true. When false, an empty class piece explicitly clears that slot rather than inheriting the team uniform. NPC equipment consumers should check it before falling back to the team. Editor-authored skin references can be available on a dedicated server; pack texture references otherwise retain their existing client resolution.
 
-## Teams rounds and combatants (API 0.20, Forge 1.20.1 and NeoForge 1.21.1)
+## Teams rounds and combatants (API 0.20)
 
-On Forge 1.20.1, API 1.12 adds `FlansTeams.findShipSpawn(level, origin)` for server-thread ship placement. It returns the nearest clear water surface within a three-dimensional radius of 64 blocks, searching loaded chunks only (including underground water), or an empty `Optional` when spawning must wait. The position is the bottom centre of the block above water; apply the vehicle's placement offset afterward. Teams vehicle spawners and NPC ship bots share this rule. This checks the water surface, not the clearance or depth of the entire hull.
+API 1.12 adds `FlansTeams.findShipSpawn(level, origin)` for server-thread ship placement. It returns the nearest clear water surface within a three-dimensional radius of 64 blocks, searching loaded chunks only (including underground water), or an empty `Optional` when spawning must wait. The position is the bottom centre of the block above water; apply the vehicle's placement offset afterward. Teams vehicle spawners and NPC ship bots share this rule. This checks the water surface, not the clearance or depth of the entire hull.
 
 `FlansTeams` opens the Teams game modes to addons: the rotation, the round being
 played, its events, and **combatants**, non-player entities that fight for a team.
@@ -1089,7 +1088,7 @@ living mount. Sitting animations and head rotation are preserved. The default is
 `false`; this method is read on the client render thread. The NPC module opts in
 for crew riding vehicle NPCs, so turret and gunner bodies retain their seat angles.
 
-### Automated drivers (API 0.23, Forge 1.20.1 and NeoForge 1.21.1)
+### Automated drivers (API 0.23)
 
 A non-player occupant of the seat that controls a driveable's movement, normally the
 driver's, can drive it as a player at the keys would:
@@ -1123,7 +1122,7 @@ lever, which stays where it is left and is a rotorcraft's collective; `ASCEND` a
 `DESCEND` pull the nose up and push it down; `LEFT` and `RIGHT` yaw; `ROLL_LEFT` and
 `ROLL_RIGHT` bank.
 
-### Reading a driveable's attitude (API 0.24, Forge 1.20.1 and NeoForge 1.21.1)
+### Reading a driveable's attitude (API 0.24)
 
 To fly by these keys, an automated pilot reads the aircraft through `FlansEntityTypes`,
 on the server:
@@ -1138,20 +1137,20 @@ on the server:
   rotors (`ROTORCRAFT`, a VTOL in hover mode included) or freely in six degrees (`SIX_DOF`).
 - `isGrounded(entity)` tells whether a driveable rests on the ground or on its wheels.
 
-### Owners and locks (API 0.25, Forge 1.20.1 and NeoForge 1.21.1)
+### Owners and locks (API 0.25)
 
 `FlansEntityTypes.getOwner(entity)` gives the player who owns a driveable, the one who
 placed it or who first locked it with a key, and `isLocked(entity)` tells whether it is
 locked with a key, which only its owner and the key's holder may then use. The NPC
 module reads both to decide which driveables an NPC may take.
 
-### Fuel (API 0.25, Forge 1.20.1 and NeoForge 1.21.1)
+### Fuel (API 0.25)
 
 `FlansEntityTypes.getFuelShare(entity)` reads the share of a driveable's fuel tank still
 filled, from 0 to 1. It is empty for a driveable without a tank and while the Teams
 rules let driveables run without fuel.
 
-### Leading and dropping (API 0.25, Forge 1.20.1 and NeoForge 1.21.1)
+### Leading and dropping (API 0.25)
 
 `ISeat.getDriverWeaponBallistics(secondary)` tells how what the weapon of the driver's
 trigger has loaded flies, as the driveable resolves its shot: a `WeaponBallistics` with
@@ -1163,9 +1162,9 @@ mecha's hand guns.
 
 Choosing where to go and steering or flying there are up to the caller: the NPC module
 drives along an NPC's path and flies to where it ends, see
-[Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables-forge-1201-and-neoforge-1211).
+[Driving Flan's driveables](NPC-Vehicles-and-Soldiers#driving-flans-driveables).
 
-## Ground handling inspection (Forge 1.20.1 and NeoForge 1.21.1, source API 0.26)
+## Ground handling inspection (source API 0.26)
 
 `FlansEntityTypes.getGroundHandling(type)` returns immutable `GroundHandling` with
 optional absolute `turnRate()` (degrees/second), `turningRadius()` (blocks) and
@@ -1181,7 +1180,7 @@ reported as absolute limits. The NPC module uses this contract for model movemen
 driver policy remains internal. This contract is present on both maintained versions.
 Publishing an API artifact still requires an explicit release action.
 
-## Ground propulsion inspection (Forge 1.20.1, source API 0.29)
+## Ground propulsion inspection (source API 0.29)
 
 `FlansEntityTypes.getGroundPropulsion(type)` returns an optional `GroundPropulsion`
 for a ground vehicle definition: how it speeds up, tops out and slows down along its
@@ -1205,7 +1204,7 @@ force-legacy, speed-scale and maximum-speed settings, and assume the reference
 engine, intact parts and the overworld's drag; installed engine parts, damage,
 slopes and water are not included. The NPC module drives vehicle models with it.
 
-## Default vehicle ammunition (Forge 1.20.1 and NeoForge 1.21.1, source API 0.27)
+## Default vehicle ammunition (source API 0.27)
 
 `FlansEquipment.createDefaultAmmunition(vehicle, secondary)` creates a full stack
 for the selected driver weapon bank without creating an entity or filling an
@@ -1304,7 +1303,7 @@ and moves players riding them to the next free seat with this key.
 
 `FlansTeams.applyBotHealthOverride(LivingEntity, boolean)` (API 1.11) applies the global `botHealth` maximum in hit points on the server thread, independently of active rounds. Addons call it after updating their own health attributes and when membership changes, passing `true` for bots and `false` when an entity leaves their forces. It preserves the remaining health percentage and saves its own attribute modifier with the entity; `0` restores the native maximum without changing the base attribute.
 
-## Armour inspection (API 1.15, Forge 1.20.1 development)
+## Armour inspection (API 1.15)
 
 `IDriveableType.getPartArmor(part, outwardNormal)` reads an optional authored nominal plate in millimetres, with separate kinetic and HEAT thickness. The semantic part frame is front -Z, right +X and roof +Y. Missing plate data stays unknown; slope, impact angle and live entity overrides are excluded. `getModelScale()` exposes the definition scale for geometry queries.
 
@@ -1323,7 +1322,7 @@ An addon registers a server-thread `ISettingsPresets` implementation with `Flans
 
 On the client thread, call `FlansCommandCentreClient.openPresets(libraryId, target)` to open the shared manager over the current screen. The target is a library-specific string: the NPC module uses a rotation index, `current` or `all`. Client-side files use versioned JSON envelopes and start in `config/<namespace>/presets/<path>/`; library IDs must have a single path segment. Imports add presets to the server library without applying them, and exports download to the operator's computer. The NPC module retains ownership of bot settings, dependency checks and its existing preset storage; it has no dependency on the main mod's implementation classes.
 
-## Placed gun control (API 1.21, Forge 1.20.1 development)
+## Placed gun control (API 1.21)
 
 Placed deployable and AA gun entities implement `IEmplacement`. Addons can inspect the weapon, live ammunition, muzzle and operator position, test the mechanical firing arc, aim a mounted living operator, and renew non-player firing intent each server tick. The mount retains its own traverse speed, reload timing, cadence, projectiles and firing effects. Sentry AA guns do not offer an operator position.
 
@@ -1363,7 +1362,7 @@ until the battle ends. Addons own body removal. Hold `deathTime` at
 `FlansCorpses.DEATH_ANIMATION_TICKS` (20) or above to retain the fallen pose;
 `FlansCorpses.hurtFlashing(entity)` excludes the lingering body from the red hurt tint.
 
-## Melee blocking (API 2.3, Forge 1.20.1)
+## Melee blocking (API 2.3)
 
 `FlansEquipment.getBlockProperties(weapon)` reads a Flan weapon that can block, such as a lightsaber,
 as an `EquippedBlockProperties` record: the longest a block lasts in ticks, whether a player's block
@@ -1378,7 +1377,7 @@ block is up the holder is slowed, cannot strike, blocks frontal melee hits and m
 nearby clients show the guard. Raise and lower on the server level thread. The NPC module raises the
 guard of melee soldiers against ranged enemies in view and melee enemies in reach, and lowers it to strike.
 
-## Era restrictions (API 2.3, Forge 1.20.1)
+## Era restrictions (API 2.3)
 
 `FlansEras` exposes [era restrictions](Era-Restrictions), which limit equipment to a period of history.
 `isAllowed(subject, type)` and `isClassAllowed(subject, playerClass)` say whether every restriction

@@ -1,6 +1,6 @@
 # Entity Permissions
 
-On Forge 1.20.1, Flan's Mod Ultimate registers these boolean permission nodes for
+Flan's Mod Ultimate registers these boolean permission nodes for
 server permission handlers. All nine default to **allow**, so servers without a
 permission manager keep their current behavior. Set individual nodes to deny for
 players or groups using a permission manager that supports Forge's permission API.

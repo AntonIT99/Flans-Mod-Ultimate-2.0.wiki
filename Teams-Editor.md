@@ -1,6 +1,6 @@
 # Teams and Classes Editor
 
-The editor defines teams and spawn classes for Teams gameplay and the NPC Vehicles & Soldiers model picker. It works in singleplayer, LAN and dedicated servers on Forge 1.20.1.
+The editor defines teams and spawn classes for Teams gameplay and the NPC Vehicles & Soldiers model picker. It works in singleplayer, LAN and dedicated servers.
 
 Open `/teams editor`, or bind **Open Teams & Classes Editor** in Minecraft Controls. Access requires operator level 2, ownership of the integrated singleplayer/LAN server, or the explicit Forge permission **`flansmodultimate.teams.editor`**. The permission defaults to false; a server permission handler can grant it. Every command and GUI edit is checked on the server.
 
