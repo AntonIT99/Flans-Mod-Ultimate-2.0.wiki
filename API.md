@@ -541,6 +541,14 @@ Tracked clients follow the source; other listeners hear a positional clip at
 normal pitch. These methods load no client classes on the server. NPC editor and
 persisted channel settings remain internal to the NPC module.
 
+For a continuous engine, `FlansEntitySounds.loopEngineSound(source, sound, variablePitch)`
+(API 2.3) is gapless where repeated clips are not: clients tracking the source loop
+the sound themselves, instead of starting each repetition a network delay late.
+Call it again at least every `ENGINE_LOOP_RENEW_TICKS` ticks; clients drop a loop
+that is no longer renewed and pick it up for players who start tracking the source.
+Another sound replaces the running loop, the record's repeat ticks are ignored, and
+`stopEngineLoop(source)` ends it.
+
 ## One-shot clips and sound radii (API 1.7)
 
 An addon's entities can be heard like the mod's own. Every sound Flan's Mod

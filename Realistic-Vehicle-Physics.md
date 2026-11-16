@@ -931,11 +931,15 @@ Buoyancy 0.08
 RealDraftM 1.5
 ```
 
-Without `RealDraftM` flotation checks the configured wheel anchors, including
-`FloatOffset` on vehicles. Floating planes receive `Buoyancy` for each submerged
-anchor, including ships authored as planes and using marine propulsion.
+Without `RealDraftM` the lowest intact wheel anchor settles onto the surface,
+lowered by `FloatOffset` on vehicles, with `Buoyancy` capping how fast the hull
+rises. Ships authored as planes settle the same way, the water carrying the
+weight their flight model applies.
 With `RealDraftM` and an authored core box, the hull settles so the lowest corner
 of that box sits 1.5 m below the waterline, accounting for model scale and pose.
+The draft is capped at 60% of the scaled core box height: many legacy naval packs
+model ships at a fraction of real size, and a real draft would sink their whole
+hull. Models drawn to scale keep their full draft; `/vehiclephysics` shows both.
 The compact entity collision box is not a keel. Packs without a core box keep
 their wheel-based flotation even when a category supplies a historical draft.
 

@@ -346,6 +346,30 @@ colours and you from above. Click a squad to pick it, a capture point to send th
 picked squad at it (to attack, or to defend a point your side holds), or anywhere else
 to have the squad hold that place.
 
+### Recovering and redeploying a squad (Forge 1.20.1)
+
+Select an individual infantry squad in **O**, then click the transport selector to
+choose a nearby stopped ground transport and press **Board transport**. Bring the
+transport within 64 blocks of yourself and 128 blocks of the soldiers. Both real
+Flan vehicles and NPC vehicle models work; the squad needs enough free passenger
+seats. Drivers and gunners keep their seats, and real vehicles still respect the
+NPC's boarding switch, ownership policy, locks and the battle's passenger setting.
+
+Soldiers walk to the hull before boarding. The squad list shows how many are
+aboard; hover its row to read the full status. Pickup times out after one minute,
+leaving those already aboard in their seats while the others resume their orders.
+**Disembark / cancel** cancels further boarding and unloads passengers one at a time
+once the vehicle is grounded, almost stationary and has a clear, dry exit. A new
+follow, hold, attack, defend or release order also requests a safe exit.
+
+The same soldiers can board and deploy repeatedly with their health, weapons,
+ammunition, names and scores preserved. Boarding neither replenishes supplies nor
+spends spawn tickets. Passengers retain their squad membership and force limits
+but do not capture objectives while aboard. Transport assignments survive saves;
+unloaded transports wait for their chunks rather than creating replacement troops.
+Vehicle destruction retains its configured crew casualty or bailout rules.
+The original first deployment from a transport's cargo template is unchanged.
+
 ### Leading a squad
 
 **Lead squad** in the order screen, or `/teams ai squad lead`, takes the lead of the
