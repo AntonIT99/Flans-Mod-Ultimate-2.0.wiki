@@ -1,4 +1,4 @@
-vehicle/plane engines use Sounds > Idle & movement. |# NPC Vehicles & Soldiers
+# NPC Vehicles & Soldiers
 
 The separate NPC Vehicles & Soldiers mod requires Flan's Mod Ultimate and Custom
 NPCs. It makes AA guns, mechas, planes and vehicles from loaded content packs
