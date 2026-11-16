@@ -16,7 +16,7 @@ model entries. Ordinary entity types remain available there. Select Flan NPC
 models through the NPC model picker; saved NPCs remain available in the cloner's
 clone tabs.
 
-## Held-item placement and arm poses (Forge 1.20.1 and NeoForge 1.21.1)
+## Held-item placement and arm poses
 
 Open **Wolff's Mod → Animations**. **Equipment** keeps the existing animation
 switches. **Held items** offers independent main/off-hand XYZ offset and
@@ -52,7 +52,7 @@ They control presentation; item offsets do not move projectile launch points.
 Scripts can read and change the same settings through the `flans` global;
 see [API: held items and scripts](API#held-items-and-arm-rules-api-021-forge-1201-and-neoforge-1211).
 
-## Team factions (Forge 1.20.1)
+## Team factions
 
 Open **Wolff's Mod → Server → Team factions → Create faction from Flan team**.
 Search by team name, short name or content pack, select a team, and press Create.
@@ -311,7 +311,7 @@ rules instead; keeping corpses is off by default there.
 Use **Back** to return to the containing interface. All presentation controls
 remain inside the Wolff's Mod tab.
 
-## Equipped armor and weapons (Forge 1.20.1 and NeoForge 1.21.1)
+## Equipped armor and weapons
 
 The **Wolff's Mod** tab enables **Use equipped armor**, **Use equipped weapons**,
 **Armor animations** and **Weapon animations** by default. These four switches are
@@ -462,7 +462,7 @@ aiming, charging and blocking poses are suppressed.
 
 The reusable Flan inspection/action API is documented on [API](API).
 
-## Inherit the selected model's properties (Forge 1.20.1 and NeoForge 1.21.1)
+## Inherit the selected model's properties
 
 **Wolff's Mod > Inherit from model > Use model properties** is enabled by default, including for older
 NPC saves. When an AA gun, mecha, plane or vehicle model is selected, it reads the
@@ -532,7 +532,7 @@ enabled; see
 [Reload cycle](#reload-cycle-forge-1201-and-neoforge-1211). Ammunition remains a reusable template
 either way: the projectile slot is never consumed.
 
-### Inherit, keep or import each property (Forge 1.20.1 and NeoForge 1.21.1)
+### Inherit, keep or import each property
 
 Model inheritance is enabled by default. Applying a preset keeps each property's
 **Inherit / Custom** choice: the selected model still supplies inherited values,
@@ -589,7 +589,7 @@ own value instead; there is no single value to import. Edits and imports apply t
 once and are sent to the server with the rest of the tab when you leave it. Modes
 are saved with the NPC, clones and presets on both maintained versions.
 
-### Ammunition use and weapon switching (Forge 1.20.1 and NeoForge 1.21.1)
+### Ammunition use and weapon switching
 
 By default an NPC's ammunition is infinite: an equipped Flan gun reloads from a
 copy of the item in the **Projectile** slot, which is never used up. When that
@@ -656,7 +656,7 @@ takes the inventory slot of the weapon taken. Only the main hand switches: an
 off-hand gun that runs dry stays where it is. The NPC does not switch back by
 itself when ammunition is added later.
 
-### Main hand, off hand and armor properties (Forge 1.20.1 and NeoForge 1.21.1)
+### Main hand, off hand and armor properties
 
 **Wolff's Mod > Equipment** opens three pages that work like
 [Model properties](#inherit-keep-or-import-each-property-forge-1201-and-neoforge-1211),
@@ -745,7 +745,7 @@ the NPC into a live driveable or add its fuel, inventory or animation. On Forge
 1.20.1 the model's hull armour and damage profile do protect the NPC; see
 [Damage and armour](#damage-and-armour-forge-1201-and-neoforge-1211).
 
-## Flan ranged attacks (Forge 1.20.1 and NeoForge 1.21.1)
+## Flan ranged attacks
 
 When **Use equipped weapons** is disabled (or no weapon is in hand),
 place a Flan bullet, shell, missile, ammunition belt or grenade item in the NPC's
@@ -807,7 +807,7 @@ no ranged weapon in hand, keep the firing range set above; the range never excee
 the server's NPC tracking range. The Diagnosis page and **Aim debug** show the
 ranges the NPC acts on.
 
-### Reload cycle (Forge 1.20.1 and NeoForge 1.21.1)
+### Reload cycle
 
 With **Reload cycle** (default Yes), a model weapon firing Flan ammunition keeps
 the rhythm of the placed AA gun or vehicle: it fires its magazine one trigger at a
@@ -832,7 +832,7 @@ With No, the weapon fires continuously at its firing interval.
 
 Without a Flan model, Custom NPCs' own burst and delay settings apply as before.
 
-### Native throwables (Forge 1.20.1 and NeoForge 1.21.1)
+### Native throwables
 
 With **Native throwables** (default Yes), these items in the Projectile slot fly
 as the real thing instead of as a Custom NPCs projectile showing their picture:
@@ -1082,7 +1082,7 @@ The Custom NPCs `rangedLaunched` event is still emitted once per attack. Its
 `projectiles` list is empty for native Flan entities, which do not implement
 Custom NPCs' item-projectile wrapper. Flan handles their impacts and explosions.
 
-## Damage and armour (Forge 1.20.1 and NeoForge 1.21.1)
+## Damage and armour
 
 **Wolff's Mod > Damage**, **Model armour** and **Part hitboxes** decide how the NPC takes damage. The settings are
 saved with the NPC, clones and presets, and NPCs saved before them keep the
@@ -1129,7 +1129,7 @@ from the round's direction relative to the way the NPC's body faces. The impact
 angle counts either way. Models without authored armour let rounds through. With
 No, kinetic rounds deal their full damage whatever the armour.
 
-### Part hitboxes and part health (Forge 1.20.1 and NeoForge 1.21.1)
+### Part hitboxes and part health
 
 An NPC drawn as a vehicle, plane or mecha carries the part hitboxes of that
 model, as the real driveable does: the hull, the turret, each track, wheel, wing
@@ -1239,7 +1239,7 @@ any damage type carrying the vanilla projectile or explosion tag.
 **Knockback** immunity uses the vanilla knockback-resistance attribute, as heavy
 vanilla mobs do. Hits no longer shove the NPC; explosions still push it.
 
-## Hurt effects and vehicle audio (Forge 1.20.1 and NeoForge 1.21.1)
+## Hurt effects and vehicle audio
 
 All new controls are inside **Wolff's Mod**, saved with NPCs, clones and presets
 through the existing permission-checked stats menu and synced with spawn/update
@@ -1321,7 +1321,7 @@ tick do not trigger movement audio. Listeners outside tracking hear positional
 clips at normal pitch. Entering the radius mid-clip waits for the next start.
 Tracking and simulation distances remain unchanged.
 
-## Vehicle simulation (Forge 1.20.1 and NeoForge 1.21.1)
+## Vehicle simulation
 
 An NPC drawn as a Flan AA gun, mecha, plane or vehicle behaves like the machine
 it looks like. Every control is in the **Wolff's Mod** tab, is saved with the
@@ -1531,7 +1531,7 @@ Every model is a summonable entity: `/summon wolffsmodnpcs:model/<short name>`,
 or a spawner set to it, places a Custom NPC wearing the model with its default
 skin. The NPC can then be edited like any other.
 
-## Behaviour and senses (Forge 1.20.1 and NeoForge 1.21.1)
+## Behaviour and senses
 
 ### Movement
 
@@ -1625,7 +1625,7 @@ installed engine parts and damage are not modelled. Following distance, stopping
 policy and corner caution remain driver choices. NPCs driving actual Flan vehicles continue to use
 those vehicles' controls and physics.
 
-### Physical return home (Forge 1.20.1 and NeoForge 1.21.1)
+### Physical return home
 
 **Behaviour > Pathfinding > Allow return-home teleport** defaults to
 **Yes**, preserving Custom NPCs’ automatic recovery when its return-home goal
@@ -1807,7 +1807,7 @@ time includes the path and target searches NPCs start during their tick.
 Flan armour follows the size and offset Custom NPCs gives each body part, so it
 fits NPCs with a larger head, a narrower body or shorter legs.
 
-## Tactics (Forge 1.20.1 and NeoForge 1.21.1)
+## Tactics
 
 The **Tactics** page, in the Movement section of the **Wolff's Mod** tab and on
 the Essentials page of every kind of NPC that moves, chooses how an NPC moves
@@ -1894,7 +1894,7 @@ changes that for an NPC whose **AI > On attack** is Retaliate:
 The Diagnosis page shows these settings and, on its live tab, the enemy the NPC
 remembers; **Aim debug** labels it too.
 
-## Driving Flan's driveables (Forge 1.20.1 and NeoForge 1.21.1)
+## Driving Flan's driveables
 
 A standard NPC, one without a Flan model, can drive the Flan's vehicles and mechas, and
 fly the planes and helicopters, that players place. The controls are on the **Driveables** page, in the Movement section of
@@ -2073,7 +2073,7 @@ Other Custom NPCs entity models remain available in the top-level list.
 This changes how models are listed; existing NPCs and presets keep their model
 IDs. Skin selection, model settings and saving continue to use Custom NPCs.
 
-### Flan's Soldiers (Forge 1.20.1 and NeoForge 1.21.1)
+### Flan's Soldiers
 
 The **Flan Soldier** folder dresses an NPC as a class of a Flan's team. It opens
 **Content pack > Team > Class**: the packs that define teams, a pack's teams in
