@@ -1504,7 +1504,9 @@ plain hull steering of the Steering tab remains.
 
 A vehicle that pushes without moving, or keeps steering hard without coming
 round, backs up for a moment while its hull keeps turning toward the path, then
-asks for a new path. The top speed is the **Land speed** of the Movement page,
+asks for a new path. For half a minute that path keeps clear of the place where the
+vehicle got stuck, where another way leads on, so it goes round a wreck or a parked
+vehicle that the search itself does not see. The top speed is the **Land speed** of the Movement page,
 the vehicle model's top speed when it inherits one, or the NPC's walking speed. A
 fast vehicle steers further along straights and looks along its path as far as it
 needs to brake for the next corner. Custom NPCs still decides where the vehicle goes and
@@ -1938,13 +1940,17 @@ home, and the path search still finds the way, which the driveable follows. A ve
 steers for a point ahead on that path, turns on the spot when it is tracked, slows for
 sharp corners, reaches a goal close behind it in reverse and brakes where the path
 ends. The path is searched as wide and high as the vehicle or mecha, up to 3 blocks, so it
-does not lead through gaps only a soldier on foot fits through. A vehicle keeps its
+does not lead through gaps only a soldier on foot fits through. A ground vehicle's path
+also avoids steep grades and soft ground as far as they slow that vehicle down, taking
+the road round a hill or a bog where one leads on. A vehicle keeps its
 **Keep distance** to a driveable someone drives, or a vehicle NPC, ahead of it: it stops accelerating while it closes in within that distance and brakes
 within half of it. Behind one that stands in its way it waits 5 seconds, then drives on
 for 10 seconds to find its way round. A mecha walks and steps sideways; with nobody to fight, its torso turns to where it
 goes. The engine
 starts by itself and the driveable burns its own fuel. A driveable that stops moving
-while driven backs away and turns, or jumps for a mecha; after five tries without
+while driven backs away and turns, or jumps for a mecha. A vehicle's next path keeps
+clear of the place where it got stuck for half a minute, so that it leads round what
+stopped it. After five tries without
 getting free, the NPC gets out and leaves that driveable alone for a minute.
 
 An aircraft flies straight to where the NPC's path ends, at the controls a player has,
