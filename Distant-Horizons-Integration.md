@@ -67,6 +67,14 @@ Two kinds of driveables are shown this way:
    between. Driveables only exist in loaded chunks, so in practice these are the
    vehicles of other players and those in force-loaded areas.
 
+An entity that stands in for a driveable is shown the same way, by the part hitboxes
+it wears: an NPC drawn as a vehicle, plane or mecha, which includes the vehicles of
+team bots. It needs its part hitboxes switched on, which is the default. The shape
+follows the NPC's size, takes the colour of its skin while the client tracks it, and
+the colour of the model's own skin when only the server reports an NPC the client has
+not seen yet. Such an NPC is tracked up to `flanNpcTrackingRange` and never past the
+server view distance; beyond that the server reports it like a driveable.
+
 Where a shape is drawn depends on its distance:
 
 - Within the vanilla chunks, it is drawn by the mod itself, depth tested against the
@@ -109,8 +117,9 @@ It applies only while Distant Horizons is drawing shapes. New configurations def
 this option to **off**, so the render multiplier remains effective. Existing saved
 values remain in force. Server tracking and loaded chunks still limit full entities.
 
-The Flan NPC distance controls work normally with Distant Horizons installed, but
-NPCs currently have no distant-contact proxy rendering.
+The Flan NPC distance controls work normally with Distant Horizons installed. This
+extension applies to driveables only: an NPC drawn as a driveable keeps its configured
+cutoff, and its shape takes over from there. Soldiers have no distant shapes.
 
 ## Settings
 

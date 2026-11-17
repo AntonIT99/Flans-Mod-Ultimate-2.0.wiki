@@ -603,7 +603,8 @@ Malformed numeric values are rejected or corrected to defaults.
 
 Full entities remain limited by server tracking and loaded chunks. The multiplier
 tooltip shows the server tracking setting; an increased multiplier cannot bypass
-server limits. NPCs have no Distant Horizons contact proxies. The separate controls
+server limits. With Distant Horizons, NPCs drawn as driveables are shown beyond their
+cutoff as distant shapes; soldiers are not. The separate controls
 for bullets, grenades, deployed guns and AA guns remain independent.
 
 
