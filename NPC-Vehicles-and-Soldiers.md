@@ -933,8 +933,26 @@ proximity triggers; living NPC vehicle models count as machinery. An NPC plants 
 mine or remote charge in a visible ground enemy's approach, only with a reachable
 withdrawal route that respects its movement orders, then moves away from the blast.
 It avoids nearby friendly mines too. Very wide triggers need enough authored arming
-time for the NPC to get clear; unsafe placements are refused. Normal server
-proximity friendly-fire rules still apply.
+time for the NPC to get clear; unsafe placements are refused. A device an NPC lays is
+never set off by allies its own fire spares, whatever the server allows for proximity
+friendly fire, so a minefield stays safe for the side that laid it; where that side has
+friendly fire enabled, its mines answer to allies as any other fire does. Devices
+players place keep following the server setting.
+
+Between fights, NPCs also prepare the ground they hold instead of waiting for a target
+in sight. A soldier in a battle takes a spot of the belt its side lays across the
+approach to the objective its squad defends, guards, holds or overwatches: the side
+works the approach out from the enemies it has reported and from where the enemy comes
+into the battle, never from hidden positions. Anti-tank mines, which answer to vehicles
+alone, go on the route points leading in, which stand for the ways armour takes; every
+other mine goes across the infantry approach. One spot is given to one soldier at a
+time, spots stay a belt's width apart and clear of the side's own garrison and sniper
+posts, and a squad prepares roughly one mine per two soldiers holding the objective, up
+to four infantry and two anti-tank mines per objective. Any other NPC mines the way to
+its post from the direction it last met an enemy, within the distance its movement
+settings allow it to leave that post, and forgets that direction after five minutes.
+A soldier drawn into a fight gives its spot up for another; remote charges are never
+prepared this way, since their owner detonates them in a fight.
 
 Only the living owner detonates a remote charge, after it arms, with a visible enemy
 inside its effective reach and the owner and nearby allies clear. Each NPC checks

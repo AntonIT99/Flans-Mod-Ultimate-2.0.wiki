@@ -536,6 +536,14 @@ to the next living member after a casualty. Both titles follow the NPC name tag'
 visibility rules, including allies-only names. A bot losing its leadership role
 gets its previous title back.
 
+## Minefields
+
+Soldiers holding an objective mine its approaches between fights. **Combat > Minefields**
+defaults to on. Set `/teams ai round <round> minefields off` to disable it, or `on` to enable
+it. Existing rounds and saved bot presets inherit the enabled default. Soldiers need mines in
+their class loadout and their own **Flan grenades** switch enabled; mines laid this way are
+never set off by their own side unless the round has friendly fire enabled.
+
 ## Manning placed guns
 
 Soldiers use free deployable and manually operated AA guns within 16 blocks during combat, and can place carried deployable guns on suitable nearby support. **Combat > Deployable and AA guns** defaults to on. Set `/teams ai round <round> emplacements off` to disable it, or `on` to enable it. Existing rounds and saved bot presets inherit the enabled default. The individual NPC switch **Man deployable and AA guns** also applies, independently of **Drive Flan's driveables**, which now also defaults to on; explicit saved choices are preserved.
