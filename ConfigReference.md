@@ -481,6 +481,20 @@ Inherits `InfoType`.
 | `Durability` | int | `0` | Item durability. `0` means no durability. |
 | `Enchantability` | int | `0` | Enchantability. If absent, config defaults may be used elsewhere. |
 
+#### Per-Zone Body Armour
+
+Labjac-style ratings tested against a round's `bodyArmorPen`. A piece covers every zone it rates, whatever slot it is worn in. For each worn piece covering the struck zone, a round below 85% of the rating does not penetrate and keeps its `nonPenPenalty` share of damage, and wears the piece by one point; a round below the full rating barely penetrates and keeps its `barelyPenPenalty` share. Several pieces covering one zone each apply their penalty. Unrated zones are not covered. A head hit below eye level counts as the face, or the neck when the round comes from behind; a body hit from behind counts as the back. This works alongside `PenetrationResistance`.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `headArmor` / `helmetArmor` | float | `0` | Rating for the head above the eyes. |
+| `faceArmor` / `maskArmor` | float | `0` | Rating for the face. |
+| `neckArmor` / `napeArmor` | float | `0` | Rating for the back of the neck. |
+| `bodyArmor` / `chestArmor` | float | `0` | Rating for the front of the body. |
+| `backArmor` / `rearArmor` | float | `0` | Rating for the back. |
+| `armArmor` / `gauntletArmor` | float | `0` | Rating for the arms. |
+| `legArmor` / `leggingArmor` | float | `0` | Rating for the legs. |
+
 ### Modifiers And Effects
 
 | Key | Format | Default | Purpose |
@@ -645,6 +659,10 @@ A mixed belt makes every `AlternateBulletLoad`-th round fired from one ammunitio
 | `EntityPenetrationDamageEffect` | float | `0.0` | How entity penetration loss affects damage. |
 | `BlockPenetrationDamageEffect` | float | `0.0` | How block penetration loss affects damage. |
 | `PenetrationDecayDamageEffect` | float | `0.0` | How decay affects damage. |
+| `bodyArmorPen` / `bodyPen` / `headPen` / `armPen` | float | `500` | Penetration against the per-zone ratings of worn armour (see `ArmorType`). The aliases set the same value; `bodyArmorPen` wins. |
+| `dynamicBodyArmorPen` | float | `bodyArmorPen` | Penetration against zone armour after `DynamicBulletDelay`. |
+| `nonPenPenalty` | float | `0.0` | Share of damage kept when a zone's armour is not penetrated. |
+| `barelyPenPenalty` | float | `0.01` | Share of damage kept when a zone's armour is only barely penetrated. |
 
 `PenetrationAt100m` is the separate physical millimetre value used by vehicle
 armour; see [Vehicle armour and damage](Vehicle-Armour-and-Damage#projectile-penetration)
@@ -1409,6 +1427,8 @@ For planes and helicopters, a running engine and its selected throttle remain ac
 | `PassengerLegacyAiming` / `PassengerYawBeforePitch` / `PassengerLatePitch` / `PassengerTraverseSounds` | `<seatId> <bool>`, repeatable | `false` / `false` / `true` / `false` | Per-passenger aiming and traverse behavior. |
 | `PassengerYawSound` / `PassengerPitchSound` | `<seatId> <sound>`, repeatable | none | Per-seat traverse sounds. |
 | `PassengerYawSoundLength` / `PassengerPitchSoundLength` | `<seatId> <ticks>`, repeatable | `0` | Per-seat traverse sound lengths. |
+| `invincible` | `<seatId> <bool>`, repeatable | `false` | The rider of that seat takes no damage, except damage that bypasses invulnerability. Destroying the driveable still kills them. |
+| `SetDriverInvincible` | bool | `false` | Makes the driver seat invincible, as `invincible 0 true`. |
 | `Wheel` / `WheelPosition` | `<index> <x> <y> <z> [part]`, repeatable | none | Wheel anchor. Part defaults to `coreWheel`. As in 1.7.10, `ModelScale` scales the anchors' horizontal spacing but not their height, so a driveable rests at the same height at any scale. |
 
 ### Parts, Recipes, And Collision
@@ -1422,7 +1442,8 @@ For planes and helicopters, a running engine and its selected throttle remain ac
 | `PartDamageEffect` | `<part> <effect>`, repeatable | from the part name | Chooses what the part shows as it is damaged, instead of the default its name implies. `<effect>` is one of `structure`, `engine`, `turret`, `armor`, `running_gear`, `airfoil`, `rotor`, `boiler`, `hull`, `superstructure`, `electronics`, `limb`, `gasbag` or `none`, case-insensitively. See [Damage and Destruction Effects](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Damage-and-Destruction-Effects). |
 | `CookOff` | bool | `true` | Whether the destroyed driveable cooks off: jets of flame and popping rounds for a tank, the magazine going up for a ship. It only happens with ammunition aboard. Turn it off for vehicles that carry nothing worth showing. |
 | `TurretTossChance` | float, `0` to `1` | `-1` (default `0.35`) | Chance a cook-off throws the turret off. Fewer rounds aboard lower it. A negative value keeps the default. |
-| `NoWreck` | bool | `false` | Removes the driveable at once when destroyed, leaving no wreck, whatever `driveableWreckLifetime` allows. |
+| `NoWreck` | bool | `false` | Removes the driveable at once when destroyed, leaving no wreck, whatever `driveableWreckLifetime` allows. `LeaveWreck false` is the Labjac inverse; `NoWreck` wins when both are set. |
+| `explosionResistance` | float | `1.0` | Multiplier on the explosive damage the driveable's parts take. |
 | `AddRecipeParts` / `AddRecipePart` / `AddRecipieParts` | `<part> [<amount> <item> ...]`, repeatable | none | Adds partwise and overall recipe ingredients. The misspelling is accepted. |
 | `AddDye` | `<amount> <colour>`, repeatable | none | Adds a vanilla dye ingredient. |
 | `FancyCollision` | bool | `false` | Makes the authored collision meshes, instead of the part hitboxes, the solid shape entities stand on and bump into. Projectiles and damage always use the part hitboxes. |
@@ -1518,6 +1539,7 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | `IsExplosionWhenDestroyed` | bool | `false` | Enables the destruction explosion. |
 | `DeathFireRadius` / `DeathFire` | float | `0.0` | Destruction fire radius aliases. |
 | `DeathExplosionRadius` / `DeathExplosion` / `DeathExplosionPower` | float | `4.0` / `1.0` | Destruction explosion radius aliases and power. |
+| `isExplosionWhenDestroyedRadius` | float | none | Labjac destruction explosion radius, overridden by `DeathExplosionRadius` / `DeathExplosion`. A positive value also enables the destruction explosion. |
 | `DeathExplosionBreaksBlocks` | bool | `false` | Allows the destruction explosion to break blocks. |
 | `DeathExplosionDamageVsLiving` / `DeathExplosionDamageVsPlayer` / `DeathExplosionDamageVsPlane` / `DeathExplosionDamageVsVehicle` | float | `1.0` | Per-target destruction explosion damage. |
 | `FallDamageFactor` | float | `1.0` | Multiplier for fall/impact damage. |
