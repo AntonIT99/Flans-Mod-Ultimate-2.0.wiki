@@ -700,6 +700,9 @@ budget.
 | `MaxLockOnAngle` | float | `45.0` | Maximum lock-on acquisition angle. |
 | `ProportionalNavigation` | bool | `false` | Opt-in server-authoritative interception guidance, using line-of-sight rotation and target velocity rather than pursuit. Keeps projectile speed, existing homing delay, seeker cone, SACLOS validation and `LockOnForce` / `TurningForce` turn budget. Also works through the shared projectile API for NPC and vehicle weapons. |
 | `ProNavGain` | float | `3.5` | Navigation gain, clamped to `0`–`10`; `0` applies no PN correction. Existing pursuit behavior remains unchanged when `ProportionalNavigation` is false. |
+| `ProNavMaxTurnRate` | float | unset | Maximum proportional-navigation turn in degrees per tick, clamped to `0`–`90`. Replaces the `LockOnForce` / `TurningForce` turn budget when set. |
+| `ProNavTerminalRange` | float | `0.0` | Range in blocks inside which the gain blends to `ProNavTerminalGain` over the outer fifth of that range; `0` disables the terminal phase. |
+| `ProNavTerminalGain` | float | `4.5` | Navigation gain close to the target, clamped to `0`–`10`. |
 | `LockOnForce` / `TurningForce` | float | `1.0` | Homing turn force. |
 | `MaxDegreeOfLockOnMissile` | int | `20` | Maximum lock-on missile turn degree. |
 | `TickStartHoming` | int | `5` | Tick when homing begins. |
@@ -734,6 +737,7 @@ budget.
 | `GuidedPhaseTurnSpeed` | float | `0.1` | Boost/guided phase turn speed. |
 | `BoostParticle` | string | `~` | Boost phase particle type. |
 | `Torpedo` | bool | `false` | Enables torpedo behavior. |
+| `HasLine` | bool | `false` | Draws a control wire from where the projectile was first seen to its tail; laid wire sags to the ground and fades after the projectile is gone. Visual only: guidance does not depend on it. |
 | `depthCharge` | bool | `false` | Enables depth-charge sinking and water-only server detonation. Forces a projectile entity even if no muzzle velocity is authored. Takes precedence over `Torpedo` motion. See [Special ammunition](Special-Ammunition). |
 | `activationDepth` | float | `20` | Depth in blocks below the sea-level reference; detonation requires water and depth strictly greater than this value. Clamped to 0–4096; nonfinite values revert to 20. Prime delay, fuse and lifetime still apply. |
 | `DepthChargeLifetime` | int | `2400` | Maximum depth-charge lifetime in ticks (120 seconds), replacing the normal 600-tick projectile limit only when `depthCharge` is enabled. Clamped to 1–72000. A positive `Fuse` may still detonate it earlier. |
