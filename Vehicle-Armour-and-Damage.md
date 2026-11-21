@@ -222,16 +222,28 @@ Use the existing bullet parameter:
 PenetrationAt100m <millimetres>
 ```
 
-It is the projectile's range-independent penetration rating against the
-perpendicular plate. The historical key name is retained for content-pack
+It is the projectile's penetration rating against the perpendicular plate at
+100 m. The historical key name is retained for content-pack
 compatibility. Per-round values remain available through `AddRound`:
 
 ```text
 AddRound <name> <count> <massG> [explosiveMassG] [muzzleVelocityMps] [penetrationAt100m]
 ```
 
-The authored value is used directly at every range. Projectile velocity and air
-drag do not modify the armour gate.
+A kinetic round with speed-dependent drag (see `realisticProjectileDrag` in the
+[mod config](Mod-Config)) penetrates according to the speed it keeps at the
+target's straight-line range from where it was fired, after de Marre:
+
+```text
+penetration = P100 * (impactSpeed / speedAt100m)^PenetrationVelocityExponent
+```
+
+The exponent defaults to `1.43`, de Marre's for full-calibre shot into steel
+plate. A round penetrates more closer than 100 m and less beyond: point-blank, a
+4 g rifle round gains about 18% over its rating, a 12.7 mm round about 8% and a
+tank shell 1–2%. Long-rod penetrators depend less on speed, so about `1` suits
+them; `0` keeps a blast-only rating constant. HEAT and HESH warheads, and rounds
+with constant drag, use the authored value at every range.
 
 The direct-fire gate is:
 
@@ -273,11 +285,15 @@ damage grow with `mass^(2/3)` at a fixed velocity. This matches the geometric
 exponent used by normalized vehicle HP, preventing cannon shells from falling
 behind the mass-derived health curve while avoiding a global damage multiplier.
 
-`velocityMetresPerSecond` is the fixed firing velocity, not the projectile
-entity's current movement at impact. It is resolved from the selected `AddRound`
-velocity first, then the ammunition's `MuzzleVelocity` / `BulletSpeed`, then the
-firing weapon, and finally the deterministic default. This keeps kinetic damage
-stable across drag, guidance, collision transforms, and raytraced shots.
+`velocityMetresPerSecond` is the firing velocity less the speed-dependent air
+drag over the target's straight-line range, `v0 * exp(-k * range)`, not the
+projectile entity's current movement at impact. The firing velocity is resolved
+from the selected `AddRound` velocity first, then the ammunition's
+`MuzzleVelocity` / `BulletSpeed`, then the firing weapon, and finally the
+deterministic default. Computing the loss from range alone keeps kinetic damage
+the same for entity rounds and raytraced shots, and unaffected by gravity,
+guidance, collision transforms or the firing platform's motion. Rounds with
+constant drag use the firing velocity itself.
 
 After penetration, mass-based damage receives the hybrid overmatch multiplier:
 

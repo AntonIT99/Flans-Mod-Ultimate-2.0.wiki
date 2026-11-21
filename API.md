@@ -1400,3 +1400,20 @@ era, has reversed bounds or asks to despawn, which only server and dimension res
 `restrictionsChanged(server)` after a scope's restrictions change, such as when a battle starts or
 ends, so clients are told and blocked entities are despawned. Every method is for the server thread.
 The NPC module uses this for skirmishes and wars.
+
+## Speed-dependent drag (API 2.4)
+
+A round can lose speed with a quadratic drag coefficient `k`, in inverse blocks, besides its constant
+per-tick retention: each tick in air its velocity is multiplied by `1 / (1 + k * speed)` before
+gravity. The server gives it to rounds with a projectile mass while `realisticProjectileDrag` is on
+(see [Mod config](Mod-Config)); such rounds keep no constant air drag besides it, so their `drag` is 1.
+
+`ProjectileShot.quadraticDrag()` and the `quadraticDrag` component of `WeaponBallistics` carry `k`,
+including the dimension's drag factor, and are 0 for rounds with constant drag. The four-argument
+`WeaponBallistics` constructor remains and means no quadratic drag.
+
+Aim solvers written for a constant retention stay accurate with `drag(distance)` on either type, which
+returns the constant retention that covers the target's distance in the same time as the quadratic drag
+does. `BallisticDrag` exposes the underlying closed forms without gravity: `retention(k, speed)` for one
+tick, `speedAt(speed, k, distance)`, `flightTicks(speed, k, distance)` and
+`effectiveRetention(retention, k, speed, distance)`. The NPC module aims every ballistic weapon this way.

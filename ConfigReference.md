@@ -585,7 +585,7 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `BulletSpeed` | float | `0.0` | Bullet speed override. Runtime fallback may use `3.0` when a default speed is required. |
 | `MuzzleVelocity` | float m/s | `0.0` | Alternative speed input. Converted to blocks/tick by dividing by `20`. |
 | `BulletSpeedMultiplier` / `speedMultiplier` | float | `1.0` | Scales inherited/default speed only when the bullet has no `BulletSpeed` / `MuzzleVelocity`; explicit belt-round and weapon ammunition-speed overrides bypass it. |
-| `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration rating used at every range. The historical key name is retained for pack compatibility. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
+| `PenetrationAt100m` | float millimetres | `0.0` | Perpendicular-plate penetration rating at 100 m. With speed-dependent drag a round's penetration follows its impact speed at other ranges (see `PenetrationVelocityExponent`); otherwise, and for HEAT and HESH, it applies at every range. Required to directly damage a vehicle face with physical armour greater than `0 mm`. |
 | `HEAT` | bool | `false` | Marks a shaped-charge (HEAT) warhead. `PenetrationAt100m` is then tested against a face's protection against HEAT, the round stops at the first vehicle part it strikes, and on realistic-health vehicles a penetration deals damage from the explosive charge rather than the round's speed. Same key as the Labjac edition. See [HEAT ammunition](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Vehicle-Armour-and-Damage#heat-ammunition). |
 | `HESH` | bool | `false` | Squash-head explosive ammunition. Stops at the first driveable part or entity using driveable armour; uses kinetic protection and existing direct damage, without a HEAT jet. Existing explosion settings still apply. See [Special ammunition](Special-Ammunition). |
 | `FlakParticles` | int | `0` | Number of flak particles on explosion. |
@@ -600,7 +600,10 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `FlyBySoundRange` | float | `5` | Maximum near-miss sound distance from the actual travelled segment, in blocks (0–32). Zero disables it. Applies to flying and hitscan rounds; each player hears at most one sound per round. |
 | `Suppression` | float | `16` | Near-miss impulse multiplier on the Labjac scale (16 = neutral; 0 = disabled; capped at 160). Enabled by default; the server can disable `nearMissSuppression`; no aim, accuracy or damage penalty is applied. |
 | `SuppressionRange` | float | `3` | Maximum near-miss suppression distance in blocks (0–32), before the server range multiplier. Zero disables it. Stopping impacts, cover, shooter/owner exclusions and direct hits are respected. |
-| `DragInAir` | float | `0.99` | Air drag, clamped to `0..1`. |
+| `DragInAir` | float | `0.99` | Share of its velocity the round keeps each tick in air, clamped to `0..1`. Setting it keeps this constant drag on a round with `Mass`, unless `QuadraticDrag true` converts it. |
+| `QuadraticDrag` | bool | unset | Speed-dependent air drag, active while the server's `realisticProjectileDrag` is on. Unset gives it to rounds with `Mass` and no `DragInAir`; `true` also converts an authored `DragInAir` (or the default) into the coefficient that keeps that retention at the muzzle velocity; `false` keeps constant drag. Missiles, bombs, mines, torpedoes, depth charges and guided rounds always keep their own motion. |
+| `PenetrationVelocityExponent` | float | `1.43` | How steeply `PenetrationAt100m` follows impact speed under speed-dependent drag, clamped to `0`–`3`. The default is de Marre's for full-calibre shot into steel plate; about `1` suits long-rod penetrators, and `0` keeps a blast-only rating constant. |
+| `QuadraticDragMultiplier` | float | `1.0` | Scales the speed-dependent drag, clamped to `0`–`20`: above 1 for blunt shells, below 1 for long-rod penetrators or streamlined rifle rounds. |
 | `DragInWater` | float | `0.8` | Water drag, clamped to `0..1`. |
 | `TrailTexture` | resource | `defaultbullettrail` if blank | Bullet trail texture. |
 | `FancyDescription` | bool | `true` | When `false`, the ammo tooltip shows only the pack name and description, without the hold-for-details statistics. |
@@ -643,8 +646,9 @@ A mixed belt makes every `AlternateBulletLoad`-th round fired from one ammunitio
 | `BlockPenetrationDamageEffect` | float | `0.0` | How block penetration loss affects damage. |
 | `PenetrationDecayDamageEffect` | float | `0.0` | How decay affects damage. |
 
-`PenetrationAt100m` is the separate, range-independent physical millimetre value
-used by vehicle armour. `Penetration` / `PenetratingPower`, decay, and block
+`PenetrationAt100m` is the separate physical millimetre value used by vehicle
+armour; see [Vehicle armour and damage](Vehicle-Armour-and-Damage#projectile-penetration)
+for how it changes with range. `Penetration` / `PenetratingPower`, decay, and block
 penetration remain legacy abstract-scale mechanics and are not converted to
 millimetres.
 
@@ -690,7 +694,14 @@ budget.
 | `IsDoTopAttack` | bool | `false` | Enables top-attack behavior. |
 | `ManualGuidance` | bool | `false` | Enables manual guidance. |
 | `LaserGuidance` | bool | `false` | Enables laser guidance. |
+| `MissileTwirl` / `ATGMTwirl` | bool | `true` | Guided rounds (missiles, manual guidance, SACLOS, or locked on) roll about their flight axis while rendered. The `Missile` spelling wins if both occur. |
+| `MissileTwirlSpeed` / `ATGMTwirlSpeed` | float | `28.0` | Roll rate in degrees per tick. |
+| `MissileTwirlWobble` / `ATGMTwirlWobble` | float | `4.0` | Amplitude in degrees of the irregular roll added to the steady rate. |
+| `MissileGroundSkimTolerance` / `ATGMGroundSkimTolerance` | float | `0.12` | Guided rounds flown nearly level within this many blocks above the top of soil, sand, gravel, clay or snow skim over it with a small climb instead of striking it. Dives steeper than 0.22 blocks per tick always strike. Clamped to 0–4; `0` disables. |
+| `ProjectileChunkLoading` | bool | `false` | Keeps the chunks ahead of the projectile loaded while it flies, so it is not lost far from players. Expiring tickets cover the next ten ticks of its path; nothing is saved with the world. Limited by the server's `projectileChunkLoading`, per-player, per-server and distance settings; rounds over a limit fly normally. The ordinary 600-tick lifetime and any `Fuse` still apply. |
 | `MaxRange` | int | `-1` | Maximum projectile range. `-1` means unset. |
+| `DynamicBulletDelay` | int | `-1` | Flight time in ticks after which `DynamicDamage` replaces the round's damage against living targets other than vehicles. Raytraced shots use their shooter's distance over muzzle velocity. Negative values, and the fork's placeholder of 9000 or more, disable it. |
+| `DynamicDamage` | float | `1.0` | Long-range damage against living targets, in the same units as `DamageVsLiving`. Mass-based rounds are scaled by its ratio to their `DamageVsLiving` / `DamageVsPlayer`. Shown in the ammunition tooltip. |
 | `KnockbackModifier` | float | `0.0` | Bullet knockback modifier. |
 
 ### VLS, Dead Zone, And Submunitions
@@ -760,7 +771,7 @@ The official Zombie pack's Creeper Self Destruct uses this mode with strength `3
 
 ### Throwing And Physics
 
-Grenades use the same per-tick simplified projectile drag as bullets: velocity is retained at `0.99` in air, `0.8` in water, and `0.6` in lava, followed by gravity (`9.81/400` blocks/tick squared times `FallSpeed`). Thrown guns use these same medium factors and the same `9.81/400` gravity.
+Grenades use the same per-tick simplified projectile drag as legacy bullets: velocity is retained at `0.99` in air, `0.8` in water, and `0.6` in lava, followed by gravity (`9.81/400` blocks/tick squared times `FallSpeed`). Thrown guns use these same medium factors and the same `9.81/400` gravity. Bullets with speed-dependent drag (`QuadraticDrag`) replace only the air factor.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |

@@ -274,6 +274,12 @@ These settings affect bullets, grenades, shells, rockets, and other shootable it
 | `shootableProximityTriggerFriendlyFire` | `true` or `false` | `false` | Allows proximity-triggered shootables to trigger from allies and cause friendly fire. |
 | `shootableDefaultRespawnTime` | Integer ticks, `0` or higher | `0` | Default maximum despawn time for shootables. `0` means no default despawn time. |
 | `lockOnRange` | Decimal number, blocks | `128.0` | Range used by lock-on missiles when searching for targets. |
+| `realisticProjectileDrag` | `true` or `false` | `true` | Speed-dependent air drag for rounds with `Mass`: each tick in air a round keeps `1 / (1 + k * speed)` of its velocity, with `k` falling with `mass^(-1/3)`. Their kinetic damage and armour penetration follow the speed kept at the target's range, and NPCs aim for it. Off keeps constant drag for every round. |
+| `projectileDragScale` | Decimal number, `0.0`-`10.0` | `1.0` | Multiplies every speed-dependent drag coefficient. At `1`, a 4 g rifle bullet keeps 70% of its speed over 300 m, a 9.5 g 7.62 mm round about 76% and a 42 g 12.7 mm round 85%. |
+| `projectileChunkLoading` | `true` or `false` | `true` | Lets ammunition with `ProjectileChunkLoading true` keep the chunks ahead of it loaded while it flies. |
+| `projectileChunkTicketsPerPlayer` | Integer, `0`-`64` | `4` | Chunk-loading rounds one player may have in flight at once; further rounds fly normally. |
+| `projectileChunkTicketsPerServer` | Integer, `0`-`1024` | `64` | Chunk-loading rounds the whole server may have in flight at once. |
+| `projectileChunkLoadingDistance` | Integer blocks, `16`-`30000` | `4096` | Distance from its launch point beyond which a round stops loading chunks. |
 | `flakParticlesRange` | Integer blocks | `256` | Range for sending flak particle packets to clients. |
 | `entityHitParticleRange` | Decimal number, blocks | `64.0` | Range for sending entity-hit particle packets to clients. |
 | `blockHitParticleRange` | Decimal number, blocks | `64.0` | Range for sending block-hit particle packets to clients. |
