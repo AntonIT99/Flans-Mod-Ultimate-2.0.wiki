@@ -30,8 +30,6 @@ The **FMU: Ships** creative tab follows **FMU: Vehicles**. Water-only boats and 
 - [Teams Bots](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Teams-Bots): NPC soldiers, squads and vehicles that fight Teams rounds, with force sizes, budgets, tickets, markers and commands.
 - [NPC Factions and Skirmishes](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/NPC-Factions-and-Skirmishes): Custom NPCs factions served by Flan teams, battles between them outside Teams rounds, and wars over territory.
 - [Era Restrictions](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Era-Restrictions): limiting equipment to a period of history for the server, a dimension, a round or a battle: dating items, eras, windows, what is blocked and the operator bypass.
-
-- [Packs Manager](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Packs-Manager): how the optional companion mod distributes and extracts bundled content packs, where files are installed, and how backups work.
 - [Mod Config](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config): user-facing guide to the generated TOML and properties files for gameplay, client options, content loading, and common setup choices.
 - [Commands](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Commands): complete in-game command syntax for ammo, particles, teams gameplay, shoot point debugging, and server administration.
 - [Entity Permissions](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Entity-Permissions): Forge permission nodes for entering, attacking, and picking up driveables and placed guns.
@@ -53,3 +51,4 @@ The **FMU: Ships** creative tab follows **FMU: Vehicles**. Water-only boats and 
 - [Config Reference](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/ConfigReference): legacy content-pack `.txt` type parameters, inherited type behavior, expected formats, defaults, and parser notes.
 - [Encrypted Optional Content](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Encrypted-Optional-Content): authoring and packaging optional encrypted translation and texture replacements.
 - [API](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/API): the public `com.flansmodultimate.api` package for other mods: looking up content-pack definitions, driveable geometry, and client model previews.
+- [Packs Manager](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Packs-Manager): how the optional companion mod distributes and extracts bundled content packs, where files are installed, and how backups work.
