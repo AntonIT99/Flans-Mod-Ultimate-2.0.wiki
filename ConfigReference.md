@@ -1507,7 +1507,11 @@ Bomb banks release their projectiles at zero velocity relative to the driveable.
 | --- | --- | --- | --- |
 | `MaxThrottle` / `MaxNegativeThrottle` / `ClutchBrake` | float | `1.0` / `0.0` / `0.0` | Forward throttle, reverse throttle, and clutch-brake values. |
 | `MaxThrottleInWater` | float or bool | `0.5` | Water throttle; booleans map to `1` and `0`. |
-| `MaxDepth` / `Drag` | int / float | `3` / `1.0` | Maximum depth and drag. Drag is clamped to at least `0`. |
+| `MaxDepth` / `Drag` | int / float | `3` / `1.0` | Maximum depth and drag. Drag is clamped to at least `0`. For a vehicle with `CanDive`, `MaxDepth` is its crush depth in blocks below the water surface: deeper, the core loses 10 health per tick. |
+| `CanDive` | bool | `false` | Lets the driver dive and surface the vehicle in water with the Dive and Surface keys. Held, they build a depth rate that settles back once released, so a submerged hull holds its depth; the brake key damps the rate. At the surface the vehicle floats as usual. |
+| `DiveSpeed` / `SurfaceSpeed` | float | `1.0` / `1.0` | Diving and surfacing speeds; at full depth rate the hull moves half of the value in blocks per tick. |
+| `MaxOxygen` | float | `9001` | Ticks of oxygen the crew has. It is used up more than 2 blocks below the surface and refills 15 per tick nearer it; with none left, the vehicle is driven up to the surface. |
+| `UnlimitedOxygen` | bool | `false` | The oxygen of a diving vehicle never runs out. |
 | `TurretOrigin` / `TurretOriginOffset` | vector | `0 0 0` | Turret rotation origin and offset, in model units. |
 | `CollisionPoint` / `AddCollisionPoint` / `CollisoinPoint` / `ollisionPoint` | `<x> <y> <z> <part>`, repeatable | none | Collision points and supported legacy misspellings. |
 | `CollisionDamageEnable` / `CollisionDamageThrottle` / `CollisionDamageTimes` | bool / float / float | `false` / `0.0` / `0.0` | Legacy collision-damage controls. |
