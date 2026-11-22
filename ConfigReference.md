@@ -97,6 +97,7 @@ Inherited by every concrete type.
 | `Name` | text line | `""` | Canonical name read from the full remainder of the line; also the runtime display fallback when its derived item, block or itemless-type translation key is missing. |
 | `ShortName` | resource | `~` | Content-pack id for this type entry. |
 | `Description` / `Descriptions` | text line | `""` | Description text; canonical `Description` wins if both occur. |
+| `Tier` | float | none | Technology tier shown as a line in the item's tooltip, as in Labjac packs. Display only. |
 | `Icon` | resource | `~` | Icon texture/item name used by generated items and paintjobs. |
 | `Texture` | resource | `~` | Main skin or item texture name. |
 | `Overlay` | resource | `~` | GUI/scope overlay texture. |
@@ -1448,6 +1449,7 @@ For planes and helicopters, a running engine and its selected throttle remain ac
 | `TurretTossChance` | float, `0` to `1` | `-1` (default `0.35`) | Chance a cook-off throws the turret off. Fewer rounds aboard lower it. A negative value keeps the default. |
 | `NoWreck` | bool | `false` | Removes the driveable at once when destroyed, leaving no wreck, whatever `driveableWreckLifetime` allows. `LeaveWreck false` is the Labjac inverse; `NoWreck` wins when both are set. |
 | `explosionResistance` | float | `1.0` | Multiplier on the explosive damage the driveable's parts take. |
+| `explosionPush` | float | none | How hard blasts shove the driveable, against the Labjac default of `0.25`: `0.5` pushes twice as hard, `0` not at all. Up to 8 times the usual push. Without it, the usual push applies. |
 | `AddRecipeParts` / `AddRecipePart` / `AddRecipieParts` | `<part> [<amount> <item> ...]`, repeatable | none | Adds partwise and overall recipe ingredients. The misspelling is accepted. |
 | `AddDye` | `<amount> <colour>`, repeatable | none | Adds a vanilla dye ingredient. |
 | `FancyCollision` | bool | `false` | Makes the authored collision meshes, instead of the part hitboxes, the solid shape entities stand on and bump into. Projectiles and damage always use the part hitboxes. |
