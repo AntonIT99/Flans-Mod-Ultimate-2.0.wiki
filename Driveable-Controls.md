@@ -62,6 +62,7 @@ driver seat.
 | **A / D** | Steer Left / Right | Turns the vehicle. A tracked vehicle can pivot or clutch-steer when its definition allows it. |
 | **Space** | Brake | Immediately suppresses propulsion and pivot steering, progressively returns the throttle toward neutral, and applies wheel or track braking. Overrides W/S and Q/E while held. |
 | **Q / E** | Decrease / Increase Persistent Throttle | Moves a throttle lever which stays at the selected setting after the key is released. A tap makes a fine adjustment; a longer hold moves it progressively faster. |
+| **O** | Turret Stabiliser | On a vehicle with a turret stabiliser, engages or releases it for the driver. While engaged, the aim stays fixed in the world as the hull turns and the turret follows at its own traverse speed, within its traverse limits. The **STA** label beside the hotbar is green while engaged and red while released. It starts engaged. |
 
 The **W/S** pedals are convenient for ordinary driving. **Q/E** are useful for
 holding a steady road speed, cruising a boat, or making a precise throttle
