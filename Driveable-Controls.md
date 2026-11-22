@@ -64,7 +64,7 @@ driver seat.
 | **Q / E** | Decrease / Increase Persistent Throttle | Moves a throttle lever which stays at the selected setting after the key is released. A tap makes a fine adjustment; a longer hold moves it progressively faster. |
 | **O** | Turret Stabiliser | On a vehicle with a turret stabiliser, engages or releases it for the driver. While engaged, the aim stays fixed in the world as the hull turns and the turret follows at its own traverse speed, within its traverse limits. The **STA** label beside the hotbar is green while engaged and red while released. It starts engaged. |
 
-A vehicle with a fire control lases from the driver's first-person view and shows the range as **FCS** beside the hotbar. The driver's gun and shell shots are raised to land at that range, so the sight can be laid straight on the target.
+A vehicle with a fire control lases from the driver's first-person view and shows the range as **FCS** beside the hotbar. The main gun rises and the driver's gun and shell shots are raised to land at that range, so the sight can be laid straight on the target. Only loaded terrain is measured.
 
 The **W/S** pedals are convenient for ordinary driving. **Q/E** are useful for
 holding a steady road speed, cruising a boat, or making a precise throttle
