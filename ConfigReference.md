@@ -45,7 +45,8 @@ InfoType
 |-- PlayerClass
 |-- Team
 |-- RewardBox
-`-- LoadoutPool
+|-- LoadoutPool
+`-- BotType
 ```
 
 | Config folder | Class | Inherits |
@@ -70,6 +71,7 @@ InfoType
 | `teams` | `Team` | `InfoType` |
 | `rewardBoxes` | `RewardBox` | `InfoType` |
 | `loadouts` | `LoadoutPool` | `InfoType` |
+| `bots` | `BotType` | `InfoType` |
 
 ## Common Formats
 
@@ -1343,6 +1345,25 @@ Inherits `InfoType`. Loaded from `loadouts` for ranked Teams loadouts.
 | `DefaultLoadout` | `<1..5> <primary> <secondary> <special> <melee> <armour>` | empty | Defines one saved default loadout. Use `none` for an empty slot. |
 | `AddRewardBox` | reward-box short name, repeatable | none | Adds a reward box; duplicates are removed and at most three are retained. |
 | `AddReward` | `<rewardId> <rank>`, repeatable | none | Grants a reward at a positive rank. |
+
+## `BotType`
+
+Inherits `InfoType`. Loaded from `bots`, as in the Labjac Edition. Each type's item places an armed soldier where it is used. A soldier fights for the player who placed it: it ignores its owner and the owner's other soldiers, follows its owner until the owner right-clicks it to hold its ground, and attacks other players, other soldiers, zombies and iron golems. Placed by a player of a running Teams round, it fights for that player's team and leaves when the round ends or the player changes team. Soldiers carry unlimited spare magazines, which they drop on death outside Teams rounds. They are hit with player hitboxes, so worn armour and headshots count as for players.
+
+| Key | Format | Default | Purpose |
+| --- | --- | --- | --- |
+| `Texture` | skin name | none | Skin in the pack's `skins` folder. A legacy 64x32 sheet is converted to the modern layout. A texture that is not a skin, such as a transparent one for a soldier that is all armour, is drawn as it is. Without a texture the default player skin is used. |
+| `Hat` / `Helmet`, `Chest` / `Top`, `Legs` / `Bottom`, `Shoes` / `Boots` | armour short name | none | Armour worn in that slot; `None` leaves it empty. |
+| `CommonGun` / `AddGun` | gun short name | none | Gun the soldier usually carries, with a partly filled magazine and a random paintjob. `None` for no gun. A soldier without a gun does not attack. |
+| `RareGun` | gun short name | none | Carried on two placements in nine, or three when there is no `SuperRareGun`. |
+| `SuperRareGun` | gun short name | none | Carried on one placement in nine. |
+| `maxHealth` | float, greater than `0` | `20` | Maximum health. |
+| `movementSpeed` | float, `0` to `0.35` | `0.3` | Movement speed attribute. Higher values are capped. |
+| `knockbackResistance` | float, `0` to `1` | `1` | Knockback resistance. |
+| `armor` | float millimetres, at least `0` | `5` | Protection tested against a round's penetration where it strikes (`PenetrationAt100m`, at least `2`). A covered round below 70% of the rating deals no damage, below the rating half damage, and otherwise 95%. |
+| `coverage` | float, `0` to `1` | `0.6` | Chance that a round meets `armor`. |
+| `IQlevel` | float, `1` to `300` | `100` | Shooting skill. A soldier's aim leans off target by up to `3 - 0.01 * IQlevel`, plus a tenth of its remaining hesitation. On a new target it hesitates `85 - 0.25 * IQlevel` ticks and waits `50 - 0.15 * IQlevel` ticks before the first shot. Automatic guns fire at half their rate, semi-automatic ones at a third, bursts pause after every third round. |
+| `evil` | bool | `false` | Hostile soldier: it has no owner, attacks everyone except soldiers of other hostile types, and despawns on Peaceful. |
 
 ## `DriveableType`
 

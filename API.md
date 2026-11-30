@@ -1417,3 +1417,16 @@ returns the constant retention that covers the target's distance in the same tim
 does. `BallisticDrag` exposes the underlying closed forms without gravity: `retention(k, speed)` for one
 tick, `speedAt(speed, k, distance)`, `flightTicks(speed, k, distance)` and
 `effectiveRetention(retention, k, speed, distance)`. The NPC module aims every ballistic weapon this way.
+
+## Bot types (API 2.4)
+
+`FlansModApi.getBotTypes()` lists the soldiers of the content packs' `bots` folders in loading order, and
+`getBotType(String shortName)` looks one up. An `IBotType` is read-only content data, readable on either
+side, and reads as an `IPlayerClass` without a team: `getArmour(EquipmentSlot)` is the type's own piece,
+with `usesTeamArmour` false for every slot, `createStartingItems()` gives the common gun with a magazine
+loaded followed by spare magazines, and the skin is client only, as for classes. Bot types are never
+listed by `getPlayerClasses()`. `isHostile()`, `getMaxHealth()`, `getMovementSpeed()`,
+`getKnockbackResistance()`, `getArmorRating()` (millimetres), `getArmorCoverage()` (0 to 1) and
+`getIntelligence()` (1 to 300) describe the soldier the type's item places; see `BotType` in the
+[Config reference](ConfigReference). The NPC module offers bot types beside the classes of the
+"Flan's Soldier" model folder.
