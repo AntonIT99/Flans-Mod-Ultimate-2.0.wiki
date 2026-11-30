@@ -138,13 +138,9 @@ drawn: nothing draws the terrain they stand on, so they would hang in the fog.
 
 The same applies with Distant Horizons installed while it draws no far terrain for the
 current level. While it does, it shows the aircraft itself, behind its hills and under
-its fog, wherever it can draw their pictures. Where it can only draw shapes, under a
-shader pack, with OptiFine or before API 7.2, an aircraft in flight within
-`distantAircraftRange` is drawn against the sky by the mod as it is without Distant
-Horizons, for as long as the far terrain leaves the sightline to it open; that is
-looked at every half second, so an aircraft passing behind a far ridge turns into its
-shape, which the ridge hides, a moment late. An aircraft is so never a shape with
-Distant Horizons where it would be a picture without. A client that shows aircraft this way asks the server for distant driveables
+its fog: as their pictures where it can draw those, and as shapes under a shader pack,
+with OptiFine or before API 7.2. The mod cannot draw them there itself, because Distant
+Horizons replaces whatever is drawn beyond the loaded chunks with its own picture. A client that shows aircraft this way asks the server for distant driveables
 just as one with Distant Horizons does; setting `distantAircraftRange` to `0` stops both.
 
 ## Distant Explosions
@@ -190,7 +186,7 @@ of distant driveables in its **Distant Driveables** section, the others in its
 | --- | --- | --- |
 | `distantHorizonsContacts` | `true` | Distant driveables, with or without Distant Horizons. With it installed, they also need `distantHorizonsIntegration`. |
 | `distantHorizonsImpostors` | `true` | Draws distant planes and vehicles as pictures of their models rather than shapes. |
-| `distantAircraftRange` | `2048` | Farthest an aircraft in flight is drawn against the sky beyond the loaded chunks, in blocks, where Distant Horizons does not draw its picture itself. `0` turns it off. |
+| `distantAircraftRange` | `2048` | Farthest an aircraft in flight is drawn against the sky beyond the loaded chunks, in blocks, while no far terrain is drawn. `0` turns it off. |
 | `distantContactMinPixelSize` | `2` | Least size on screen of a distant driveable, in pixels; one thinner than that gets a dot. `0` turns it off. |
 | `distantHorizonsIntegration` | `true` | Turns the whole integration on or off. |
 | `distantHorizonsRangefinder` | `true` | Far-terrain rangefinding. |
