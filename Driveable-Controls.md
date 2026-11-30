@@ -154,6 +154,7 @@ walking or ground-vehicle movement.
 | **G** | Toggle Landing Gear | Retracts or deploys landing gear when fitted. The aircraft may refuse an unsafe change near the ground, and some aircraft automatically deploy it for landing. |
 | **V** | Toggle Air Brakes | Deploys or retracts air brakes when fitted. |
 | **J** | Toggle Wings / Hover Mode | Folds or unfolds wings when supported and switches a VTOL between plane and hover modes. |
+| **M** | Dock / Undock on Carrier | Parks a carrier, helipad or parasite aircraft on the nearest free aircraft spot within 20 blocks, or leaves the spot it is parked on. See [Carrier Operations](#carrier-operations). |
 
 In **keyboard and free-look** mode, the keys above control all flight axes and
 the mouse can look and aim without steering the aircraft. In **mouse flight**
@@ -171,6 +172,30 @@ after the rotor has spun up, while higher or lower settings climb or descend.
 Tilting the aircraft also uses some lift, so a banked helicopter may need more
 collective to maintain altitude. See [Helicopter Flight](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Helicopter-Flight)
 for the full rotorcraft behavior.
+
+### Carrier Operations
+
+Ships and large aircraft can carry aircraft on spots of their deck: `carrier`
+spots for carrier aircraft, `helipad` spots for helicopters, VTOL aircraft
+and seaplanes, and `hardpoint` spots for parasite fighters. A parked aircraft
+rides along with its ship, stays parked when the world is saved, and folds its
+wings while it idles. An item tooltip lists a ship's spots and weight limit.
+
+- **Parking an aircraft:** use the aircraft item on an empty spot. It is parked
+  there if it can use that spot and is no heavier than the ship's weight limit.
+- **Landing:** a carrier aircraft that comes in slowly, below a fifth of its
+  throttle with its gear down, parks on a free deck spot it touches down beside.
+  Any carrier, helipad or parasite aircraft can also press **M** to park on
+  the nearest free spot within 20 blocks; a hint shows when one is in reach.
+- **Taking off:** press **M** again. A parked fixed-wing aircraft winds up the
+  ship's catapult for about a second, which then throws it off the deck past
+  its takeoff speed, opens its throttle and holds it level for a moment. A
+  helicopter has no catapult: spin up the rotor while parked, up to half
+  throttle, and lift off.
+- **One-way launches:** an aircraft not meant for carriers, or up to half again
+  heavier than the weight limit, can still take off from a carrier once. Place
+  it on land within 20 blocks of a free `carrier` spot and it is loaded onto
+  the deck; it cannot land back on it.
 
 ## Vehicle Optics
 

@@ -1455,6 +1455,8 @@ For planes and helicopters, a running engine and its selected throttle remain ac
 | `PassengerYawSoundLength` / `PassengerPitchSoundLength` | `<seatId> <ticks>`, repeatable | `0` | Per-seat traverse sound lengths. |
 | `invincible` | `<seatId> <bool>`, repeatable | `false` | The rider of that seat takes no damage, except damage that bypasses invulnerability. Destroying the driveable still kills them. |
 | `SetDriverInvincible` | bool | `false` | Makes the driver seat invincible, as `invincible 0 true`. |
+| `carrier` / `helipad` / `hardpoint` | `<seatId> <bool>`, repeatable | `false` | Makes the seat an aircraft spot, where an aircraft parks and rides along. A `carrier` spot takes every aircraft with `carrierLandable`, `helipadLandable` or `parasitePlane`; a `helipad` only `helipadLandable` aircraft; a `hardpoint` only `parasitePlane` aircraft. A player can still sit on an empty spot. See [Driveable Controls](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Driveable-Controls#carrier-operations). |
+| `weightLimit` | int kg | `5000` | Heaviest aircraft, by its `Mass`, that can park on this driveable's aircraft spots. An aircraft up to 1.5 times heavier can still be loaded onto a `carrier` spot from land for a launch it cannot land back from. |
 | `Wheel` / `WheelPosition` | `<index> <x> <y> <z> [part]`, repeatable | none | Wheel anchor. Part defaults to `coreWheel`. As in 1.7.10, `ModelScale` scales the anchors' horizontal spacing but not their height, so a driveable rests at the same height at any scale. |
 
 ### Parts, Recipes, And Collision
@@ -1787,7 +1789,10 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `Lift` / `TakeoffSpeed` | float | `1.0` / `0.5` | Legacy lift and takeoff threshold. |
 | `MaxSpeed` / `MaximumSpeed` | float | `2.0` | Legacy top-speed aliases. Separate from `RealMaxSpeedKmh`. |
 | `Supersonic` | bool | `false` | Marks a supersonic aircraft. |
-| `MaxThrust` / `Mass` / `WingArea` / `EmptyDrag` | float | `50` / `1000` / `1` / `1` | Legacy physics inputs. Mass is at least `1`; wing area and empty drag are at least `0`. |
+| `MaxThrust` / `Mass` / `WingArea` / `EmptyDrag` | float | `50` / `1000` / `1` / `1` | Legacy physics inputs. Mass is at least `1`; wing area and empty drag are at least `0`. `Mass` is also the weight, in kilograms, held against a ship's `weightLimit`; an aircraft without it weighs `4000` there. |
+| `carrierLandable` | bool | `false` | The aircraft can park on `carrier` spots, take off from them by catapult and land back on them. |
+| `helipadLandable` | bool | `false` | The aircraft lands vertically: it can park on `helipad` and `carrier` spots with the dock key. |
+| `parasitePlane` | bool | `false` | A parasite fighter that hangs from a mothership's `hardpoint` spots, or parks on `carrier` spots. |
 | `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
 | `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
