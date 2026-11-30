@@ -120,6 +120,14 @@ rate is measured at 10 km/h and applies with deployed landing gear and ground
 support; flight rudder and helicopter hover controls retain their existing rates.
 See [Aircraft Ground Steering](Realistic-Vehicle-Physics#aircraft-ground-steering).
 
+### Artillery and Fire Control Readouts
+
+The driver of a field gun or mortar with an artillery calculator sees the gun's
+elevation and traverse beside the hotbar, in degrees and mils, and how far the
+loaded shell lands at that elevation on level ground. Looking through the sight
+of a tank with a fire control shows the lased range, and any label the vehicle
+defines, where its definition places them in that sight.
+
 ### Troop Transports
 
 A troop transport carries soldiers in a hidden hold, besides its seats. Its

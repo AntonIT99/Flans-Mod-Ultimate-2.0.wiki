@@ -697,6 +697,7 @@ budget.
 | `LockOnToDriveables` | bool | `false` | Sets plane, vehicle, and mecha lock-on flags together. |
 | `LockOnToVehicles` / `LockOnToVehicle` | bool | `false` | Lock on to vehicles; plural spelling wins if both occur. |
 | `LockOnToPlanes` | bool | `false` | Lock on to planes. |
+| `earlyInfrared` | bool | `false` | An early heat seeker: it locks on only to a target flying away from it, its exhaust in view. An aircraft with such a missile loaded locks on only from behind too. |
 | `LockOnToMechas` | bool | `false` | Lock on to mechas. |
 | `LockOnToPlayers` | bool | `false` | Lock on to players. |
 | `LockOnToLivings` | bool | `false` | Lock on to living entities. |
@@ -1080,6 +1081,7 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | `MuzzleFlashModel` | string | `""` | Alternative single-frame muzzle flash model; `DefaultMuzzleFlash` selects the built-in 1.12.2 flash. A gun may declare both this and `FlashModel`: the client setting `muzzleFlashStyle` selects one, falling back to the available model for older packs. With both declared, the hand-held muzzle position follows the `FlashModel` flash-scaled coordinate convention for either style; a `MuzzleFlashModel`-only pack retains ordinary unscaled model coordinates. The 1.12.2 flash geometry retains its fixed model size. On deployable guns it is placed at the automatically measured `DeployedModel` muzzle. |
 | `HitTexture` | resource | `""` | Hit marker texture. |
 | `MuzzleFlashParticle` | string | `flansmod.muzzleflash` | Muzzle flash particle type. |
+| `muzzleParticleHave` | bool | `false` | With each shot in the primary fire mode, a puff of `muzzleParticleCount` (`7`) `muzzleParticle` (`smallSmoke`) particles appears `muzzleOffset` (`5`) blocks in front of the shooter's eyes. |
 | `MuzzleFlashParticleSize` | float | `1.0` | Muzzle flash particle size. |
 | `ShowMuzzleFlashParticleFirstPerson` | bool | `false` | Shows muzzle flash particles in first person. |
 | `MuzzleFlashParticleShoulderOffset` | vector | `[0,0,0]` | Shoulder-fire particle offset. |
@@ -1456,6 +1458,9 @@ For planes and helicopters, a running engine and its selected throttle remain ac
 | `invincible` | `<seatId> <bool>`, repeatable | `false` | The rider of that seat takes no damage, except damage that bypasses invulnerability. Destroying the driveable still kills them. |
 | `SetDriverInvincible` | bool | `false` | Makes the driver seat invincible, as `invincible 0 true`. |
 | `carrier` / `helipad` / `hardpoint` | `<seatId> <bool>`, repeatable | `false` | Makes the seat an aircraft spot, where an aircraft parks and rides along. A `carrier` spot takes every aircraft with `carrierLandable`, `helipadLandable` or `parasitePlane`; a `helipad` only `helipadLandable` aircraft; a `hardpoint` only `parasitePlane` aircraft. A player can still sit on an empty spot. See [Driveable Controls](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Driveable-Controls#carrier-operations). |
+| `primaryRecoilStrength` | float degrees, up to `45` | `0` | After each main gun shell the hull dips and tips back away from the turret by up to this much, and settles over a few seconds. Drawn only; ships are left still. |
+| `artilleryCalculator` / `walterCalculator` / `walterMortar` | bool | `false` | Any of them shows the driver the gun's elevation and traverse, in degrees and mils, and how far the loaded shell flies at that elevation before it comes back down to the muzzle's height, worked out from the shell's real speed, gravity and drag. |
+| `loudCannon` / `earRape` | bool | `false` | The driver's guns are heard over again, two or four times, each copy a little further out. |
 | `troopCapacity` | int, `0` to `32` | `0` | Gives the driveable a troop hold: that many hidden, shielded seats after its authored seats, where soldiers ride and players never do. See [Driveable Controls](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Driveable-Controls#troop-transports). `mobileInfantry` is accepted and ignored. |
 | `troopType` | bot type short name | none | The `bots` soldier the hold comes full of when the driveable is placed. Deploying one of them puts out a new soldier of that type, owned by the driver. |
 | `DeploymentPoint` | `<x> <y> <z>` | model origin | Where troops get out and back in, in model pixels like a seat. |
@@ -1765,6 +1770,11 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `FCSMaxRange` | float | `400.0` | Farthest the fire control lases, in blocks. |
 | `FCSBarrelMaxCorrection` | float | `20.0` | Largest elevation correction in degrees, up to `45`. |
 | `FCSDropScale` | float | `1.0` | Share of the computed correction applied. |
+| `FCSRangePos` / `FCSLabelPos` | `<x> <y>` | `0 28` / `0 16` | Where the lased range and the label are drawn inside the driver's sight, in pixels from the centre of a 960 by 540 screen, scaled with the actual screen. |
+| `FCSRangeScale` / `FCSLabelScale` | float | `1.0` | Text scale of the range and the label. |
+| `FCSColor` | `<red> <green> <blue>` or hexadecimal | green | Colour of both. |
+| `FCSLabel` | text | none | Label drawn above the range; `NONE` for none. |
+| `FCSRangePosSight` / `FCSLabelPosSight` / `FCSRangeScaleSight` / `FCSLabelScaleSight` / `FCSColorSight` | `<sight> ...` | the general value | The same settings for one sight, numbered from `1`. |
 | `TurretStabilization` | bool | `false` | Gives the driver seat a turret stabiliser: the driver's aim stays fixed in world yaw while the hull turns, and the turret follows at its traverse speed within its traverse limits. Drivers toggle it with the Turret Stabiliser key; it is engaged by default. Hull pitch is not compensated. |
 | `WeakspotCookTime` | float | `3.0` | Ammunition-rack cook-off time. Once a `weakSpot`, `weakSpot2` or `weakSpot3` part is destroyed, the driver is killed and the core burns down with small blasts over about twice this many seconds; a destroyed `turretWeak` or `turretWeak2` does the same to the turret while it stands. Repairing the rack stops it. |
 | `Tank` / `TankMode` | bool | `false` | Enables tank/tracked steering; `TankMode` is the later alias. |
@@ -1809,6 +1819,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `StukaSoundRange` | int blocks | `50` | Siren hearing range, clamped to at least `0`. |
 | `PropSoundLength` | int ticks | `0` | Propeller sound length. |
 | `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
+| `needsGear` | bool | `true` | `false` makes the gear fixed and always down, as `HasGear false` does, whatever `HasGear` says. |
+| `projectileMass` / `muzzleVelocity` | float kg / float m/s | `0` / `1000` | Each shell the aircraft fires takes its momentum, mass times muzzle velocity, off the aircraft's speed, over the aircraft's mass. |
 | `HasDoor` | bool | `true` | Door-control hint. |
 | `HasAirBrake` / `AirBrake` | bool | `true` for fixed-wing modes, `false` for `HELI` | Enables the air-brake toggle and its drag in both legacy and modern flight physics; the latter alias wins. |
 | `HasAfterBurner` | bool | `false` | Adds an afterburner or war emergency power switch. Once armed it lights near full throttle, raising thrust and fuel use. |
