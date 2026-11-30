@@ -135,8 +135,11 @@ of those vehicles spawns, it takes a squad of the template on board, heads for a
 objective like infantry, and puts the squad down when it gets there. A truck or a
 landing craft unloads it beside itself; a plane or a helicopter more than 8 blocks up
 drops it by parachute, using the first parachute tool of the content packs, or lets it
-float down when none is loaded. When a bot respawn budget applies, the squad costs a ticket per soldier and does not come
-back once lost: the next transport brings another. `carry <type> none` stops it.
+float down when none is loaded. A transport with a troop hold puts the squad down at
+the hold's deployment point. When a bot respawn budget applies, the squad costs a ticket per soldier and does not come
+back once lost: the next transport brings another. `carry <type> none` stops it. A
+troop transport whose content pack fills its hold with bot soldiers carries a full
+hold of them when its entry names no squad.
 
 ### Crews
 
@@ -153,7 +156,7 @@ seat:
 ```
 
 `driver` is the driver seat, `gunner` the seats with a gun and `passenger` the seats
-without one. A class name crews those seats with that class, `any` (the default) with
+without one, a troop hold's seats included. A class name crews those seats with that class, `any` (the default) with
 a class picked by the team's class weights, and `none` leaves them empty. Crew members
 are made like the team's other soldiers, from its clone when it has one, and named
 from its name list. They spend no tickets, count nothing on capture points, and score
@@ -352,7 +355,8 @@ Select an individual infantry squad in **O**, then click the transport selector 
 choose a nearby stopped ground transport and press **Board transport**. Bring the
 transport within 64 blocks of yourself and 128 blocks of the soldiers. Both real
 Flan vehicles and NPC vehicle models work; the squad needs enough free passenger
-seats. Drivers and gunners keep their seats, and real vehicles still respect the
+seats, which include the seats of a troop hold. Soldiers in a hold get out at its
+deployment point. Drivers and gunners keep their seats, and real vehicles still respect the
 NPC's boarding switch, ownership policy, locks and the battle's passenger setting.
 
 Soldiers walk to the hull before boarding. The squad list shows how many are

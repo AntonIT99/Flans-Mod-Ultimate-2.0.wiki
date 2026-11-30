@@ -1441,6 +1441,14 @@ an older NPC is loaded. Each seat can then be edited independently, including an
 explicit **Nobody** choice. New vehicles start with empty seats. Shared rules
 are on **Behaviour**.
 
+The model of a troop transport also lists the seats of its **Troop hold**, after all
+the others. Players never take them, neither by clicking nor with the seat key, and
+an NPC put on the vehicle takes them last. A hold seat with no choice of its own is
+crewed with a new NPC with the loadout of the bot soldiers the transport's hold comes
+full of; the status line shows that default, and **Crew on spawn** counts it. Soldiers
+in the hold are always shielded and hidden, never fire from it, get out to fight as
+passengers do, and get out at the transport's deployment point, bailing out included.
+
 **Crew visible aboard** defaults to **Yes** for every seat. **No** hides the
 assigned NPC completely while aboard, including equipment, name tag, fire and
 shadow. The NPC remains present and follows the same crew rules. Once it gets
@@ -1542,6 +1550,16 @@ one no longer vanishes when its middle leaves the view.
 Every model is a summonable entity: `/summon wolffsmodnpcs:model/<short name>`,
 or a spawner set to it, places a Custom NPC wearing the model with its default
 skin. The NPC can then be edited like any other.
+
+### Evil machines
+
+An NPC drawn as an evil machine, a crewless AI driveable of a content pack, joins
+Custom NPCs' default **Aggressive** faction once when the model is chosen or summoned,
+after any creation faction override; a faction given to it afterwards is kept. Teams
+bots keep their side's faction. Its inherited **Aggro range** and **Firing range** are
+the machine's own search range. Evil machines spare NPCs of the Aggressive faction and
+anyone riding one of its vehicle NPCs, and those NPCs never target an evil machine's
+hidden crew; every other NPC counts evil machines and their crew as enemies.
 
 ## Behaviour and senses
 
@@ -1927,7 +1945,8 @@ With the switch on, an NPC on foot looks once a second for the nearest free driv
 of a vehicle, mecha or aircraft within its range: one that is no wreck, has a fifth of
 its hit points left, that **Driveables it takes** allows, and that no enemy of the NPC
 rides, by the NPC's faction, the
-rider's, or because the rider is a monster.
+rider's, because the rider is a monster, or because it is an evil machine's crew,
+unless the NPC belongs to the Aggressive faction.
 Walking there comes before everything else that moves the NPC, fighting included, and it
 gets in once it stands beside the driveable. A driveable it cannot reach within 20
 seconds, or finds no path to, it leaves alone for a minute. Aircraft that fly freely in
@@ -1986,7 +2005,10 @@ short of fuel.
 
 NPCs with the switch on also crew driveables. One that follows a player, as a Custom
 NPCs follower or companion, gets into the driveable its owner rides, a free gun seat
-before a passenger seat, and gets out again when its owner does. Any other, with no
+before a passenger seat and a troop hold seat last, and gets out again when its owner
+does. A player driving a troop transport who holds the recall key also takes the NPCs
+following them that wait near its deployment point aboard the hold; they get out there
+again with the deploy key. Any other, with no
 driver seat it may take nearby, gets into a free gun seat of a driveable an ally of it
 drives: the player it follows, a player on its Teams team or one its faction is friendly
 to, or an NPC of its faction or Teams team. It gets out once the driveable has gone 5

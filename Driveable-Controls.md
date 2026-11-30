@@ -63,6 +63,7 @@ driver seat.
 | **Space** | Brake | Immediately suppresses propulsion and pivot steering, progressively returns the throttle toward neutral, and applies wheel or track braking. Overrides W/S and Q/E while held. |
 | **Q / E** | Decrease / Increase Persistent Throttle | Moves a throttle lever which stays at the selected setting after the key is released. A tap makes a fine adjustment; a longer hold moves it progressively faster. |
 | **V / G** | Dive / Surface | On a vehicle that can dive, such as a submarine, hold to dive or surface. Released, the boat holds its depth; **Space** brakes the dive. The HUD beside the hotbar shows the depth and the oxygen left, and an empty supply surfaces the boat by itself. Below its crush depth the hull is damaged every tick. |
+| **M / Comma (,)** | Deploy / Recall Troops | On a troop transport, hold to put the troops out one by one at its deployment point, or to take your soldiers waiting there back aboard. See [Troop Transports](#troop-transports). |
 | **O** | Turret Stabiliser | On a vehicle with a turret stabiliser, engages or releases it for the driver. While engaged, the aim stays fixed in the world as the hull turns and the turret follows at its own traverse speed, within its traverse limits. The **STA** label beside the hotbar is green while engaged and red while released. It starts engaged. |
 
 A vehicle with a fire control lases from the driver's first-person view and shows the range as **FCS** beside the hotbar. The main gun rises and the driver's gun and shell shots are raised to land at that range, so the sight can be laid straight on the target. Only loaded terrain is measured.
@@ -118,6 +119,21 @@ Aircraft can also declare `RealTurnRateDegPerSec` for ground taxi steering. Thei
 rate is measured at 10 km/h and applies with deployed landing gear and ground
 support; flight rudder and helicopter hover controls retain their existing rates.
 See [Aircraft Ground Steering](Realistic-Vehicle-Physics#aircraft-ground-steering).
+
+### Troop Transports
+
+A troop transport carries soldiers in a hidden hold, besides its seats. Its
+item tooltip shows how many, and the driver's HUD shows the troops aboard.
+
+- A transport whose definition names a soldier type comes full of them. Hold
+  **M** to put them out one by one at the hold's door: each becomes one of your
+  soldiers, which follow you as placed soldiers do. You can have at most 10
+  soldiers out at once.
+- Hold **Comma** to take your soldiers waiting within 4 blocks of the door back
+  aboard, of any type, as long as the hold has room. They come out again just as
+  they went in, with their health and weapons. NPCs following you can board too.
+- Soldiers in the hold cannot be hurt and do not fight. If the transport is
+  destroyed or picked up, they get out.
 
 ## Mechas
 
