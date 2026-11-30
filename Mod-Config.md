@@ -542,6 +542,8 @@ paint variants of the same model and vehicle type. Vehicles already displayed as
 impostors skip detailed per-frame render-state preparation; their animation
 history continues updating for the return to exact geometry. These changes target
 capture hitches and distant crowds without adding settings or changing model classes.
+A vehicle with a turret is captured as its hull and its turret, each with views of its
+own, so that its impostor shows the turret turned where it aims.
 
 ### General Settings
 
@@ -718,7 +720,7 @@ implementation details, compatibility limits and the development benchmark.
 | `driveableImpostorQualityMultiplier` | Integer, `1` or `2` | `2` | Multiplies capture resolution by this factor and yaw samples by its square, capped at 256 pixels and 64 yaw views. Existing defaults of 64 pixels/8 views become 128 pixels/32 yaw views. Atlas pages are allocated on demand. |
 | `driveableImpostorResolution` | Integer pixels, `32` to `256` | `64` | Base resolution of each captured view, scaled by the quality multiplier up to 256 pixels. Changing it clears the generated cache. |
 | `driveableImpostorYawAngles` | Integer, `4` to `64` | `8` | Base horizontal view count, scaled by the square of the quality multiplier up to 64 views. Nine elevations cover -90 to +90 degrees at 22.5-degree intervals. |
-| `driveableImpostorCacheEntries` | Integer, `1` to `128` | `32` | Maximum retained model/paintjob entries. Each entry allocates small atlas pages as views are requested. |
+| `driveableImpostorCacheEntries` | Integer, `1` to `128` | `32` | Maximum retained model/paintjob entries. Each entry allocates small atlas pages as views are requested; one of a vehicle with a turret holds the views of both. |
 | `driveableTrackLinkLodPixelSize` | Screen pixels, `0` to `32` | `4` | Simplifies supported multipart tank track links when their projected bounding diameter is this small. Requires `enableDriveableLod`; `0` disables this geometry LOD. A shader pack's shadow pass otherwise always uses single-link envelopes, except for the player's own vehicle. |
 | `driveableTrackLinkGroupingPixelSize` | Screen pixels, `0` to `16` | `0` | Groups simplified links in pairs at this size and fours at half this size. Clamped by the single-link LOD threshold. `0` keeps the existing one-envelope-per-link LOD. |
 
@@ -934,6 +936,7 @@ screen shows them in its **Distant Horizons** section in that case. See
 | `distantHorizonsIntegration` | `true` or `false` | `true` | Uses Distant Horizons to show and measure what lies beyond the vanilla render distance. The options below only apply while this is on. |
 | `distantHorizonsRangefinder` | `true` or `false` | `true` | Lets vehicle rangefinders measure the far terrain beyond the loaded chunks. Such ranges are approximate and shown with a `~`. |
 | `distantHorizonsContacts` | `true` or `false` | `true` | Shows driveables beyond the entity render distance as simplified shapes on the far terrain, including those the server reports from beyond the tracking range, when it allows it. |
+| `distantHorizonsImpostors` | `true` or `false` | `true` | Draws distant planes and vehicles as pictures of their models instead of boxes once a picture is ready. Mechas and entities drawn as driveables stay boxes. Beyond the vanilla chunks, pictures need Distant Horizons API 7.2 or newer and no shader pack. |
 | `distantHorizonsExplosions` | `true` or `false` | `true` | Shows large explosions beyond the particle range as a flash, a fireball and a smoke column, when the server allows it. |
 | `distantHorizonsDriveableRendering` | `true` or `false` | `false` | Explicitly extends the configured driveable render cutoff to the chunk edge. Off respects the cutoff and uses contact shapes beyond it. Existing saved values are preserved. |
 

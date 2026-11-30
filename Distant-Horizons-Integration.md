@@ -7,8 +7,9 @@ is installed on the client the mod uses it to show and measure what lies out the
 - **Far-terrain rangefinding**: vehicle rangefinders keep measuring past the loaded
   chunks, on Distant Horizons' terrain.
 - **Distant driveables**: planes, vehicles and mechas too far away to be drawn as
-  entities are drawn as simplified shapes on the far terrain, including those beyond
-  the server's entity tracking range.
+  entities are still shown on the far terrain, including those beyond the server's
+  entity tracking range: planes and vehicles as pictures of their models, mechas as
+  simplified shapes.
 - **Distant explosions**: large explosions beyond the particle range appear as a flash,
   a fireball and a rising smoke column.
 - **Driveables drawn to the chunk edge**: driveables stay drawn as entities up to the
@@ -26,6 +27,9 @@ players without it, and servers do not need it installed.
 - For distant shapes: Distant Horizons rendering enabled, with its **Generic Rendering**
   option on (the default). Distant shapes are drawn through Distant Horizons' generic
   object renderer, the same one that draws its distant clouds and beacon beams.
+- For pictures of distant driveables on the far terrain: API 7.2 or newer, which
+  Distant Horizons 3.3.3 provides, and neither a shader pack nor OptiFine. Without them,
+  driveables there are drawn as shapes; inside the loaded chunks pictures need neither.
 - For distant driveables and explosions from beyond the tracking range: a server
   running Flan's Mod Ultimate with `distantContactsEnabled` and `distantExplosionRange`
   allowing them (both are on by default).
@@ -49,7 +53,17 @@ Distant Horizons' terrain, up to the HUD's `HUDMaxRange`.
 
 ## Distant Driveables
 
-A driveable is drawn as a shape built from its damageable part boxes, the same boxes
+Planes and vehicles are drawn as pictures of their models: camera-facing billboards cut
+from the same atlas of pre-rendered views the level of detail uses for nearby
+driveables, so they keep their outline, paintjob and shading. A picture shows the model
+at rest, from the side the camera sees it, with nothing shot off. A vehicle with a turret
+is pictured as its hull and its turret apart, and the turret's picture is turned where
+the turret aims. Views are rendered as they are first needed, one per tick; until the camera's view
+of a driveable is ready, the nearest ready view stands in, and before any is ready the
+driveable is drawn as a shape. Mechas and the entities standing in for driveables, whose
+pose a picture at rest cannot show, are always drawn as shapes.
+
+A shape is built from the driveable's damageable part boxes, the same boxes
 projectile tracing uses. Each part is cut into a few axis-aligned pieces along its
 length, so a turned fuselage stays slim rather than filling its whole diagonal.
 Shapes take the average colour of the driveable's skin, including its paintjob, and
@@ -75,13 +89,21 @@ the colour of the model's own skin when only the server reports an NPC the clien
 not seen yet. Such an NPC is tracked up to `flanNpcTrackingRange` and never past the
 server view distance; beyond that the server reports it like a driveable.
 
-Where a shape is drawn depends on its distance:
+Where a shape is drawn depends on where it is:
 
-- Within the vanilla chunks, it is drawn by the mod itself, depth tested against the
-  vanilla terrain like an entity. Distant Horizons draws before the vanilla terrain,
-  which covers anything it drew there.
-- Beyond them, it is drawn by Distant Horizons, hidden by its terrain and fogged with
-  it like the terrain itself.
+- Over the vanilla terrain, it is drawn by the mod itself, depth tested against that
+  terrain like an entity. Distant Horizons draws before the vanilla terrain, which
+  covers anything it drew there, behind a shape as well as in front of it. The vanilla
+  terrain reaches the render distance along each axis from the camera's chunk, and
+  farther towards the corners of that square, as far as its chunks are loaded and
+  built. A shape counts as over it once its nearest point is.
+- Beyond it, it is drawn by Distant Horizons, hidden by its terrain and fogged with
+  it like the terrain itself. Pictures are drawn into Distant Horizons' own terrain
+  before its fog, and lit by the sky as its terrain is.
+
+The picture of a ground vehicle or plane is brought forward by the model's size, so the
+ground under it does not cut into it; anything that floats is not, so the water hides
+its hull below the waterline.
 
 In a FLIR thermal sight, distant driveables are drawn white-hot.
 
@@ -131,6 +153,7 @@ only while Distant Horizons is installed) and in `flansmodultimate-client.toml`:
 | `distantHorizonsIntegration` | `true` | Turns the whole integration on or off. |
 | `distantHorizonsRangefinder` | `true` | Far-terrain rangefinding. |
 | `distantHorizonsContacts` | `true` | Distant driveables. |
+| `distantHorizonsImpostors` | `true` | Draws distant planes and vehicles as pictures of their models rather than shapes. |
 | `distantHorizonsExplosions` | `true` | Distant explosions. |
 | `distantHorizonsDriveableRendering` | `false` | Explicitly extends the configured cutoff to the chunk edge; existing saved values are preserved. |
 
@@ -155,4 +178,6 @@ the full descriptions.
   cost the server nothing. The data is for display only and changes no gameplay.
 - Distant Horizons' own settings decide how far its terrain reaches; driveables and
   explosions beyond it are not drawn.
+- If drawing pictures into Distant Horizons' terrain fails, the mod logs why and draws
+  distant driveables there as shapes for the rest of the session.
 - Running a development client with Distant Horizons: `gradlew runClient -PwithDistantHorizons`.
