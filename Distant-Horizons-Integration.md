@@ -57,7 +57,8 @@ Distant Horizons' terrain, up to the HUD's `HUDMaxRange`.
 Planes and vehicles are drawn as pictures of their models: camera-facing billboards cut
 from the same atlas of pre-rendered views the level of detail uses for nearby
 driveables, so they keep their outline, paintjob and shading. A picture shows the model
-at rest, from the side the camera sees it, with nothing shot off. A vehicle with a turret
+at rest, from the side the camera sees it, with nothing shot off. A wreck is shown too,
+charred dark. A vehicle with a turret
 is pictured as its hull and its turret apart, and the turret's picture is turned where
 the turret aims. Views are rendered as they are first needed, one per tick; until the camera's view
 of a driveable is ready, the nearest ready view stands in, and before any is ready the
@@ -78,8 +79,8 @@ Two kinds of driveables are shown this way:
 2. Driveables beyond the entity tracking range, which the client knows nothing about
    by itself. A client with the integration enabled asks the server for them; the
    server then sends their type, paintjob, position, velocity and orientation every
-   `distantContactUpdateInterval` ticks, and the client extrapolates their movement in
-   between. Driveables only exist in loaded chunks, so in practice these are the
+   `distantContactUpdateInterval` ticks, and the client carries their movement on in
+   between, easing into each update instead of jumping to it. Driveables only exist in loaded chunks, so in practice these are the
    vehicles of other players and those in force-loaded areas.
 
 An entity that stands in for a driveable is shown the same way, by the part hitboxes
@@ -113,13 +114,12 @@ where that matters can turn `distantContactsEnabled` off or lower `distantContac
 
 ### Too Small to Make Out
 
-A distant driveable drawn by the mod itself, inside the loaded chunks or against the
-sky, is never smaller on screen than `distantContactMinPixelSize` pixels. Once its
+A distant driveable, wherever it is drawn, is never smaller on screen than
+`distantContactMinPixelSize` pixels. Once its
 thinnest side would be, it gets a dot of that size in its skin's average colour, so it
 neither flickers between pixels nor vanishes; an aircraft far away is a line too thin
 to show long before it is too short. Its picture is still drawn over the dot for as
-long as it reaches past it. This does not apply to what Distant Horizons draws on its
-far terrain. `0` turns it off.
+long as it reaches past it. `0` turns it off.
 
 ## Without Distant Horizons
 
@@ -138,7 +138,13 @@ drawn: nothing draws the terrain they stand on, so they would hang in the fog.
 
 The same applies with Distant Horizons installed while it draws no far terrain for the
 current level. While it does, it shows the aircraft itself, behind its hills and under
-its fog. A client that shows aircraft this way asks the server for distant driveables
+its fog, wherever it can draw their pictures. Where it can only draw shapes, under a
+shader pack, with OptiFine or before API 7.2, an aircraft in flight within
+`distantAircraftRange` is drawn against the sky by the mod as it is without Distant
+Horizons, for as long as the far terrain leaves the sightline to it open; that is
+looked at every half second, so an aircraft passing behind a far ridge turns into its
+shape, which the ridge hides, a moment late. An aircraft is so never a shape with
+Distant Horizons where it would be a picture without. A client that shows aircraft this way asks the server for distant driveables
 just as one with Distant Horizons does; setting `distantAircraftRange` to `0` stops both.
 
 ## Distant Explosions
@@ -184,8 +190,8 @@ of distant driveables in its **Distant Driveables** section, the others in its
 | --- | --- | --- |
 | `distantHorizonsContacts` | `true` | Distant driveables, with or without Distant Horizons. With it installed, they also need `distantHorizonsIntegration`. |
 | `distantHorizonsImpostors` | `true` | Draws distant planes and vehicles as pictures of their models rather than shapes. |
-| `distantAircraftRange` | `2048` | Farthest an aircraft in flight is drawn against the sky beyond the loaded chunks, in blocks, while no far terrain is drawn. `0` turns it off. |
-| `distantContactMinPixelSize` | `2` | Least size on screen of a distant driveable the mod draws, in pixels; a smaller one becomes a dot. `0` turns it off. |
+| `distantAircraftRange` | `2048` | Farthest an aircraft in flight is drawn against the sky beyond the loaded chunks, in blocks, where Distant Horizons does not draw its picture itself. `0` turns it off. |
+| `distantContactMinPixelSize` | `2` | Least size on screen of a distant driveable, in pixels; one thinner than that gets a dot. `0` turns it off. |
 | `distantHorizonsIntegration` | `true` | Turns the whole integration on or off. |
 | `distantHorizonsRangefinder` | `true` | Far-terrain rangefinding. |
 | `distantHorizonsExplosions` | `true` | Distant explosions. |

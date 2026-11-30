@@ -950,8 +950,8 @@ Distant Horizons. The quick options screen shows them in its **Distant Driveable
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
-| `distantAircraftRange` | Integer from `0` to `8192` | `2048` | How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze. Only applies while no far terrain is drawn by Distant Horizons, which shows them itself; the server's `distantContactRange` also limits it. `0` turns it off. |
-| `distantContactMinPixelSize` | Number from `0` to `8` | `2` | Least size on screen, in pixels, of a distant driveable drawn by the mod. One whose thinnest side would be smaller, as an aircraft's soon is, gets a dot of this size in its skin's colour instead of flickering or vanishing. Does not apply to what Distant Horizons draws on its far terrain. `0` turns it off. |
+| `distantAircraftRange` | Integer from `0` to `8192` | `2048` | How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze. With Distant Horizons this only applies where it cannot draw their pictures itself, as under a shader pack, and to aircraft its terrain does not hide; the server's `distantContactRange` also limits it. `0` turns it off. |
+| `distantContactMinPixelSize` | Number from `0` to `8` | `2` | Least size on screen, in pixels, of a distant driveable drawn by the mod. One whose thinnest side would be smaller, as an aircraft's soon is, gets a dot of this size in its skin's colour instead of flickering or vanishing, on Distant Horizons' far terrain as well. `0` turns it off. |
 
 ## Content Loading Config
 
