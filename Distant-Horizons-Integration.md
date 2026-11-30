@@ -65,11 +65,30 @@ of a driveable is ready, the nearest ready view stands in, and before any is rea
 driveable is drawn as a shape. Mechas and the entities standing in for driveables, whose
 pose a picture at rest cannot show, are always drawn as shapes.
 
-A shape is built from the driveable's damageable part boxes, the same boxes
+A picture is lit by the level's lights as its model is turned now, the way a nearby
+driveable is, so a tank does not change shade where its picture takes over from its
+model, and a banking aircraft darkens on the side it turns away from the sky. Each view
+is captured with a second page that holds which way its surface faces for this. Under a
+shader pack or OptiFine, which take over the lighting, a picture keeps the light of its
+model at rest.
+
+The shape of a plane or vehicle is built from its model too. The model's surface is
+sorted into small cubes along the world's axes, each with the colour its skin has
+there, and cubes of one colour are merged into boxes. The shape so keeps the outline of
+the model, its thin parts such as wings and gun barrels, the pattern of its paintjob
+and its turret turned where it aims, and Distant Horizons shades its faces as it shades
+its terrain. A wreck is charred dark. The cubes are a quarter of a block for a small
+vehicle and larger for a larger one, and double with distance once they would be
+smaller than a pixel and a half. A model's angles are rounded to 64 steps of a turn, so
+that a parked or steadily driving one keeps its shape; shapes are built a few per tick
+and kept.
+
+Until that shape is ready, and for mechas and the entities standing in for driveables,
+a shape is built from the driveable's damageable part boxes, the same boxes
 projectile tracing uses. Each part is cut into a few axis-aligned pieces along its
 length, so a turned fuselage stays slim rather than filling its whole diagonal.
-Shapes take the average colour of the driveable's skin, including its paintjob, and
-drop destroyed parts. Turrets of driveables the client tracks are drawn turned;
+Such a shape takes the average colour of the driveable's skin, including its paintjob,
+and drops destroyed parts. Turrets of driveables the client tracks are drawn turned;
 those only the server reports are drawn facing forwards.
 
 Two kinds of driveables are shown this way:
