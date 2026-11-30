@@ -439,6 +439,15 @@ Keep shared assets in your module's `resources/assets/flansmod/` folder:
 
 Follow the existing source packs for the asset structure of the specific content type. Guns and driveables usually need more than the simple flat item model used above. Confirm references in the client log and test rendering and sounds in game.
 
+### Assets of one logical pack
+
+A logical pack can also keep assets of its own in `flans_content/mypack/assets/flansmod/`, with the same layout as the shared folder. They are found automatically and can be combined with the shared `resources/assets/flansmod/` folder. A pack disabled in the mod's content-pack configuration does not load its own textures, models, or sounds.
+
+- The shared folder always wins. A pack's own assets can only add files, so do not give a pack file the same path as a different shared file.
+- Assets used by more than one pack belong in the shared folder. A pack must not use a texture, model, or sound that only another pack ships in its own folder, because that pack may be disabled.
+- `lang/*.json`, `sounds.json`, and `sound-lengths.json` are merged by key, so each pack can have its own copy. The same key must have the same value everywhere it appears.
+- A pack's own sounds share its mod's `mod:` entry in [sound source priority](#sound-source-priority).
+
 ### Modern asset conflicts in standalone packs
 
 For standalone packs loaded from the content-pack folder, the client resolves
@@ -623,7 +632,8 @@ at the end without changing your existing order. Removed or disabled sources
 stay listed and are ignored while absent, so reinstalling restores their old
 position. A standalone `pack:` entry uses the lowercase directory or archive
 basename; converting a JAR to ZIP keeps that identity. A `mod:` entry represents
-a packaged module, whose logical packs share one asset tree. The main mod's
+a packaged module, whose logical packs share one asset tree; sounds a logical pack
+ships in its own assets join that entry, below the shared ones. The main mod's
 built-in sounds also have a `mod:flansmodultimate` entry.
 
 Restart after editing this order, and use the same order on server and clients.
@@ -673,7 +683,7 @@ Model creation and adapting old Java sources are more advanced than defining an 
 
 ### More logical packs in one mod
 
-Add another lowercase folder next to `flans_content/mypack`, with its own `definitions/` and optional `data/`. Add its display name to `pack_names.json`. Registration discovers logical-pack directories automatically; you do not need another entrypoint or JAR task. Models and the module's root assets are shared. Each logical pack gets its own activation option in the mod's content-pack configuration.
+Add another lowercase folder next to `flans_content/mypack`, with its own `definitions/` and optional `data/` and `assets/`. Add its display name to `pack_names.json`. Registration discovers logical-pack directories automatically; you do not need another entrypoint or JAR task. Models and the module's root assets are shared; see [Assets of one logical pack](#assets-of-one-logical-pack) for assets that belong to a single pack. Each logical pack gets its own activation option in the mod's content-pack configuration.
 
 ### Converting an existing loose legacy pack
 
