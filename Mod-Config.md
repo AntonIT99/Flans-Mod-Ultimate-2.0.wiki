@@ -500,8 +500,9 @@ for the content-pack parameters and calculation flow.
 
 ### Distant Horizons Settings
 
-These settings decide what is sent to players whose client draws far terrain with
-Distant Horizons and asks for it. Players without it are sent nothing. See
+These settings decide what is sent to players whose client asks for it: one that draws
+far terrain with Distant Horizons, or one that shows aircraft against the sky without
+it. See
 [Distant Horizons Integration](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration).
 
 | Setting | Expected value | Default | Purpose |
@@ -927,18 +928,30 @@ with `DisableCulling true` force culling off regardless of these defaults.
 
 ### Distant Horizons Integration
 
-These options only do anything while Distant Horizons is installed. The quick options
-screen shows them in its **Distant Horizons** section in that case. See
+Most of these options only do anything while Distant Horizons is installed, and the quick
+options screen shows them in its **Distant Horizons** section in that case.
+`distantHorizonsContacts` and `distantHorizonsImpostors` also work without it and are
+shown in the **Distant Driveables** section. See
 [Distant Horizons Integration](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration).
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
 | `distantHorizonsIntegration` | `true` or `false` | `true` | Uses Distant Horizons to show and measure what lies beyond the vanilla render distance. The options below only apply while this is on. |
 | `distantHorizonsRangefinder` | `true` or `false` | `true` | Lets vehicle rangefinders measure the far terrain beyond the loaded chunks. Such ranges are approximate and shown with a `~`. |
-| `distantHorizonsContacts` | `true` or `false` | `true` | Shows driveables beyond the entity render distance as simplified shapes on the far terrain, including those the server reports from beyond the tracking range, when it allows it. |
-| `distantHorizonsImpostors` | `true` or `false` | `true` | Draws distant planes and vehicles as pictures of their models instead of boxes once a picture is ready. Mechas and entities drawn as driveables stay boxes. Beyond the vanilla chunks, pictures need Distant Horizons API 7.2 or newer and no shader pack. |
+| `distantHorizonsContacts` | `true` or `false` | `true` | Shows driveables beyond the entity render distance as simplified shapes: inside the loaded chunks, on Distant Horizons' far terrain, and as aircraft against the sky. Includes those the server reports from beyond the tracking range, when it allows it. Works without Distant Horizons; with it installed, it also needs `distantHorizonsIntegration`. |
+| `distantHorizonsImpostors` | `true` or `false` | `true` | Draws distant planes and vehicles as pictures of their models instead of boxes once a picture is ready. Mechas and entities drawn as driveables stay boxes. On Distant Horizons' far terrain, pictures need its API 7.2 or newer and no shader pack. |
 | `distantHorizonsExplosions` | `true` or `false` | `true` | Shows large explosions beyond the particle range as a flash, a fireball and a smoke column, when the server allows it. |
 | `distantHorizonsDriveableRendering` | `true` or `false` | `false` | Explicitly extends the configured driveable render cutoff to the chunk edge. Off respects the cutoff and uses contact shapes beyond it. Existing saved values are preserved. |
+
+### Distant Driveables
+
+These options apply to the distant driveables the mod draws itself, with or without
+Distant Horizons. The quick options screen shows them in its **Distant Driveables** section.
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `distantAircraftRange` | Integer from `0` to `8192` | `2048` | How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze. Only applies while no far terrain is drawn by Distant Horizons, which shows them itself; the server's `distantContactRange` also limits it. `0` turns it off. |
+| `distantContactMinPixelSize` | Number from `0` to `8` | `2` | Least size on screen, in pixels, of a distant driveable drawn by the mod. One whose thinnest side would be smaller, as an aircraft's soon is, gets a dot of this size in its skin's colour instead of flickering or vanishing. Does not apply to what Distant Horizons draws on its far terrain. `0` turns it off. |
 
 ## Content Loading Config
 

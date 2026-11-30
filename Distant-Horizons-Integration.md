@@ -16,8 +16,9 @@ is installed on the client the mod uses it to show and measure what lies out the
   edge of the vanilla chunks, where their far-terrain shapes take over, instead of
   disappearing at the vanilla entity distance.
 
-Distant Horizons is optional and client-side for Flan's Mod. Nothing changes for
-players without it, and servers do not need it installed.
+Distant Horizons is optional and client-side for Flan's Mod, and servers do not need it
+installed. Distant driveables do not depend on it: see
+[Without Distant Horizons](#without-distant-horizons) for what is shown without it.
 
 ## Requirements
 
@@ -110,6 +111,36 @@ In a FLIR thermal sight, distant driveables are drawn white-hot.
 The positions the server sends could be read by a modified client as a radar. Servers
 where that matters can turn `distantContactsEnabled` off or lower `distantContactRange`.
 
+### Too Small to Make Out
+
+A distant driveable drawn by the mod itself, inside the loaded chunks or against the
+sky, is never smaller on screen than `distantContactMinPixelSize` pixels. Once its
+thinnest side would be, it gets a dot of that size in its skin's average colour, so it
+neither flickers between pixels nor vanishes; an aircraft far away is a line too thin
+to show long before it is too short. Its picture is still drawn over the dot for as
+long as it reaches past it. This does not apply to what Distant Horizons draws on its
+far terrain. `0` turns it off.
+
+## Without Distant Horizons
+
+Distant driveables are also shown without Distant Horizons, by the mod alone:
+
+- **Inside the loaded chunks**, a driveable beyond its entity render cutoff is drawn as
+  a picture of its model or as a shape, exactly as described above.
+- **Beyond the loaded chunks**, aircraft in flight are drawn against the sky, up to
+  `distantAircraftRange` blocks away (2048 by default), including those the server
+  reports from beyond the tracking range. They fade into a haze of the fog's colour with
+  distance, and the terrain of the loaded chunks hides them like anything else behind it.
+  An aircraft counts as in flight while it neither rests on the ground nor floats.
+
+Ground vehicles, ships, mechas and landed aircraft beyond the loaded chunks are not
+drawn: nothing draws the terrain they stand on, so they would hang in the fog.
+
+The same applies with Distant Horizons installed while it draws no far terrain for the
+current level. While it does, it shows the aircraft itself, behind its hills and under
+its fog. A client that shows aircraft this way asks the server for distant driveables
+just as one with Distant Horizons does; setting `distantAircraftRange` to `0` stops both.
+
 ## Distant Explosions
 
 Explosions send their particles to players within 256 blocks, or within their blast
@@ -145,15 +176,18 @@ cutoff, and its shape takes over from there. Soldiers have no distant shapes.
 
 ## Settings
 
-Client settings, in the **Distant Horizons** section of the quick options screen (shown
-only while Distant Horizons is installed) and in `flansmodultimate-client.toml`:
+Client settings, in `flansmodultimate-client.toml` and in the quick options screen: those
+of distant driveables in its **Distant Driveables** section, the others in its
+**Distant Horizons** section, which is only shown while Distant Horizons is installed:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
+| `distantHorizonsContacts` | `true` | Distant driveables, with or without Distant Horizons. With it installed, they also need `distantHorizonsIntegration`. |
+| `distantHorizonsImpostors` | `true` | Draws distant planes and vehicles as pictures of their models rather than shapes. |
+| `distantAircraftRange` | `2048` | Farthest an aircraft in flight is drawn against the sky beyond the loaded chunks, in blocks, while no far terrain is drawn. `0` turns it off. |
+| `distantContactMinPixelSize` | `2` | Least size on screen of a distant driveable the mod draws, in pixels; a smaller one becomes a dot. `0` turns it off. |
 | `distantHorizonsIntegration` | `true` | Turns the whole integration on or off. |
 | `distantHorizonsRangefinder` | `true` | Far-terrain rangefinding. |
-| `distantHorizonsContacts` | `true` | Distant driveables. |
-| `distantHorizonsImpostors` | `true` | Draws distant planes and vehicles as pictures of their models rather than shapes. |
 | `distantHorizonsExplosions` | `true` | Distant explosions. |
 | `distantHorizonsDriveableRendering` | `false` | Explicitly extends the configured cutoff to the chunk edge; existing saved values are preserved. |
 
@@ -174,8 +208,9 @@ the full descriptions.
 
 ## Notes
 
-- Only clients that ask for distant data receive it, so players without Distant Horizons
-  cost the server nothing. The data is for display only and changes no gameplay.
+- Only clients that ask for distant data receive it: those drawing far terrain with
+  Distant Horizons, and those showing aircraft against the sky. The data is for display
+  only and changes no gameplay.
 - Distant Horizons' own settings decide how far its terrain reaches; driveables and
   explosions beyond it are not drawn.
 - If drawing pictures into Distant Horizons' terrain fails, the mod logs why and draws
