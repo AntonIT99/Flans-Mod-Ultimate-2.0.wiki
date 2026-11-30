@@ -484,7 +484,7 @@ Inherits `InfoType`.
 
 #### Per-Zone Body Armour
 
-Labjac-style ratings tested against a round's `bodyArmorPen`. A piece covers every zone it rates, whatever slot it is worn in. For each worn piece covering the struck zone, a round below 85% of the rating does not penetrate and keeps its `nonPenPenalty` share of damage, and wears the piece by one point; a round below the full rating barely penetrates and keeps its `barelyPenPenalty` share. Several pieces covering one zone each apply their penalty. Unrated zones are not covered. A head hit below eye level counts as the face, or the neck when the round comes from behind; a body hit from behind counts as the back. This works alongside `PenetrationResistance`.
+Labjac-style ratings tested against a round's `bodyArmorPen`. A piece covers every zone it rates, whatever slot it is worn in. For each worn piece covering the struck zone, a round below 85% of the rating does not penetrate and keeps its `nonPenPenalty` share of damage, and wears the piece by one point; a round below the full rating barely penetrates and keeps its `barelyPenPenalty` share. Several pieces covering one zone each apply their penalty. Unrated zones are not covered. A head hit below eye level counts as the face, or the neck when the round comes from behind; a body hit from behind counts as the back. With the `splitHeadAndTorsoHitboxes` mod setting, the zone is instead the separate face, nape, cranium or back hitbox the round strikes. This works alongside `PenetrationResistance`.
 
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
