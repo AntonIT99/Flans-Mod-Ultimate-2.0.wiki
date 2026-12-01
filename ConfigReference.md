@@ -1806,7 +1806,7 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `MaxSpeed` / `MaximumSpeed` | float | `2.0` | Legacy top-speed aliases. Separate from `RealMaxSpeedKmh`. |
 | `Supersonic` | bool | `false` | Marks a supersonic aircraft. |
 | `MaxThrust` / `Mass` / `WingArea` / `EmptyDrag` | float | `50` / `1000` / `1` / `1` | Legacy physics inputs. Mass is at least `1`; wing area and empty drag are at least `0`. `Mass` is also the weight, in kilograms, held against a ship's `weightLimit`; an aircraft without it weighs `4000` there. |
-| `carrierLandable` | bool | `false` | The aircraft can park on `carrier` spots, take off from them by catapult and land back on them. |
+| `carrierLandable` / `CarrierLandable` | bool | `false` | The aircraft is built for carrier decks. It can park on `carrier` spots, take off from them by catapult and land back on them. On a moving block structure provided by a physics mod such as Sable, it is arrested when it lands with gear down and throttle below 20%, then secured to the deck; while secured, holding the throttle forward for one second launches it by catapult. |
 | `helipadLandable` | bool | `false` | The aircraft lands vertically: it can park on `helipad` and `carrier` spots with the dock key. |
 | `parasitePlane` | bool | `false` | A parasite fighter that hangs from a mothership's `hardpoint` spots, or parks on `carrier` spots. |
 | `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
@@ -1823,7 +1823,6 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `projectileMass` / `muzzleVelocity` | float kg / float m/s | `0` / `1000` | Each shell the aircraft fires takes its momentum, mass times muzzle velocity, off the aircraft's speed, over the aircraft's mass. |
 | `HasDoor` | bool | `true` | Door-control hint. |
 | `HasAirBrake` / `AirBrake` | bool | `true` for fixed-wing modes, `false` for `HELI` | Enables the air-brake toggle and its drag in both legacy and modern flight physics; the latter alias wins. |
-| `CarrierLandable` | bool | `false` | Marks an aircraft as built for carrier decks. On a moving block structure provided by a physics mod such as Sable, it is arrested when it lands with gear down and throttle below 20%, then secured to the deck; while secured, holding the throttle forward for one second launches it by catapult. |
 | `HasAfterBurner` | bool | `false` | Adds an afterburner or war emergency power switch. Once armed it lights near full throttle, raising thrust and fuel use. |
 | `AfterBurnName` | string | `Afterburner` | Name shown on the HUD and in the toggle message. |
 | `AfterBurnFuelPenalty` | float, at least `0` | `1.5` | Fuel flow while lit, relative to the same throttle without it. |
