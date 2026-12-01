@@ -91,16 +91,20 @@ Such a shape takes the average colour of the driveable's skin, including its pai
 and drops destroyed parts. Turrets of driveables the client tracks are drawn turned;
 those only the server reports are drawn facing forwards.
 
-Two kinds of driveables are shown this way:
+Three kinds of driveables are shown this way:
 
-1. Driveables the client tracks but no longer draws as entities because of their
-   distance.
+1. Driveables the client tracks but no longer draws as entities, because of their
+   distance or because the vanilla renderer has not built their chunk.
 2. Driveables beyond the entity tracking range, which the client knows nothing about
    by itself. A client with the integration enabled asks the server for them; the
    server then sends their type, paintjob, position, velocity and orientation every
    `distantContactUpdateInterval` ticks, and the client carries their movement on in
-   between, easing into each update instead of jumping to it. Driveables only exist in loaded chunks, so in practice these are the
-   vehicles of other players and those in force-loaded areas.
+   between, easing into each update instead of jumping to it. These are driveables in
+   chunks kept loaded by other players or force-loading.
+3. Driveables parked in chunks the server has unloaded, which no longer exist in the
+   world until their chunk loads again. Nothing moves them meanwhile, so the server
+   remembers each one where its chunk unloaded, saved with the world, and reports it
+   there among the driveables of the second kind, standing still.
 
 An entity that stands in for a driveable is shown the same way, by the part hitboxes
 it wears: an NPC drawn as a vehicle, plane or mecha, which includes the vehicles of
