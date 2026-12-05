@@ -698,6 +698,7 @@ budget.
 | `LockOnToVehicles` / `LockOnToVehicle` | bool | `false` | Lock on to vehicles; plural spelling wins if both occur. |
 | `LockOnToPlanes` | bool | `false` | Lock on to planes. |
 | `earlyInfrared` | bool | `false` | An early heat seeker: it locks on only to a target flying away from it, its exhaust in view. An aircraft with such a missile loaded locks on only from behind too. |
+| `wingVisible` | bool | `false` | An aircraft with `missileVisible` shows this round under its wings while it is the last loaded. |
 | `LockOnToMechas` | bool | `false` | Lock on to mechas. |
 | `LockOnToPlayers` | bool | `false` | Lock on to players. |
 | `LockOnToLivings` | bool | `false` | Lock on to living entities. |
@@ -1828,6 +1829,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `HasGear` / `HasLandingGear` | bool | `true` | Retractable landing-gear aliases. |
 | `needsGear` | bool | `true` | `false` makes the gear fixed and always down, as `HasGear false` does, whatever `HasGear` says. |
 | `projectileMass` / `muzzleVelocity` | float kg / float m/s | `0` / `1000` | Each shell the aircraft fires takes its momentum, mass times muzzle velocity, off the aircraft's speed, over the aircraft's mass. |
+| `missileVisible` | bool | `false` | Shows the last missile or bomb loaded, missile slots before bomb slots, under each intact wing, if that round sets `wingVisible`. |
+| `missileWingSpan` / `missileForward` / `missileElevation` | float blocks | `4` / `-1` / `-1` | Where the stores hang: `missileWingSpan` to either side, then `missileForward` and `missileElevation` in the Labjac fork's own, rotated frame for wing stores. Packs placed them by eye in that frame, so values carried over from the fork put the stores where they were there. |
 | `HasDoor` | bool | `true` | Door-control hint. |
 | `HasAirBrake` / `AirBrake` | bool | `true` for fixed-wing modes, `false` for `HELI` | Enables the air-brake toggle and its drag in both legacy and modern flight physics; the latter alias wins. |
 | `HasAfterBurner` | bool | `false` | Adds an afterburner or war emergency power switch. Once armed it lights near full throttle, raising thrust and fuel use. |
