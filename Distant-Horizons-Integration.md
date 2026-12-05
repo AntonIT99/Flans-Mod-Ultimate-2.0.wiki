@@ -77,7 +77,9 @@ sorted into small cubes along the world's axes, each with the colour its skin ha
 there, and cubes of one colour are merged into boxes. The shape so keeps the outline of
 the model, its thin parts such as wings and gun barrels, the pattern of its paintjob
 and its turret turned where it aims, and Distant Horizons shades its faces as it shades
-its terrain. A wreck is charred dark. The cubes are a quarter of a block for a small
+its terrain. A cube that holds next to nothing of the surface, as one crossed only by
+an aerial, is left out, so that a wire does not stand as a post. A wreck is charred
+dark. The cubes are a quarter of a block for a small
 vehicle and larger for a larger one, and double with distance once they would be
 smaller than a pixel and a half. A model's angles are rounded to 64 steps of a turn, so
 that a parked or steadily driving one keeps its shape; shapes are built a few per tick
