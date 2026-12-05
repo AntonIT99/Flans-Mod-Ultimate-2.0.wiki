@@ -677,13 +677,15 @@ resources/flans_models/com/flansmod/client/model/mypack/ModelTrainingRifle.class
 
 The Java registration call's `flans_models` argument selects that root. `.java` files go in `java/`; `.class` files intended for legacy model loading go in `resources/flans_models/`. Do not bundle copies of the entire old mod or its shared model framework.
 
+All logical packs of a mod share that root and load its classes together, so two packs cannot ship different classes of the same name there. A logical pack can instead keep its compiled classes in its own `flans_content/mypack/models/` folder, with the same package directories. Such a pack loads them apart from the other packs, and only while it is enabled. Compiled legacy classes are left out of reobfuscation and added to the built JAR unchanged.
+
 Legacy TMT Java models can also call `addObj(...)`. Put the referenced geometry under `assets/flansmod/models/` in the pack or module. OBJ resources load directly from directories, ZIPs, and JARs; extracting a pack by hand is unnecessary. A hardcoded old path such as `/Old Pack/assets/flansmod/models/Body.obj` resolves against the pack supplying the Java model class, even after the pack archive is renamed. Filename matching accepts legacy case differences, and the `.obj` extension is optional. Relative `models/Body.obj` and `Body.obj` references also work. The original loose `resources/models`, `resources/mod/models`, and `Flan`/`flan` locations remain fallbacks. Parsed OBJ geometry is isolated by resource source and cleared on client resource reload.
 
 Model creation and adapting old Java sources are more advanced than defining an item. Use the current source models as references for supported classes and constructors, preserve the model's matching texture, and test held, dropped, inventory, and placed appearances where relevant. A successful compilation alone does not prove that an old model renders correctly.
 
 ### More logical packs in one mod
 
-Add another lowercase folder next to `flans_content/mypack`, with its own `definitions/` and optional `data/` and `assets/`. Add its display name to `pack_names.json`. Registration discovers logical-pack directories automatically; you do not need another entrypoint or JAR task. Models and the module's root assets are shared; see [Assets of one logical pack](#assets-of-one-logical-pack) for assets that belong to a single pack. Each logical pack gets its own activation option in the mod's content-pack configuration.
+Add another lowercase folder next to `flans_content/mypack`, with its own `definitions/` and optional `data/`, `assets/` and `models/`. Add its display name to `pack_names.json`. Registration discovers logical-pack directories automatically; you do not need another entrypoint or JAR task. Compiled models and the module's root assets are shared unless a pack ships its own; see [Assets of one logical pack](#assets-of-one-logical-pack) and [3D models](#3d-models). Each logical pack gets its own activation option in the mod's content-pack configuration.
 
 ### Converting an existing loose legacy pack
 
