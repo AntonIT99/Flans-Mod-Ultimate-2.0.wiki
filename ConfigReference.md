@@ -719,6 +719,22 @@ budget.
 | `ShootForSettingPosHeight` | int | `100` | Height used by setting-position shots. |
 | `IsDoTopAttack` | bool | `false` | Enables top-attack behavior. |
 | `ManualGuidance` | bool | `false` | Enables manual guidance. |
+| `TPVdrone` | bool | `false` | Labjac TPV drone munition: a manually guided round whose pilot, seated in a driveable, taps the missile up key (up arrow by default) to speed it up and the missile down key to brake it toward a hover, where it barely turns. Each tap counts for a few ticks and dies away. Needs `ManualGuidance`. |
+| `droneSpeed` | float | `0` | A `TPVdrone`'s top speed is three tenths of it, in blocks per tick; `0` for three fifths of its speed three ticks after launch. A drone over its top speed is slowed hard. |
+| `canDroneDrop` | bool | `false` | A `TPVdrone` lets its `Submunition` go, once, when its pilot taps the missile left or right key. |
+| `RotorcraftDroneFlight` / `RotorcraftDrone` | bool | `false` | Labjac rotorcraft drone munition: the round flies as a small rotorcraft its pilot steers. Looking below the horizon tilts it forward along its heading, which turns toward where they look; the forward and back movement keys climb and sink, the left and right ones turn it, and the plane mode key toggles a hover where it is. Needs `ManualGuidance`; it keeps the ground ahead of it loaded as `ProjectileChunkLoading` rounds do, within the server's projectile chunk-loading settings. |
+| `DroneRotorSpoolUp` / `DroneRotorSpoolDown` / `DroneCollectiveRate` | float, `0.001` to `1` | `0.03` / `0.026` / `0.05` | How fast a rotorcraft drone's rotors spool up and down, and its collective follows the keys, each tick. |
+| `DroneLiftMultiplier` | float, `0.1` to `8` | `2.15` | A rotorcraft drone's rotor thrust; at `2.15` it is the Flan's helicopter's. |
+| `DroneGravity` | float, `0` to `0.2` | `0.0245` | What a rotorcraft drone that stopped its rotors falls faster by each tick. |
+| `DroneForwardDrag` / `DroneVerticalResponse` | float, `0` to `1` | `0.008` / `0.16` | A rotorcraft drone's drag, and how quickly a hovering one corrects its height. |
+| `DroneMaxHorizontalSpeed` / `DroneMaxClimbSpeed` / `DroneMaxDescentSpeed` | float blocks per tick, `0.01` to `8` / `4` / `4` | `1.944` / `0.2` / `0.25` | A rotorcraft drone's speed limits. |
+| `DroneHorizontalAcceleration` / `DroneHoverHorizontalGain` / `DroneHoverAltitudeGain` | float, `0` to `1` | `0.025` / `0.08` / `0.08` | How firmly a hovering rotorcraft drone holds its place. |
+| `DroneMaxYawRate` / `DroneYawResponse` | float, `0.1` to `30` degrees per tick / `0.01` to `1` | `3` / `0.25` | How fast a rotorcraft drone turns, and how much of the angle to where its pilot looks it turns each tick. |
+| `DroneMaxPitch` / `DronePitchResponse` / `DroneMaxRoll` / `DroneRollResponse` | float, `0` to `80` degrees / `0.01` to `1` | `25` / `0.18` / `25` / `0.18` | How far, and how quickly, a rotorcraft drone tilts forward and banks. `DroneSideDrag`, `DroneHoverSignalThreshold`, `DroneNeutralForwardInput` and `DroneDropped` are not read, as the fork never uses them. |
+| `DroneControllerGraceTicks` | int, `0` to `200` | `15` | How long a rotorcraft drone flies on its pilot's last commands once they stop controlling it: they died, left its dimension or their client stopped reporting their keys, as when the drone flies out of their sight. |
+| `DroneControllerLossHoverTicks` | int, `0` to `1200` | `40` | How long after that it hovers where it is. |
+| `DroneControllerLossBehavior` | `descend`, `selfdestruct` or `ballistic` | `descend` | What it does then: descend at reduced rotor power, descend and vanish without a blast `DroneControllerLossSelfDestructTicks` after losing its pilot, or stop its rotors and fall. |
+| `DroneControllerLossSelfDestructTicks` | int, `1` to `12000` | `200` | When a `selfdestruct` drone vanishes, counted from losing its pilot. |
 | `LaserGuidance` | bool | `false` | Enables laser guidance. |
 | `MissileTwirl` / `ATGMTwirl` | bool | `true` | Guided rounds (missiles, manual guidance, SACLOS, or locked on) roll about their flight axis while rendered. The `Missile` spelling wins if both occur. |
 | `MissileTwirlSpeed` / `ATGMTwirlSpeed` | float | `28.0` | Roll rate in degrees per tick. |
