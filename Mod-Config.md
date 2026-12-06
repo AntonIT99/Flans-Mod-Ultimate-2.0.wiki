@@ -535,6 +535,7 @@ How weapons and vehicles of other mods meet Flan's content. See
 | `superbWarfareVehicleDamageTypes` | `true` or `false` | `true` | Rated rounds hit unmapped Superb Warfare vehicles with that mod's own damage types. |
 | `superbWarfareArmorPiercingPenetration` | `0` to `10000` | `20` | Penetration in mm from which a round counts as armour-piercing against them. |
 | `superbWarfareShellPenetration` | `0` to `10000` | `100` | Penetration in mm from which a round counts as a cannon shell against them; HEAT and HESH count from the armour-piercing threshold. |
+| `mirrorTeamsToScoreboard` | `true` or `false` | `true` | Mirrors the sides of a running Teams round onto vanilla scoreboard teams named `flans_<team>`, which other mods read to tell friend from foe. |
 
 ## Client Config
 

@@ -98,6 +98,16 @@ their ids are listed.
 vehicle or an aircraft. Entities in neither tag are still classed by the word "vehicle" or
 "plane" in their name.
 
+### Teams rounds
+
+Superb Warfare and many other mods tell friend from foe by vanilla scoreboard teams.
+While a Teams round fought in teams is running, each side gets a scoreboard team named
+`flans_<team>` after its first team; allied teams share one. The team's friendly-fire
+flag follows the round's `friendlyfire` setting, so Superb Warfare's turrets, vehicle
+entry and friendly-fire checks follow the round. When the round ends, the teams are
+removed and players return to the scoreboard team they were in before. Free-for-all
+rounds and spectators get no scoreboard team. `mirrorTeamsToScoreboard` turns this off.
+
 ### Category mappings
 
 `mod_compat.json` gives vehicles and weapons of other mods the armour, mass and ballistics
