@@ -125,13 +125,17 @@ an empty entry `{}` removes a built-in mapping. Restart the game after editing.
 
 | Table | Key | Fields |
 | --- | --- | --- |
-| `vehicles` | Entity id | `category` (vehicle or plane category name), or inline `massKg`, `armorFrontMm`, `armorSideMm`, `armorRearMm`, `armorTopMm`, `armorBottomMm`. Inline values override the category's. A mass is required. |
-| `weapons` | Ammunition, projectile entity, gun or item id | `bullet` (bullet category name), or inline `mass` in grams, `velocity` in m/s, `penetration` in mm, `explosiveKg`, `heat`. Inline values override the category's. |
+| `vehicles` | Entity id | `category` (vehicle or plane category name), or inline `massKg`, `armorFrontMm`, `armorSideMm`, `armorRearMm`, `armorTopMm`, `armorBottomMm` for the hull and `turretArmorFrontMm`, `turretArmorSideMm`, `turretArmorRearMm`, `turretArmorTopMm` for the turret. Inline values override the category's. A mass is required. |
+| `weapons` | Ammunition, projectile entity, gun or item id, or `projectile@vehicle` | `bullet` (bullet category name), or inline `mass` in grams, `velocity` in m/s, `penetration` in mm, `explosiveKg`, `heat`. Inline values override the category's. |
 
 A weapon is looked up by the ammunition its projectile reports (TACZ), then its projectile
-entity, then the gun named in the held item's data (TACZ), then the held item. Without a
+entity as fired from the vehicle the shooter rides, then its projectile entity, then the gun
+named in the held item's data (TACZ), then the held item. The vehicle form, such as
+`superbwarfare:cannon_shell@superbwarfare:m_1a_2`, tells vehicle weapons apart where a mod
+uses one projectile type for many guns. Without a
 `velocity`, a mapped weapon keeps the damage its own mod dealt once it gets through the
-armour. A mapped vehicle uses its hull armour on every face. Unmapped vehicles and weapons
+armour. Other mods' vehicles expose no parts, so a hit in the upper two fifths of a mapped vehicle
+counts as on its turret; a vehicle without turret armour uses its hull armour throughout. Unmapped vehicles and weapons
 follow the rules above and the
 [Mod Compatibility Settings](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config#mod-compatibility-settings).
 
