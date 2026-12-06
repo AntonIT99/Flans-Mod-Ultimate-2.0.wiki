@@ -1,4 +1,4 @@
-Updated for version 2.3.
+Updated for version 2.4.
 
 See [Optional Mod Compatibility](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Optional-Mod-Compatibility) for external mod integrations, supported Minecraft versions, features and download/source links.
 
