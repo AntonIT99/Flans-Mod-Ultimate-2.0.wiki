@@ -520,6 +520,22 @@ it. See
 | --- | --- | --- | --- |
 | `enchantmentModuleEnabled` | `true` or `false` | `true` | Enables the Flan's Mod enchantment module, including Steady, Nimble, Lumberjack, Duelist, Sharpshooter, and Juggernaut. |
 
+### Mod Compatibility Settings
+
+How weapons and vehicles of other mods meet Flan's content. See
+[Other weapon mods](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Optional-Mod-Compatibility#other-weapon-mods).
+
+| Setting | Expected value | Default | Purpose |
+| --- | --- | --- | --- |
+| `modCompatibilityMappings` | `true` or `false` | `true` | Resolves vehicles and weapons listed in `mod_compat.json` by Flan's damage model. |
+| `foreignWeaponsMeetVehicleArmor` | `true` or `false` | `true` | Traces other mods' shots onto the driveable part they strike and makes them defeat its armour. Off: they damage the core and ignore armour. |
+| `foreignWeaponPenetrationPerDamage` | `0` to `1000` | `1` | Millimetres of penetration credited to an unmapped shot per point of its damage; armour-bypassing damage counts double. |
+| `foreignWeaponVehicleDamageMultiplier` | `0` to `1000` | `1` | Multiplier on what other mods' shots deal to driveables behind the armour. |
+| `foreignHitscanWeapons` | list of item ids | `pointblank:*` | Items whose shots arrive as an ordinary attack by their holder. A trailing `*` matches every id starting with the text before it. |
+| `superbWarfareVehicleDamageTypes` | `true` or `false` | `true` | Rated rounds hit unmapped Superb Warfare vehicles with that mod's own damage types. |
+| `superbWarfareArmorPiercingPenetration` | `0` to `10000` | `20` | Penetration in mm from which a round counts as armour-piercing against them. |
+| `superbWarfareShellPenetration` | `0` to `10000` | `100` | Penetration in mm from which a round counts as a cannon shell against them; HEAT and HESH count from the armour-piercing threshold. |
+
 ## Client Config
 
 File: `config/flansmodultimate-client.toml`

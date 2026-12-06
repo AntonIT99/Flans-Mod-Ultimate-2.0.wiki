@@ -15,6 +15,9 @@ it does not certify every external mod release, shader pack or combination of mo
 | Distant Horizons | Yes | Yes | Adds approximate far-terrain rangefinding, distant driveable contact shapes and distant explosion cues. Requires DH API 5.1 or newer; see [requirements and server limits](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration). | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/distant-horizons), [source](https://gitlab.com/distant-horizons-team/distant-horizons) |
 | Sable | — | Yes | Gunfire, explosions, vehicles, aircraft, deployable guns and team spawners work on moving block structures, and act on them in turn; see [Sable moving structures](#sable-moving-structures). | [Modrinth](https://modrinth.com/mod/sable) |
 | Sable | — | Yes | Deployable guns and AA guns can be placed and operated on moving decks. Wheeled vehicles can ride a moving deck and drive ashore. Aircraft can land, taxi, and take off from a moving deck. To chock a stopped wheeled vehicle or tie down a parked aircraft, crouch and interact with it using an empty main hand. Repeat to release it. Removing the supporting block also releases the aircraft. Gunfire hits moving block structures. Enable `enableBlockPenetration` to let rounds with enough penetration continue through a hull. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/sable), [source](https://github.com/ryanhcode/sable) |
+| Superb Warfare | Yes | Yes | Guns, vehicles and armour of both mods damage each other by Flan's armour and penetration rules; lock-on weapons tell its aircraft from its ground vehicles. See [Other weapon mods](#other-weapon-mods). | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/superb-warfare), [source](https://github.com/Mercurows/SuperbWarfare) |
+| Timeless and Classics Zero | Yes | Yes | Its bullets have to defeat driveable armour, Flan armour protects against them, and Flan bullets respect its bullet resistance. See [Other weapon mods](#other-weapon-mods). | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/timeless-and-classics-zero), [source](https://github.com/MCModderAnchor/TACZ) |
+| Vic's Point Blank | Yes | — | Its shots are recognised as gunfire: they have to defeat driveable armour and Flan armour protects against them. See [Other weapon mods](#other-weapon-mods). | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/vics-point-blank) |
 | BuildCraft Community Edition | Fluid support | Fluid support | Generic fluid-container refuelling includes default registry patterns for BuildCraft oil and fuel families. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/buildcraft-community-edition), [source](https://github.com/BCCE-team/BuildCraft) |
 | Just Enough Items (JEI) | Yes; 15.20+ | Yes | Shows vehicle assembly and gun-box purchase requirements, engines and crafting stations; custom crafting screen titles open the corresponding JEI category. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/jei), [source](https://github.com/mezz/JustEnoughItems) |
 
@@ -62,6 +65,75 @@ excluded-entity-types:
 Keep ServerCore's own default entries in the list as well. If you use the Custom NPCs
 module, consider excluding `customnpcs:customnpc` too. Dynamic view distance may
 shorten how far players see distant vehicles and aircraft while the server is under load.
+
+## Other weapon mods
+
+Flan's Mod Ultimate needs none of these mods and is not built against them. It recognises
+their weapons and vehicles by registry id, so the rules below also reach other mods once
+their ids are listed.
+
+**Their weapons against Flan's content**
+
+- A shot is traced onto the driveable part it strikes and has to defeat that part's armour.
+  It never picks a driveable up, and is ignored when fired from aboard or at a crew the
+  shooter may not harm.
+- Flan armour applies its bullet defence to their bullets.
+- A shot counts as another mod's when its damage type is in the
+  `flansmodultimate:foreign_bullets` tag, when a projectile struck directly, arrows
+  included, or when the attacker holds an item listed in `foreignHitscanWeapons`.
+
+**Flan's weapons against their content**
+
+- Bullets are reduced by the bullet resistance that TACZ and Superb Warfare armour grants.
+- A round with a penetration rating hits an unmapped Superb Warfare vehicle with that
+  mod's own damage types, so its vehicles tell small arms, armour-piercing rounds and
+  shells apart.
+
+**Lock-on.** The entity tags `flansmodultimate:lock_on_vehicles` and
+`flansmodultimate:lock_on_planes` decide what lock-on weapons and AA guns treat as a ground
+vehicle or an aircraft. Entities in neither tag are still classed by the word "vehicle" or
+"plane" in their name.
+
+### Category mappings
+
+`mod_compat.json` gives vehicles and weapons of other mods the armour, mass and ballistics
+of a [category](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config), so that
+hits are resolved by Flan's own damage model instead of by comparing damage numbers:
+
+- A Flan round on a mapped vehicle meets the armour of the face it strikes, and the vehicle
+  loses the share of its health that the category's vehicle would lose.
+- A mapped weapon has to defeat driveable armour with its category's penetration. Small
+  arms have none and stop on any armoured plate.
+
+The built-in table is copied to `config/flansmodultimate/default/mod_compat.json` and covers
+Superb Warfare's vehicles and guns, TACZ's default ammunition and Point Blank's guns.
+`config/flansmodultimate/mod_compat.json` is read after it and overrides it entry by entry;
+an empty entry `{}` removes a built-in mapping. Restart the game after editing.
+
+```json
+{
+  "vehicles": {
+    "superbwarfare:m_1a_2": {"category": "M1A2 SEP v2"},
+    "othermod:armoured_car": {"massKg": 9800, "armorFrontMm": 10, "armorSideMm": 10}
+  },
+  "weapons": {
+    "tacz:556x45": {"bullet": "5.56x45mm NATO", "velocity": 940},
+    "othermod:launcher": {"mass": 2200, "velocity": 290, "penetration": 260, "heat": true}
+  }
+}
+```
+
+| Table | Key | Fields |
+| --- | --- | --- |
+| `vehicles` | Entity id | `category` (vehicle or plane category name), or inline `massKg`, `armorFrontMm`, `armorSideMm`, `armorRearMm`, `armorTopMm`, `armorBottomMm`. Inline values override the category's. A mass is required. |
+| `weapons` | Ammunition, projectile entity, gun or item id | `bullet` (bullet category name), or inline `mass` in grams, `velocity` in m/s, `penetration` in mm, `explosiveKg`, `heat`. Inline values override the category's. |
+
+A weapon is looked up by the ammunition its projectile reports (TACZ), then its projectile
+entity, then the gun named in the held item's data (TACZ), then the held item. Without a
+`velocity`, a mapped weapon keeps the damage its own mod dealt once it gets through the
+armour. A mapped vehicle uses its hull armour on every face. Unmapped vehicles and weapons
+follow the rules above and the
+[Mod Compatibility Settings](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Mod-Config#mod-compatibility-settings).
 
 ## Sable moving structures
 
