@@ -1798,6 +1798,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `Door2Position1` / `Door2Position2` / `Door2Rotation1` / `Door2Rotation2` / `Door2Rate` / `Door2RotRate` | vector | `0 0 0` | Second door's transforms and rates. |
 | `FixTrackLink` / `TrackLinkFix` | int | `5` | Track-link correction aliases. |
 | `AddSmokePoint` / `AddSmokeDispenser` | `<positionVector> <directionVector> <detonationTicks> <part>`, repeatable | none | Adds a vehicle smoke dispenser. Position is divided by `16`. |
+| `autoSmoke` | bool | `false` | The smoke dispensers no longer answer the flare key; only a passive protection system with `PassiveAPSCanForceAim` fires them, when it throws a missile off. |
+| `HasPassiveAPS` / `PassiveAPSCanForceAim` | bool | `false` | A soft-kill protection system throws guided missiles off course, from the front half, or from every side with `PassiveAPSCanForceAim`. With `PassiveAPSCanForceAim` it also fires the smoke dispensers when they are ready, as the flare key does. |
 | `StompSoundFrontRight` / `StompSoundFrontLeft` / `StompSoundBackRight` / `StompSoundBackLeft` | sound | none | Per-corner wheel/footstep sounds. |
 
 ## `PlaneType`
