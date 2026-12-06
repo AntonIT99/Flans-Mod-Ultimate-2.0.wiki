@@ -1224,7 +1224,7 @@ Inherits `InfoType`.
 | `Parachute` | bool | `false` | Deploys a parachute on use. |
 | `ExplosiveRemote` | bool | `false` | Detonates remote explosives. |
 | `Key` | bool | `false` | Marks the tool as a key. |
-| `RemoteDroneController` | bool | `false` | Labjac drone controller. Right-clicking a `RemoteDrone` aircraft with it links the two and makes its user the only one who can fly that aircraft; used in the main hand away from any aircraft, it flies the linked one from afar through the aircraft's own camera, with the usual aircraft keys, while the aircraft stays within the pilot's view distance and its driver seat is empty. Sneaking, putting the controller away, mounting anything or the aircraft's destruction ends the flight. |
+| `RemoteDroneController` | bool | `false` | Labjac drone controller. Right-clicking a `RemoteDrone` aircraft with it links the two and makes its user the only one who can fly that aircraft; used in the main hand away from any aircraft, it flies the linked one from afar through the aircraft's own camera, with the usual aircraft keys, while the aircraft stays within the pilot's view distance and its driver seat is empty. Sneaking, putting the controller away, mounting anything or the aircraft's destruction ends the flight. Out of mouse flight the mouse looks around from the aircraft, and the vehicle zoom key switches its feed to white-hot thermal. |
 | `Heal` / `HealPlayers` | bool | `false` | Enables player healing. |
 | `Repair` / `RepairVehicles` | bool | `false` | Enables driveable repair. |
 | `HealAmount` / `RepairAmount` | int | `0` | Heal/repair amount per use. |
@@ -1827,6 +1827,8 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `QuadcopterMaxTiltDegrees` | float, greater than `0`, at most `75` | `35` | How far a quadcopter banks in a strafe, never beyond 30 degrees, as in the fork. |
 | `QuadcopterYawRate` | float degrees per tick, greater than `0`, at most `20` | `4` | A quadcopter's turn rate at full yaw, and its nose-pitch rate at full mouse deflection. `QuadcopterMassKg`, `QuadcopterLinearDrag`, `QuadcopterAttitudeResponse`, `QuadcopterMouseYawRange`, `QuadcopterControlExpo` and `QuadcopterNeutralBrake` are not read, as the fork never uses them. |
 | `RemoteDroneBreakBlocks` | bool | `false` | Whether a `RemoteDrone` breaks the blocks it flies into, as other aircraft do where the server allows it. |
+| `RemoteDronePilotHUD` | bool | `true` | Whether a `RemoteDrone`'s remote pilot sees the aircraft's HUD over its camera feed, including the fighter HUD of a driver seat with `hasHUD`. |
+| `RemoteDroneStaticSound` | sound | none | Played once to a `RemoteDrone`'s remote pilot when its feed cuts to static because the aircraft was lost or flew out of range. |
 | `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
 | `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
