@@ -1224,7 +1224,7 @@ Inherits `InfoType`.
 | `Parachute` | bool | `false` | Deploys a parachute on use. |
 | `ExplosiveRemote` | bool | `false` | Detonates remote explosives. |
 | `Key` | bool | `false` | Marks the tool as a key. |
-| `RemoteDroneController` | bool | `false` | Labjac drone controller. Right-clicking a `RemoteDrone` aircraft with it links the two and makes its user the only one who can fly that aircraft; used in the main hand away from any aircraft, it flies the linked one from afar through the aircraft's own camera, with the usual aircraft keys, while the aircraft stays within the pilot's view distance and its driver seat is empty. Sneaking, putting the controller away, mounting anything or the aircraft's destruction ends the flight. Out of mouse flight the mouse looks around from the aircraft, and the vehicle zoom key switches its feed to white-hot thermal. |
+| `RemoteDroneController` | bool | `false` | Labjac drone controller. Right-clicking a `RemoteDrone` aircraft with it links the two and makes its user the only one who can fly that aircraft; used in the main hand away from any aircraft, it flies the linked one from afar through the aircraft's own camera, with the usual aircraft keys, anywhere in the dimension while its driver seat is empty; the pilot sees the terrain and everything around the aircraft as if they stood there. Sneaking, putting the controller away, mounting anything or the aircraft's destruction ends the flight. Out of mouse flight the mouse looks around from the aircraft, and the vehicle zoom key switches its feed to white-hot thermal. |
 | `Heal` / `HealPlayers` | bool | `false` | Enables player healing. |
 | `Repair` / `RepairVehicles` | bool | `false` | Enables driveable repair. |
 | `HealAmount` / `RepairAmount` | int | `0` | Heal/repair amount per use. |
@@ -1828,7 +1828,17 @@ Inherits every `DriveableType`, `PaintableType`, and `InfoType` key. Loaded from
 | `QuadcopterYawRate` | float degrees per tick, greater than `0`, at most `20` | `4` | A quadcopter's turn rate at full yaw, and its nose-pitch rate at full mouse deflection. `QuadcopterMassKg`, `QuadcopterLinearDrag`, `QuadcopterAttitudeResponse`, `QuadcopterMouseYawRange`, `QuadcopterControlExpo` and `QuadcopterNeutralBrake` are not read, as the fork never uses them. |
 | `RemoteDroneBreakBlocks` | bool | `false` | Whether a `RemoteDrone` breaks the blocks it flies into, as other aircraft do where the server allows it. |
 | `RemoteDronePilotHUD` | bool | `true` | Whether a `RemoteDrone`'s remote pilot sees the aircraft's HUD over its camera feed, including the fighter HUD of a driver seat with `hasHUD`. |
-| `RemoteDroneStaticSound` | sound | none | Played once to a `RemoteDrone`'s remote pilot when its feed cuts to static because the aircraft was lost or flew out of range. |
+| `RemoteDroneStaticSound` | sound | none | Played once to a `RemoteDrone`'s remote pilot when its feed cuts to static because the aircraft was lost. |
+| `Kamikaze` (also `Kamakazi`, as for every key below) | bool | `false` | Labjac kamikaze warhead: the aircraft goes off when it strikes something, or on its trigger, and is gone afterwards. Its pilot, seated or remote, is credited with the blast and the strike. |
+| `KamikazeManualDetonation` | bool | `false` | The primary trigger sets the warhead off instead of firing, once it is armed. |
+| `KamikazeArmDelay` | int ticks, `0` to `1200` | `20` | How long after the aircraft appears the warhead can go off. |
+| `KamikazeImpactSpeed` | float blocks per tick, greater than `0`, at most `4` | `0.2` | The speed a strike needs to set the warhead off. Resting on the ground, only motion along the ground counts. |
+| `KamikazeDetonateOnBlockImpact` / `KamikazeDetonateOnEntityImpact` / `KamikazeDetonateOnDriveableImpact` | bool | `true` | What a strike sets the warhead off on: blocks, living things, driveables. |
+| `KamikazeHEAT` / `KamikazeArmorPen` | bool / int mm, `0` to `1000` | `false` / `2` | The strike's penetration against a struck driveable part's armour at the angle it strikes, read against a shaped charge with `KamikazeHEAT`. Armour of nine tenths of the penetration or more stops the strike's damage; armour between that and the penetration halves it. |
+| `KamikazeDamageVsLiving` / `KamikazeDamageVsVehicles` / `KamikazeDamageVsPlanes` | float, at least `0` | `0` | The strike's own damage to a living thing or the driveable part it hits, besides the blast. |
+| `KamikazeExplosionRadius` | float, `0` to `128` | `0` | The warhead's blast radius; `0` for no blast. |
+| `KamikazeExplosionDamageVsLiving` / `KamikazeExplosionDamageVsPlayer` / `KamikazeExplosionDamageVsVehicle` / `KamikazeExplosionDamageVsPlane` | float, at least `0` | `1` | The blast's damage to each kind of target. |
+| `KamikazeExplosionBreaksBlocks` | bool | `false` | Whether the blast breaks blocks, where the server lets explosions break blocks. |
 | `HeliThrottlePull` | bool | `true` | Accepted for legacy compatibility; helicopter throttle now stays at the selected setting, like plane throttle. |
 | `ShootDelay` / `BombDelay` | float ticks, rounded to int | `0` | Plane-specific copies of the shared delays. The values that actually govern firing are the `DriveableType` ones in [Weapons](#weapons), which read the same key names; these copies are a legacy fallback that the shared resolution no longer reaches. |
 | `Propeller` / `HeliPropeller` / `HeliTailPropeller` | `<id> <x> <y> <z> <part> <item>`, repeatable | none | Adds an engine propeller and its recipe item. Position uses model units. |
