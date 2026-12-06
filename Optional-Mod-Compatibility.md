@@ -78,6 +78,10 @@ their ids are listed.
   It never picks a driveable up, and is ignored when fired from aboard or at a crew the
   shooter may not harm.
 - Flan armour applies its bullet defence to their bullets.
+- A gun of another mod fired from a seat that hides its occupant does no harm, as Flan's own
+  hand-held guns cannot be fired from there.
+- TACZ bullets meet a driveable's real hull, turret and wing boxes. Other mods' projectiles
+  still have to reach its central box, a seat or a wheel before the hit is traced onto a part.
 - A shot counts as another mod's when its damage type is in the
   `flansmodultimate:foreign_bullets` tag, when a projectile struck directly, arrows
   included, or when the attacker holds an item listed in `foreignHitscanWeapons`.
