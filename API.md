@@ -177,6 +177,16 @@ it under **Wolff's Mod → Animations → Equipment → Gun aim pose**.
 `FlansEquipmentRender.applyWeaponPose(model, holder)` preserves the striking
 arm's melee swing when applying an aiming pose after a custom animation pipeline.
 
+`FlansEquipmentRender.limbsOf(model)` (API 2.4) sees a two-legged model that is no
+`HumanoidModel`, such as a villager's, as a humanoid's limbs, so that the weapon
+poses reach it: the `ModelLimbs` it returns holds the real parts, `sharedArms()`
+tells joined arms apart, and `translateToHand(pose, arm)` places the pose stack at
+a hand, reading the arm's own boxes for its length. `renderHeldItem(limbs, ...)`
+draws what the wearer holds there, for a model whose own renderer holds items
+elsewhere; replace that layer rather than drawing the item twice. Such a model
+usually belongs to a mob's own renderer and is shared with every mob of its kind,
+so put the parts back once the entity has been drawn.
+
 ## Held items and arm rules (API 0.21)
 
 `FlansItemAnimations.get(holder, hand)`, `set(holder, hand, settings)` and

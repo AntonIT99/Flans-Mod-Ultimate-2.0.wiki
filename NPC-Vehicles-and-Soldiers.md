@@ -32,7 +32,10 @@ idle, moving and target, and an aim preset for firing.
 **Dynamic**, or **Always raised** for this NPC. The default inherits
 `entityAimPose`, whose default is Dynamic. An explicit choice overrides the
 general setting; per-hand arm rules still apply. Legacy 64×32 skins use the same
-weapon poses and striking hand as the ordinary NPC model.
+weapon poses and striking hand as the ordinary NPC model. So does an NPC wearing
+another mob's model, which also carries its items in its hands rather than
+wherever that mob's own renderer puts them; a mob whose two arms are one part,
+such as a villager, aims with its main hand alone.
 Shields keep their required pose even with weapon animations disabled or a
 different preset selected. **Only explicit custom XYZ arm rotations override
 shield poses.** Each axis has an **Inherit / Set** switch: inherited axes keep
@@ -263,6 +266,12 @@ The title row also opens two pages:
   a vehicle, part hitboxes, flight type and attack altitude for a plane, part hitboxes, gradual aiming and terrain for
   a mecha, and alternating barrels, gradual aiming and firing only when aligned for an AA gun. Each is the same
   setting as on its full page. **Back** from a page opened here returns to Essentials.
+- **Mod features**: a single **Wolff's Mod features** switch over everything this mod adds to the NPC. Set to No, the
+  NPC is held to what Custom NPCs alone does: no Flan weapons, ammunition, armour, animations, sounds, tactics, vehicle
+  behaviour or part hitboxes, and none of this mod's AI. Every other switch and value of the tab then reads as off and
+  goes grey, but keeps the value it was given and acts again the moment the switch is set back to Yes. The model the NPC
+  wears is a Custom NPCs setting and stays. Useful for a shopkeeper, a decoration or a quest giver that merely carries a
+  Flan item, and for isolating this mod while testing an NPC's behaviour.
 - **Server**: target-search intervals for every NPC and handing them to every NPC, the ranges of new NPCs and applying
   them to every NPC, the ranges every AA gun, vehicle, plane and mecha model lends the NPC wearing it (128 blocks by
   default), limits that keep many NPCs from overloading the server, health and ammunition rules for every NPC, the NPC
