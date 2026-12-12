@@ -59,10 +59,10 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
 - **Motorways.** Two roads run along the world axes and ring roads circle the origin
   every 600 blocks, decked at y=64 on stone supports with kerbs, centre lines and a
   clear span above. The layout depends only on coordinates, so it is the same in every
-  world and always joins up.
+  world and always joins up. `apocalypseRoadsEnabled` leaves them out.
 - **Abandoned villages.** Roughly one per 20×20 chunks: a well, gravel lanes and a
   handful of collapsing cobblestone-and-plank houses and worked-out fields, some with
-  loot chests or a gun rack.
+  loot chests or a gun rack. `apocalypseVillagesEnabled` leaves them out.
 - **Research labs**, on the High Plateau only: a 3×3-chunk complex with a lab-stone
   bunker on the surface and eight floors below it. Each floor of each chunk is a
   random room: a stairwell down, a liquids lab with brewing stands and fluid tanks, a
@@ -90,6 +90,11 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
   and automatic return portals remain ready to use.
 - **Dead trees, buried skeleton displays** and **abandoned vehicles** from your
   installed content packs — damaged, out of fuel, and repairable.
+
+Roads and villages are laid out from world coordinates rather than a chunk's own random
+rolls, so switching either off leaves every other feature exactly where it would have
+been. Both only affect chunks generated afterwards: roads and villages already written
+into a world stay.
 
 ### What lives there
 
@@ -157,7 +162,9 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
 | `apocalypseDimensionEnabled` | `true` | Registers the dimension datapack. Needs a full restart to change. |
 | `apocalypsePortalsEnabled` | `true` | Power-cube portals work. |
 | `apocalypseOverworldPortalGenerationEnabled` | `true` | Abandoned portals generate outside the wasteland. |
-| `apocalypseWorldgenEnabled` | `true` | Roads, villages, structures and decoration. Ores, dungeons, ravines, mineshafts and acid lakes are ordinary biome features and generate regardless. |
+| `apocalypseWorldgenEnabled` | `true` | Sulphur pools, dead trees, skeleton displays, portals, structures and decoration, and the two settings below. Ores, dungeons, ravines, mineshafts and acid lakes are ordinary biome features and generate regardless. |
+| `apocalypseRoadsEnabled` | `true` | The motorway network. Turn it off for a wasteland of open hills, as the original mod's 1.8 release generated. |
+| `apocalypseVillagesEnabled` | `true` | The abandoned villages. |
 | `apocalypseMobsEnabled` | `true` | Survivors, drones, the boss and rogue mecha guards. |
 | `apocalypseNukeDropsEnabled` | `true` | Nuke drops during the countdown and boss fight. |
 | `apocalypseCountdownLength` | `469` | Ticks between placing an AI-chip mecha and the apocalypse starting. |
