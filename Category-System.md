@@ -104,7 +104,8 @@ case-sensitive. Use clear names such as
 ## Item Names
 
 Items are matched by their content-pack `ShortName`, not by display name, file name,
-or Minecraft registry ID.
+or Minecraft registry ID. A category never changes an item's `ShortName`: a `ShortName`
+property in a category is ignored, so the item ID stays the one its pack wrote.
 
 Example content-pack line:
 
