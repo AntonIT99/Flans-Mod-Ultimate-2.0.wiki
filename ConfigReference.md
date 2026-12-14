@@ -12,6 +12,7 @@ The source of truth for this page is the current Java parser code. Some legacy k
 - Repeated scalar keys usually use the last non-empty value.
 - Repeated line-list keys, such as `Ammo`, `Paintjob`, `AddRound`, `AddGun`, `AddAmmo`, `AddToAmmoGroup`, and `UseAmmoGroup`, are accumulated.
 - Resource names are sanitized before use. Prefer lower-case names without spaces.
+- A sound key set to `None` (any case), or written without a value, plays no sound. Every other value is read as a sound name, so filler such as `-`, `0` or `null` makes the game look for a sound file of that name.
 - Unless a table says otherwise, times are in ticks.
 - `~` means unset, empty, or not configured.
 - Vector keys read with `readVector` accept bracketed, parenthesized, or bare three-component vectors. Both `[1,2,3]` and `[1 2 3]` are valid; compact comma vectors and decimal commas are also accepted where unambiguous. Keys that explicitly say `float float float` use whitespace-separated values.
