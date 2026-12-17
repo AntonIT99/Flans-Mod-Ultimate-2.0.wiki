@@ -225,6 +225,7 @@ when `forceDefenseAsModernArmor` is enabled.
 
 | Setting | Expected value | Default | Purpose |
 | --- | --- | --- | --- |
+| `pillagerGunSpawnRate` | Integer `0`–`100` | `0` | Percentage of new outpost, patrol and raid pillagers that replace their crossbow with a loaded Flan gun. Pillagers keep their crossbows if the loaded packs offer no eligible gun with non-explosive ammunition. |
 | `gunsAlwaysUsableByPlayersInCreativeMode` | `true` or `false` | `true` | Allows creative-mode players to use guns even if the gun content file says `UsableByPlayers false`. |
 | `gunDevMode` | `true` or `false` | `false` | Gun development mode for testing content packs: every player, in any game mode, reloads guns with their default ammunition without carrying any. |
 | `gunDamageModifier` | Decimal number, `0.0` to `100.0` | `1.0` | Global multiplier for gun damage. |
