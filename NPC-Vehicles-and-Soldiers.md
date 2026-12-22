@@ -1963,8 +1963,11 @@ six degrees and ships built on planes are left to players. An NPC drawn as a Fla
 is a vehicle itself and drives no other, and a crew member keeps its seat.
 
 At the wheel, the NPC drives wherever it would otherwise walk: Custom NPCs and its
-tactic still choose where it goes, toward its target, along its moving path or back
-home, and the path search still finds the way, which the driveable follows. A vehicle
+tactic still choose where it goes, toward its target, wandering, along its moving path
+or back into its wandering range, and the path search still finds the way, which the
+driveable follows. After a fight it drives back to where it stood before. An NPC that
+stands guard keeps a vehicle, mecha or ship where it is instead of driving it onto its
+own post, and a pilot follows the flying settings instead of wandering. A vehicle
 steers for a point ahead on that path, turns on the spot when it is tracked, slows for
 sharp corners, reaches a goal close behind it in reverse and brakes where the path
 ends. The path is searched as wide and high as the vehicle or mecha, up to 3 blocks, so it
