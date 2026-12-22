@@ -152,6 +152,14 @@ While a Teams round is played, managed factions are at rest: neutral to every pl
 and their NPCs attack no other NPC. Teams rounds keep their own factions. Factions that
 are not managed keep treating players by the faction they belong to.
 
+### Peaceful factions
+
+A faction marked **Peaceful** in Custom NPCs' **Global → Factions** page takes no part
+in fighting, for civilians, medics or quartermasters. Its NPCs cannot be hurt, except
+by damage such as `/kill` and the void, pick no target, and no NPC or mob picks one of
+them, whatever their faction, their own settings or the faction's wars. A fight they
+were in ends when the faction is made peaceful.
+
 ## Skirmishes
 
 A skirmish is drafted, then started.

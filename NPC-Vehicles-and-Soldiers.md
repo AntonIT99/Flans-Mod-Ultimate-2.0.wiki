@@ -1756,6 +1756,23 @@ that use a clone from the **Server** tab get the new version from their next spa
 - One of your own clones, from the **Clones** tab, is saved by your game. Leave the editor
   before you leave the server, or its changes are lost.
 
+### Cloner folders and tags
+
+The row below the cloner's list makes its numbered tabs work as folders:
+
+- **✎** names the shown tab, such as Infantry or Crews; the tab button shows the name.
+  An empty name shows its number again.
+- **#** tags the selected clone, such as `rifleman, crew` or `pilot`.
+- **⇄** moves the selected clone to another tab, with its tags. A clone of the same
+  name already there is kept. Bots, vehicle crews and spawners name their clone by
+  tab, so point them at the new tab after a move.
+- The field filters the list by name and tag as you type. With several words, a clone
+  has to fit each: a word matches the start of a tag or any part of the name.
+
+The **Server** tabs keep their names and tags on the server, beside its clones, for
+every player with the cloner and the permission to clone; your own **Clones** tabs keep
+theirs in your game.
+
 ### Diagnosis pages
 
 **Advanced > Effective values** and **Live state** show what the server makes of the NPC being edited. The
@@ -2413,3 +2430,38 @@ An allied player who right-clicks an NPC-occupied seat or uses the change-seat k
 Mecha-model NPCs synchronize both arms: the best sword goes on the right, and the equipped ranged gun or a spare hand tool goes on the left. A single tool is never duplicated across both arms. With **Type properties** enabled, carried mecha addons supply fall-damage protection, automatic repair in health points per second, light and darkness effects, and landing block damage. Removing the addon or disabling inheritance removes its effect. Landing damage respects driveable block breaking, mob griefing and protection events. Inherited stomp sounds follow the model's authored walking cycle; custom Step sounds retain their own behaviour.
 
 NPCs driving real mechas use sword arms at their effective reach, keep semi-automatic guns cycling and finish each burst before starting another. Sword mechas close for melee rather than keeping vehicle engagement spacing; ranged mechas use their configured firing range without the generic 16-block minimum. Drivers jump for raised path nodes and obstacles before stuck recovery, and use installed rocket packs to reach higher routes while fuel lasts. An effective mining tool clears reachable obstacles through the normal mining system when block-breaking rules permit; protected or unbreakable obstacles still lead to normal recovery and eventual abandonment.
+
+## Trader stock
+
+A Custom NPCs trader can limit how often each offer is sold, as a quartermaster
+with a few vehicles or a crate of ammunition would. The trader setup page has a
+stock field to the right of each offer: empty sells without limit, a number sells
+that many before the offer is sold out. **Restock (min)** fills every offer up to
+its limit again after that many minutes of game time; 0 never does, so a sold-out
+offer stays sold out until its limit is changed.
+
+Buyers see how many of a limited offer are left in its corner, and a sold-out offer
+is dimmed. The line below the offers tells what is left of the offer under the
+cursor, or when it is back. Traders that share a market sell from the same stock.
+Changing a limit fills that offer up to the new limit at once.
+
+## Skin overlay layers
+
+Besides Custom NPCs' one overlay texture, an NPC can have up to eight overlay
+layers, drawn over its skin in order: a faction insignia, a rank or camouflage on a
+skin that soldiers share, for example. The **⋮** button beside the **Overlay** field
+on the Display page opens them. Each layer has:
+
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| Texture | none | Resource location of the texture, laid out as a skin, such as `customnpcs:textures/overlays/goggles.png`. |
+| Glowing | Yes | Drawn at full brightness and added to what is below it, as glowing eyes are. **No** blends it over the skin by its opacity and the light. |
+| Colour | `FFFFFF` | Tint in hexadecimal. |
+| Opacity % | 100 | How opaque the layer is; a glowing layer is dimmed instead. |
+| Size % | 100 | Size against the model. Above 100 it stands off the skin, as armour does. |
+| Offset X Y Z | 0 | Moves the layer, in sixteenths of a block (-32 to 32). |
+| Scroll X Y | 0 | Scrolls the texture across the model, in hundredths of the texture a second. |
+| Texture size % X Y | 100 | How large the texture is on the model; at 50 it repeats twice. |
+
+Layers are drawn on every model Custom NPCs' own overlay is drawn on, are saved and
+cloned with the NPC and are seen by every player.
