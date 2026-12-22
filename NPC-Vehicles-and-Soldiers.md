@@ -1113,6 +1113,7 @@ defaults below.
 | Model armour | Yes | Kinetic rounds and shaped charges meet the model's armour. Needs Model damage profile. |
 | Recognize Flan damage types | Yes | NPC resistances apply to Flan melee and to tagged projectile and explosion damage. |
 | Invulnerable | No | Ignore all damage. `/kill` and the void still apply. |
+| Never targeted | No | No NPC and no other creature takes the NPC as its target, not even one it shoots at. It still fights, and stray rounds, blasts and players still hurt it. |
 | Part hitboxes | Yes | Flan rounds and explosions hit the part boxes of the selected vehicle, plane or mecha. |
 | Part health | Yes | Each part holds its share of the NPC's health; the NPC dies with its core. Needs Part hitboxes. |
 | Broken parts take effect | Yes | Broken parts cost the NPC its gun, its speed or its flight. Needs Part health. |
@@ -1123,7 +1124,7 @@ defaults below.
 | Knockback | By model | **By model** makes AA gun, mecha, plane and vehicle NPCs immune to knockback; **Immune** and **Normal** apply to any model. |
 | Minimum projectile, melee and explosion hit | 0 | Ignore weaker hits of that kind. 0 accepts every hit. |
 
-The page has three tabs: **General** for **Invulnerable**, **Recognize Flan
+The page has three tabs: **General** for **Invulnerable**, **Never targeted**, **Recognize Flan
 damage types**, knockback and the minimum hits, **Model armour** for the model
 damage profile and armour, and **Part hitboxes** for the seven part switches,
 with the **Edit part hitboxes** button beside **Back**. A standard NPC only sees
@@ -1722,6 +1723,13 @@ through cannot stop the round. NPC line of sight is no longer cut off at 128 blo
 it reaches the server's Flan NPC tracking range, and it never loads a chunk to
 look through it.
 
+### Talking to NPCs while armed
+
+Aiming is a right-click, so with a gun in hand a right-click on an NPC does not
+start its dialog, trade or role. Sneak to talk to it without putting the gun away.
+Vehicle NPCs are still boarded with a normal right-click. Each player can restore
+the old behaviour with `talkWhileArmed` in their own `wolffsmodnpcs-common.toml`.
+
 ### Ranges
 
 **Aggro range** and **Firing range** are on the **Detection & ranges** page; the
@@ -1741,6 +1749,44 @@ blocks, the standard editor's own. **Stay active at a distance** keeps the NPC's
 chunk ticking with a short-lived ticket renewed once a second; use it for the
 NPCs of a distant battle rather than for every NPC. An operator
 can limit how many NPCs it holds at once on the Server page.
+
+### Chase limit
+
+**Behaviour > Tactics > Movement limits > Chase limit (blocks)** keeps a guard near
+its post. The NPC takes on no enemy farther than this from its start position,
+measured across the ground, even one that shoots at it. An enemy it already fights
+is let go 4 blocks farther out, and the NPC then walks home if it returns to its
+start. A patrol measures from the point of its route it is at. 0, the default, sets
+no limit.
+
+The limit is on the enemy's position, so give a marksman one at least as long as
+its firing range. Followers, Teams bots in a battle and crew aboard a vehicle NPC
+ignore it, because they go where they are led.
+
+### Freezing one NPC
+
+**Advanced > Activity > Freeze this NPC** holds one NPC still, as **Freeze every
+NPC** on the Server page does for all of them: it neither moves, thinks nor fights
+and takes no damage, `/kill` included. It goes on where it stopped once the switch
+is off. Enemies may still aim at it; turn on **Never targeted** as well to keep them
+from wasting ammunition.
+
+### Paths and hitboxes while editing
+
+Hold a Custom NPCs tool to see what the NPCs within 32 blocks were given:
+
+| Tool in either hand | Shows |
+| --- | --- |
+| NPC wand, cloner, scripter | Moving paths and hitboxes, with the part boxes of vehicle NPCs |
+| Pather | Moving paths |
+
+Arrows point the way the NPC walks, and the tallest post marks the first point, where
+it starts. A path that loops leads back to that post. A gray path is stored but
+not in use, because the NPC's movement is set to something else. A point added
+with the pather appears at once.
+
+Each player can turn these off with `showNpcRoutes` and `showNpcHitboxes` in their
+own `wolffsmodnpcs-common.toml`.
 
 ### Editing a saved clone
 
@@ -1783,7 +1829,8 @@ once a second. Anyone who may open the NPC's editor can use it.
 - **Effective values** lists what the NPC acts on and where each value comes
   from: its aggro and firing range (its own, the model's, or held to the server's
   tracking range), its near and far search intervals (its own or the server's) and
-  the six band intervals they give, whether it stays active and whether Stay active
+  the six band intervals they give, its chase limit while one applies, whether it is
+  never targeted, whether it stays active and whether Stay active
   holds it now, its dormant range, the tactic it follows, whether it uses up
   ammunition and whether that is its own switch or the server's rule, its most
   health with the server's share, and the server's freeze and per-tick limits
