@@ -1742,6 +1742,20 @@ chunk ticking with a short-lived ticket renewed once a second; use it for the
 NPCs of a distant battle rather than for every NPC. An operator
 can limit how many NPCs it holds at once on the Server page.
 
+### Editing a saved clone
+
+Select an NPC in the cloner's **Clones** or **Server** tab and press **Edit clone**. The
+full NPC editor opens on the clone, the Wolff's Mod tab included, without putting an
+NPC in the world. Keep the cloner in hand; it stands in for the wand meanwhile. Leaving
+the editor saves the clone if anything changed, and bots, vehicle crews and spawners
+that use a clone from the **Server** tab get the new version from their next spawn on.
+
+- There is no **Delete** in this editor; remove clones in the cloner.
+- **Crew now** does nothing, because a clone has no place in the world to board.
+- Two players cannot edit the same server clone at once.
+- One of your own clones, from the **Clones** tab, is saved by your game. Leave the editor
+  before you leave the server, or its changes are lost.
+
 ### Diagnosis pages
 
 **Advanced > Effective values** and **Live state** show what the server makes of the NPC being edited. The
