@@ -1582,7 +1582,7 @@ or ledge. This wheel-support response belongs to the NPC model controller.
 
 These controls are spread over **Movement** (terrain profile, wade and
 water depth, land and water speed, running depth, flight
-type, attack altitude and plane speed), **Pathfinding** (path searches, detour
+type, attack altitude, plane speed and, on its **Pushing** tab, what pushes the NPC aside), **Pathfinding** (path searches, detour
 margin, pursuit interval) and **Debug overlays** (movement debug).
 
 | Control | Default | Behavior |
@@ -1596,6 +1596,7 @@ margin, pursuit interval) and **Debug overlays** (movement debug).
 | Aircraft search range (blocks) | 192 | Extends a shorter aggro range, up to the visibility limit. Once a second aircraft compare visible enemies across distance bands, consider suitable supplied weapons, prefer useful ground targets near the battle patrol centre, and spread attacks among allies. |
 | Attack altitude (blocks) | 20 | Height above the terrain a plane or helicopter climbs to. Below it the NPC keeps its target and makes no attack of any kind: not with its model's guns, not with held items, not in melee and not from a script. |
 | Plane speed (0.1 blocks/s) | 0 | 0 keeps a plane between 2.6 and 8.4 blocks per second. |
+| Pushed aside by | Everything | What moves the NPC when it touches it: **Nothing**, **NPCs only**, **Players only**, **NPCs and players** or **Other vehicles**, which are NPCs that show a Flan's vehicle, mecha, aircraft, ship or gun model. Whatever may not push the NPC is still pushed away by it, as by a wall, so formations, crews beside their vehicle and crowded spawners keep their places. **Nothing** also spares the server the NPC's own search for entities to push. A vehicle with solid part hitboxes is never pushed. The **Human NPC** and **Player** presets, and Teams soldiers whose clone keeps Everything, use **Players only**, so soldiers walk through each other but step aside for players. The vehicle, aircraft and ship presets use **Other vehicles**, so vehicles do not sink into each other but soldiers and players cannot shove them, and the turret preset uses **Nothing**. |
 | Efficient path searches | Yes | A path search reaches its goal plus the detour margin instead of the whole aggro range, and a pursuit keeps its path for the pursuit interval. |
 | Path detour margin (blocks) | 24 | Raise it where NPCs must go round large obstacles. |
 | Pursuit path interval (ticks) | 10 | 1 searches a new path every tick, as Custom NPCs does. |
@@ -1923,6 +1924,7 @@ changes that for an NPC whose **AI > On attack** is Retaliate:
 
 | Control | Default | Behavior |
 | --- | --- | --- |
+| When another enemy hits it | Nearer attacker | Whom an NPC already fighting turns on when an enemy other than its target hurts it, whatever **On attack** says. **Nearer attacker** switches to an attacker nearer than the target, as Custom NPCs does. **Keep target** never switches. **Nearer, by chance** switches likewise, but only by **Chance to switch** (25%) on each hit. **Most damage dealt** switches to the attacker, wherever it stands, once it has hurt the NPC more in this fight than its target has. |
 | Remember attackers for (seconds) | 15 | An enemy that hits the NPC, or fires a Flan round close past it, stays its target this long after its last shot, however far beyond the aggro range, as far as NPCs see. A round fired past an NPC that has nobody else to fight makes it turn on the shooter. 0 lets the enemy go as Custom NPCs does. |
 | Call out attackers within (blocks) | 0 | NPCs of the same faction within this distance learn of the enemy, whether or not this NPC fights back: each that retaliates remembers it as its own attacker and takes it on unless busy, and one fighting a target it cannot reach turns on the enemy when it can reach that, as a marksman or a vehicle can. Custom NPCs' **Defend faction members** still works beside it, within 32 blocks and only for NPCs that see the fight. Teams bots call out within 48 blocks. |
 | Take cover when outranged | Yes | A soldier with a ranged weapon whose remembered attacker is beyond its firing range takes the nearest cover from that enemy within the cover radius, instead of walking up to it in the open. It waits there 2 to 5 seconds, then moves up to the nearest hidden spot at least 4 blocks nearer the enemy that a search a cover radius ahead finds, or, where it finds none, dashes 8 blocks along its path. Once the enemy is within reach its tactic takes over again; with **Hold position** it only takes cover. It checks once a second whether the enemy sees it. |
