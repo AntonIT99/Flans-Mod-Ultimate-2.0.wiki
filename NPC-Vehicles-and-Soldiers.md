@@ -1732,6 +1732,7 @@ activity controls are on the **Activity** page.
 | Stay active at a distance | No | The NPC keeps simulating while a player is within the active range, even beyond the server's simulation distance. |
 | Active range (blocks) | 128 | Distance to the nearest player within which it stays active. |
 | Dormant range (blocks) | 0 | Beyond this distance from every player the NPC rests: it looks for no targets and lets the one it has go, so a garrison nobody is near costs the server little. Spectators do not count. It wakes as soon as a player comes within range. 0 never rests. |
+| Despawn far from players | As Respawn says | Whether the NPC is removed for good, as mobs are, once no player is near: at once beyond 128 blocks, and now and then beyond 32 once it has stood idle a while. **As Respawn says** removes it only while Custom NPCs' **Respawn** is **Naturally**, which natural spawns and spawner NPCs get; **Yes** and **No** decide whatever the respawn setting. A follower hired by a player and a companion with an owner are never removed, and neither is an NPC its spawner still manages. |
 | Aggro range, Firing range (blocks) | | The two Custom NPCs ranges, editable beyond the editor's 256 blocks. An inherited model property replaces them. |
 
 The server's **Flan NPC tracking range** is the upper limit of both ranges, in
