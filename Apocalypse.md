@@ -60,9 +60,13 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
   every 600 blocks, decked at y=64 on stone supports with kerbs, centre lines and a
   clear span above. The layout depends only on coordinates, so it is the same in every
   world and always joins up. `apocalypseRoadsEnabled` leaves them out.
-- **Abandoned villages.** Roughly one per 20×20 chunks: a well, gravel lanes and a
-  handful of collapsing cobblestone-and-plank houses and worked-out fields, some with
-  loot chests or a gun rack. `apocalypseVillagesEnabled` leaves them out.
+- **Abandoned villages**, in the Desert and the Canyon only, at most one per 20×20
+  chunks: gravel roads branch out from a dried-out well, lined with crumbling huts and
+  houses, halls, bare fields, lamp posts, and sometimes a ruined church, a smithy with a
+  supply chest or a library. A library holds a weapon box, a workbench, a supply chest and a
+  skeleton that may still be holding its gun. `/locate structure
+  flansmodapocalypse:abandoned_village` finds the nearest one, and
+  `apocalypseVillagesEnabled` leaves them out.
 - **Research labs**, on the High Plateau only: a 3×3-chunk complex with a lab-stone
   bunker on the surface and eight floors below it. Each floor of each chunk is a
   random room: a stairwell down, a liquids lab with brewing stands and fluid tanks, a
@@ -91,8 +95,8 @@ and 106; sulphur basins sit near y=33. Modern caves still cut through those band
 - **Dead trees, buried skeleton displays** and **abandoned vehicles** from your
   installed content packs — damaged, out of fuel, and repairable.
 
-Roads and villages are laid out from world coordinates rather than a chunk's own random
-rolls, so switching either off leaves every other feature exactly where it would have
+Roads and villages are laid out independently of a chunk's own random rolls, so switching
+either off leaves every other feature exactly where it would have
 been. Both only affect chunks generated afterwards: roads and villages already written
 into a world stay.
 
