@@ -1974,7 +1974,8 @@ the **Wolff's Mod** tab: getting in and driving on the **Boarding & driving** ta
 | --- | --- | --- |
 | Drive Flan's driveables | Yes | The NPC gets into a free vehicle, mecha or aircraft nearby, drives or flies it where it would walk and fights with its weapons instead of its own. |
 | Look for driveables within (blocks) | 16 | How far around itself the NPC looks for a driveable to get into. |
-| Driveables it takes | Its side's | **Its side's**: those no player owns, and those whose owner is about and on the NPC's side: the player it follows, one on its Teams team, or one its faction is friendly to. **Any free one**: any that no enemy of it rides. **Nobody's**: only those no player owns. A player owns the driveables they placed or first locked with a key. One locked with a key is never taken. |
+| Driveables it takes | No enemy's | **No enemy's**: those no player owns, and those whose owner is about and no enemy of the NPC: its faction is not hostile to them and they are not on an enemy Teams team. A battle bot also takes those of a player on no team. The Human preset sets **Nobody's**. **Any free one**: any that no enemy of it rides. **Nobody's**: only those no player owns. A player owns the driveables they placed or first locked with a key. One locked with a key is never taken. |
+| Spare vehicle ammunition | No | **Yes** lets the NPC fire the weapons of its seat in a real Flan vehicle, mecha, ship or aircraft without using their ammunition up, as a player in creative mode does. The weapons still have to be loaded: an empty one stays empty. |
 | Keep distance (blocks) | 5 | Distance a vehicle the NPC drives keeps to a driveable someone drives, or a vehicle NPC, ahead. 0 ignores them. |
 | Cruise height (blocks) | 32 | Height above the terrain ahead a plane cruises and circles at. |
 | Attack height (blocks) | 24 | Height above the terrain a plane makes for its target at, before it dives on it. |
