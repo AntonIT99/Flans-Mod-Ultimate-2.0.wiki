@@ -652,7 +652,7 @@ The API is published as its own artifact, separate from the mod:
 
 | | |
 |---|---|
-| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.6` for Forge or `1.21.1-0.6` for NeoForge |
+| Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-2.5` for Forge or `1.21.1-2.5` for NeoForge |
 | Classifiers | none (classes), `sources`, `javadoc`. The Forge 1.20.1 classes are reobfuscated; the NeoForge 1.21.1 classes use Mojang names. |
 
 It is served from the Maven repository `https://antonit99.github.io/Flans-Mod-Ultimate-2.0`. The former address `https://antonit99.github.io/flansmodultimate-maven` keeps the versions up to 2.4 but gets no new ones.
@@ -665,15 +665,15 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-0.6')
+    compileOnly fg.deobf('com.flansmodultimate:flansmodultimate-api:1.20.1-2.5')
     // To run Flan's Mod Ultimate in your development client, also add the mod itself:
     // runtimeOnly fg.deobf(<the Flan's Mod Ultimate mod jar>)
 }
 ```
 
-The API version is independent of the mod version: the minor version grows with additions, the major version with breaking changes.
+The API version is the version of the mod release that last changed the API. A mod release without API changes publishes no new API version.
 
-To try unreleased API changes, build the jars from the repository with `gradlew apiJar apiSourcesJar apiJavadocJar`; they are written to `build/libs`.
+To try unreleased API changes, build the jars from the repository with `gradlew :forge-1.20.1:apiJar :forge-1.20.1:apiSourcesJar :forge-1.20.1:apiJavadocJar`, or with `:neoforge-1.21.1` for NeoForge; they are written to `versions/<minecraft version>/build/libs`.
 
 ## Runtime physics factors
 
@@ -681,7 +681,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-Both maintained versions have source API `0.29`, including the held-item, Teams, automated-driver and aircraft contracts below. Publish each branch's API artifact before depending on its coordinates. Version branches publish independently; check their source/API version before using a new entry point.
+API 2.5 contains everything described on this page, for both Minecraft versions. Sections that name an API version below 2 use the numbering from before the API took over the mod's version.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
