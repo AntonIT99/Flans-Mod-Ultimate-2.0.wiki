@@ -655,13 +655,13 @@ The API is published as its own artifact, separate from the mod:
 | Maven coordinates | `com.flansmodultimate:flansmodultimate-api:<minecraft version>-<API version>`, such as `1.20.1-0.6` for Forge or `1.21.1-0.6` for NeoForge |
 | Classifiers | none (classes), `sources`, `javadoc`. The Forge 1.20.1 classes are reobfuscated; the NeoForge 1.21.1 classes use Mojang names. |
 
-It is served from the Maven repository `https://antonit99.github.io/flansmodultimate-maven`, which also lets you download the jars directly.
+It is served from the Maven repository `https://antonit99.github.io/Flans-Mod-Ultimate-2.0`. The former address `https://antonit99.github.io/flansmodultimate-maven` keeps the versions up to 2.4 but gets no new ones.
 
 Compile against it and let the installed mod provide it at runtime. With ForgeGradle:
 
 ```groovy
 repositories {
-    maven { url = 'https://antonit99.github.io/flansmodultimate-maven' }
+    maven { url = 'https://antonit99.github.io/Flans-Mod-Ultimate-2.0' }
 }
 
 dependencies {
