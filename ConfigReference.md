@@ -968,7 +968,7 @@ Inherits `PaintableType` and `InfoType`.
 | `LockOnToPlayers` | bool | `false` | Allows player lock-on. |
 | `LockOnToLivings` | bool | `false` | Allows living entity lock-on. |
 | `MaxRangeLockOn` | int | `80` | Lock-on range. |
-| `Knockback` | float | `0.0` | Slight push backwards per shot for a player who stands while firing; `0.5`, about a tenth of a block, is the most that counts. Mobs and NPCs ignore it. |
+| `Knockback` | float | `0.0` | Slight push backwards per shot for a player who stands while firing; `0.5`, about a tenth of a block, is the most that counts. Flying and gliding players, mobs and NPCs ignore it. |
 | `WalkSpreadModifier` / `WalkSpreadMultiplier` | float | `1.8` | Spread multiplier while walking. |
 | `SneakSpreadModifier` / `SneakSpreadMultiplier` | float | `0.63` | Spread multiplier while sneaking. |
 | `ProneSpreadModifier` / `ProneSpreadMultiplier` | float | `SneakSpreadModifier` squared | Spread multiplier while lying prone and still. The amount of recoil while prone uses the sneaking values; see `CounterRecoilForceProne` for recoil control. |
