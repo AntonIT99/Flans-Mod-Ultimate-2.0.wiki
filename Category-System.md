@@ -135,6 +135,8 @@ not as an automatic part of a rename or coverage cleanup.
 Property names are the same settings used in content-pack `.txt` files. For example:
 
 - gun properties such as `RoundsPerMin`, `MuzzleVelocity`, `Dispersion`, `Recoil`;
+- the fire modes of a gun as `Mode`, all in one string with the default first, for
+  example `"Mode": "FullAuto SemiAuto"`; they replace the modes the content pack set;
 - AA-gun properties such as firing-event `RoundsPerMin`, `Dispersion`, `RealMassKg`,
   and `UseRealisticVehicleHealth`;
 - bullet properties such as `Mass`, `FallSpeed`, `ExplosiveMassTNTg`, `PenetrationAt100m`;
