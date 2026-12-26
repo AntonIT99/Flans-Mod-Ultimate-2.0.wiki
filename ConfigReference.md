@@ -1002,6 +1002,8 @@ Deployable guns keep the direction chosen at placement across world reloads. The
 | Key | Format | Default | Purpose |
 | --- | --- | --- | --- |
 | `Deployable` | bool | `false` | Places a deployed gun instead of normal firing. |
+| `Placeable` | bool | `false` | Using the item on a block places it as decoration, meant for flags. On the ground it stands upright with the cloth to the player's right, in sixteenths of a turn; on a solid wall it leans out at 45 degrees. It keeps the placed item with its paintjob, ignores bullets, and drops when a player hits it, an explosion reaches it or its block is removed. |
+| `PlaceableFootDepth` | float | `20.0` | How far the foot of the pole lies below the origin of the gun model, in model units (sixteenths of a block before `ModelScale`). Raise or lower it when a placed model sinks into or floats above the ground. |
 | `DeployedModel` | string | `""` | Model for deployed gun. |
 | `DeployedTexture` | resource | `""` | Texture for deployed gun. |
 | `StandBackDistance` | float | `1.5` | Player distance behind a deployed gun. The standing player follows the gun around the emplacement until an obstruction blocks further movement, and follows the ground surface, dismounting if no support is within one block below the gun. |
