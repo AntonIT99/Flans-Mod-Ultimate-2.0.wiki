@@ -81,6 +81,16 @@ Classes are picked from the team's classes. By default every class is equally li
 `team <team> class <class> <weight>` weights them, and a class given no weight is then
 left out.
 
+Bots keep to the limits classes set themselves (`ClassLimit` and `ClassLimitPercent`, see
+[Teams](Teams#class-limits-and-prestige)). All soldiers of a team count, squads and the commander included, and in a
+Teams round the players using a class take its slots first. Bots never keep a player out of a class: when a player takes
+the last slot, the bot that has it plays on and comes back as another class once it falls. A squad template's class that
+is full is replaced by another. Vehicle crews are not counted; seats without a class of their own are crewed with classes
+that have no limit where the team offers any. If only full classes have a weight, places stay empty. The `disableClassLimits`
+round rule lifts these limits for bots too.
+
+**Class limits** in the bot editor adds caps for loose infantry on top; the smaller number wins.
+
 ## Squads
 
 Bots fight in squads. Loose infantry is grouped into squads of `squadsize` (6 by

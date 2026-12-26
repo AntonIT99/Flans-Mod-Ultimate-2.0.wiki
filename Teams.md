@@ -109,7 +109,8 @@ team assignment and switches them to Creative mode for arena construction.
 A class can be limited to a number of players per team (`ClassLimit`) or to a share of
 the team (`ClassLimitPercent`, rounded up so a small team still gets one). A full class
 is greyed out in the class menu, and its tooltip shows how many slots are taken. Players
-already using a class keep it; the limit only stops others from joining them.
+already using a class keep it; the limit only stops others from joining them. Bots obey
+the same limits and leave the slots to players first.
 
 A class can also require a **prestige** level (`RequiredPrestigeLevel`). A player who
 has reached rank 30, or the highest rank of the active loadout pool, can run

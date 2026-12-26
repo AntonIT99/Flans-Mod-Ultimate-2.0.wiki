@@ -681,7 +681,7 @@ To try unreleased API changes, build the jars from the repository with `gradlew 
 
 Call `FlansModApi.setGravityFactor(ServerLevel, double)` or `setDragFactor(ServerLevel, double)` on the server thread to override one dimension with a factor from `0` to `10`. `clearGravityFactor(ServerLevel)` and `clearDragFactor(ServerLevel)` remove an override, returning its dimension to `1`. Each returns `true` if the config changed. Changes take effect immediately, are saved to the common TOML, and are sent to clients. A planet or atmosphere mod can configure each dimension independently.
 
-API 2.5 contains everything described on this page, for both Minecraft versions. Sections that name an API version below 2 use the numbering from before the API took over the mod's version.
+API 2.5 contains everything described on this page that is not marked as API 2.6, for both Minecraft versions. Sections that name an API version below 2 use the numbering from before the API took over the mod's version.
 
 ## Paintjob variants and preview bounds (API 0.5)
 
@@ -1006,6 +1006,8 @@ unchanged.
 `getTeams()` and `getTeam(String)` return effective server-edited definitions, excluding disabled entries. `FlansModApi.getPlayerClasses()` enumerates every effective class, including unassigned custom classes; `getPlayerClass(String)` resolves one. Clients see the server definitions after login synchronization; server-thread queries use server state independently of an integrated client.
 
 `IPlayerClass.usesTeamArmour(EquipmentSlot)` defaults to true. When false, an empty class piece explicitly clears that slot rather than inheriting the team uniform. NPC equipment consumers should check it before falling back to the team. Editor-authored skin references can be available on a dedicated server; pack texture references otherwise retain their existing client resolution.
+
+`IPlayerClass.getClassSlots(teamSize)` (API 2.6) gives how many members of a team of that size may use the class by its `ClassLimit` and `ClassLimitPercent`, empty without a limit, on either side. `FlansTeams.getFreeClassSlots(team, playerClass, combatants)` (API 2.6) gives how many of an addon's combatants may use it in the round being played, those already using it included: the team's players take their slots first, and the `disableClassLimits` round rule makes it empty. Call it on the server thread.
 
 ## Teams rounds and combatants (API 0.20)
 
