@@ -626,6 +626,9 @@ Inherits `ShootableType` and `InfoType`. Bullet files also reread `Accuracy`, `S
 | `TrailTexture` | resource | `defaultbullettrail` if blank | Bullet trail texture. |
 | `FancyDescription` | bool | `true` | When `false`, the ammo tooltip shows only the pack name and description, without the hold-for-details statistics. |
 | `BlockHitFXScale` | float | computed | Block-hit particle velocity scale. If absent, computed from explosion radius. |
+| `ImpactSparks` | int | `0` | Number of glowing sparks that spray from any block, vehicle or creature the round strikes, up to `64`. They fly off the struck face and leave short fading streaks. `0` disables them. |
+| `ImpactSparkColor` | `<r> <g> <b>` | `1.0 0.75 0.35` | Colour of the sparks, as fractions from `0` to `1`. Sparks start whiter and cool to this colour. |
+| `ImpactSparkSize` | float | `1.0` | Scales how thick and fast the sparks are, up to `4`. |
 | `AddPotionEffect` / `PotionEffect` | effect line | none | Potion effects applied on hit. Ambient defaults to `false`, visible defaults to `false`. |
 
 ### Tracer Beams And Mixed Belts
